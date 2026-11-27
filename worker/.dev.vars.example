@@ -1,0 +1,9 @@
+# Local secrets for `npm run dev`.
+# Copy this file to .dev.vars (gitignored) and fill in real values.
+# Never put a real key in this example file: it is committed.
+#
+# Production uses Cloudflare's secret store instead:
+#   npx wrangler secret put ANTHROPIC_API_KEY
+
+# Claude API key from https://platform.claude.com (Settings > API keys)
+ANTHROPIC_API_KEY=

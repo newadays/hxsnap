@@ -10,7 +10,16 @@
 	"observability": {
 		"enabled": true
 	},
-	"upload_source_maps": true
+	"upload_source_maps": true,
+	/**
+	 * Secrets: values never live in this file or in git.
+	 * Production: `npx wrangler secret put ANTHROPIC_API_KEY` (prompts for the value).
+	 * Local dev: copy .dev.vars.example to .dev.vars (gitignored) and fill it in.
+	 * Listing names here types them on `Env` and makes `wrangler dev` warn if one is missing.
+	 */
+	"secrets": {
+		"required": ["ANTHROPIC_API_KEY"]
+	}
 	/**
 	 * Smart Placement
 	 * https://developers.cloudflare.com/workers/configuration/smart-placement/#smart-placement
