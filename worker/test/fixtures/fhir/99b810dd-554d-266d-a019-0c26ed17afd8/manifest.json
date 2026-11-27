@@ -1,0 +1,54 @@
+{
+ "patientId": "99b810dd-554d-266d-a019-0c26ed17afd8",
+ "patient": {
+  "name": "Johnathon Cronin",
+  "given": "Johnathon",
+  "family": "Cronin",
+  "gender": "male",
+  "birthDate": "1961-02-13",
+  "city": "Dracut",
+  "state": "MA",
+  "race": "White",
+  "mrn": "SYN-8584191"
+ },
+ "counts": {
+  "Observation": 213,
+  "Procedure": 138,
+  "Claim": 123,
+  "ExplanationOfBenefit": 123,
+  "DiagnosticReport": 90,
+  "MedicationRequest": 71,
+  "DocumentReference": 52,
+  "Encounter": 52,
+  "Condition": 42,
+  "SupplyDelivery": 21,
+  "Immunization": 14,
+  "CarePlan": 5,
+  "CareTeam": 5,
+  "Device": 5,
+  "ImagingStudy": 4,
+  "Patient": 1,
+  "Provenance": 1
+ },
+ "total": 960,
+ "stored": {
+  "CarePlan": 10190,
+  "CareTeam": 7762,
+  "Condition": 42309,
+  "Device": 4258,
+  "DiagnosticReport": 178426,
+  "DocumentReference": 170836,
+  "Encounter": 82470,
+  "ImagingStudy": 5672,
+  "Immunization": 10524,
+  "MedicationRequest": 88969,
+  "Observation": 284464,
+  "Patient": 3400,
+  "Procedure": 114840,
+  "SupplyDelivery": 11991
+ },
+ "source": {
+  "file": "Johnathon489_Cronin387_99b810dd-554d-266d-a019-0c26ed17afd8.json",
+  "sha256": "74a9cf04ec293a21539a72be4598af737f470514b966d155cf6d10b7e8e6b43a"
+ }
+}
