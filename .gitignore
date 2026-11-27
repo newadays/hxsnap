@@ -1,0 +1,17 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+
+# Node / Wrangler (Cloudflare Worker, coming next)
+node_modules/
+.wrangler/
+dist/
+
+# Local secrets: never commit these
+.env
+.env.*
+.dev.vars
