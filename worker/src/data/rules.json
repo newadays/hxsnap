@@ -1,0 +1,111 @@
+{
+ "social": "employment|labor force|education|stress|social isolation|violence|criminal|housing|transport|medication review|received higher|limited social|reports of violence|unhealthy alcohol|risk activity|victim|lack of access|not in labor|housing unsatisfactory|refugee|served in armed|abuse|misuse|dependence|addiction|overdose|alcoholism",
+ "shortLab": [
+  [
+   "Hemoglobin [Mass",
+   "Hemoglobin"
+  ],
+  [
+   "Leukocytes [#",
+   "WBC"
+  ],
+  [
+   "Platelets [#",
+   "Platelets"
+  ],
+  [
+   "Glomerular",
+   "eGFR"
+  ],
+  [
+   "Creatinine [Mass/volume] in Blood",
+   "Creatinine"
+  ],
+  [
+   "Creatinine [Mass/volume] in Serum",
+   "Creatinine"
+  ],
+  [
+   "Prostate specific",
+   "PSA"
+  ],
+  [
+   "Alkaline phosphatase",
+   "Alkaline phosphatase"
+  ],
+  [
+   "Bilirubin.total [Mass/volume] in Serum",
+   "Total bilirubin"
+  ],
+  [
+   "Alanine aminotransferase",
+   "ALT"
+  ],
+  [
+   "Hemoglobin.gastrointestinal",
+   "Fecal occult blood"
+  ],
+  [
+   "Cholesterol in LDL",
+   "LDL cholesterol"
+  ],
+  [
+   "Hemoglobin A1c",
+   "Hemoglobin A1c"
+  ],
+  [
+   "Glucose [Mass/volume] in Blood",
+   "Glucose"
+  ]
+ ],
+ "refRanges": {
+  "Hemoglobin": [
+   12.0,
+   17.5
+  ],
+  "WBC": [
+   4.0,
+   11.0
+  ],
+  "Platelets": [
+   150,
+   400
+  ],
+  "eGFR": [
+   60,
+   null
+  ],
+  "Creatinine": [
+   0.6,
+   1.3
+  ],
+  "PSA": [
+   null,
+   4.0
+  ],
+  "Alkaline phosphatase": [
+   40,
+   130
+  ],
+  "Total bilirubin": [
+   0.2,
+   1.2
+  ],
+  "ALT": [
+   7,
+   56
+  ],
+  "LDL cholesterol": [
+   null,
+   100
+  ],
+  "Hemoglobin A1c": [
+   null,
+   5.7
+  ],
+  "Glucose": [
+   70,
+   99
+  ]
+ }
+}

@@ -23,3 +23,4 @@ dist/
 # Synthea FHIR bundles (about 62 MB): delivered as synthea-cohort.zip, never committed
 cohort/
 *.bundle.json
+/fhir/

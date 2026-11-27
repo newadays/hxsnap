@@ -1,0 +1,102 @@
+{
+ "onc_chest": {
+  "name": "Oncology · chest",
+  "cond": "neoplasm|cancer|carcinoma|metasta|lung|bronch|pulmonary|pleural|asthma|COPD|emphysema|myocardial|ischemic heart|heart failure",
+  "labs": [
+   "Hemoglobin [Mass",
+   "Leukocytes [#",
+   "Platelets [#",
+   "Glomerular",
+   "Creatinine [Mass/volume] in Blood",
+   "Creatinine [Mass/volume] in Serum",
+   "Prostate specific"
+  ],
+  "proc": "tomograph|resonance|X-ray of chest|chemo|radiation|resection|ectomy|biopsy|thoracent|bronchosc|Combined",
+  "meds": "metformin|cisplatin|carboplatin|paclitaxel|pemetrexed|etoposide|chemo|nicotine",
+  "contrast": "iodinated",
+  "lookback": 8
+ },
+ "onc_abdomen": {
+  "name": "Oncology · abdomen and pelvis",
+  "cond": "neoplasm|cancer|carcinoma|metasta|polyp|colon|rectal|liver|kidney|anemia",
+  "labs": [
+   "Hemoglobin [Mass",
+   "Leukocytes [#",
+   "Platelets [#",
+   "Glomerular",
+   "Creatinine [Mass/volume] in Blood",
+   "Creatinine [Mass/volume] in Serum",
+   "Alkaline phosphatase",
+   "Bilirubin.total [Mass/volume] in Serum",
+   "Alanine aminotransferase"
+  ],
+  "proc": "tomograph|resonance|chemo|radiation|resection|ectomy|colonoscopy|polypectomy|biopsy|Combined",
+  "meds": "metformin|fluorouracil|oxaliplatin|capecitabine|irinotecan|chemo",
+  "contrast": "iodinated",
+  "lookback": 8
+ },
+ "onc_brain": {
+  "name": "Oncology · brain",
+  "cond": "neoplasm|cancer|carcinoma|metasta|seizure|accident|stroke|headache|dementia|cerebr",
+  "labs": [
+   "Glomerular",
+   "Creatinine [Mass/volume] in Blood",
+   "Creatinine [Mass/volume] in Serum",
+   "Hemoglobin [Mass",
+   "Platelets [#"
+  ],
+  "proc": "resonance|tomograph|chemo|radiation|biopsy|Combined|brain",
+  "meds": "dexamethasone|levetiracetam|phenytoin|chemo|clopidogrel|aspirin|prasugrel",
+  "contrast": "gadolinium",
+  "lookback": 8
+ },
+ "neuro": {
+  "name": "Neuro · stroke and weakness",
+  "cond": "accident|stroke|cerebr|seizure|epilep|hypertension|atrial|diabetes|hyperlipid|ischemic heart|infarction|migraine|dementia",
+  "labs": [
+   "Cholesterol in LDL",
+   "Hemoglobin A1c",
+   "Glucose [Mass/volume] in Blood",
+   "Platelets [#",
+   "Glomerular"
+  ],
+  "proc": "thrombect|resonance|tomograph|echocard|carotid|angiog|endarter",
+  "meds": "alteplase|clopidogrel|aspirin|warfarin|apixaban|rivaroxaban|statin|lisinopril|hydrochlorothiazide|amlodipine|levetiracetam|phenytoin|valproate",
+  "contrast": null,
+  "lookback": 10
+ },
+ "abd_pain": {
+  "name": "Abdomen · pain",
+  "cond": "kidney|renal|diabetes|polyp|colon|liver|gall|pancrea|anemia|ischemic heart|infarction|hernia|append|diverticul|hypertension",
+  "labs": [
+   "Glomerular",
+   "Creatinine [Mass/volume] in Serum",
+   "Creatinine [Mass/volume] in Blood",
+   "Leukocytes [#",
+   "Hemoglobin [Mass",
+   "Alkaline phosphatase",
+   "Bilirubin.total [Mass/volume] in Serum",
+   "Alanine aminotransferase",
+   "Hemoglobin A1c"
+  ],
+  "proc": "colonoscopy|polypectomy|resection|ectomy|angiog|coronary|tomograph|resonance",
+  "meds": "metformin|clopidogrel|aspirin|prasugrel|insulin|ibuprofen|naproxen",
+  "contrast": "iodinated",
+  "lookback": 8
+ },
+ "onc_prostate": {
+  "name": "Oncology · prostate",
+  "cond": "prostat|neoplasm|carcinoma|cancer|metasta|kidney|anemia",
+  "labs": [
+   "Prostate specific",
+   "Glomerular",
+   "Creatinine [Mass/volume] in Blood",
+   "Creatinine [Mass/volume] in Serum",
+   "Hemoglobin [Mass"
+  ],
+  "proc": "prostat|biopsy|radiation|hormone|orchiect|hospice|tomograph|resonance|rectum",
+  "meds": "leuprolide|bicalutamide|enzalutamide|abiraterone|tamsulosin|finasteride",
+  "contrast": "gadolinium",
+  "lookback": 12
+ }
+}

@@ -19,7 +19,18 @@
 	 */
 	"secrets": {
 		"required": ["ANTHROPIC_API_KEY"]
-	}
+	},
+	/**
+	 * Synthetic FHIR records, one folder per patient: fhir/<patientId>/<ResourceType>.ndjson
+	 * plus manifest.json. Filled by data-pipeline/split_bundles.py and upload_r2.sh.
+	 * Tests use a local, in-memory copy of this bucket seeded from test/fixtures/fhir.
+	 */
+	"r2_buckets": [
+		{
+			"binding": "FHIR",
+			"bucket_name": "hxsnap-fhir"
+		}
+	]
 	/**
 	 * Smart Placement
 	 * https://developers.cloudflare.com/workers/configuration/smart-placement/#smart-placement
