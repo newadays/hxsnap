@@ -45,6 +45,8 @@ export const SOCIAL = new RegExp(rulesJson.social, 'i');
 export const SHORT_LAB = rulesJson.shortLab as [string, string][];
 /** Reference range per short lab name: [low, high], either may be null. */
 export const REF_RANGES = rulesJson.refRanges as unknown as Record<string, [number | null, number | null]>;
+/** The demo's study date: every order is read "today", and ages and lookbacks count from it. */
+export const TODAY = rulesJson.today;
 
 export function getOrder(acc: string): Order | undefined {
 	return ORDERS.find((o) => o.acc === acc);

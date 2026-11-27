@@ -8,7 +8,8 @@
     "test": "vitest",
     "typecheck": "tsc --noEmit && tsc --noEmit -p test",
     "deploy": "wrangler deploy",
-    "cf-typegen": "wrangler types"
+    "cf-typegen": "wrangler types",
+    "agent:live": "node scripts/run-live.mjs"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.4.3",

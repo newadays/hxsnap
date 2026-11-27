@@ -1,0 +1,684 @@
+/**
+ * The live HxSnap agent: a five-stage orchestrator over the synthetic EHR in R2.
+ *
+ *   1. Retrieve patient records. Code looks up the order, profile and manifest and fetches the
+ *      lab panel and safety records. The model states the clinical question and calls
+ *      get_fhir_resource (at most MAX_TOOL_CALLS calls, every argument validated).
+ *   2. Extract relevant clinical facts. The model answers with JSON (FACTS_SCHEMA). Lab items
+ *      come from code.
+ *   3. Verify and reconcile, in code only: drop facts whose sources the model was not shown or
+ *      whose dates and numbers are not in those sources; run the conflict, missing-information
+ *      and safety rules.
+ *   4. Generate the clinical history from verified facts only (HISTORY_SCHEMA); reject a draft
+ *      with a number or date not in the facts it cites, and retry once.
+ *   5. Wait for the radiologist's approval. No model call.
+ *
+ * Events follow the server-sent events contract in AGENT_INSTRUCTIONS.md (step, stage,
+ * briefing, history_draft, waiting_for_approval, error). Finished runs are cached in KV.
+ */
+import { addUsage, callClaude, type ClaudeConfig, ClaudeError, type ClaudeResponse, type ContentBlock, type Message, textOf, toolUses, type Usage } from './claude';
+import { getOrder, type Order, type Profile, PROFILES, TODAY } from './config';
+import { type CompactRecord, countSocialHistory, EhrError, getFhirResources, getPatientManifest, type Manifest } from './ehr';
+import { AGENT_SYSTEM, extractPrompt, FACTS_SCHEMA, HISTORY_SCHEMA, HISTORY_SYSTEM, historyPrompt, PROMPT_VERSION, retrievePrompt, TOOLS } from './prompts';
+import { ageOn, type Chart, checks, type Checks, type Discrepancy, fmt, type Item, type LabItem, labNames, labSection, SECTION_TITLES, type SectionKey, sinceFor, technique } from './rules';
+import { type Evidence, evidenceFrom, evidenceIn, mergeEvidence, sentences, unsupported } from './verify';
+
+export const MAX_TOOL_CALLS = 12;
+const RECORDS_PER_RESULT = 150;
+const EXTRA_ROUNDS = 2;
+const MAX_ITEMS = 8;
+const REL_TYPES = ['Condition', 'Observation', 'Procedure', 'MedicationRequest', 'Encounter', 'DocumentReference'];
+const MODEL_SECTIONS: SectionKey[] = ['history', 'pathology', 'procedures', 'medications'];
+const CACHE_TTL = 60 * 60 * 24 * 30;
+
+/** build.py's question per profile, used only if the model never states one. */
+const DEFAULT_QUESTION: Record<string, string> = {
+	onc_chest: 'Evaluate for thoracic metastatic disease.',
+	onc_abdomen: 'Evaluate the operative bed and for abdominal or pelvic metastatic disease.',
+	onc_brain: 'Evaluate for intracranial metastatic disease.',
+	neuro: 'Evaluate for acute infarct.',
+	abd_pain: 'Evaluate for an acute abdominal or pelvic process.',
+	onc_prostate: 'Evaluate for local recurrence.',
+};
+
+export interface AgentEnv {
+	FHIR: R2Bucket;
+	RUNS: KVNamespace;
+	ANTHROPIC_API_KEY: string;
+	MODEL: string;
+	EFFORT: string;
+}
+
+export type Actor = 'agent' | 'model' | 'ehr' | 'clinician';
+export interface Step {
+	frm: Actor;
+	to: Actor;
+	chip: string;
+	payload: unknown;
+	stage: number;
+}
+
+export interface Briefing {
+	acc: string;
+	question: string;
+	profileName: string;
+	sections: { key: SectionKey; title: string; items: (Item | LabItem)[] }[];
+	missing: string[];
+	discrepancies: Discrepancy[];
+	leftOut: string[];
+	leftOutCount: number;
+	sensitiveHidden: number;
+	screened: number;
+	kept: number;
+	technique: string;
+	metrics: { resourceTypes: number; screened: number; kept: number };
+}
+
+export type AgentEvent =
+	| { event: 'step'; data: Step }
+	| { event: 'stage'; data: { stage: number; status: 'running' | 'complete' | 'failed'; detail: string } }
+	| { event: 'briefing'; data: Briefing }
+	| { event: 'history_draft'; data: { text: string; fact_refs: string[] } }
+	| { event: 'waiting_for_approval'; data: Record<string, never> }
+	| { event: 'error'; data: { stage: number; message: string; partial: boolean } };
+
+export interface RunSummary {
+	acc: string;
+	ok: boolean;
+	cached: boolean;
+	model: string;
+	promptVersion: string;
+	bundleSha256: string;
+	/** Milliseconds per stage and in total. */
+	ms: Record<string, number>;
+	usage: Usage;
+	toolCalls: number;
+	dropped: { section: string; text: string; reason: string }[];
+}
+
+export interface RunOptions {
+	/** Skip the cache and run the model again. */
+	fresh?: boolean;
+	fetcher?: typeof fetch;
+	timeoutMs?: number;
+}
+
+export class AgentError extends Error {
+	constructor(
+		readonly stage: number,
+		message: string,
+	) {
+		super(message);
+		this.name = 'AgentError';
+	}
+}
+
+export function cacheKey(acc: string, bundleSha256: string, model: string): string {
+	return `run:${acc}:${bundleSha256.slice(0, 16)}:${PROMPT_VERSION}:${model}`;
+}
+
+interface CachedRun {
+	events: AgentEvent[];
+	summary: RunSummary;
+}
+
+/** Run (or replay from cache) the agent for one accession, sending each event to `emit`. */
+export async function runAgent(env: AgentEnv, acc: string, emit: (e: AgentEvent) => unknown, opts: RunOptions = {}): Promise<RunSummary> {
+	const order = getOrder(acc);
+	if (!order) throw new EhrError('not_found', `unknown accession ${acc}`);
+	const manifest = await getPatientManifest(env.FHIR, order.patientId);
+	const key = cacheKey(acc, manifest.source.sha256, env.MODEL);
+	if (!opts.fresh) {
+		const hit = await env.RUNS.get<CachedRun>(key, 'json');
+		if (hit) {
+			for (const e of hit.events) await emit(e);
+			return { ...hit.summary, cached: true };
+		}
+	}
+	const run = new Run(env, order, manifest, emit, opts);
+	const summary = await run.execute();
+	if (summary.ok) await env.RUNS.put(key, JSON.stringify({ events: run.events, summary } satisfies CachedRun), { expirationTtl: CACHE_TTL });
+	return summary;
+}
+
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Everything the rules read, fetched by code. */
+export async function loadChart(bucket: R2Bucket, patientId: string, profile: Profile): Promise<Chart> {
+	const get = (type: string, query = {}) => getFhirResources(bucket, patientId, type, { limit: 500, ...query });
+	const labsSince = String(Number(TODAY.slice(0, 4)) - 12);
+	const names = [...new Set([...labNames(profile), 'eGFR', 'PSA', 'Hemoglobin A1c'])];
+	const [conditions, procedures, medications, encounters, pathologyReports, allergies, devices, cea, ...series] = await Promise.all([
+		get('Condition'),
+		get('Procedure'),
+		get('MedicationRequest'),
+		get('Encounter', { limit: 40 }),
+		get('DiagnosticReport', { match: 'patholog|cytolog|histolog' }),
+		get('AllergyIntolerance'),
+		get('Device'),
+		get('Observation', { match: 'carcinoembryonic', limit: 5 }),
+		...names.map((n) => get('Observation', { match: `^${escapeRegExp(n)}$`, since: labsSince, limit: 100 })),
+	]);
+	const labs: Record<string, CompactRecord[]> = {};
+	names.forEach((n, i) => (labs[n] = series[i]));
+	return { conditions, procedures, medications, encounters, labs, pathologyReports, allergies, devices, cea };
+}
+
+interface Fact {
+	id: string;
+	text: string;
+	evidence: Evidence;
+}
+
+class Run {
+	readonly events: AgentEvent[] = [];
+	private readonly profile: Profile;
+	private readonly claudeCfg: ClaudeConfig;
+	private readonly usage: Usage = { input_tokens: 0, output_tokens: 0 };
+	private readonly ms: Record<string, number> = {};
+	private readonly dropped: RunSummary['dropped'] = [];
+	/** Records shown to the model in this run: the only refs its facts may cite. */
+	private readonly seen = new Map<string, CompactRecord>();
+	private toolCalls = 0;
+	private question = '';
+	private chart?: Chart;
+	private labs?: { items: LabItem[]; discrepancies: Discrepancy[] };
+	private ruleChecks?: Checks;
+	private briefing?: Briefing;
+	private sensitiveHidden = 0;
+
+	constructor(
+		private readonly env: AgentEnv,
+		private readonly order: Order,
+		private readonly manifest: Manifest,
+		private readonly emit: (e: AgentEvent) => unknown,
+		opts: RunOptions,
+	) {
+		this.profile = PROFILES[order.profile];
+		const effort = ['low', 'medium', 'high'].includes(env.EFFORT) ? (env.EFFORT as ClaudeConfig['effort']) : 'medium';
+		this.claudeCfg = { apiKey: env.ANTHROPIC_API_KEY, model: env.MODEL, effort, fetcher: opts.fetcher, timeoutMs: opts.timeoutMs };
+	}
+
+	private async send(e: AgentEvent): Promise<void> {
+		this.events.push(e);
+		await this.emit(e);
+	}
+
+	private step(frm: Actor, to: Actor, chip: string, payload: unknown, stage: number) {
+		return this.send({ event: 'step', data: { frm, to, chip, payload, stage } });
+	}
+
+	private stage(stage: number, status: 'running' | 'complete' | 'failed', detail: string) {
+		return this.send({ event: 'stage', data: { stage, status, detail } });
+	}
+
+	private async claude(system: string, messages: Message[], extra: { tools?: boolean; schema?: Record<string, unknown>; maxTokens: number }) {
+		const res = await callClaude(this.claudeCfg, {
+			system,
+			messages,
+			maxTokens: extra.maxTokens,
+			tools: extra.tools ? TOOLS : undefined,
+			schema: extra.schema,
+		});
+		addUsage(this.usage, res.usage);
+		return res;
+	}
+
+	async execute(): Promise<RunSummary> {
+		const t0 = Date.now();
+		let stage = 1;
+		let ok = true;
+		try {
+			if (!this.env.ANTHROPIC_API_KEY) throw new AgentError(1, 'ANTHROPIC_API_KEY is not set');
+			let t = Date.now();
+			const messages = await this.retrieve();
+			this.ms.retrieve = Date.now() - t;
+			stage = 2;
+			t = Date.now();
+			const facts = await this.extract(messages);
+			this.ms.extract = Date.now() - t;
+			stage = 3;
+			t = Date.now();
+			const verified = await this.verify(facts);
+			this.ms.verify = Date.now() - t;
+			stage = 4;
+			t = Date.now();
+			await this.writeHistory(verified);
+			this.ms.history = Date.now() - t;
+			stage = 5;
+			await this.stage(5, 'running', 'Waiting for the radiologist to review and approve');
+			await this.send({ event: 'waiting_for_approval', data: {} });
+		} catch (err) {
+			ok = false;
+			if (err instanceof AgentError) stage = err.stage;
+			const message = err instanceof AgentError || err instanceof ClaudeError || err instanceof EhrError ? err.message : 'Unexpected error';
+			if (!(err instanceof AgentError || err instanceof ClaudeError || err instanceof EhrError)) console.error('agent run failed', err);
+			await this.stage(stage, 'failed', message);
+			if (!this.briefing && this.chart) await this.sendBriefing(this.buildBriefing(emptySections()));
+			await this.send({ event: 'error', data: { stage, message, partial: this.briefing !== undefined } });
+		}
+		this.ms.total = Date.now() - t0;
+		return {
+			acc: this.order.acc,
+			ok,
+			cached: false,
+			model: this.env.MODEL,
+			promptVersion: PROMPT_VERSION,
+			bundleSha256: this.manifest.source.sha256,
+			ms: this.ms,
+			usage: this.usage,
+			toolCalls: this.toolCalls,
+			dropped: this.dropped,
+		};
+	}
+
+	// ---------------------------------------------------------------- stage 1
+
+	private async retrieve(): Promise<Message[]> {
+		const { order, profile, manifest } = this;
+		await this.stage(1, 'running', 'Searching the record for this exam');
+		await this.step('clinician', 'agent', `Accession opened: ${order.acc}`, {
+			event: 'accession_opened',
+			accession: order.acc,
+			exam: order.exam,
+			indication_on_order: order.indication,
+			priority: order.priority,
+		}, 1);
+		await this.step('agent', 'agent', `Study identified: ${profile.name}`, {
+			modality: order.modality,
+			anatomy: order.anatomy,
+			profile: order.profile,
+			contrast: profile.contrast ?? 'none',
+		}, 1);
+		await this.step('agent', 'ehr', 'Tool call: get_patient_manifest', { name: 'get_patient_manifest', args: { patient_id: order.patientId } }, 1);
+		await this.step('ehr', 'agent', `Manifest received: ${manifest.total.toLocaleString('en-US')} resources`, Object.fromEntries(Object.entries(manifest.counts).slice(0, 12)), 1);
+
+		const [chart, hidden] = await Promise.all([loadChart(this.env.FHIR, order.patientId, profile), countSocialHistory(this.env.FHIR, order.patientId)]);
+		this.chart = chart;
+		this.sensitiveHidden = hidden;
+		this.labs = labSection(profile, chart);
+		this.ruleChecks = checks(order, profile, chart, this.labs.items);
+		const labCount = Object.values(chart.labs).reduce((n, l) => n + l.length, 0);
+		await this.step('agent', 'ehr', 'Tool call: get_fhir_resource (lab panel and safety records, by code)', {
+			name: 'get_fhir_resource',
+			labs: labNames(profile),
+			also: ['AllergyIntolerance', 'Device', 'DiagnosticReport (pathology)'],
+		}, 1);
+		await this.step('ehr', 'agent', `Lab panel: ${labCount} results across ${this.labs.items.length} tests`, this.labs.items.map((l) => ({ lab: l.lab, last: l.last, unit: l.unit, date: l.date })), 1);
+
+		const male = this.manifest.patient.gender === 'male';
+		const age = ageOn(this.manifest.patient.birthDate);
+		const counts = Object.entries(manifest.counts)
+			.filter(([t]) => !['Claim', 'ExplanationOfBenefit', 'Provenance', 'Patient'].includes(t))
+			.map(([t, n]) => `${t}: ${n}`)
+			.join(' · ');
+		const prompt = retrievePrompt({
+			acc: order.acc,
+			exam: order.exam,
+			indication: order.indication,
+			priority: order.priority,
+			orderedBy: order.orderedBy,
+			studyDate: TODAY,
+			patient: `${age}-year-old ${male ? 'man' : 'woman'}`,
+			profileName: profile.name,
+			cond: profile.cond,
+			proc: profile.proc,
+			meds: profile.meds,
+			since: sinceFor(profile),
+			lookback: profile.lookback,
+			contrast: profile.contrast ?? 'none',
+			labPanel: labNames(profile),
+			counts,
+			maxCalls: MAX_TOOL_CALLS,
+		});
+		await this.step('agent', 'model', 'Work out the clinical question and choose the records to fetch', {
+			task: 'plan_retrieval',
+			exam: order.exam,
+			indication: order.indication,
+			profile: order.profile,
+			available: Object.fromEntries(REL_TYPES.map((t) => [t, manifest.counts[t] ?? 0])),
+		}, 1);
+
+		const messages: Message[] = [{ role: 'user', content: prompt }];
+		let res = await this.claude(AGENT_SYSTEM, messages, { tools: true, maxTokens: 2000 });
+		messages.push({ role: 'assistant', content: res.content });
+		if (!toolUses(res).some((u) => u.name.toLowerCase() === 'get_fhir_resource')) {
+			// Answer any call it did make (such as the question) before nudging it.
+			const answered = await this.runTools(res, 1);
+			messages.push({ role: 'user', content: [...answered, { type: 'text', text: 'Call get_fhir_resource now for the records this exam needs, all in one reply.' }] });
+			res = await this.claude(AGENT_SYSTEM, messages, { tools: true, maxTokens: 2000 });
+			messages.push({ role: 'assistant', content: res.content });
+			if (!toolUses(res).length) throw new AgentError(1, 'The model did not request any records');
+		}
+		const results = await this.runTools(res, 1);
+		messages.push({ role: 'user', content: [...results, { type: 'text', text: extractPrompt(MAX_TOOL_CALLS - this.toolCalls) }] });
+
+		const screened = REL_TYPES.reduce((n, t) => n + (manifest.counts[t] ?? 0), 0);
+		const types = REL_TYPES.filter((t) => manifest.counts[t]).length;
+		await this.stage(1, 'complete', `${screened.toLocaleString('en-US')} records screened across ${types} resource types`);
+		return messages;
+	}
+
+	/** Run the model's tool calls (in parallel), emit their steps in order, return tool results. */
+	private async runTools(res: ClaudeResponse, stage: number): Promise<ContentBlock[]> {
+		const uses = toolUses(res);
+		const outcomes = await Promise.all(
+			uses.map(async (use) => {
+				const name = use.name.toLowerCase();
+				if (name === 'state_clinical_question') {
+					const q = typeof use.input.question === 'string' ? use.input.question.trim() : '';
+					if (!q || q.length > 300) return { use, error: 'question must be one short sentence' };
+					this.question = q;
+					return { use, question: q };
+				}
+				if (name !== 'get_fhir_resource') return { use, error: `Unknown tool ${use.name}. The tools are get_fhir_resource and state_clinical_question.` };
+				if (this.toolCalls >= MAX_TOOL_CALLS) return { use, error: `The limit of ${MAX_TOOL_CALLS} calls is reached. Work with the records you have.` };
+				this.toolCalls++;
+				try {
+					return { use, ...(await this.fetchForModel(use.input)) };
+				} catch (err) {
+					if (err instanceof EhrError) return { use, error: err.message };
+					throw err;
+				}
+			}),
+		);
+		const blocks: ContentBlock[] = [];
+		for (const o of outcomes) {
+			const type = String(o.use.input.resource_type ?? '');
+			if ('question' in o && o.question) {
+				await this.step('model', 'agent', `Clinical question: ${o.question}`, { clinical_question: o.question }, stage);
+				blocks.push({ type: 'tool_result', tool_use_id: o.use.id, content: 'Recorded.' });
+				continue;
+			}
+			if (o.use.name.toLowerCase() === 'get_fhir_resource') {
+				await this.step('agent', 'ehr', `Tool call: get_fhir_resource (${type || 'invalid'})`, { name: 'get_fhir_resource', args: o.use.input }, stage);
+			}
+			if ('error' in o && o.error) {
+				await this.step('ehr', 'agent', `${type || 'Tool call'}: request rejected`, { error: o.error }, stage);
+				blocks.push({ type: 'tool_result', tool_use_id: o.use.id, content: o.error, is_error: true });
+				continue;
+			}
+			if ('records' in o && o.records) {
+				const inRecord = this.manifest.counts[type] ?? 0;
+				await this.step('ehr', 'agent', `${type}: ${inRecord.toLocaleString('en-US')} screened, ${o.records.length} returned`, sample(o.records), stage);
+				blocks.push({
+					type: 'tool_result',
+					tool_use_id: o.use.id,
+					content: JSON.stringify({ resource_type: type, matched: o.matched, returned: o.records.length, records: o.records }),
+				});
+			}
+		}
+		return blocks;
+	}
+
+	private async fetchForModel(input: Record<string, unknown>): Promise<{ records: CompactRecord[]; matched: number }> {
+		const allowed = new Set(['resource_type', 'since', 'codes', 'match', 'status', 'limit']);
+		const unknown = Object.keys(input).filter((k) => !allowed.has(k));
+		if (unknown.length) throw new EhrError('invalid_argument', `unknown argument: ${unknown.join(', ')}`);
+		const want = input.limit === undefined ? 100 : input.limit;
+		if (!Number.isInteger(want) || (want as number) < 1 || (want as number) > RECORDS_PER_RESULT) {
+			throw new EhrError('invalid_argument', `limit must be a whole number from 1 to ${RECORDS_PER_RESULT}`);
+		}
+		const all = await getFhirResources(this.env.FHIR, this.order.patientId, String(input.resource_type), {
+			since: input.since as string | undefined,
+			codes: input.codes as string[] | undefined,
+			match: input.match as string | undefined,
+			status: input.status as string | undefined,
+			limit: 500,
+		});
+		const records = all.slice(0, want as number);
+		for (const r of records) this.seen.set(r.ref, r);
+		return { records: records.map(forModel), matched: all.length };
+	}
+
+	// ---------------------------------------------------------------- stage 2
+
+	private async extract(messages: Message[]): Promise<FactsAnswer> {
+		await this.stage(2, 'running', 'Extracting the facts that matter for this exam');
+		await this.step('agent', 'model', 'Extract concise facts for each resource', {
+			sections: MODEL_SECTIONS,
+			rules: ['cite a source for every fact', 'never infer a missing date', 'flag disagreements, do not resolve them'],
+		}, 2);
+		let retried = false;
+		for (let round = 0; round <= EXTRA_ROUNDS + 1; round++) {
+			const res = await this.claude(AGENT_SYSTEM, messages, { tools: true, schema: FACTS_SCHEMA, maxTokens: 6000 });
+			messages.push({ role: 'assistant', content: res.content });
+			if (toolUses(res).length) {
+				if (round >= EXTRA_ROUNDS) throw new AgentError(2, 'The model kept requesting records instead of answering');
+				const more = await this.runTools(res, 2);
+				messages.push({ role: 'user', content: [...more, { type: 'text', text: extractPrompt(MAX_TOOL_CALLS - this.toolCalls) }] });
+				continue;
+			}
+			const parsed = parseFacts(textOf(res));
+			if (typeof parsed === 'string') {
+				if (retried) throw new AgentError(2, `The facts did not match the schema: ${parsed}`);
+				retried = true;
+				messages.push({ role: 'user', content: `That answer did not match the schema (${parsed}). Answer again with the facts only.` });
+				continue;
+			}
+			if (parsed.clinical_question.trim()) this.question = parsed.clinical_question.trim();
+			const n = parsed.sections.reduce((k, s) => k + s.items.length, 0);
+			await this.step('model', 'agent', `${plural(n, 'fact')} extracted`, parsed.sections.map((s) => ({ section: s.key, facts: s.items.length })), 2);
+			await this.stage(2, 'complete', `${plural(n, 'fact')} extracted, each citing the records it came from`);
+			return parsed;
+		}
+		throw new AgentError(2, 'The model did not return the facts');
+	}
+
+	// ---------------------------------------------------------------- stage 3
+
+	private async verify(facts: FactsAnswer): Promise<Fact[]> {
+		await this.stage(3, 'running', 'Checking every fact against its sources');
+		const kept = emptySections();
+		const texts = new Set<string>();
+		let checked = 0;
+		for (const section of facts.sections) {
+			for (const item of section.items) {
+				checked++;
+				const text = item.text.replace(/\s+/g, ' ').trim();
+				const src = [...new Set(item.sources.map((s) => s.trim()))];
+				const reason = this.rejection(section.key, text, src, kept);
+				if (reason) {
+					this.dropped.push({ section: section.key, text: text.slice(0, 200), reason });
+					continue;
+				}
+				if (texts.has(text.toLowerCase())) continue;
+				texts.add(text.toLowerCase());
+				const flag =
+					section.key === 'medications' && this.profile.contrast === 'iodinated' && src.some((r) => /metformin/i.test(this.seen.get(r)!.display));
+				kept[section.key as SectionKey].push({ text, src, flag });
+			}
+		}
+		const briefing = this.buildBriefing(kept);
+		const { missing, discrepancies } = briefing;
+		await this.step('agent', 'agent', 'Verify every fact against its source', {
+			facts_checked: checked,
+			kept: checked - this.dropped.length,
+			dropped: this.dropped,
+			missing_information: missing.length,
+			discrepancies: discrepancies.length,
+		}, 3);
+		await this.sendBriefing(briefing);
+		await this.stage(
+			3,
+			'complete',
+			`${plural(checked, 'fact')} checked: ${checked - this.dropped.length} kept, ${this.dropped.length} dropped · ${plural(discrepancies.length, 'conflict')} · ${plural(missing.length, 'gap')}`,
+		);
+		return this.factList(briefing);
+	}
+
+	private rejection(key: string, text: string, src: string[], kept: Record<SectionKey, Item[]>): string | null {
+		if (!MODEL_SECTIONS.includes(key as SectionKey)) return 'labs and safety come from code, not the model';
+		if (!text) return 'empty';
+		if (text.length > 240) return 'longer than one line';
+		if (!src.length) return 'no source';
+		const unseen = src.find((r) => !this.seen.has(r));
+		if (unseen) return `cites ${unseen}, which the model was not shown in this run`;
+		const why = unsupported(text, mergeEvidence(src.map((r) => evidenceFrom(this.seen.get(r)!))));
+		if (why) return why;
+		if (kept[key as SectionKey].length >= MAX_ITEMS) return `more than ${MAX_ITEMS} items in the section`;
+		return null;
+	}
+
+	private buildBriefing(kept: Record<SectionKey, Item[]>): Briefing {
+		const labs = this.labs!;
+		const rules = this.ruleChecks!;
+		const sections = (Object.keys(SECTION_TITLES) as SectionKey[]).map((key) => ({
+			key,
+			title: SECTION_TITLES[key],
+			items: key === 'labs' ? labs.items : key === 'safety' ? rules.safety : kept[key],
+		}));
+		const cited = new Set([...kept.history, ...kept.pathology].flatMap((i) => i.src));
+		const leftOut = this.chart!.conditions.filter((c) => !cited.has(c.ref)).map((c) => `${c.display} (${c.date ? c.date.slice(0, 4) : 'date not documented'})`);
+		const screened = REL_TYPES.reduce((n, t) => n + (this.manifest.counts[t] ?? 0), 0);
+		const keptCount = sections.reduce((n, s) => n + s.items.length, 0);
+		return {
+			acc: this.order.acc,
+			question: this.finalQuestion(),
+			profileName: this.profile.name,
+			sections,
+			missing: rules.missing,
+			discrepancies: [...labs.discrepancies, ...rules.discrepancies],
+			leftOut: leftOut.slice(0, 12),
+			leftOutCount: leftOut.length,
+			sensitiveHidden: this.sensitiveHidden,
+			screened,
+			kept: keptCount,
+			technique: technique(this.order),
+			metrics: { resourceTypes: REL_TYPES.filter((t) => this.manifest.counts[t]).length, screened, kept: keptCount },
+		};
+	}
+
+	private async sendBriefing(b: Briefing) {
+		this.briefing = b;
+		await this.send({ event: 'briefing', data: b });
+	}
+
+	private finalQuestion(): string {
+		const q = /^evaluate\b/i.test(this.question) ? this.question : DEFAULT_QUESTION[this.order.profile];
+		return /[.?!]$/.test(q) ? q : `${q}.`;
+	}
+
+	/** Verified facts with ids, for the history writer. */
+	private factList(b: Briefing): Fact[] {
+		const male = this.manifest.patient.gender === 'male';
+		const facts: Fact[] = [
+			{ id: 'P', text: `${ageOn(this.manifest.patient.birthDate)}-year-old ${male ? 'man' : 'woman'}`, evidence: { dates: [], numbers: [] } },
+			{ id: 'Q', text: b.question, evidence: { dates: [], numbers: [] } },
+		];
+		const prefix: Record<SectionKey, string> = { history: 'H', labs: 'L', pathology: 'C', procedures: 'R', medications: 'M', safety: 'S' };
+		for (const s of b.sections) {
+			s.items.forEach((item, i) => {
+				const text =
+					'lab' in item
+						? `${item.lab} ${item.last} ${item.unit} on ${fmt(item.date)}${item.trend.length > 1 ? `; trend ${item.trend.map((t) => t[1]).join(' → ')}` : ''}${item.flagCode ? ` (${item.flagCode === 'H' ? 'high' : 'low'})` : ''}`
+						: item.text;
+				facts.push({ id: `${prefix[s.key]}${i + 1}`, text, evidence: { dates: [], numbers: [] } });
+			});
+		}
+		b.discrepancies.forEach((d, i) => facts.push({ id: `D${i + 1}`, text: d.text, evidence: { dates: [], numbers: [] } }));
+		b.missing.forEach((m, i) => facts.push({ id: `G${i + 1}`, text: m, evidence: { dates: [], numbers: [] } }));
+		for (const f of facts) f.evidence = evidenceIn(f.text);
+		return facts;
+	}
+
+	// ---------------------------------------------------------------- stage 4
+
+	private async writeHistory(facts: Fact[]): Promise<void> {
+		await this.stage(4, 'running', 'Drafting the Clinical History from verified facts');
+		await this.step('agent', 'model', 'Write the briefing and the clinical history', {
+			style: '1 to 3 sentences, report-ready',
+			facts: facts.length,
+		}, 4);
+		const list = facts.map((f) => `${f.id}: ${f.text}`).join('\n');
+		const messages: Message[] = [{ role: 'user', content: historyPrompt(this.order.exam, this.order.indication, this.finalQuestion(), list) }];
+		let draft: { text: string; fact_refs: string[] } | null = null;
+		let lastReason = '';
+		for (let attempt = 0; attempt < 2 && !draft; attempt++) {
+			const res = await this.claude(HISTORY_SYSTEM, messages, { schema: HISTORY_SCHEMA, maxTokens: 1500 });
+			messages.push({ role: 'assistant', content: res.content });
+			const candidate = parseHistory(textOf(res));
+			lastReason = typeof candidate === 'string' ? candidate : (this.historyProblem(candidate, facts) ?? '');
+			if (!lastReason && typeof candidate !== 'string') {
+				draft = candidate;
+				break;
+			}
+			await this.step('agent', 'agent', 'Draft rejected; asking for a corrected one', { reason: lastReason }, 4);
+			messages.push({ role: 'user', content: `That draft was rejected: ${lastReason}. Write it again following the rules.` });
+		}
+		if (!draft) throw new AgentError(4, `The drafted history did not pass verification: ${lastReason}`);
+		await this.step('model', 'agent', 'Clinical history drafted', { clinical_history: draft.text, fact_refs: draft.fact_refs }, 4);
+		await this.send({ event: 'history_draft', data: draft });
+		await this.step('agent', 'clinician', 'Briefing shown and Clinical History filled', {
+			report_field: 'CLINICAL HISTORY',
+			overwrite_existing: false,
+			status: 'awaiting radiologist review',
+		}, 4);
+		await this.stage(4, 'complete', 'Briefing ready and Clinical History drafted');
+	}
+
+	private historyProblem(draft: { text: string; fact_refs: string[] }, facts: Fact[]): string | null {
+		const text = draft.text.trim();
+		if (!text) return 'the history is empty';
+		if (text.length > 700) return 'the history is longer than three sentences should be';
+		const n = sentences(text).length;
+		if (n > 3) return `it has ${n} sentences; write 1 to 3`;
+		const byId = new Map(facts.map((f) => [f.id, f]));
+		const cited = draft.fact_refs.map((r) => byId.get(r.trim())).filter((f): f is Fact => f !== undefined);
+		if (!cited.length) return 'fact_refs lists no known fact ids';
+		return unsupported(text, mergeEvidence(cited.map((f) => f.evidence)));
+	}
+}
+
+// ------------------------------------------------------------------ helpers
+
+interface FactsAnswer {
+	clinical_question: string;
+	sections: { key: string; items: { text: string; sources: string[] }[] }[];
+}
+
+function parseFacts(text: string): FactsAnswer | string {
+	let j: unknown;
+	try {
+		j = JSON.parse(text);
+	} catch {
+		return 'not valid JSON';
+	}
+	const a = j as FactsAnswer;
+	if (!a || typeof a.clinical_question !== 'string' || !Array.isArray(a.sections)) return 'missing clinical_question or sections';
+	for (const s of a.sections) {
+		if (!s || typeof s.key !== 'string' || !Array.isArray(s.items)) return 'a section is missing key or items';
+		for (const i of s.items) {
+			if (!i || typeof i.text !== 'string' || !Array.isArray(i.sources) || i.sources.some((x) => typeof x !== 'string')) return 'an item is missing text or sources';
+		}
+	}
+	return a;
+}
+
+function parseHistory(text: string): { text: string; fact_refs: string[] } | string {
+	try {
+		const j = JSON.parse(text) as { text?: unknown; fact_refs?: unknown };
+		if (typeof j.text !== 'string' || !Array.isArray(j.fact_refs) || j.fact_refs.some((x) => typeof x !== 'string')) return 'missing text or fact_refs';
+		return { text: j.text, fact_refs: j.fact_refs as string[] };
+	} catch {
+		return 'not valid JSON';
+	}
+}
+
+function emptySections(): Record<SectionKey, Item[]> {
+	return { history: [], labs: [], pathology: [], procedures: [], medications: [], safety: [] };
+}
+
+/** What the model sees of a record: the compact fields without the code system. */
+function forModel(r: CompactRecord): CompactRecord {
+	const { system: _system, ...rest } = r;
+	return rest as CompactRecord;
+}
+
+function sample(records: CompactRecord[], n = 4) {
+	return records.length ? records.slice(0, n).map(({ ref, date, display, value, unit, status }) => ({ ref, date, display, value, unit, status })) : [{ note: 'No matching records' }];
+}
+
+function plural(n: number, word: string): string {
+	return `${n} ${word}${n === 1 ? '' : 's'}`;
+}

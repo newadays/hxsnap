@@ -4,8 +4,8 @@ Writes three files into worker/src/data/:
 
     orders.json    the seven imaging orders (ORDERS), each with the patient's FHIR id
     profiles.json  what each exam type looks for (PROFILES)
-    rules.json     the social-history pattern (SOCIAL), lab short names (SHORT_LAB) and
-                   reference ranges (REF)
+    rules.json     the social-history pattern (SOCIAL), lab short names (SHORT_LAB),
+                   reference ranges (REF) and the demo's study date (TODAY)
 
 Usage (after split_bundles.py, which writes the manifests used to look up patient ids):
     python3 data-pipeline/export_config.py fhir worker/src/data
@@ -58,6 +58,7 @@ def main():
         "social": c["SOCIAL"].pattern,
         "shortLab": [[k, v] for k, v in c["SHORT_LAB"].items()],
         "refRanges": {k: list(v) for k, v in c["REF"].items()},
+        "today": str(c["TODAY"]),
     })
 
 

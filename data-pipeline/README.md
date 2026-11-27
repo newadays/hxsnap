@@ -38,6 +38,9 @@ python3 data-pipeline/export_config.py fhir worker/src/data  # orders, profiles 
 sh data-pipeline/upload_r2.sh fhir                           # needs `npx wrangler login`
 ```
 
+For `npm run dev`, load the same files into the local bucket with
+`sh data-pipeline/upload_r2.sh fhir --local`.
+
 `export_config.py` copies `ORDERS`, `PROFILES`, `SOCIAL`, `SHORT_LAB` and `REF` out of
 `build.py`, so change them there and re-run it rather than editing the JSON.
 
