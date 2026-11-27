@@ -19,3 +19,7 @@ dist/
 # A root-level copy of the secrets example (it held a real key once); the
 # committed template lives in worker/.dev.vars.example
 /.dev.vars.example
+
+# Synthea FHIR bundles (about 62 MB): delivered as synthea-cohort.zip, never committed
+cohort/
+*.bundle.json
