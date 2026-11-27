@@ -12,6 +12,7 @@
  *   - conditions drop findings (except prediabetes and "history of") and minor conditions
  *     such as dental problems, then collapse to one record per name (latest onset);
  *   - procedures drop dental and administrative entries, then collapse per name (latest);
+ *     imaging studies drop dental X-rays and are named by procedure, modality and body site;
  *   - medications collapse per name (latest request and its status);
  *   - labs get short names ("eGFR") and the same rounding as the briefing, and exact
  *     same-day duplicates collapse while disagreeing same-day values are kept.
@@ -233,6 +234,7 @@ export function mainCoding(r: FhirResource): Coding {
 		return r.medicationCodeableConcept?.coding?.[0] ?? {};
 	}
 	if (r.resourceType === 'Immunization') return r.vaccineCode?.coding?.[0] ?? {};
+	if (r.resourceType === 'ImagingStudy') return r.procedureCode?.[0]?.coding?.[0] ?? {};
 	if (r.resourceType === 'CarePlan') {
 		const withDisplay = (r.category ?? []).filter((c: { coding?: Coding[] }) => c.coding?.[0]?.display);
 		return withDisplay.at(-1)?.coding?.[0] ?? {};
@@ -263,6 +265,11 @@ function compactOf(r: FhirResource): CompactRecord {
 		rec.status = r.status;
 	}
 	if (r.resourceType === 'Observation') shapeObservation(r, rec);
+	if (r.resourceType === 'ImagingStudy') {
+		const series = r.series?.[0];
+		const where = [series?.modality?.display, clean(series?.bodySite?.display)].filter(Boolean).join(' · ');
+		if (where) rec.valueText = where;
+	}
 	if (r.resourceType === 'Encounter') {
 		if (r.class?.code) rec.class = r.class.code;
 		const reason = clean(r.reasonCode?.[0]?.coding?.[0]?.display);
@@ -322,7 +329,7 @@ function isListed(r: FhirResource): boolean {
 		if (disp.includes('(finding)') && !KEPT_FINDING.test(disp)) return false;
 		if (MINOR_CONDITION.test(disp)) return false;
 	}
-	if (r.resourceType === 'Procedure' && ADMIN_PROCEDURE.test(clean(disp))) return false;
+	if ((r.resourceType === 'Procedure' || r.resourceType === 'ImagingStudy') && ADMIN_PROCEDURE.test(clean(disp))) return false;
 	return true;
 }
 

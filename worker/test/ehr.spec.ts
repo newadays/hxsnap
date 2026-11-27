@@ -179,6 +179,11 @@ describe('build.py display filters', () => {
 		expect(got.some((r) => /dental|assessment|screening for/i.test(r.display))).toBe(false);
 	});
 
+	it('drops dental X-rays from imaging studies', async () => {
+		expect(raw('ImagingStudy').length).toBeGreaterThan(0); // Johnathon's are all dental bitewings
+		expect(await fhir('ImagingStudy')).toEqual([]);
+	});
+
 	it('drops findings and minor conditions, and collapses repeats to the latest', async () => {
 		const got = await fhir('Condition', { limit: 500 });
 		expect(got.some((r) => /gingiv|sinusitis|bronchitis|laceration/i.test(r.display))).toBe(false);
