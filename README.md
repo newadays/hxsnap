@@ -116,6 +116,9 @@ until the radiology lead reviews them.
 
 Prototype. The Worker runs the five-stage agent live with Claude (all seven orders in 11 to 15
 seconds) and serves the API routes, with the audit trail, drafts, approvals and the dictated
-report fields in D1. The frontend is the v4 dictation workspace, with voice dictation, in Live
-mode against it with Replay as the fallback; both are deployed. The evaluation passes on all seven orders (see `eval/`). Next up: review of
-the fixtures by the radiology lead.
+report fields in D1. The frontend is the v4 dictation workspace in Live mode against it, with
+Replay as the fallback; both are deployed. Voice dictation works in all three report fields and
+has been checked with a real microphone in Safari on an iPhone; in Chrome and Edge it has been
+tested only with a scripted recogniser. Findings and Impression are saved but have no approval
+or sign-off step yet. The evaluation passes on all seven orders (see `eval/`). Next up: review
+of the fixtures by the radiology lead.
