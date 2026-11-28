@@ -1,5 +1,5 @@
 # HxSnap
-Designed and developed by: @Gbenga Awodokun @Shritik Devkota
+Designed and developed by: @Gbenga Awodokun, @Shritik Devkota
 
 
 Clinical context and a report-ready history, ready the moment a radiology accession opens.
