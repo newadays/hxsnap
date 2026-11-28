@@ -137,16 +137,16 @@ export function clean(s: string | undefined | null): string {
 }
 
 /** build.py: minor conditions, kept off the briefing. */
-const MINOR_CONDITION =
+export const MINOR_CONDITION =
 	/gingiv|dental|caries|teeth|tooth|sprain|laceration|pharyngitis|sinusitis|bronchitis|cystitis|sore throat|miscarriage/i;
 /** build.py: dental and administrative procedures. */
-const ADMIN_PROCEDURE =
+export const ADMIN_PROCEDURE =
 	/dental|gingiv|teeth|tooth|plaque|fluoride|oral health|screening for|assessment|depression|anxiety|certification|notifications|reconciliation|care needs|individualized plan|initial patient|fall scale|impression|denture|restoration/i;
 /** build.py: findings are dropped from conditions unless they are one of these. */
-const KEPT_FINDING = /prediabetes|history of/i;
+export const KEPT_FINDING = /prediabetes|history of/i;
 
 /** build.py: decimal places per lab short name (default 1). */
-const LAB_DECIMALS: Record<string, number> = {
+export const LAB_DECIMALS: Record<string, number> = {
 	eGFR: 0,
 	Creatinine: 2,
 	PSA: 2,
@@ -171,11 +171,11 @@ export function pyRound(x: number, digits = 0): number {
 }
 
 /** build.py num(v, 2): two decimals, whole numbers from 100 up. */
-function num(v: number): number {
+export function num(v: number): number {
 	return Math.abs(v) >= 100 ? pyRound(v) : pyRound(v, 2);
 }
 
-function prettyUnit(u: string | undefined): string {
+export function prettyUnit(u: string | undefined): string {
 	return (u ?? '')
 		.replace('mL/min/{1.73_m2}', 'mL/min/1.73 m²')
 		.replace('{cells}', '')
@@ -430,7 +430,7 @@ async function getText(bucket: R2Bucket, k: string): Promise<string | null> {
 	return obj ? obj.text() : null;
 }
 
-function parseNdjson(text: string): FhirResource[] {
+export function parseNdjson(text: string): FhirResource[] {
 	const out: FhirResource[] = [];
 	for (const line of text.split('\n')) if (line.trim()) out.push(JSON.parse(line));
 	return out;
@@ -539,6 +539,13 @@ export async function getFhirResources(
 		if (out.length === q.limit) break;
 	}
 	return out;
+}
+
+/** Every resource of one type, unshaped, in bundle order ([] when the patient has none). */
+export async function loadResources(bucket: R2Bucket, patientId: string, type: string): Promise<FhirResource[]> {
+	checkPatientId(patientId);
+	const text = await getText(bucket, key(patientId, `${type}.ndjson`));
+	return text === null ? [] : parseNdjson(text);
 }
 
 /** How many social-history conditions the record holds (build.py: "never shown, just counted"). */
