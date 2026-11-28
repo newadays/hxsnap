@@ -891,6 +891,7 @@ function showSource(r, ref, refs, fact, warning) {
   if (r.value != null) rows.push(['Value', r.value + ' ' + (r.unit || '')]);
   if (r.valueText) rows.push(['Value', r.valueText]);
   if (r.status) rows.push(['Status', r.status + (r.abated ? ' (' + fdate(r.abated) + ')' : '')]);
+  if (r.count > 1) rows.push(['Repeated', r.count + ' records, the first on ' + fdate(r.first)]);
   if (r.code) rows.push(['Code', (r.system || '') + ' ' + r.code]);
   var others = refs.length > 1 ? '<div><p class="eyebrow" style="margin-bottom:6px">Also cited for this line</p><div class="items">' + refs.filter(function (x) { return x !== ref; }).map(function (x) {
     var o = D.sources[x], label = o ? esc(fdate(o.date)) + ' · ' + esc(o.display) + (o.value != null ? ': ' + esc(o.value) + ' ' + esc(o.unit || '') : '') : esc(SOURCE_TITLE[x.split('/')[0]] || x.split('/')[0]) + ' record';

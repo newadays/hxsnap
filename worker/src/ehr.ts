@@ -80,9 +80,11 @@ export interface CompactRecord {
 	category?: string;
 	/** Condition: date it resolved. */
 	abated?: string;
-	/** Collapsed records (conditions, procedures, medications): earliest date and how many. */
+	/** Collapsed records (conditions, procedures, medications): earliest date, how many, and the
+	 * ref of the earliest record, which a fact naming that date also cites. */
 	first?: string;
 	count?: number;
+	firstRef?: string;
 	/** Encounter class code (AMB, EMER, IMP) and reason. */
 	class?: string;
 	reason?: string;
@@ -355,17 +357,20 @@ const byDateAsc = (a: FhirResource, b: FhirResource) => {
  */
 function collapseByName(resources: FhirResource[], type: string): Shaped[] {
 	const walk = type === 'Condition' ? resources : [...resources].sort(byDateAsc);
-	const groups = new Map<string, { latest: FhirResource; first: string; count: number }>();
+	const groups = new Map<string, { latest: FhirResource; earliest: FhirResource; first: string; count: number }>();
 	for (const r of walk) {
 		const name = clean(c(r));
 		const date = resourceDate(r);
 		const g = groups.get(name);
 		if (!g) {
-			groups.set(name, { latest: r, first: date, count: 1 });
+			groups.set(name, { latest: r, earliest: r, first: date, count: 1 });
 			continue;
 		}
 		g.count += 1;
-		if (date && (!g.first || date < g.first)) g.first = date;
+		if (date && (!g.first || date < g.first)) {
+			g.first = date;
+			g.earliest = r;
+		}
 		if (type === 'Condition' ? date > resourceDate(g.latest) : true) g.latest = r;
 	}
 	return [...groups.values()].map((g) => {
@@ -373,6 +378,7 @@ function collapseByName(resources: FhirResource[], type: string): Shaped[] {
 		if (g.count > 1) {
 			rec.first = g.first;
 			rec.count = g.count;
+			if (g.earliest !== g.latest) rec.firstRef = `${g.earliest.resourceType}/${g.earliest.id}`;
 		}
 		return { rec, full: c(g.latest) };
 	});

@@ -20,8 +20,8 @@ import { addUsage, callClaude, type ClaudeConfig, ClaudeError, type ClaudeRespon
 import { getOrder, type Order, type Profile, PROFILES, TODAY } from './config';
 import { type CompactRecord, countSocialHistory, EhrError, getFhirResources, getPatientManifest, type Manifest } from './ehr';
 import { AGENT_SYSTEM, extractPrompt, FACTS_SCHEMA, HISTORY_SCHEMA, HISTORY_SYSTEM, historyPrompt, PROMPT_VERSION, retrievePrompt, TOOLS } from './prompts';
-import { ageOn, type Chart, checks, type Checks, type Discrepancy, fmt, type Item, type LabItem, labNames, labSection, SECTION_TITLES, type SectionKey, sinceFor, technique } from './rules';
-import { type Evidence, evidenceFrom, evidenceIn, mergeEvidence, sentences, unsupported } from './verify';
+import { ageOn, type Chart, checks, type Checks, codeHistory, type Discrepancy, fmt, type Item, type LabItem, labNames, labSection, SECTION_TITLES, type SectionKey, sinceFor, technique } from './rules';
+import { type Evidence, evidenceFrom, evidenceIn, mentionsDate, mergeEvidence, nameUnsupported, sentences, unsupported } from './verify';
 
 export const MAX_TOOL_CALLS = 12;
 const RECORDS_PER_RESULT = 150;
@@ -151,7 +151,7 @@ export async function loadChart(bucket: R2Bucket, patientId: string, profile: Pr
 	const get = (type: string, query = {}) => getFhirResources(bucket, patientId, type, { limit: 500, ...query });
 	const labsSince = String(Number(TODAY.slice(0, 4)) - 12);
 	const names = [...new Set([...labNames(profile), 'eGFR', 'PSA', 'Hemoglobin A1c'])];
-	const [conditions, procedures, medications, encounters, pathologyReports, allergies, devices, cea, ...series] = await Promise.all([
+	const [conditions, procedures, medications, encounters, pathologyReports, allergies, devices, cea, smoking, ...series] = await Promise.all([
 		get('Condition'),
 		get('Procedure'),
 		get('MedicationRequest'),
@@ -160,11 +160,12 @@ export async function loadChart(bucket: R2Bucket, patientId: string, profile: Pr
 		get('AllergyIntolerance'),
 		get('Device'),
 		get('Observation', { match: 'carcinoembryonic', limit: 5 }),
+		get('Observation', { match: '^Tobacco smoking status$', limit: 1 }),
 		...names.map((n) => get('Observation', { match: `^${escapeRegExp(n)}$`, since: labsSince, limit: 100 })),
 	]);
 	const labs: Record<string, CompactRecord[]> = {};
 	names.forEach((n, i) => (labs[n] = series[i]));
-	return { conditions, procedures, medications, encounters, labs, pathologyReports, allergies, devices, cea };
+	return { conditions, procedures, medications, encounters, labs, pathologyReports, allergies, devices, cea, smoking };
 }
 
 interface Fact {
@@ -187,6 +188,8 @@ class Run {
 	private chart?: Chart;
 	private labs?: { items: LabItem[]; discrepancies: Discrepancy[] };
 	private ruleChecks?: Checks;
+	/** History lines from code (smoking status for chest exams) and the records they cite. */
+	private fromCode: Item[] = [];
 	private briefing?: Briefing;
 	private sensitiveHidden = 0;
 	private readonly deadline: number;
@@ -305,6 +308,7 @@ class Run {
 		this.sensitiveHidden = hidden;
 		this.labs = labSection(profile, chart);
 		this.ruleChecks = checks(order, profile, chart, this.labs.items);
+		this.fromCode = codeHistory(order, chart);
 		const labCount = Object.values(chart.labs).reduce((n, l) => n + l.length, 0);
 		await this.step('agent', 'ehr', 'Tool call: get_fhir_resource (lab panel and safety records, by code)', {
 			name: 'get_fhir_resource',
@@ -491,6 +495,11 @@ class Run {
 				}
 				if (texts.has(text.toLowerCase())) continue;
 				texts.add(text.toLowerCase());
+				// A fact that names the first of repeated records also cites that record.
+				for (const r of [...src]) {
+					const rec = this.seen.get(r)!;
+					if (rec.firstRef && rec.first && rec.first !== rec.date && mentionsDate(text, rec.first) && !src.includes(rec.firstRef)) src.push(rec.firstRef);
+				}
 				const flag =
 					section.key === 'medications' && this.profile.contrast === 'iodinated' && src.some((r) => /metformin/i.test(this.seen.get(r)!.display));
 				kept[section.key as SectionKey].push({ text, src, flag });
@@ -521,8 +530,9 @@ class Run {
 		if (!src.length) return 'no source';
 		const unseen = src.find((r) => !this.seen.has(r));
 		if (unseen) return `cites ${unseen}, which the model was not shown in this run`;
-		const why = unsupported(text, mergeEvidence(src.map((r) => evidenceFrom(this.seen.get(r)!))));
+		const why = unsupported(text, mergeEvidence(src.map((r) => evidenceFrom(this.seen.get(r)!)))) ?? nameUnsupported(text, src.map((r) => this.seen.get(r)!));
 		if (why) return why;
+		if (src.every((r) => this.fromCode.some((i) => i.src.includes(r)))) return 'already in the briefing from code';
 		if (kept[key as SectionKey].length >= MAX_ITEMS) return `more than ${MAX_ITEMS} items in the section`;
 		return null;
 	}
@@ -533,7 +543,7 @@ class Run {
 		const sections = (Object.keys(SECTION_TITLES) as SectionKey[]).map((key) => ({
 			key,
 			title: SECTION_TITLES[key],
-			items: key === 'labs' ? labs.items : key === 'safety' ? rules.safety : kept[key],
+			items: key === 'labs' ? labs.items : key === 'safety' ? rules.safety : key === 'history' ? [...this.fromCode, ...kept.history] : kept[key],
 		}));
 		const cited = new Set([...kept.history, ...kept.pathology].flatMap((i) => i.src));
 		const leftOut = this.chart!.conditions.filter((c) => !cited.has(c.ref)).map((c) => `${c.display} (${c.date ? c.date.slice(0, 4) : 'date not documented'})`);

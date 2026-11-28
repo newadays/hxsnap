@@ -201,6 +201,23 @@ describe('a full run for ACC-260418', () => {
 	});
 });
 
+describe('repeated records', () => {
+	it('a fact naming the first of repeated records also cites that record', async () => {
+		const lisinopril = meds[1].src[0];
+		const facts = {
+			clinical_question: 'Evaluate for acute infarct.',
+			sections: [{ key: 'medications', items: [{ text: 'lisinopril 10 MG Oral Tablet · active since Nov 2, 2015, latest Dec 29, 2025', sources: [lisinopril] }] }],
+		};
+		const history = { text: '65-year-old man on lisinopril since November 2015. Evaluate for acute infarct.', fact_refs: ['P', 'M1', 'Q'] };
+		const { briefing } = await run({ retrieve: () => RETRIEVE, facts: () => text(facts), history: () => text(history) });
+		const item = section(briefing!, 'medications')[0] as Item;
+		expect(item.src).toHaveLength(2);
+		expect(item.src[0]).toBe(lisinopril);
+		const first = await getDocument(env.FHIR, PID, item.src[1]);
+		expect(first!.record).toMatchObject({ date: '2015-11-02', display: 'lisinopril 10 MG Oral Tablet' });
+	});
+});
+
 describe('tool calls', () => {
 	const facts = { clinical_question: 'Evaluate for acute infarct.', sections: [{ key: 'history', items: [{ text: hist[0].text, sources: hist[0].src }] }] };
 	const history = { text: '65-year-old man with a prior cerebrovascular accident in May 2022. Evaluate for acute infarct.', fact_refs: ['P', 'H1', 'Q'] };

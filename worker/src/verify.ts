@@ -103,10 +103,33 @@ export function unsupported(text: string, support: Evidence): string | null {
 	return null;
 }
 
+/** Whether the text writes this ISO date, at any precision (year, month and year, or full). */
+export function mentionsDate(text: string, iso: string): boolean {
+	const [y, m, d] = iso.split('-').map(Number);
+	return evidenceIn(text).dates.some((x) => x.y === y && (x.m === undefined || x.m === m) && (x.d === undefined || x.d === d));
+}
+
 /** Sentences in a short paragraph (split after ".", "?" or "!" followed by a space). */
 export function sentences(text: string): string[] {
 	return text
 		.trim()
 		.split(/(?<=[.?!])\s+(?=[A-Z0-9])/)
 		.filter(Boolean);
+}
+
+/** Words too general to show that a fact and its source are about the same thing. */
+const GENERIC = new Set(['with', 'since', 'active', 'given', 'last', 'from', 'history', 'recorded', 'ordered', 'order', 'listed', 'latest', 'first', 'sessions', 'session', 'date', 'documented', 'that', 'this', 'into', 'during', 'after', 'before', 'prior', 'recent', 'note', 'record', 'records', 'patient', 'known', 'status', 'resolved', 'current']);
+
+/**
+ * Why a fact's name (its text before the first " · ") is not about its sources, or null. At
+ * least one specific word of the name must appear in a source, matched on its first five
+ * letters so that "carcinoma" and "carcinomas" agree. Catches a true record cited for a fact
+ * it does not support, which the date and number check cannot see when the fact has neither.
+ */
+export function nameUnsupported(text: string, sources: CompactRecord[]): string | null {
+	const name = text.split(' · ')[0];
+	const words = (name.toLowerCase().match(/[a-z]{4,}/g) ?? []).filter((w) => !GENERIC.has(w));
+	if (!words.length) return null;
+	const said = sources.map((r) => [r.display, r.valueText, r.reason].filter(Boolean).join(' ')).join(' ').toLowerCase();
+	return words.some((w) => said.includes(w.slice(0, 5))) ? null : `names "${name}", which its sources do not mention`;
 }

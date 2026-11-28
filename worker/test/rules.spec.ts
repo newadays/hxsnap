@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { PROFILES, getOrder } from '../src/config';
 import type { CompactRecord } from '../src/ehr';
 import { type Chart, ageOn, checks, fmt, labSection, technique } from '../src/rules';
-import { evidenceFrom, evidenceIn, sentences, unsupported } from '../src/verify';
+import { evidenceFrom, evidenceIn, nameUnsupported, sentences, unsupported } from '../src/verify';
 
 let n = 0;
 const rec = (type: string, display: string, date: string, extra: Partial<CompactRecord> = {}): CompactRecord => ({
@@ -28,6 +28,7 @@ const chart = (over: Partial<Chart> = {}): Chart => ({
 	allergies: [],
 	devices: [],
 	cea: [],
+	smoking: [],
 	...over,
 });
 
@@ -208,6 +209,13 @@ describe('verify: dates and numbers must come from the sources', () => {
 		expect(unsupported('Cerebrovascular accident · since June 2022', evidenceFrom(cva))).toBe('date 2022-6 is not in its sources');
 		expect(unsupported('lisinopril 20 MG Oral Tablet', evidenceFrom(med))).toBe('number 20 is not in its sources');
 		expect(unsupported('Seizure disorder · since 1961', evidenceFrom(rec('Condition', 'Seizure disorder', '')))).toBe('date 1961 is not in its sources');
+	});
+
+	it('rejects a fact whose name its sources do not mention', () => {
+		expect(nameUnsupported('Stress', [cva])).toBe('names "Stress", which its sources do not mention');
+		expect(nameUnsupported('Cerebrovascular accidents · resolved', [cva])).toBeNull();
+		expect(nameUnsupported('Lisinopril · active since Dec 29, 2025', [med])).toBeNull();
+		expect(nameUnsupported('Emergency admission for asthma', [rec('Encounter', 'Emergency room admission', '2025-03-23', { reason: 'Asthma' })])).toBeNull();
 	});
 
 	it('counts sentences', () => {

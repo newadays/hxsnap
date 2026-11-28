@@ -5,7 +5,7 @@
  */
 import { type AgentEvent, type Briefing, runAgent, type RunSummary } from './agent';
 import { getOrder, ORDERS, type Order, TODAY } from './config';
-import { EhrError, getDocument, getPatientManifest, parseRef } from './ehr';
+import { EhrError, getDocument, getFhirResources, getPatientManifest, parseRef } from './ehr';
 import { json } from './http';
 import { getPatientRecord } from './patients';
 import { ageOn } from './rules';
@@ -132,7 +132,19 @@ export async function study(env: Env, acc: string): Promise<Response> {
 		briefing: briefing ?? null,
 		history: last('history_draft')?.data ?? null,
 		error: last('error')?.data ?? null,
-		run: latest?.summary ? { ok: latest.summary.ok, cached: latest.summary.cached, ms: latest.summary.ms, finishedAt: latest.finishedAt } : null,
+		run: latest?.summary
+			? {
+					ok: latest.summary.ok,
+					cached: latest.summary.cached,
+					model: latest.summary.model,
+					promptVersion: latest.summary.promptVersion,
+					ms: latest.summary.ms,
+					usage: latest.summary.usage,
+					toolCalls: latest.summary.toolCalls,
+					dropped: latest.summary.dropped,
+					finishedAt: latest.finishedAt,
+				}
+			: null,
 		draft: draft ?? { text: '', origin: 'none', updatedAt: null },
 		approval,
 	});
@@ -213,7 +225,14 @@ export async function source(env: Env, type: string, id: string, patientHint: st
 	const order = patientHint ? [patientHint] : [...cohort].sort((a, b) => Number(b.slice(0, UUID_HEAD) === id.slice(0, UUID_HEAD)) - Number(a.slice(0, UUID_HEAD) === id.slice(0, UUID_HEAD)));
 	for (const pid of order) {
 		const doc = await getDocument(env.FHIR, pid, ref);
-		if (doc) return json({ patientId: pid, ...doc });
+		if (!doc) continue;
+		// The latest of repeated records (a medication reordered, a procedure in sessions) also
+		// carries how many there are and the first one's date and ref.
+		if (type === 'Condition' || type === 'Procedure' || type === 'MedicationRequest') {
+			const group = (await getFhirResources(env.FHIR, pid, type, { limit: 500 })).find((r) => r.ref === ref);
+			if (group?.count) Object.assign(doc.record, { count: group.count, first: group.first, firstRef: group.firstRef });
+		}
+		return json({ patientId: pid, ...doc });
 	}
 	return json({ error: 'not_found' }, 404);
 }

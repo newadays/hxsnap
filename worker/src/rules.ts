@@ -27,6 +27,8 @@ export interface Chart {
 	devices: CompactRecord[];
 	/** Carcinoembryonic antigen results, for the colon cancer rule. */
 	cea: CompactRecord[];
+	/** The latest tobacco smoking status. */
+	smoking: CompactRecord[];
 }
 
 export interface Item {
@@ -263,6 +265,13 @@ export function checks(order: Order, profile: Profile, chart: Chart, labs: LabIt
 	if (!chart.allergies.length) missing.push('No allergies recorded, including contrast');
 	if (order.modality === 'MR' && !chart.devices.some((d) => IMPLANT.test(d.display))) missing.push('No implanted devices recorded');
 	return { safety, missing, discrepancies };
+}
+
+/** History lines that come from code, as in build.py: smoking status for chest exams. */
+export function codeHistory(order: Order, chart: Chart): Item[] {
+	const smoke = chart.smoking[0];
+	if (order.anatomy !== 'Chest' || !smoke?.valueText) return [];
+	return [{ text: `Smoking status: ${smoke.valueText.toLowerCase()} (${fmt(smoke.date)})`, src: [smoke.ref], flag: false }];
 }
 
 /** build.py technique text for the report template. */

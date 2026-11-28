@@ -225,6 +225,13 @@ describe('GET /api/sources/:type/:id', () => {
 		expect(doc).toMatchObject({ patientId: PID, ref: cva, record: { display: 'Cerebrovascular accident', date: '2022-05-24' } });
 	});
 
+	it('gives the latest of repeated records its count and first date', async () => {
+		const lisinopril = item('medications')[1].src[0];
+		const doc = await getJson(`/api/sources/${lisinopril}`);
+		expect(doc.record).toMatchObject({ first: '2015-11-02', firstRef: expect.stringMatching(/^MedicationRequest\//) });
+		expect(doc.record.count).toBeGreaterThan(1);
+	});
+
 	it('404s a record that is not there, 400s an unsupported type', async () => {
 		expect((await api(`/api/sources/${cva}?patient=00000000-0000-0000-0000-000000000000`)).status).toBe(404);
 		expect((await api('/api/sources/Condition/00000000-0000-0000-0000-000000000000')).status).toBe(404);
