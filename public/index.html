@@ -406,6 +406,22 @@ details.sec[open] > summary::after{transform:rotate(-135deg);margin-bottom:-2px}
 .adet summary{font-size:12.5px;color:var(--blue);cursor:pointer;min-height:28px;display:inline-flex;align-items:center}
 .adet .raw{margin-top:6px;max-height:280px}
 @media (max-width:760px){.arow{grid-template-columns:minmax(0,1fr);gap:4px}}
+/* Live mode */
+.modesw{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--sunk);border:1px solid var(--line)}
+.modesw .tab{min-height:32px;padding:5px 14px;font-size:13px}
+.notice{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:12px;background:var(--flag-soft);border:1px solid var(--flag-line);font-size:13.5px;margin-bottom:14px}
+.notice svg{flex:none;color:var(--flag)}
+.callout.err{background:var(--red-soft);border:1px solid #F1C4C0}
+.callout.err h3{color:var(--red)}
+.stg.failed{background:var(--red-soft)}
+.stg.failed .mk{border-color:var(--red);color:var(--red)}
+.stg.failed .st-s{color:var(--red)}
+.livebadge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--blue-strong)}
+.livebadge .dot{width:7px;height:7px;border-radius:50%;background:var(--blue)}
+.citefor{padding:10px 12px;border-radius:12px;background:#FFF8E1;border:1px solid #F3DFA0;font-size:13.5px}
+mark.cite{background:#FFE08A;color:inherit;border-radius:3px;padding:0 2px}
+.drawer dd.cite{background:#FFF1BF;border-radius:6px;box-shadow:0 0 0 3px #FFF1BF}
+@media (prefers-reduced-motion:no-preference){.livebadge .dot{animation:pulse 1s ease-in-out infinite}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>

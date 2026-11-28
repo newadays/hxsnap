@@ -1,5 +1,9 @@
 /* HxSnap demo. Patients and records come from Synthea (FHIR R4); imaging orders are added for the demo.
-   The agent's steps are replayed from a trace computed over those records; no live model runs here. */
+   Two modes, switched on the worklist:
+   - Live (default): the agent runs on the HxSnap API (a Cloudflare Worker calling Claude) and its events
+     stream in; drafts, approvals and clinician events are stored by the API.
+   - Replay: the agent's steps are replayed from the trace in data.js and state stays in sessionStorage.
+   Replay is also the automatic fallback when the API cannot be reached, so the demo never breaks. */
 (function () {
 'use strict';
 
@@ -10,17 +14,34 @@ var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-moti
 
 /* ---------- state ---------- */
 function load(k, dflt) { try { var v = sessionStorage.getItem('hx.' + k); return v ? JSON.parse(v) : dflt; } catch (e) { return dflt; } }
-function save(k, v) { try { sessionStorage.setItem('hx.' + k, JSON.stringify(v)); } catch (e) { /* storage unavailable: keep in memory */ } }
+var REPLAY_ONLY = { runs: 1, drafts: 1, appr: 1, audit: 1 }; // Live mode keeps these in the API instead
+function save(k, v) { if (REPLAY_ONLY[k] && S.mode === 'live') return; try { sessionStorage.setItem('hx.' + k, JSON.stringify(v)); } catch (e) { /* storage unavailable: keep in memory */ } }
+/* Each mode has its own study state; S.runs, S.drafts, S.appr, S.audit and R point at the current one. */
+var STORE = {
+  replay: { runs: load('runs', {}), drafts: load('drafts', {}), appr: load('appr', {}), audit: load('audit', {}), R: {} },
+  live: { runs: {}, drafts: {}, appr: {}, audit: {}, R: {} }
+};
 var S = {
   user: load('user', null), cohort: load('cohort', false),
-  runs: load('runs', {}),       // acc -> {done:true} once the agent has finished
-  drafts: load('drafts', {}),   // acc -> {text, origin, kept}
-  appr: load('appr', {}),       // acc -> {by, at}
-  audit: load('audit', {}),     // acc -> [{t, actor, to, action, detail}]
+  runs: null,                   // acc -> {done:true} once the agent has finished
+  drafts: null,                 // acc -> {text, origin, kept}
+  appr: null,                   // acc -> {by, at}
+  audit: null,                  // acc -> [{t, actor, to, action, detail}], oldest first
   cur: load('cur', null),       // accession in context
-  ptab: 'overview', afilter: 'all', pending: null, view: null
+  ptab: 'overview', afilter: 'all', pending: null, view: null,
+  mode: load('mode', 'live'),   // 'live' or 'replay'
+  fallback: null,               // why Live fell back to Replay, if it did
+  liveStatus: {},               // acc -> status from GET /api/worklist
+  auditState: {}                // acc -> 'loading' | 'error' for the Live audit trail
 };
-var R = {}; // live agent runs: acc -> {i, playing, timer, done}
+var R;      // agent runs in the current mode: acc -> {i, playing, timer, done} (Live adds stages, error)
+var L = {}; // Live exams: acc -> an object shaped like a data.js exam, filled from the run's events
+function useMode(m, remember) {
+  S.mode = m; if (remember !== false) save('mode', m); // a fallback to Replay is not the user's choice
+  var st = STORE[m]; S.runs = st.runs; S.drafts = st.drafts; S.appr = st.appr; S.audit = st.audit; R = st.R;
+}
+useMode(S.mode === 'replay' ? 'replay' : 'live');
+function live() { return S.mode === 'live'; }
 /* ---------- helpers ---------- */
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function $(sel, root) { return (root || document).querySelector(sel); }
@@ -30,11 +51,41 @@ function fdate(iso) { if (!iso) return 'date not documented'; var p = iso.split(
 function fmy(iso) { if (!iso) return ''; var p = iso.split('-'); return MONTHS[+p[1] - 1] + ' ' + p[0]; }
 function initials(n) { return String(n || '?').trim().split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase(); }
 function patient(id) { return D.patients.filter(function (p) { return p.id === id; })[0]; }
-function exam(acc) { return D.exams.filter(function (e) { return e.acc === acc; })[0]; }
+function recorded(acc) { return D.exams.filter(function (e) { return e.acc === acc; })[0]; }
+function exam(acc) { return live() && L[acc] ? L[acc] : recorded(acc); }
 function sexShort(p) { return p.sex === 'female' ? 'F' : 'M'; }
 function avatarColor(id) { return ['#2462D8', '#0E7C86', '#7A4CC2', '#B4322A', '#D9650B'][(+String(id).replace(/\D/g, '') || 1) % 5]; }
 function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
 function clinicianName() { return S.user ? S.user.name : 'Guest'; }
+
+/* ---------- the HxSnap API (Live mode) ---------- */
+var API_BASE = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8787' : 'https://hxsnap-api.workhelio.workers.dev';
+function api(method, path, body) {
+  return fetch(API_BASE + path, { method: method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined })
+    .then(function (r) {
+      if (r.ok) return r.json();
+      return r.json().catch(function () { return {}; }).then(function (j) { throw new Error(j.message || j.error || ('HTTP ' + r.status)); });
+    });
+}
+function fallBack(why) {
+  if (!live()) return;
+  S.fallback = why;
+  useMode('replay', false);
+  render();
+}
+/* The API must answer the worklist route; anything else (offline, not deployed, error) means Replay. */
+function checkLive() {
+  return api('GET', '/api/worklist').then(function (w) {
+    w.orders.forEach(function (o) { S.liveStatus[o.acc] = o.status; });
+    refreshPills();
+    return true;
+  }).catch(function () { fallBack('The live HxSnap API could not be reached, so this session is replaying recorded runs.'); return false; });
+}
+function refreshPills() { $$('[data-status]').forEach(function (x) { var s = stateOf(x.getAttribute('data-status')); x.className = 'pill ' + s[1]; x.textContent = s[0]; }); }
+function notice() {
+  if (S.fallback && !live()) return '<div class="notice" role="status">' + IC.alert + '<span>' + esc(S.fallback) + '</span><button type="button" class="btn small" data-act="mode-live">Try Live again</button></div>';
+  return '';
+}
 
 /* ---------- icons (drawn for this demo) ---------- */
 var LOGO = '<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#2462D8"/><path d="M9 9v14M23 9v14M9 16h14" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="23" cy="9" r="3" fill="#FDEFE2" stroke="#2462D8" stroke-width="1.5"/></svg>';
@@ -74,6 +125,11 @@ function bar(active) {
 function stateOf(acc) {
   if (S.appr[acc]) return ['Approved', 'ready'];
   var r = R[acc];
+  if (live() && (!r || r.loading)) {
+    var srv = S.liveStatus[acc];
+    return srv === 'Approved' ? ['Approved', 'ready'] : srv === 'Agent running' ? ['Agent running', 'blue'] : srv === 'Awaiting approval' ? ['Awaiting your approval', 'urgent'] : ['Not opened', 'routine'];
+  }
+  if (live() && r.done && r.error) return ['Run stopped', 'urgent'];
   if (r && !r.done) return ['Agent running', 'blue'];
   if ((r && r.done) || S.runs[acc]) return ['Awaiting your approval', 'urgent'];
   return ['Not opened', 'routine'];
@@ -98,9 +154,15 @@ function viewWorklist() {
       '<b>' + esc(e.exam) + '</b><span>' + esc(p.name) + ' · ' + p.age + ' ' + sexShort(p) + '</span><span class="ind">“' + esc(e.indication) + '”</span></button>';
   }).join('') + '</div>';
   return bar('worklist') + '<main class="wrap page"><div class="page-head"><div><p class="eyebrow">' + esc(fdate(D.generatedOn)) + '</p><h1>Reading worklist</h1>' +
-    '<p>Open a study the way you would in PACS. HxSnap starts as soon as the accession opens and waits for your approval before anything is final.</p></div>' +
-    '<a class="btn small" href="#generate">Synthetic cohort</a></div>' +
-    '<div class="card wl">' + table + '</div>' + cards + '</main>' + foot();
+    '<p>Open a study the way you would in PACS. HxSnap starts as soon as the accession opens and waits for your approval before anything is final.</p>' +
+    '<p class="muted" style="font-size:13px;margin-top:6px">' + (live() ? 'Live: the agent runs on the HxSnap API with Claude, and your drafts and approvals are saved there.' : 'Replay: recorded runs from the demo data; nothing leaves this browser tab.') + '</p></div>' +
+    '<div class="row" style="gap:8px;align-items:center">' + modeSwitch() + '<a class="btn small" href="#generate">Synthetic cohort</a></div></div>' +
+    notice() + '<div class="card wl">' + table + '</div>' + cards + '</main>' + foot();
+}
+function modeSwitch() {
+  return '<div class="modesw" role="group" aria-label="How HxSnap runs">' +
+    '<button type="button" class="tab" data-act="mode-live" aria-pressed="' + live() + '" aria-selected="' + live() + '" title="Run the agent live on the HxSnap API">Live</button>' +
+    '<button type="button" class="tab" data-act="mode-replay" aria-pressed="' + !live() + '" aria-selected="' + !live() + '" title="Replay recorded runs; no model calls">Replay</button></div>';
 }
 function prio(e) { return { STAT: 0, Urgent: 1, Routine: 2 }[e.priority]; }
 
@@ -119,6 +181,11 @@ function banner(e) {
 /* ---------- audit trail ---------- */
 var ACTOR = { clinician: 'Clinician', agent: 'HxSnap agent', model: 'Language model', ehr: 'EHR' };
 function audit(acc, actor, action, detail, to) {
+  if (live()) {
+    // The API records the agent's events itself; clinician events are sent to it.
+    if (actor === 'clinician') api('POST', '/api/studies/' + acc + '/events', { action: action, detail: detail == null ? undefined : detail }).catch(function () {});
+    return { t: Date.now(), actor: actor, to: to || null, action: action, detail: detail };
+  }
   var list = S.audit[acc] || (S.audit[acc] = []);
   var ev = { t: Date.now(), actor: actor, to: to || null, action: action, detail: detail == null ? null : detail };
   list.push(ev);
@@ -143,16 +210,25 @@ function bounds(e) {
   return e._b;
 }
 function stageInfo(acc) {
-  var e = exam(acc), r = R[acc], b = bounds(e);
+  var e = exam(acc), r = R[acc];
+  if (live()) {
+    // Live: each stage's state comes from the stream's stage events.
+    var lr = r || { stages: [], done: false };
+    var st = [0, 1, 2, 3].map(function (k) { var x = (lr.stages || [])[k]; return !x ? 'pending' : x.status === 'complete' ? 'done' : x.status === 'failed' ? 'failed' : 'run'; });
+    st.push(S.appr[acc] ? 'done' : (lr.done && !lr.error ? 'run' : 'pending'));
+    return { i: e.steps.length, st: st, b: [0, 0, 0, 0, e.steps.length], e: e };
+  }
+  var b = bounds(e);
   var i = r ? r.i : (S.runs[acc] ? e.steps.length : 0);
   var out = [];
-  var live = r && !r.done;
-  for (var k = 0; k < 4; k++) out.push(i >= b[k + 1] ? 'done' : (live && i >= b[k]) ? 'run' : 'pending');
+  var running = r && !r.done;
+  for (var k = 0; k < 4; k++) out.push(i >= b[k + 1] ? 'done' : (running && i >= b[k]) ? 'run' : 'pending');
   out.push(S.appr[acc] ? 'done' : (i >= e.steps.length ? 'run' : 'pending'));
   return { i: i, st: out, b: b, e: e };
 }
 function stepDelay(s) { var base = reduceMotion ? 450 : 850; return s.frm === 'agent' && s.to === 'agent' ? base * 2.6 : base; }
 function ensureRun(acc) {
+  if (live()) { ensureLive(acc); return; }
   if (R[acc]) return;
   var e = exam(acc);
   if (S.runs[acc]) { R[acc] = { i: e.steps.length, playing: false, timer: null, done: true }; return; }
@@ -189,6 +265,7 @@ function complete(acc) {
 }
 function skip(acc) { var r = R[acc]; if (!r || r.done) return; clearTimeout(r.timer); while (!r.done) advance(acc, false); onRunChange(acc); }
 function replay(acc) {
+  if (live()) { audit(acc, 'clinician', 'Ran HxSnap again', null); startLive(acc, false); return; }
   var r = R[acc]; if (r) clearTimeout(r.timer);
   delete S.runs[acc]; save('runs', S.runs);
   R[acc] = { i: 0, playing: true, timer: null, done: false };
@@ -207,6 +284,142 @@ function onRunChange(acc, full) {
   if (h && (full || h.getAttribute('data-k') !== String(R[acc].done))) { h.innerHTML = histPanel(acc); h.setAttribute('data-k', String(R[acc].done)); }
 }
 
+/* ---------- Live runs: events streamed from POST /api/studies/:acc/run ---------- */
+var LIVE_DOWN = 'The live HxSnap API could not be reached, so this session is replaying recorded runs.';
+function blankLive(acc) {
+  var e = recorded(acc), x = {};
+  Object.keys(e).forEach(function (k) { x[k] = e[k]; });
+  x.steps = []; x.sections = e.sections.map(function (s) { return { key: s.key, title: s.title, items: [] }; });
+  x.missing = []; x.discrepancies = []; x.leftOut = []; x.leftOutCount = 0; x.sensitiveHidden = 0;
+  x.macro = ''; x.question = ''; x.kept = 0; x.screened = 0; x.metrics = { resourceTypes: 0, screened: 0, kept: 0 }; x._b = null;
+  return x;
+}
+function applyBriefing(acc, b) {
+  var x = L[acc];
+  ['sections', 'missing', 'discrepancies', 'leftOut', 'leftOutCount', 'sensitiveHidden', 'screened', 'kept', 'technique', 'profileName', 'metrics', 'question'].forEach(function (k) { if (b[k] !== undefined) x[k] = b[k]; });
+  R[acc].briefing = true;
+}
+/* Opening a study in Live mode: show the stored run if there is one, otherwise start one. */
+function ensureLive(acc) {
+  if (R[acc]) return;
+  L[acc] = blankLive(acc);
+  var r = R[acc] = { loading: true, done: false, playing: false, stages: [], error: null, got: 0 };
+  if (!S.drafts[acc]) S.drafts[acc] = { text: '', origin: 'none', kept: false };
+  api('GET', '/api/studies/' + acc).then(function (s) {
+    if (R[acc] !== r) return;
+    S.liveStatus[acc] = s.status;
+    S.drafts[acc] = { text: s.draft.text, origin: s.draft.origin, kept: false };
+    if (s.approval) S.appr[acc] = { by: s.approval.by, at: s.approval.approvedAt }; else delete S.appr[acc];
+    if (s.status === 'Agent running') { r.loading = false; r.elsewhere = true; onRunChange(acc, true); setTimeout(function () { pollLive(acc, r); }, 3000); return; }
+    if (s.briefing || s.error) hydrate(acc, s); else startLive(acc, true);
+  }).catch(function () { if (R[acc] === r) fallBack(LIVE_DOWN); });
+}
+function pollLive(acc, r) {
+  if (R[acc] !== r) return;
+  api('GET', '/api/studies/' + acc).then(function (s) {
+    if (R[acc] !== r) return;
+    if (s.status === 'Agent running') { setTimeout(function () { pollLive(acc, r); }, 3000); return; }
+    hydrate(acc, s);
+  }).catch(function () { if (R[acc] === r) stopLive(acc, 'Lost the connection to HxSnap while another session was running it.'); });
+}
+/* A finished (or stopped) run stored by the API. */
+function hydrate(acc, s) {
+  var r = R[acc] = { done: true, playing: false, got: 1, error: s.error && s.error.stage ? s.error : null,
+    stages: s.stages.slice(0, 4).map(function (x) { return x.status === 'pending' ? null : { status: x.status, detail: x.detail }; }) };
+  L[acc] = blankLive(acc);
+  if (s.briefing) applyBriefing(acc, s.briefing);
+  if (s.history) L[acc].macro = s.history.text;
+  if (!r.error) S.runs[acc] = { done: true };
+  var d = S.drafts[acc];
+  if (s.history && d.text.trim() !== '' && !(d.origin === 'hxsnap' && d.text === s.history.text)) d.kept = true;
+  onRunChange(acc, true);
+}
+function startLive(acc, opened) {
+  var r = R[acc] = { done: false, playing: true, stages: [], error: null, got: 0 };
+  L[acc] = blankLive(acc);
+  delete S.runs[acc];
+  if (!S.drafts[acc]) S.drafts[acc] = { text: '', origin: 'none', kept: false };
+  if (opened) audit(acc, 'clinician', 'Opened the study; HxSnap started', { accession: acc, exam: L[acc].exam });
+  onRunChange(acc, true);
+  fetch(API_BASE + '/api/studies/' + acc + '/run', { method: 'POST' }).then(function (res) {
+    if (!res.ok || !res.body) throw new Error('HTTP ' + res.status);
+    var reader = res.body.getReader(), dec = new TextDecoder(), buf = '';
+    function pump() {
+      return reader.read().then(function (c) {
+        if (c.done) { if (!r.done) stopLive(acc, 'The connection to HxSnap closed before the run finished.'); return; }
+        buf += dec.decode(c.value, { stream: true });
+        var cut;
+        while ((cut = buf.indexOf('\n\n')) !== -1) {
+          var block = buf.slice(0, cut), ev = /^event: (.*)$/m.exec(block), data = /^data: (.*)$/m.exec(block);
+          buf = buf.slice(cut + 2);
+          if (ev) onLiveEvent(acc, r, ev[1], data ? JSON.parse(data[1]) : null);
+        }
+        return pump();
+      });
+    }
+    return pump();
+  }).catch(function () {
+    if (r.done || R[acc] !== r) return;
+    if (!r.got) fallBack(LIVE_DOWN);
+    else stopLive(acc, 'Lost the connection to HxSnap during stage ' + currentStage(r) + '.');
+  });
+}
+function currentStage(r) { for (var k = 3; k >= 0; k--) if (r.stages[k]) return k + 1; return 1; }
+function stopLive(acc, message) {
+  var r = R[acc]; if (!r || r.done) return;
+  var k = currentStage(r) - 1;
+  r.stages[k] = { status: 'failed', detail: message };
+  r.error = { stage: k + 1, message: message, partial: !!r.briefing };
+  r.done = true; r.playing = false; r.elsewhere = false;
+  onRunChange(acc, true);
+}
+function onLiveEvent(acc, r, kind, data) {
+  if (R[acc] !== r) return; // a newer run replaced this one
+  r.got++;
+  var x = L[acc];
+  if (kind === 'step') x.steps.push(data);
+  else if (kind === 'stage') { if (data.stage <= 4) r.stages[data.stage - 1] = { status: data.status, detail: data.detail }; }
+  else if (kind === 'briefing') applyBriefing(acc, data);
+  else if (kind === 'history_draft') x.macro = data.text;
+  else if (kind === 'waiting_for_approval') { complete(acc); refreshStatuses(); }
+  else if (kind === 'error') {
+    r.error = data; r.done = true; r.playing = false;
+    if (data.stage <= 4) r.stages[data.stage - 1] = { status: 'failed', detail: data.message };
+    refreshStatuses();
+  }
+  onRunChange(acc, kind !== 'step');
+}
+function refreshStatuses() {
+  api('GET', '/api/worklist').then(function (w) { w.orders.forEach(function (o) { S.liveStatus[o.acc] = o.status; }); refreshPills(); }).catch(function () {});
+}
+
+/* ---------- Live drafts: saved through the API (it audits edits and withdraws approvals) ---------- */
+var DT = {};
+function pushDraft(acc, reason, now) {
+  clearTimeout(DT[acc]);
+  var go = function () {
+    delete DT[acc];
+    var d = S.drafts[acc] || { text: '' };
+    return api('PUT', '/api/studies/' + acc + '/draft', { text: d.text, reason: reason }).then(function (j) {
+      saveError('');
+      if (j.withdrawn && S.appr[acc]) { delete S.appr[acc]; refreshHistoryBits(acc); }
+    }).catch(function (err) { saveError('Not saved: ' + err.message + '. Your text is kept here and saved with your next edit.'); });
+  };
+  if (now) return go();
+  DT[acc] = setTimeout(go, 700);
+  return null;
+}
+function flushDraft(acc) { return DT[acc] ? pushDraft(acc, 'edit', true) : Promise.resolve(); }
+function saveError(msg) { var el = $('#saveErr'); if (el) { el.textContent = msg; el.hidden = !msg; } }
+function approveLive(acc, btn) {
+  var text = S.drafts[acc].text;
+  btn.disabled = true; btn.textContent = 'Approving…';
+  flushDraft(acc).then(function () { return api('POST', '/api/studies/' + acc + '/approve', { by: clinicianName(), text: text }); }).then(function (j) {
+    S.appr[acc] = { by: j.approval.by, at: j.approval.approvedAt }; S.liveStatus[acc] = 'Approved';
+    btn.textContent = 'Approve for report'; saveError(''); refreshHistoryBits(acc);
+  }).catch(function (err) { btn.disabled = false; btn.textContent = 'Approve for report'; saveError('Not approved: ' + err.message + '. Try again.'); });
+}
+
 /* ---------- AI Briefing ---------- */
 var MINI = {
   clinician: function () { return '<span class="avatar" style="width:26px;height:26px;font-size:10px">' + esc(initials(clinicianName())) + '</span>'; },
@@ -220,7 +433,8 @@ function agentPanel(acc) {
     return '<span class="actor' + (on ? ' on' + (k === 'ehr' ? ' ehr' : '') : '') + '" title="' + ACTOR[k] + '">' + MINI[k]() + '<small>' + { clinician: 'You', agent: 'HxSnap', model: 'Model', ehr: 'EHR' }[k] + '</small></span>';
   }).join('<span class="actor-line" aria-hidden="true"></span>');
   var verify = e.steps[info.b[2]] ? e.steps[info.b[2]].payload : {};
-  var details = [
+  var details = live() ? [0, 1, 2, 3].map(function (k) { return (r.stages && r.stages[k] && r.stages[k].detail) || ''; }).concat([
+    S.appr[acc] ? 'Approved by ' + S.appr[acc].by + ' at ' + hhmmss(S.appr[acc].at) : 'Review the history, then approve it']) : [
     e.screened.toLocaleString() + ' records screened across ' + e.metrics.resourceTypes + ' resource types',
     e.kept + ' facts extracted, each linked to a source record',
     verify.facts_checked + ' facts checked: ' + verify.with_source + ' linked to a source' + (verify.facts_checked - verify.with_source ? ', ' + (verify.facts_checked - verify.with_source) + ' confirmed absent' : '') + ' · ' + plural(e.discrepancies.length, 'conflict') + ' · ' + plural(e.missing.length, 'gap'),
@@ -229,46 +443,62 @@ function agentPanel(acc) {
   ];
   var items = STAGES.map(function (s, k) {
     var st = info.st[k];
-    var label = st === 'done' ? 'Complete' : st === 'run' ? (k === 4 ? 'Waiting for you' : 'In progress') : 'Pending';
+    var label = st === 'done' ? 'Complete' : st === 'failed' ? 'Stopped' : st === 'run' ? (k === 4 ? 'Waiting for you' : 'In progress') : 'Pending';
     var marker = st === 'done' ? IC.check : '<span>' + (k + 1) + '</span>';
     var extra = '';
     if (st === 'done') extra = '<p class="sdet">' + esc(details[k]) + '</p>';
+    else if (st === 'failed') extra = '<p class="sdet">' + esc(details[k]) + '</p>';
     else if (st === 'run' && k < 4) {
       var nowStep = (last && info.i - 1 >= info.b[k]) ? last : e.steps[info.i];
-      if (nowStep) extra = '<p class="snow"><span class="dot" aria-hidden="true"></span>' + esc(nowStep.chip) + '</p>';
+      var nowText = nowStep ? nowStep.chip : details[k];
+      if (nowText) extra = '<p class="snow"><span class="dot" aria-hidden="true"></span>' + esc(nowText) + '</p>';
     }
     else if (st === 'run' && k === 4) extra = '<p class="snow ask">' + esc(details[4]) + '</p>';
     return '<li class="stg ' + st + '"><span class="mk">' + marker + '</span><div><div class="st-h"><b>' + esc(s[0]) + '</b><span class="st-s">' + label + '</span></div><p class="st-d">' + esc(s[1]) + '</p>' + extra + '</div></li>';
   }).join('');
-  var ctr = r.done
+  var ctr = live()
+    ? (r.loading ? '<span class="muted" style="font-size:12.5px">Loading this study from HxSnap…</span>'
+      : r.elsewhere ? '<span class="muted" style="font-size:12.5px">Running in another session…</span>'
+      : r.done ? '<button type="button" class="btn small" data-act="replay">Run again</button>' + (r.error ? '<button type="button" class="btn small" data-act="mode-replay">Switch to Replay</button>' : '')
+      : '<span class="livebadge"><span class="dot" aria-hidden="true"></span> Running live on the HxSnap API</span>')
+    : r.done
     ? '<button type="button" class="btn small" data-act="replay">Replay the run</button>'
     : '<button type="button" class="btn small" data-act="pause">' + (r.playing ? 'Pause' : 'Resume') + '</button><button type="button" class="btn small" data-act="skip">Skip to result</button>';
   return '<div class="rhead"><h2>HxSnap agent</h2>' + statusPill(acc) + '</div>' +
     '<div class="actors" aria-label="Who is working now">' + actors + '</div>' +
     '<ol class="stages">' + items + '</ol>' +
     '<div class="row">' + ctr + '</div>' +
-    '<a class="auditlink" href="#study-' + acc + '-audit">Audit trail · <span id="auditCount">' + ((S.audit[acc] || []).length) + '</span> events</a>';
+    '<a class="auditlink" href="#study-' + acc + '-audit">Audit trail' + (live() ? '' : ' · <span id="auditCount">' + ((S.audit[acc] || []).length) + '</span> events') + '</a>';
 }
 function briefCenter(acc) {
-  var info = stageInfo(acc), e = info.e, st = info.st;
-  var q = e.macro.split('. ').pop().replace(/\.$/, '');
+  var info = stageInfo(acc), e = info.e, st = info.st, r = R[acc] || {};
+  var q = (e.question || e.macro.split('. ').pop()).replace(/\.$/, '');
+  var showQ = st[3] === 'done' || (live() && r.done && e.question);
   var head = '<div class="qcard"><div><span class="eyebrow">Indication on the order</span><p class="qind">“' + esc(e.indication) + '”</p></div><span class="qarrow" aria-hidden="true">→</span>' +
-    '<div><span class="eyebrow">What the history needs to answer</span><p class="qq">' + (st[3] === 'done' ? esc(q) + '.' : '<span class="muted">Working it out from the chart…</span>') + '</p></div>' +
+    '<div><span class="eyebrow">What the history needs to answer</span><p class="qq">' + (showQ ? esc(q) + '.' : '<span class="muted">Working it out from the chart…</span>') + '</p></div>' +
     '<span class="pill blue qprof">' + esc(e.profileName) + '</span></div>';
-  if (st[1] !== 'done') {
+  var skel = '<div class="skel" aria-hidden="true"><span style="width:92%"></span><span style="width:76%"></span><span style="width:84%"></span><span style="width:60%"></span></div>';
+  if (live() && r.loading) return head + '<div class="loading"><p class="eyebrow">Loading this study from HxSnap</p>' + skel + '</div>';
+  if (live() && r.elsewhere) return head + '<div class="loading"><p class="eyebrow">HxSnap is already running this study in another session</p><p class="muted" style="font-size:13.5px">This page fills in when it finishes.</p>' + skel + '</div>';
+  var errBox = live() && r.error ? '<div class="callout err" role="alert"><h3>' + IC.alert + ' HxSnap stopped at stage ' + r.error.stage + ' · ' + esc(STAGES[r.error.stage - 1][0]) + '</h3><p>' + esc(r.error.message) + '</p><p>' +
+    (r.briefing ? 'What was verified before it stopped is shown below. ' : 'Nothing had been verified yet. ') + 'Run it again, or switch to Replay to see a recorded run.</p>' +
+    '<div class="row"><button type="button" class="btn small" data-act="replay">Run again</button><button type="button" class="btn small" data-act="mode-replay">Switch to Replay</button></div></div>' : '';
+  if (errBox && !r.briefing) return head + errBox;
+  var partial = live() && r.done && r.briefing;
+  if (st[1] !== 'done' && !partial) {
     var got = e.steps.slice(0, info.i).filter(function (s) { return s.frm === 'ehr'; });
     var lines = got.map(function (s) { return '<li>' + sized(IC.ehr, 16) + '<span>' + esc(s.chip) + '</span></li>'; }).join('');
     return head + '<div class="loading"><p class="eyebrow">' + (st[0] === 'done' ? 'Extracting facts' : 'Retrieving the record') + '</p>' +
       (lines ? '<ul class="got">' + lines + '</ul>' : '') + '<div class="skel" aria-hidden="true"><span style="width:92%"></span><span style="width:76%"></span><span style="width:84%"></span><span style="width:60%"></span></div></div>';
   }
   var callouts = '';
-  if (st[2] === 'done') {
-    callouts = (e.discrepancies.length ? '<div class="callout warn"><h3>' + IC.alert + ' Conflicting information: check before relying on it</h3><ul>' + e.discrepancies.map(function (d) { return '<li>' + esc(d.text) + ' ' + srcChips(d.src) + '</li>'; }).join('') + '</ul></div>' : '') +
+  if (st[2] === 'done' || partial) {
+    callouts = (e.discrepancies.length ? '<div class="callout warn"><h3>' + IC.alert + ' Conflicting information: check before relying on it</h3><ul>' + e.discrepancies.map(function (d) { return '<li>' + esc(d.text) + ' ' + srcChips(d.src, d.text) + '</li>'; }).join('') + '</ul></div>' : '') +
       (e.missing.length ? '<div class="callout gap"><h3>Searched for, not found</h3><ul>' + e.missing.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></div>' : '');
   } else {
     callouts = '<div class="callout gap verifying"><h3>Verifying sources, dates and conflicts…</h3></div>';
   }
-  return head + callouts + '<div class="secs">' + sectionsHtml(e) + '</div>' +
+  return head + errBox + callouts + '<div class="secs">' + sectionsHtml(e) + '</div>' +
     '<details class="leftout"><summary>' + plural(e.leftOutCount, 'condition') + ' left out as not relevant to this exam' + (e.sensitiveHidden ? '; ' + e.sensitiveHidden + ' social-history entries are never shown' : '') + '</summary><ul>' +
     e.leftOut.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>';
 }
@@ -279,11 +509,11 @@ function sectionsHtml(e) {
       body = s.items.length ? s.items.map(function (it) {
         return '<div class="lab"><span>' + esc(it.lab) + ' <span class="muted" style="font-size:12px">' + esc(fdate(it.date)) + '</span></span>' +
           '<span class="v' + (it.flag ? ' flag' : '') + '">' + esc(it.last) + (it.flagCode ? ' ' + it.flagCode : '') + ' <span class="muted" style="font-weight:400">' + esc(it.unit) + '</span></span>' +
-          '<span style="display:flex;gap:6px;align-items:center">' + spark(it.trend, it.ref) + srcChips(it.src) + '</span></div>';
+          '<span style="display:flex;gap:6px;align-items:center">' + spark(it.trend, it.ref) + srcChips(it.src, it.lab + ' ' + it.unit + ' ' + it.trend.map(function (t) { return t[1] + ' on ' + fdate(t[0]); }).join(', ')) + '</span></div>';
       }).join('') : '<p class="none">No results for this exam’s lab panel.</p>';
     } else {
       body = s.items.length ? s.items.map(function (it) {
-        return '<div class="it' + (it.flag ? ' flag' : '') + '"><span class="t">' + esc(it.text) + '</span>' + srcChips(it.src) + '</div>';
+        return '<div class="it' + (it.flag ? ' flag' : '') + '"><span class="t">' + esc(it.text) + '</span>' + srcChips(it.src, it.text) + '</div>';
       }).join('') : '<p class="none">Nothing relevant found.</p>';
     }
     return '<details class="sec" open><summary>' + esc(s.title) + ' <span class="cnt">' + s.items.length + '</span></summary><div class="items">' + body + '</div></details>';
@@ -301,7 +531,8 @@ function historyEditor(acc, opts) {
     '<textarea id="hxField" rows="' + (opts && opts.rows || 6) + '" placeholder="HxSnap fills this when its run finishes. You can type here at any time.">' + esc(d.text) + '</textarea>' +
     '<div class="kept" id="keptNote"' + (d.kept ? '' : ' hidden') + '><p>You had already typed here, so HxSnap left your text alone.</p><button type="button" class="btn small" data-act="append">Add HxSnap’s draft below</button></div>' +
     '<div class="row"><button type="button" class="btn small primary" data-act="approve"' + (!d.text.trim() || ap ? ' disabled' : '') + '>Approve for report</button><button type="button" class="btn small" data-act="clear">Clear</button></div>' +
-    '<p class="aprline" id="aprLine">' + (ap ? IC.check + ' Approved by ' + esc(ap.by) + ' at ' + esc(hhmmss(ap.at)) + '. Editing the text withdraws the approval.' : 'Nothing is final until you approve. HxSnap never overwrites what you dictate.') + '</p></div>';
+    '<p class="aprline" id="aprLine">' + (ap ? IC.check + ' Approved by ' + esc(ap.by) + ' at ' + esc(hhmmss(ap.at)) + '. Editing the text withdraws the approval.' : 'Nothing is final until you approve. HxSnap never overwrites what you dictate.') + '</p>' +
+    '<p class="err" id="saveErr" role="alert" hidden></p></div>';
 }
 function histPanel(acc) {
   var e = exam(acc), views = 2 + e.sections[1].items.length + 2, done = !!(R[acc] ? R[acc].done : S.runs[acc]);
@@ -311,7 +542,7 @@ function histPanel(acc) {
 }
 function viewBriefing(acc) {
   var e = exam(acc), info = stageInfo(acc);
-  return bar('briefing') + '<main class="wrap page study">' + banner(e) +
+  return bar('briefing') + '<main class="wrap page study">' + notice() + banner(e) +
     '<div class="bgrid"><aside class="card agentp" id="agentPanel" aria-label="Agent progress">' + agentPanel(acc) + '</aside>' +
     '<section class="card brief" id="briefCenter" aria-label="Clinical briefing" aria-live="polite" data-k="' + info.st.join(',') + '">' + briefCenter(acc) + '</section>' +
     '<div class="histcol" id="histPanel" data-k="' + String(R[acc] && R[acc].done) + '">' + histPanel(acc) + '</div></div></main>' + foot();
@@ -346,7 +577,17 @@ function viewImaging(acc) {
 }
 
 /* ---------- Audit trail ---------- */
+function loadAudit(acc) {
+  S.auditState[acc] = 'loading';
+  api('GET', '/api/studies/' + acc + '/audit').then(function (j) {
+    S.audit[acc] = j.events.slice().reverse().map(function (x) { return { t: x.t, actor: x.actor, to: x.to, action: x.action, detail: x.detail, stage: x.stage }; });
+    S.auditState[acc] = null;
+  }).catch(function () { S.auditState[acc] = 'error'; }).then(function () {
+    if (S.view === 'audit' && S.cur === acc) app.innerHTML = viewAudit(acc);
+  });
+}
 function viewAudit(acc) {
+  if (live() && !S.audit[acc] && !S.auditState[acc]) loadAudit(acc);
   var e = exam(acc), list = (S.audit[acc] || []).slice();
   var f = S.afilter;
   var shown = list.filter(function (x) { return f === 'all' || (f === 'clinician' ? x.actor === 'clinician' : x.actor !== 'clinician'); });
@@ -356,10 +597,12 @@ function viewAudit(acc) {
     var cls = x.actor === 'clinician' ? 'clin' : x.actor === 'ehr' ? 'ehr' : x.actor === 'model' ? 'model' : 'agent';
     var det = x.detail != null ? '<details class="adet"><summary>Details</summary><pre class="raw">' + hl(x.detail) + '</pre></details>' : '';
     return '<li class="arow"><time class="mono">' + hhmmss(x.t) + '</time><span class="apill ' + cls + '">' + esc(who) + '</span><div class="aev"><span>' + esc(x.action) + '</span>' + (x.stage ? ' <span class="astage">Stage ' + x.stage + ' · ' + esc(STAGES[x.stage - 1][0]) + '</span>' : '') + det + '</div></li>';
-  }).join('') : '<li class="none" style="padding:16px">No events yet.</li>';
+  }).join('') : live() && S.auditState[acc] === 'loading' ? '<li class="none" style="padding:16px">Loading the audit trail from HxSnap…</li>'
+    : live() && S.auditState[acc] === 'error' ? '<li class="none" style="padding:16px">Could not load the audit trail. <button type="button" class="btn small" data-act="audit-retry">Try again</button></li>'
+    : '<li class="none" style="padding:16px">No events yet.</li>';
   function chip(k, l, n) { return '<button type="button" class="tab" data-afilter="' + k + '" aria-selected="' + (f === k) + '">' + l + ' <span class="muted">' + n + '</span></button>'; }
   return bar('audit') + '<main class="wrap page study">' + banner(e) +
-    '<section class="card panel"><div class="rhead" style="margin-bottom:12px"><div><h2 style="margin:0">Audit trail</h2><p class="muted" style="font-size:13.5px;margin-top:4px">Every tool call, model hand-off and clinician change for this study, newest first. Times are from this session.</p></div>' +
+    '<section class="card panel"><div class="rhead" style="margin-bottom:12px"><div><h2 style="margin:0">Audit trail</h2><p class="muted" style="font-size:13.5px;margin-top:4px">Every tool call, model hand-off and clinician change for this study, newest first. ' + (live() ? 'Stored by the HxSnap API.' : 'Times are from this session.') + '</p></div>' +
     '<div class="tabs" style="margin:0">' + chip('all', 'All', list.length) + chip('agent', 'Agent', agentN) + chip('clinician', 'Clinician', list.length - agentN) + '</div></div>' +
     '<ol class="alist">' + rows + '</ol></section></main>' + foot();
 }
@@ -380,7 +623,7 @@ function demoCard(p) {
 function viewMissing() { return bar('') + '<main class="wrap page"><h1>That page does not exist.</h1><p style="margin-top:12px"><a href="#worklist">Go to the worklist</a></p></main>'; }
 function foot() {
   return '<footer class="foot"><div class="wrap">HxSnap demo. Patients and records generated by Synthea (FHIR R4); imaging orders added for the demo. ' +
-    'Agent steps are replayed from a trace computed over those records. Not for clinical use.</div></footer>';
+    (live() ? 'The agent runs live on the HxSnap API, which calls Claude over those records. ' : 'Agent steps are replayed from a trace computed over those records. ') + 'Not for clinical use.</div></footer>';
 }
 
 /* ---------- views ---------- */
@@ -405,7 +648,7 @@ function viewHome() {
       feat(IC.check, 'Every fact cited', 'Click any line to open the FHIR record it came from: a condition, a lab, a procedure or a note.') +
       feat(IC.alert, 'Gaps and conflicts flagged', 'Missing staging, disagreeing lab results, or a care status that does not add up, shown rather than resolved.') +
     '</div></section>' +
-    '<section class="section" id="how"><h2>How the agent works</h2><p>Four actors: you, the HxSnap agent, a language model, and the EHR’s FHIR store. The demo replays each tool call and hand-off.</p><div class="steps6">' +
+    '<section class="section" id="how"><h2>How the agent works</h2><p>Four actors: you, the HxSnap agent, a language model, and the EHR’s FHIR store. The demo runs each tool call and hand-off live, or replays a recorded run.</p><div class="steps6">' +
       step6(1, 'Identify the study', 'Accession, modality, anatomy and the indication on the order.') +
       step6(2, 'Retrieve from the EHR', 'Patient manifest, then targeted FHIR queries.') +
       step6(3, 'Filter for the exam', 'Keep what this exam needs; list what was left out.') +
@@ -498,14 +741,14 @@ function hl(json) {
           .replace(/:\s(&quot;.*?&quot;)/g, ': <span class="s">$1</span>')
           .replace(/:\s(-?\d+\.?\d*)/g, ': <span class="n">$1</span>');
 }
-function srcChips(refs) {
+function srcChips(refs, fact) {
   if (!refs || !refs.length) return '';
   var groups = {};
   refs.forEach(function (r) { var t = r.split('/')[0]; (groups[t] = groups[t] || []).push(r); });
   var label = { Condition: 'Condition', Observation: 'Lab', Procedure: 'Procedure', MedicationRequest: 'Medication', Encounter: 'Encounter', DocumentReference: 'Note', Device: 'Device' };
   return '<span class="srcs">' + Object.keys(groups).map(function (t) {
     var g = groups[t];
-    return '<button type="button" class="src" data-src="' + esc(g[g.length - 1]) + '" data-all="' + esc(g.join(' ')) + '" title="Open the source record">' + esc(label[t] || t) + (g.length > 1 ? ' ×' + g.length : '') + '</button>';
+    return '<button type="button" class="src" data-src="' + esc(g[g.length - 1]) + '" data-all="' + esc(g.join(' ')) + '"' + (fact ? ' data-fact="' + esc(fact) + '"' : '') + ' title="Open the source record">' + esc(label[t] || t) + (g.length > 1 ? ' ×' + g.length : '') + '</button>';
   }).join('') + '</span>';
 }
 function spark(points, ref, w, h) {
@@ -595,25 +838,77 @@ function pRecord(p) {
 }
 
 /* ---------- source drawer ---------- */
-function openSource(ref, all) {
-  var r = D.sources[ref]; if (!r) return;
+var SOURCE_TITLE = { Condition: 'Condition', Observation: 'Lab result', Procedure: 'Procedure', MedicationRequest: 'Medication order', Encounter: 'Encounter', DocumentReference: 'Clinical note', DiagnosticReport: 'Report', ImagingStudy: 'Imaging study', Device: 'Device', AllergyIntolerance: 'Allergy' };
+function drawerShell(title, body) {
+  return '<div class="drawer-bg" data-act="closeDrawer"></div><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle">' +
+    '<header><div><p class="eyebrow">Source record · Synthea FHIR</p><h2 id="dTitle">' + esc(title) + '</h2></div><button type="button" class="x" data-act="closeDrawer" aria-label="Close">' + IC.close + '</button></header>' +
+    '<div class="body">' + body + '</div></aside>';
+}
+function openSource(ref, all, fact) {
   var refs = (all || ref).split(' ');
-  var title = { Condition: 'Condition', Observation: 'Lab result', Procedure: 'Procedure', MedicationRequest: 'Medication order', Encounter: 'Encounter', DocumentReference: 'Clinical note', Device: 'Device' }[r.type] || r.type;
+  if (!live()) { var r = D.sources[ref]; if (r) showSource(r, ref, refs, fact, ''); return; }
+  var title = SOURCE_TITLE[ref.split('/')[0]] || ref.split('/')[0];
+  drawerRoot.innerHTML = drawerShell(title, '<div class="loading"><p class="eyebrow">Loading the source record from HxSnap</p><div class="skel" aria-hidden="true"><span style="width:80%"></span><span style="width:64%"></span><span style="width:72%"></span></div></div>');
+  var p = S.cur ? patient(recorded(S.cur).patient) : null;
+  api('GET', '/api/sources/' + ref + (p ? '?patient=' + p.fhirId : '')).then(function (doc) {
+    if (!$('.drawer')) return; // closed while loading
+    var rec = { type: ref.split('/')[0], id: ref.split('/')[1], text: doc.text, resource: doc.resource, withheld: doc.withheld };
+    Object.keys(doc.record).forEach(function (k) { if (rec[k] === undefined) rec[k] = doc.record[k]; });
+    showSource(rec, ref, refs, fact, '');
+  }).catch(function (err) {
+    if (!$('.drawer')) return;
+    var r = D.sources[ref];
+    if (r) { showSource(r, ref, refs, fact, 'The live record could not be loaded (' + err.message + '), so this is the copy recorded in the demo data.'); return; }
+    drawerRoot.innerHTML = drawerShell(title, '<div class="callout err" role="alert"><h3>' + IC.alert + ' Could not load this record</h3><p>' + esc(err.message) + '</p>' +
+      '<div class="row"><button type="button" class="btn small" data-src="' + esc(ref) + '" data-all="' + esc(refs.join(' ')) + '"' + (fact ? ' data-fact="' + esc(fact) + '"' : '') + '>Try again</button></div></div>');
+  });
+}
+/* Does the fact's text cite this part of the record? */
+function cites(fact, kind, r) {
+  if (!fact) return false;
+  var f = fact.toLowerCase();
+  if (kind === 'Description') return !!r.display && (f.indexOf(r.display.toLowerCase()) > -1 || r.display.toLowerCase().indexOf(f.split(' · ')[0].trim()) > -1);
+  if (kind === 'Value') return r.value != null && new RegExp('(^|[^0-9.])' + String(r.value).replace('.', '\\.') + '([^0-9]|$)').test(fact);
+  if (kind === 'Date') {
+    if (!r.date) return false;
+    var p = r.date.split('-'), full = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][+p[1] - 1];
+    return fact.indexOf(fdate(r.date)) > -1 || fact.indexOf(full + ' ' + p[0]) > -1 || fact.indexOf(fmy(r.date)) > -1 || fact.indexOf(r.date) > -1;
+  }
+  return false;
+}
+/* Note text with the cited phrase marked: the fact's name (its text before " · "). */
+function markNote(text, fact) {
+  var html = esc(text);
+  if (!fact) return html;
+  var key = esc(fact.split(' · ')[0].trim());
+  if (key.length < 4) return html;
+  return html.replace(new RegExp(key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), function (m) { return '<mark class="cite">' + m + '</mark>'; });
+}
+function showSource(r, ref, refs, fact, warning) {
+  var title = SOURCE_TITLE[r.type] || r.type;
   if (S.cur && /^(briefing|imaging|patient)$/.test(S.view)) audit(S.cur, 'clinician', 'Opened source: ' + title.toLowerCase() + ', ' + r.display + ' (' + fdate(r.date) + ')', { resource: r.type + '/' + r.id });
   var rows = [['Resource', r.type + '/' + r.id.slice(0, 13) + '…'], ['Date', fdate(r.date)], ['Description', r.display]];
   if (r.value != null) rows.push(['Value', r.value + ' ' + (r.unit || '')]);
   if (r.valueText) rows.push(['Value', r.valueText]);
   if (r.status) rows.push(['Status', r.status + (r.abated ? ' (' + fdate(r.abated) + ')' : '')]);
   if (r.code) rows.push(['Code', (r.system || '') + ' ' + r.code]);
-  var others = refs.length > 1 ? '<div><p class="eyebrow" style="margin-bottom:6px">Also cited for this line</p><div class="items">' + refs.filter(function (x) { return x !== ref; }).map(function (x) { var o = D.sources[x]; return o ? '<div class="it"><span class="t">' + esc(fdate(o.date)) + ' · ' + esc(o.display) + (o.value != null ? ': ' + esc(o.value) + ' ' + esc(o.unit || '') : '') + '</span><button type="button" class="src" data-src="' + esc(x) + '">Open</button></div>' : ''; }).join('') + '</div></div>' : '';
-  var raw = { resourceType: r.type, id: r.id, date: r.date, code: { system: r.system, code: r.code, display: r.display } };
-  if (r.value != null) raw.valueQuantity = { value: r.value, unit: r.unit };
-  if (r.status) raw.status = r.status;
-  drawerRoot.innerHTML = '<div class="drawer-bg" data-act="closeDrawer"></div><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle">' +
-    '<header><div><p class="eyebrow">Source record · Synthea FHIR</p><h2 id="dTitle">' + esc(title) + '</h2></div><button type="button" class="x" data-act="closeDrawer" aria-label="Close">' + IC.close + '</button></header>' +
-    '<div class="body"><dl>' + rows.map(function (x) { return '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>' +
-    (r.text ? '<div><p class="eyebrow" style="margin-bottom:6px">Note text</p><div class="notetext">' + esc(r.text) + '</div></div>' : '') + others +
-    '<div><p class="eyebrow" style="margin-bottom:6px">Resource (abridged)</p><pre class="raw">' + hl(raw) + '</pre></div></div></aside>';
+  var others = refs.length > 1 ? '<div><p class="eyebrow" style="margin-bottom:6px">Also cited for this line</p><div class="items">' + refs.filter(function (x) { return x !== ref; }).map(function (x) {
+    var o = D.sources[x], label = o ? esc(fdate(o.date)) + ' · ' + esc(o.display) + (o.value != null ? ': ' + esc(o.value) + ' ' + esc(o.unit || '') : '') : esc(SOURCE_TITLE[x.split('/')[0]] || x.split('/')[0]) + ' record';
+    return '<div class="it"><span class="t">' + label + '</span><button type="button" class="src" data-src="' + esc(x) + '"' + (fact ? ' data-fact="' + esc(fact) + '"' : '') + '>Open</button></div>';
+  }).join('') + '</div></div>' : '';
+  var raw = r.resource;
+  if (!raw) {
+    raw = { resourceType: r.type, id: r.id, date: r.date, code: { system: r.system, code: r.code, display: r.display } };
+    if (r.value != null) raw.valueQuantity = { value: r.value, unit: r.unit };
+    if (r.status) raw.status = r.status;
+  }
+  drawerRoot.innerHTML = drawerShell(title,
+    (warning ? '<div class="notice" role="status">' + esc(warning) + '</div>' : '') +
+    (fact ? '<div class="citefor"><p class="eyebrow" style="margin-bottom:4px">Cited for</p><p>“' + esc(fact) + '”</p></div>' : '') +
+    '<dl>' + rows.map(function (x) { var c = cites(fact, x[0], r); return '<dt>' + esc(x[0]) + '</dt><dd' + (c ? ' class="cite"' : '') + '>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>' +
+    (r.text ? '<div><p class="eyebrow" style="margin-bottom:6px">Note text' + (r.withheld ? ' <span style="text-transform:none;letter-spacing:0;font-weight:500">· ' + plural(r.withheld, 'social-history item') + ' withheld</span>' : '') + '</p><div class="notetext">' + markNote(r.text, fact) + '</div></div>' : '') + others +
+    '<div><p class="eyebrow" style="margin-bottom:6px">' + (r.resource ? 'FHIR resource' : 'Resource (abridged)') + '</p><pre class="raw" style="max-height:340px">' + hl(raw) + '</pre></div>');
+  var m = $('.drawer mark.cite'); if (m) m.scrollIntoView({ block: 'center' });
   var x = $('.drawer .x'); if (x) x.focus();
 }
 function closeDrawer() { drawerRoot.innerHTML = ''; }
@@ -630,12 +925,13 @@ function render() {
   S.view = null;
   if (h === 'login') app.innerHTML = viewLogin();
   else if (h === 'generate') app.innerHTML = viewGenerate();
-  else if (h === 'worklist') { S.view = 'worklist'; app.innerHTML = viewWorklist(); }
+  else if (h === 'worklist') { S.view = 'worklist'; app.innerHTML = viewWorklist(); if (live()) checkLive(); }
   else if ((m = h.match(/^study-(ACC-\d+)(?:-(patient|imaging|audit))?$/)) && exam(m[1])) {
     var acc = m[1];
     if (S.cur !== acc) { S.cur = acc; save('cur', acc); S.ptab = 'overview'; }
     ensureRun(acc);
     S.view = m[2] || 'briefing';
+    if (live() && S.view === 'audit') { delete S.audit[acc]; S.auditState[acc] = null; }
     app.innerHTML = S.view === 'patient' ? viewPatientSection(acc) : S.view === 'imaging' ? viewImaging(acc) : S.view === 'audit' ? viewAudit(acc) : viewBriefing(acc);
   }
   else if (h === 'how') { app.innerHTML = viewHome(); var el = $('#how'); if (el) el.scrollIntoView(); return; }
@@ -671,7 +967,7 @@ document.addEventListener('submit', function (ev) {
 document.addEventListener('click', function (ev) {
   var t = ev.target.closest('[data-act],[data-src],[data-acc],[data-tab],[data-afilter]');
   if (!t) return;
-  if (t.hasAttribute('data-src')) { openSource(t.getAttribute('data-src'), t.getAttribute('data-all')); return; }
+  if (t.hasAttribute('data-src')) { openSource(t.getAttribute('data-src'), t.getAttribute('data-all'), t.getAttribute('data-fact')); return; }
   if (t.hasAttribute('data-tab')) { S.ptab = t.getAttribute('data-tab'); app.innerHTML = viewPatientSection(S.cur); return; }
   if (t.hasAttribute('data-afilter')) { S.afilter = t.getAttribute('data-afilter'); app.innerHTML = viewAudit(S.cur); return; }
   if (t.hasAttribute('data-acc') && !t.hasAttribute('data-act')) { location.hash = '#study-' + t.getAttribute('data-acc'); return; }
@@ -679,12 +975,22 @@ document.addEventListener('click', function (ev) {
   if (a === 'signout') { S.user = null; save('user', null); location.hash = '#home'; render(); return; }
   if (a === 'generate') { runGenerate(); return; }
   if (a === 'closeDrawer') { closeDrawer(); return; }
+  if (a === 'mode-live' || a === 'mode-replay') {
+    var want = a === 'mode-live' ? 'live' : 'replay';
+    S.fallback = null;
+    if (want !== S.mode) useMode(want);
+    render();
+    return;
+  }
+  if (a === 'audit-retry') { S.auditState[acc] = null; app.innerHTML = viewAudit(acc); return; }
   if (!acc || !R[acc]) return;
   var d = S.drafts[acc] || (S.drafts[acc] = { text: '', origin: 'none', kept: false });
+  if (live() && (a === 'pause' || a === 'skip')) return;
   if (a === 'pause') { R[acc].playing = !R[acc].playing; if (R[acc].playing) schedule(acc); else clearTimeout(R[acc].timer); onRunChange(acc); }
   else if (a === 'skip') skip(acc);
   else if (a === 'replay') replay(acc);
   else if (a === 'approve') {
+    if (live()) { approveLive(acc, t); return; }
     S.appr[acc] = { by: clinicianName(), at: Date.now() }; save('appr', S.appr);
     var ap = audit(acc, 'clinician', 'Approved the Clinical History for the report', { text: d.text }); ap.stage = 5; save('audit', S.audit);
     refreshHistoryBits(acc);
@@ -692,13 +998,13 @@ document.addEventListener('click', function (ev) {
   else if (a === 'clear') {
     S.drafts[acc] = { text: '', origin: 'none', kept: false };
     if (S.appr[acc]) { delete S.appr[acc]; save('appr', S.appr); }
-    audit(acc, 'clinician', 'Cleared the Clinical History', null);
+    if (live()) pushDraft(acc, 'clear', true); else audit(acc, 'clinician', 'Cleared the Clinical History', null);
     var f = $('#hxField'); if (f) { f.value = ''; f.focus(); }
     refreshHistoryBits(acc);
   }
   else if (a === 'append') {
     d.text = d.text.replace(/\s+$/, '') + '\n' + exam(acc).macro; d.origin = 'user'; d.kept = false;
-    audit(acc, 'clinician', 'Added HxSnap’s draft below their own text', null);
+    if (live()) pushDraft(acc, 'append', true); else audit(acc, 'clinician', 'Added HxSnap’s draft below their own text', null);
     $('#hxField').value = d.text; refreshHistoryBits(acc);
   }
 });
@@ -711,13 +1017,15 @@ document.addEventListener('input', function (ev) {
   var acc = S.cur, d = S.drafts[acc] || (S.drafts[acc] = { text: '', origin: 'none', kept: false });
   d.text = ev.target.value;
   if (d.text.trim() === '') { d.origin = 'none'; d.kept = false; } else if (d.text !== exam(acc).macro) d.origin = 'user';
-  if (S.appr[acc]) { delete S.appr[acc]; save('appr', S.appr); audit(acc, 'clinician', 'Edited the Clinical History; approval withdrawn', null); }
+  if (S.appr[acc]) { delete S.appr[acc]; save('appr', S.appr); if (!live()) audit(acc, 'clinician', 'Edited the Clinical History; approval withdrawn', null); }
+  if (live()) pushDraft(acc, 'edit', false);
   refreshHistoryBits(acc);
 });
 document.addEventListener('change', function (ev) {
   if (ev.target.id !== 'hxField' || !S.cur) return;
-  audit(S.cur, 'clinician', 'Edited the Clinical History', { text: ev.target.value });
+  if (live()) pushDraft(S.cur, 'edit', true); else audit(S.cur, 'clinician', 'Edited the Clinical History', { text: ev.target.value });
 });
 
 render();
+if (live() && S.view !== 'worklist') checkLive(); // the worklist checks on its own
 })();

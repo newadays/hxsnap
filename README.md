@@ -30,7 +30,9 @@ verify and reconcile → generate the clinical history → radiologist review an
 
 ## Try it
 
-- **Prototype:** https://hxsnap.pages.dev (five synthetic Synthea patients, seven imaging orders)
+- **Prototype:** https://hxsnap.pages.dev (five synthetic Synthea patients, seven imaging orders).
+  The worklist switches between **Live**, which runs the agent on the API, and **Replay**, which
+  replays recorded runs. Live falls back to Replay, with a notice, whenever the API can't be reached.
 - **API health check:** https://hxsnap-api.workhelio.workers.dev/health
 
 ## Repository layout
@@ -87,8 +89,8 @@ Claude API with a scripted fake, so they need no key and cost nothing.
 
 ## Status
 
-Prototype. The live site runs on five Synthea patients, with the agent replayed from a
-precomputed trace. The Worker now runs the five-stage agent live with Claude (all seven orders
-in 11 to 15 seconds) and serves the API routes, with the audit trail, drafts and approvals in
-D1. Next up: switching the frontend to Live mode with Replay as the fallback, the evaluation
-against expected-output fixtures, and the production deploy.
+Prototype. The Worker runs the five-stage agent live with Claude (all seven orders in 11 to 15
+seconds) and serves the API routes, with the audit trail, drafts and approvals in D1. The
+frontend runs in Live mode against it, with Replay as the fallback. Next up: the evaluation
+against expected-output fixtures, then the production deploy of the Worker (until then the live
+site falls back to Replay).
