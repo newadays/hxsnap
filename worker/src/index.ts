@@ -1,75 +1,80 @@
 /**
- * HxSnap API Worker.
+ * HxSnap API Worker. All routes answer JSON (the run route streams server-sent events) and
+ * send CORS headers for the Pages site and localhost.
  *
- * Routes so far:
- *   GET  /health                   liveness check
- *   POST /api/studies/:acc/run     runs the agent for one accession and streams its events as
- *                                  server-sent events; a finished run is served from cache.
- *                                  `?fresh=1` skips the cache, on localhost only.
+ *   GET  /health                        liveness check
+ *   GET  /api/worklist                  orders with a patient summary and status
+ *   GET  /api/patients/:id              the Patient-section record (data.js patients[] shape)
+ *   POST /api/studies/:acc/run          run the agent and stream its events; `?fresh=1` skips
+ *                                       the cache, on localhost only
+ *   GET  /api/studies/:acc              latest briefing, drafted history, draft, approval, stages
+ *   PUT  /api/studies/:acc/draft        {text, reason?} save the Clinical History field
+ *   POST /api/studies/:acc/approve      {by, text} approve it
+ *   GET  /api/studies/:acc/audit        the audit trail, newest first
+ *   POST /api/studies/:acc/events       {action, detail?, stage?} a clinician event from the UI
+ *   GET  /api/sources/:type/:id         one source record for the drawer (`?patient=` optional)
  *
- * The other API routes (worklist, patients, drafts, approvals, audit) come with Step 4 of
- * AGENT_INSTRUCTIONS.md.
- *
- * Local dev: `npm run dev` (http://localhost:8787). Tests: `npm test`.
+ * Local dev: `npx wrangler dev < /dev/null` (http://localhost:8787). Tests: `npm test`.
  */
-import { runAgent } from './agent';
+import { approve, audit, clinicianEvent, HttpError, patient, runStream, saveDraft, source, study, worklist } from './api';
 import { getOrder } from './config';
+import { EhrError } from './ehr';
 import { json, preflight, withCors } from './http';
 
 export default {
 	async fetch(request, env, ctx): Promise<Response> {
 		const origin = request.headers.get('Origin');
 		if (request.method === 'OPTIONS') return preflight(origin);
-		return withCors(await route(request, env, ctx), origin);
+		let res: Response;
+		try {
+			res = await route(request, env, ctx);
+		} catch (err) {
+			if (err instanceof HttpError) res = json({ error: err.code, message: err.message }, err.status);
+			else if (err instanceof EhrError) res = json({ error: err.code, message: err.message }, err.code === 'not_found' ? 404 : 400);
+			else {
+				console.error('unhandled error', err);
+				res = json({ error: 'internal_error' }, 500);
+			}
+		}
+		return withCors(res, origin);
 	},
 } satisfies ExportedHandler<Env>;
 
+const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
+const ACC = '[A-Z]{3}-\\d{6}';
+
+type Handler = (request: Request, env: Env, ctx: ExecutionContext, params: string[], url: URL) => Promise<Response> | Response;
+const ROUTES: [RegExp, Record<string, Handler>][] = [
+	[/^\/health$/, { GET: () => json({ ok: true, service: 'hxsnap-api' }) }],
+	[/^\/api\/worklist$/, { GET: (_r, env) => worklist(env) }],
+	[new RegExp(`^/api/patients/(${UUID})$`), { GET: (_r, env, _c, [id]) => patient(env, id) }],
+	[
+		new RegExp(`^/api/studies/(${ACC})/run$`),
+		{
+			POST: (_r, env, ctx, [acc], url) => {
+				const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
+				return runStream(env, ctx, acc, local && url.searchParams.get('fresh') === '1');
+			},
+		},
+	],
+	[new RegExp(`^/api/studies/(${ACC})$`), { GET: (_r, env, _c, [acc]) => study(env, acc) }],
+	[new RegExp(`^/api/studies/(${ACC})/draft$`), { PUT: (r, env, _c, [acc]) => saveDraft(env, acc, r) }],
+	[new RegExp(`^/api/studies/(${ACC})/approve$`), { POST: (r, env, _c, [acc]) => approve(env, acc, r) }],
+	[new RegExp(`^/api/studies/(${ACC})/audit$`), { GET: (_r, env, _c, [acc]) => audit(env, acc) }],
+	[new RegExp(`^/api/studies/(${ACC})/events$`), { POST: (r, env, _c, [acc]) => clinicianEvent(env, acc, r) }],
+	[/^\/api\/sources\/([A-Za-z]+)\/([0-9a-f-]{36})$/, { GET: (_r, env, _c, [type, id], url) => source(env, type, id, url.searchParams.get('patient')) }],
+];
+
 async function route(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
 	const url = new URL(request.url);
-	const { pathname } = url;
-
-	if (pathname === '/health') {
-		if (request.method !== 'GET') {
-			return json({ error: 'method_not_allowed' }, 405, { Allow: 'GET' });
-		}
-		return json({ ok: true, service: 'hxsnap-api' });
+	for (const [pattern, methods] of ROUTES) {
+		const m = pattern.exec(url.pathname);
+		if (!m) continue;
+		const params = m.slice(1);
+		if (url.pathname.startsWith('/api/studies/') && !getOrder(params[0])) return json({ error: 'not_found' }, 404);
+		const handler = methods[request.method];
+		if (!handler) return json({ error: 'method_not_allowed' }, 405, { Allow: Object.keys(methods).join(', ') });
+		return handler(request, env, ctx, params, url);
 	}
-
-	const run = /^\/api\/studies\/([A-Z]{3}-\d{6})\/run$/.exec(pathname);
-	if (run) {
-		if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405, { Allow: 'POST' });
-		if (!getOrder(run[1])) return json({ error: 'not_found' }, 404);
-		const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
-		return streamRun(env, ctx, run[1], local && url.searchParams.get('fresh') === '1');
-	}
-
 	return json({ error: 'not_found' }, 404);
-}
-
-/** Server-sent events: one `event:`/`data:` pair per agent event, in order. */
-function streamRun(env: Env, ctx: ExecutionContext, acc: string, fresh: boolean): Response {
-	const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
-	const writer = writable.getWriter();
-	const encoder = new TextEncoder();
-	let open = true;
-	const write = (event: string, data: unknown) => {
-		if (!open) return;
-		// If the client goes away, keep running so the finished run is cached.
-		writer.write(encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)).catch(() => (open = false));
-	};
-	ctx.waitUntil(
-		(async () => {
-			try {
-				await runAgent(env, acc, (e) => write(e.event, e.data), { fresh });
-			} catch (err) {
-				console.error('run failed before it started', err);
-				write('error', { stage: 1, message: 'The run could not start', partial: false });
-			} finally {
-				await writer.close().catch(() => {});
-			}
-		})(),
-	);
-	return new Response(readable, {
-		headers: { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache, no-transform' },
-	});
 }

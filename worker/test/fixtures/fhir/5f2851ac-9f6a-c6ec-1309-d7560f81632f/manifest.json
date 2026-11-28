@@ -1,0 +1,61 @@
+{
+ "patientId": "5f2851ac-9f6a-c6ec-1309-d7560f81632f",
+ "patient": {
+  "name": "Broderick Mayer",
+  "given": "Broderick",
+  "family": "Mayer",
+  "gender": "male",
+  "birthDate": "1953-10-09",
+  "city": "Milford",
+  "state": "MA",
+  "race": "White",
+  "mrn": "SYN-1633792"
+ },
+ "counts": {
+  "Observation": 3208,
+  "Claim": 761,
+  "ExplanationOfBenefit": 761,
+  "Procedure": 752,
+  "MedicationRequest": 600,
+  "DiagnosticReport": 540,
+  "Medication": 289,
+  "MedicationAdministration": 289,
+  "Condition": 161,
+  "DocumentReference": 161,
+  "Encounter": 161,
+  "SupplyDelivery": 86,
+  "Device": 23,
+  "Immunization": 18,
+  "ImagingStudy": 15,
+  "CarePlan": 5,
+  "CareTeam": 5,
+  "Patient": 1,
+  "Provenance": 1
+ },
+ "total": 7837,
+ "stored": {
+  "CarePlan": 9116,
+  "CareTeam": 7914,
+  "Claim": 1465100,
+  "Condition": 163087,
+  "Device": 19320,
+  "DiagnosticReport": 1131463,
+  "DocumentReference": 631758,
+  "Encounter": 257338,
+  "ExplanationOfBenefit": 5367196,
+  "ImagingStudy": 21462,
+  "Immunization": 13896,
+  "Medication": 101542,
+  "MedicationAdministration": 185724,
+  "MedicationRequest": 664040,
+  "Observation": 3318674,
+  "Patient": 3393,
+  "Procedure": 640234,
+  "Provenance": 486992,
+  "SupplyDelivery": 49274
+ },
+ "source": {
+  "file": "Broderick767_Mayer370_5f2851ac-9f6a-c6ec-1309-d7560f81632f.json",
+  "sha256": "374f25518508e09b406a383cc57ae98b9093332abf3d965bdbe6671a218446ca"
+ }
+}

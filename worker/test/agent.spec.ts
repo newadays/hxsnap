@@ -10,6 +10,7 @@ import { API_VERSION, type ContentBlock } from '../src/claude';
 import { PROFILES, getOrder } from '../src/config';
 import { type FhirResource, getDocument } from '../src/ehr';
 import type { Item, LabItem } from '../src/rules';
+import { hang, fakeClaude as scripted } from './helpers';
 
 const fixtures = import.meta.glob('./fixtures/fhir/*/*', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 const ACC = 'ACC-260418';
@@ -281,6 +282,17 @@ describe('failures', () => {
 			event: 'error',
 			data: { stage: 4, message: 'The drafted history did not pass verification: date 2009 is not in its sources', partial: true },
 		});
+		expect(events.some((e) => e.event === 'briefing')).toBe(true);
+	});
+
+	it('stops at the time budget and returns what is verified so far', async () => {
+		const fake = scripted({ retrieve: () => RETRIEVE as never, facts: hang });
+		const events: AgentEvent[] = [];
+		const t0 = Date.now();
+		const summary = await runAgent(agentEnv(), ACC, (e) => events.push(e), { fetcher: fake.fetcher, fresh: true, budgetMs: 1500 });
+		expect(Date.now() - t0).toBeLessThan(5000);
+		expect(summary.ok).toBe(false);
+		expect(events.at(-1)).toEqual({ event: 'error', data: { stage: 2, message: 'The model did not answer in time', partial: true } });
 		expect(events.some((e) => e.event === 'briefing')).toBe(true);
 	});
 

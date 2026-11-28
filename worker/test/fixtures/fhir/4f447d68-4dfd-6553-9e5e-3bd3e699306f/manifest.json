@@ -1,0 +1,61 @@
+{
+ "patientId": "4f447d68-4dfd-6553-9e5e-3bd3e699306f",
+ "patient": {
+  "name": "Georgianna Mosciski",
+  "given": "Georgianna",
+  "family": "Mosciski",
+  "gender": "female",
+  "birthDate": "1965-05-14",
+  "city": "Waltham",
+  "state": "MA",
+  "race": "Black or African American",
+  "mrn": "SYN-3307529"
+ },
+ "counts": {
+  "Observation": 382,
+  "Procedure": 200,
+  "DiagnosticReport": 129,
+  "Claim": 84,
+  "ExplanationOfBenefit": 84,
+  "DocumentReference": 77,
+  "Encounter": 77,
+  "SupplyDelivery": 58,
+  "Condition": 54,
+  "Immunization": 19,
+  "Device": 11,
+  "CarePlan": 7,
+  "CareTeam": 7,
+  "MedicationRequest": 7,
+  "ImagingStudy": 6,
+  "Medication": 5,
+  "MedicationAdministration": 5,
+  "Patient": 1,
+  "Provenance": 1
+ },
+ "total": 1214,
+ "stored": {
+  "CarePlan": 12827,
+  "CareTeam": 11067,
+  "Claim": 264913,
+  "Condition": 54382,
+  "Device": 9165,
+  "DiagnosticReport": 280114,
+  "DocumentReference": 254397,
+  "Encounter": 126647,
+  "ExplanationOfBenefit": 1160640,
+  "ImagingStudy": 8700,
+  "Immunization": 14313,
+  "Medication": 1841,
+  "MedicationAdministration": 3233,
+  "MedicationRequest": 6866,
+  "Observation": 440005,
+  "Patient": 3515,
+  "Procedure": 174945,
+  "Provenance": 76406,
+  "SupplyDelivery": 33395
+ },
+ "source": {
+  "file": "Georgianna701_Mosciski958_4f447d68-4dfd-6553-9e5e-3bd3e699306f.json",
+  "sha256": "3b8e087efe6e1d8061721ed79952d318eb5870f006384b0b9e0fc18118cae7d6"
+ }
+}

@@ -1,0 +1,53 @@
+/** Shared test helpers: the R2 fixture, the replay, a scripted Claude API and an SSE reader. */
+import { env } from 'cloudflare:workers';
+import replayJs from '../../public/data.js?raw';
+import type { AgentEvent } from '../src/agent';
+import type { ContentBlock } from '../src/claude';
+
+const fixtures = import.meta.glob('./fixtures/fhir/*/*', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+
+/** Put test/fixtures/fhir into the test bucket under the real keys (fhir/<pid>/<file>). */
+export async function seedFhir(): Promise<void> {
+	for (const [path, body] of Object.entries(fixtures)) await env.FHIR.put(path.replace('./fixtures/', ''), body);
+}
+
+export const replay = JSON.parse(replayJs.slice(replayJs.indexOf('{'), replayJs.lastIndexOf('}') + 1));
+export const replayExam = (acc: string) => replay.exams.find((e: { acc: string }) => e.acc === acc);
+
+export type Kind = 'retrieve' | 'facts' | 'history';
+export type Reply = { content: ContentBlock[]; stop_reason?: string } | Response | Promise<Response>;
+
+/** A fetch that answers Claude API calls from a script, by kind of request. */
+export function fakeClaude(script: Partial<Record<Kind, (call: number, init: RequestInit) => Reply>>) {
+	const calls: Kind[] = [];
+	const fetcher = (async (_url: RequestInfo | URL, init?: RequestInit) => {
+		const body = JSON.parse(String(init!.body));
+		const format = body.output_config?.format;
+		const kind: Kind = !format ? 'retrieve' : 'fact_refs' in format.schema.properties ? 'history' : 'facts';
+		calls.push(kind);
+		const handler = script[kind];
+		if (!handler) throw new Error(`no scripted reply for ${kind}`);
+		const reply = await handler(calls.filter((c) => c === kind).length, init!);
+		if (reply instanceof Response) return reply;
+		return Response.json({ stop_reason: 'end_turn', usage: { input_tokens: 100, output_tokens: 20 }, ...reply });
+	}) as typeof fetch;
+	return { fetcher, calls };
+}
+
+export const toolUse = (id: string, name: string, input: Record<string, unknown>): ContentBlock => ({ type: 'tool_use', id, name, input });
+export const text = (t: unknown): Reply => ({ content: [{ type: 'text', text: typeof t === 'string' ? t : JSON.stringify(t) }] });
+
+/** A reply that never comes, until the request is aborted (by its timeout). */
+export const hang = (_n: number, init: RequestInit): Promise<Response> =>
+	new Promise((_, reject) => init.signal!.addEventListener('abort', () => reject(init.signal!.reason)));
+
+/** Read a whole server-sent events response. */
+export async function readSse(res: Response): Promise<AgentEvent[]> {
+	const out: AgentEvent[] = [];
+	for (const block of (await res.text()).split('\n\n')) {
+		const event = /^event: (.*)$/m.exec(block)?.[1];
+		const data = /^data: (.*)$/m.exec(block)?.[1];
+		if (event) out.push({ event, data: data ? JSON.parse(data) : null } as AgentEvent);
+	}
+	return out;
+}

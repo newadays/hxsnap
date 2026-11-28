@@ -42,6 +42,18 @@
 		}
 	],
 	/**
+	 * Audit trail, Clinical History drafts and approvals. Schema in migrations/; apply with
+	 * `npx wrangler d1 migrations apply hxsnap --local` (or --remote).
+	 */
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "hxsnap",
+			"database_id": "11076d2e-f838-4fc4-b624-6b9881a7f50c",
+			"migrations_dir": "migrations"
+		}
+	],
+	/**
 	 * The Claude model the agent calls, and its effort level (low, medium or high; thinking is
 	 * off, which this model allows only at high or below).
 	 */

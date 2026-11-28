@@ -100,7 +100,10 @@ export interface RunOptions {
 	/** Skip the cache and run the model again. */
 	fresh?: boolean;
 	fetcher?: typeof fetch;
+	/** Per model call; defaults to 60 s. */
 	timeoutMs?: number;
+	/** The whole run; past it, the run stops with what is verified so far. Defaults to 90 s. */
+	budgetMs?: number;
 }
 
 export class AgentError extends Error {
@@ -186,6 +189,7 @@ class Run {
 	private ruleChecks?: Checks;
 	private briefing?: Briefing;
 	private sensitiveHidden = 0;
+	private readonly deadline: number;
 
 	constructor(
 		private readonly env: AgentEnv,
@@ -197,6 +201,7 @@ class Run {
 		this.profile = PROFILES[order.profile];
 		const effort = ['low', 'medium', 'high'].includes(env.EFFORT) ? (env.EFFORT as ClaudeConfig['effort']) : 'medium';
 		this.claudeCfg = { apiKey: env.ANTHROPIC_API_KEY, model: env.MODEL, effort, fetcher: opts.fetcher, timeoutMs: opts.timeoutMs };
+		this.deadline = Date.now() + (opts.budgetMs ?? 90_000);
 	}
 
 	private async send(e: AgentEvent): Promise<void> {
@@ -213,7 +218,9 @@ class Run {
 	}
 
 	private async claude(system: string, messages: Message[], extra: { tools?: boolean; schema?: Record<string, unknown>; maxTokens: number }) {
-		const res = await callClaude(this.claudeCfg, {
+		const left = this.deadline - Date.now();
+		if (left < 1000) throw new ClaudeError('timeout', 'The run ran out of time');
+		const res = await callClaude({ ...this.claudeCfg, timeoutMs: Math.min(this.claudeCfg.timeoutMs ?? 60_000, left) }, {
 			system,
 			messages,
 			maxTokens: extra.maxTokens,

@@ -1,0 +1,61 @@
+{
+ "patientId": "2a5701b4-723d-e984-4d14-5721806dedcc",
+ "patient": {
+  "name": "Abel Cole",
+  "given": "Abel",
+  "family": "Cole",
+  "gender": "male",
+  "birthDate": "1955-04-04",
+  "city": "Worcester",
+  "state": "MA",
+  "race": "White",
+  "mrn": "SYN-2069237"
+ },
+ "counts": {
+  "Observation": 475,
+  "Procedure": 152,
+  "DiagnosticReport": 115,
+  "Claim": 55,
+  "ExplanationOfBenefit": 55,
+  "Condition": 49,
+  "DocumentReference": 42,
+  "Encounter": 42,
+  "SupplyDelivery": 33,
+  "Immunization": 18,
+  "MedicationRequest": 13,
+  "CarePlan": 7,
+  "CareTeam": 7,
+  "Medication": 7,
+  "MedicationAdministration": 7,
+  "Device": 4,
+  "ImagingStudy": 2,
+  "Patient": 1,
+  "Provenance": 1
+ },
+ "total": 1085,
+ "stored": {
+  "CarePlan": 12258,
+  "CareTeam": 10986,
+  "Claim": 196199,
+  "Condition": 49205,
+  "Device": 3335,
+  "DiagnosticReport": 206427,
+  "DocumentReference": 137828,
+  "Encounter": 66862,
+  "ExplanationOfBenefit": 882484,
+  "ImagingStudy": 2840,
+  "Immunization": 13499,
+  "Medication": 2657,
+  "MedicationAdministration": 4645,
+  "MedicationRequest": 13393,
+  "Observation": 518357,
+  "Patient": 3391,
+  "Procedure": 122915,
+  "Provenance": 68352,
+  "SupplyDelivery": 19047
+ },
+ "source": {
+  "file": "Abel832_Cole117_2a5701b4-723d-e984-4d14-5721806dedcc.json",
+  "sha256": "b2a3040b3e187aa212fe255fbc2987ebb74888a6624c2268a7528751ea0c40fb"
+ }
+}

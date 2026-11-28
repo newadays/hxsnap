@@ -1,0 +1,61 @@
+{
+ "patientId": "e2b9ee52-8aba-bbfe-d762-48a71ffd7a9a",
+ "patient": {
+  "name": "Ezra Mills",
+  "given": "Ezra",
+  "family": "Mills",
+  "gender": "male",
+  "birthDate": "1964-01-10",
+  "city": "Melrose",
+  "state": "MA",
+  "race": "White",
+  "mrn": "SYN-2143251"
+ },
+ "counts": {
+  "Observation": 5212,
+  "Procedure": 1186,
+  "DiagnosticReport": 828,
+  "Claim": 756,
+  "ExplanationOfBenefit": 756,
+  "MedicationRequest": 540,
+  "DocumentReference": 216,
+  "Encounter": 216,
+  "Condition": 202,
+  "Medication": 132,
+  "MedicationAdministration": 132,
+  "ImagingStudy": 108,
+  "SupplyDelivery": 105,
+  "Device": 43,
+  "Immunization": 16,
+  "CarePlan": 5,
+  "CareTeam": 5,
+  "Patient": 1,
+  "Provenance": 1
+ },
+ "total": 10460,
+ "stored": {
+  "CarePlan": 10798,
+  "CareTeam": 8120,
+  "Claim": 1751143,
+  "Condition": 204917,
+  "Device": 36307,
+  "DiagnosticReport": 1735174,
+  "DocumentReference": 903566,
+  "Encounter": 339226,
+  "ExplanationOfBenefit": 7009174,
+  "ImagingStudy": 165698,
+  "Immunization": 12318,
+  "Medication": 50398,
+  "MedicationAdministration": 71550,
+  "MedicationRequest": 620571,
+  "Observation": 5302014,
+  "Patient": 3406,
+  "Procedure": 994028,
+  "Provenance": 649618,
+  "SupplyDelivery": 60033
+ },
+ "source": {
+  "file": "Ezra452_Mills423_e2b9ee52-8aba-bbfe-d762-48a71ffd7a9a.json",
+  "sha256": "ba1b325d589a0cd85ab0ef3cd6f162a7e3da0cf03d91cfe8d9c5b918f8a880b8"
+ }
+}
