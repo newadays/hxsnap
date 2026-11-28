@@ -414,12 +414,31 @@ details.sec[open] > summary::after{transform:rotate(-135deg);margin-bottom:-2px}
 mark.cite{background:#5A4A2A;color:var(--text);border-radius:3px;padding:0 2px}
 .drawer dd.cite{background:var(--flag-soft);box-shadow:0 0 0 3px var(--flag-soft);border-radius:4px;color:var(--flag)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Voice dictation */
+.report .fhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.report .fhead label{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.04em}
+.report .hx .fhead label{color:var(--blue)}
+.mic{display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:0 10px 0 8px;border:1px solid var(--line-strong);border-radius:999px;background:transparent;color:var(--muted);font-size:12px;font-weight:600;cursor:pointer}
+.mic svg{width:14px;height:14px;flex:none}
+.mic:hover{color:var(--text);border-color:var(--muted)}
+.mic.on{color:#FFD7D2;border-color:#8A3A33;background:var(--red-soft)}
+.mic.on svg{color:var(--red)}
+.mic.off{opacity:.55}
+@media (prefers-reduced-motion:no-preference){.mic.on svg{animation:micpulse 1.2s ease-in-out infinite}}
+@keyframes micpulse{50%{opacity:.35}}
+@media (pointer:coarse){.mic{min-height:36px;padding:0 12px 0 10px}}
+.report textarea.listening{border-color:#8A3A33}
+.dict{margin:0;font-size:12.5px;line-height:1.45;color:var(--muted)}
+.dict.err{color:var(--red)}
+.dict .dint{display:block;color:var(--faint);font-style:italic}
+.dict .dint:empty{display:none}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div id="drawerRoot"></div>
 <script src="data.js"></script>
+<script src="dictation.js" defer></script>
 <script src="app.js" defer></script>
 </body>
 </html>

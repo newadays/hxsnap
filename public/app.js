@@ -15,12 +15,12 @@ var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-moti
 
 /* ---------- state ---------- */
 function load(k, dflt) { try { var v = sessionStorage.getItem('hx4.' + k); return v ? JSON.parse(v) : dflt; } catch (e) { return dflt; } }
-var REPLAY_ONLY = { done: 1, drafts: 1, appr: 1, audit: 1 }; // Live mode keeps these in the API instead
+var REPLAY_ONLY = { done: 1, drafts: 1, appr: 1, audit: 1, report: 1 }; // Live mode keeps these in the API instead
 function save(k, v) { if (REPLAY_ONLY[k] && S.mode === 'live') return; try { sessionStorage.setItem('hx4.' + k, JSON.stringify(v)); } catch (e) { /* storage unavailable: keep in memory */ } }
-/* Each mode has its own study state; S.done, S.drafts, S.appr and S.audit point at the current one. */
+/* Each mode has its own study state; S.done, S.drafts, S.appr, S.audit and S.report point at the current one. */
 var STORE = {
-  replay: { done: load('done', {}), drafts: load('drafts', {}), appr: load('appr', {}), audit: load('audit', {}) },
-  live: { done: {}, drafts: {}, appr: {}, audit: {} }
+  replay: { done: load('done', {}), drafts: load('drafts', {}), appr: load('appr', {}), audit: load('audit', {}), report: load('report', {}) },
+  live: { done: {}, drafts: {}, appr: {}, audit: {}, report: {} }
 };
 var S = {
   user: load('user', null),
@@ -28,6 +28,7 @@ var S = {
   drafts: null,                 // acc -> {text, origin, kept}
   appr: null,                   // acc -> {by, at}
   audit: null,                  // acc -> [{t, actor, to, action, stage, detail}] (Replay; Live reads the API)
+  report: null,                 // acc -> {findings, impression, touched}
   cur: load('cur', null), pending: null,
   mode: load('mode', 'live'),   // 'live' (the HxSnap API) or 'replay' (data.js)
   fallback: null,               // why Live fell back to Replay, if it did
@@ -38,7 +39,7 @@ var LR = {};      // Live: acc -> {loading, done, error, briefing, elsewhere, go
 var L = {};       // Live: acc -> an object shaped like a data.js exam, filled from the run's events
 function useMode(m, remember) {
   S.mode = m; if (remember !== false) save('mode', m); // a fallback to Replay is not the user's choice
-  var st = STORE[m]; S.done = st.done; S.drafts = st.drafts; S.appr = st.appr; S.audit = st.audit;
+  var st = STORE[m]; S.done = st.done; S.drafts = st.drafts; S.appr = st.appr; S.audit = st.audit; S.report = st.report;
 }
 useMode(S.mode === 'replay' ? 'replay' : 'live');
 function live() { return S.mode === 'live'; }
@@ -103,6 +104,7 @@ var IC = {
   filter: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg>',
   check: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>',
   alert: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg>',
+  mic: '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
   close: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
 };
 
@@ -273,6 +275,8 @@ function paint(acc) {
     var e = exam(acc), d = S.drafts[acc] || { text: '' };
     $('#ctx').innerHTML = ctxHtml(acc);
     var f = $('#hxField'); if (f && document.activeElement !== f) f.value = d.text;
+    var rp = S.report[acc] || {};
+    [['fFind', 'findings'], ['fImp', 'impression']].forEach(function (k) { var t = $('#' + k[0]); if (t && document.activeElement !== t && !(DICT && DICT.id === k[0])) t.value = rp[k[1]] || ''; });
     var c = $('#cmpField'); if (c) c.innerHTML = esc(comparisonText(e));
     var pr = $('#protoFlags'); if (pr) pr.innerHTML = protoFlags(e);
     refreshHx(acc);
@@ -305,6 +309,7 @@ function ensureLive(acc) {
     S.liveStatus[acc] = s.status;
     var mine = S.drafts[acc];
     if (!(mine.origin === 'user' && mine.text.trim())) S.drafts[acc] = { text: s.draft.text, origin: s.draft.origin, kept: false };
+    if (!(S.report[acc] && S.report[acc].touched)) S.report[acc] = { findings: s.report ? s.report.findings : '', impression: s.report ? s.report.impression : '' };
     if (s.approval) S.appr[acc] = { by: s.approval.by, at: s.approval.approvedAt }; else delete S.appr[acc];
     if (s.status === 'Agent running') { r.loading = false; r.elsewhere = true; paint(acc); setTimeout(function () { pollLive(acc, r); }, 3000); return; }
     if (s.briefing || s.error) hydrate(acc, s); else startLive(acc, true);
@@ -389,13 +394,14 @@ function refreshStatuses() {
 }
 
 /* ---------- Live drafts and approvals: saved by the API, which logs edits and withdraws approvals ---------- */
-var DT = {};
+var DT = {}, DR = {};
 function pushDraft(acc, reason, now) {
+  DR[acc] = DT[acc] && DR[acc] === 'edit' && reason === 'dictation' ? 'edit' : reason;
   clearTimeout(DT[acc]);
   var go = function () {
     delete DT[acc];
     var d = S.drafts[acc] || { text: '' };
-    return api('PUT', '/api/studies/' + acc + '/draft', { text: d.text, reason: reason }).then(function (j) {
+    return api('PUT', '/api/studies/' + acc + '/draft', { text: d.text, reason: DR[acc] }).then(function (j) {
       saveError('');
       if (j.withdrawn && S.appr[acc]) { delete S.appr[acc]; refreshHx(acc); }
     }).catch(function (err) { saveError('Not saved: ' + err.message + '. Your text stays here and is saved with your next edit.'); });
@@ -404,8 +410,25 @@ function pushDraft(acc, reason, now) {
   DT[acc] = setTimeout(go, 700);
   return null;
 }
-function flushDraft(acc) { return DT[acc] ? pushDraft(acc, 'edit', true) : Promise.resolve(); }
+function flushDraft(acc) { return DT[acc] ? pushDraft(acc, DR[acc] || 'edit', true) : Promise.resolve(); }
 function saveError(msg) { var el = $('#saveErr'); if (el) { el.textContent = msg; el.hidden = !msg; } }
+/* Findings and Impression: saved by the API too (typed changes are logged there; dictation is logged by the page). */
+var RT = {}, RR = {};
+function pushReport(acc, reason, now) {
+  RR[acc] = RT[acc] && RR[acc] === 'edit' && reason === 'dictation' ? 'edit' : reason;
+  clearTimeout(RT[acc]);
+  var go = function () {
+    delete RT[acc];
+    var r = S.report[acc] || { findings: '', impression: '' };
+    return api('PUT', '/api/studies/' + acc + '/report', { findings: r.findings, impression: r.impression, reason: RR[acc] })
+      .then(function () { reportError(''); })
+      .catch(function (err) { reportError('Not saved: ' + err.message + '. Your text stays here and is saved with your next edit.'); });
+  };
+  if (now) return go();
+  RT[acc] = setTimeout(go, 700);
+  return null;
+}
+function reportError(msg) { var el = $('#repErr'); if (el) { el.textContent = msg; el.hidden = !msg; } }
 function approveLive(acc, btn) {
   var text = S.drafts[acc].text;
   btn.disabled = true; btn.textContent = 'Approving…';
@@ -482,13 +505,13 @@ function hxBadge(acc) {
   return d.origin === 'hxsnap' ? ['Filled by HxSnap · not yet approved', 'warn'] : ['Your text · not yet approved', 'warn'];
 }
 function centerHtml(acc) {
-  var e = exam(acc), p = patient(e.patient), d = S.drafts[acc] || { text: '', kept: false }, b = hxBadge(acc), pr = protocolOf(e);
+  var e = exam(acc), p = patient(e.patient), d = S.drafts[acc] || { text: '', kept: false }, b = hxBadge(acc), pr = protocolOf(e), rp = S.report[acc] || {};
   return '<div class="pacs" role="img" aria-label="PACS viewer placeholder"><strong>PACS viewer · ' + esc(e.exam) + '</strong><span>Placeholder. Images stay in PACS. HxSnap runs when the accession opens.</span></div>' +
     '<form class="card report" id="report" autocomplete="off">' +
       '<div class="report-head"><h2 class="label">Report template</h2><span>' + esc(p.name) + ' · ' + p.age + ' ' + sexShort(p) + ' · ' + esc(p.mrn) + '</span></div>' +
       '<div class="field"><span class="flabel">EXAM</span><span>' + esc(e.exam) + ' <span class="muted">· ' + esc(e.acc) + ' · ordered by ' + esc(e.orderedBy) + '</span></span></div>' +
-      '<div class="field hx"><div class="hx-head"><label for="hxField">CLINICAL HISTORY</label><span class="badge ' + b[1] + '" id="hxBadge">' + esc(b[0]) + '</span></div>' +
-        '<textarea id="hxField" rows="4" placeholder="HxSnap fills this when the accession opens. You can type here at any time.">' + esc(d.text) + '</textarea>' +
+      '<div class="field hx"><div class="hx-head"><span class="fhead"><label for="hxField">CLINICAL HISTORY</label>' + micBtn('hxField') + '</span><span class="badge ' + b[1] + '" id="hxBadge">' + esc(b[0]) + '</span></div>' +
+        '<textarea id="hxField" rows="4" placeholder="HxSnap fills this when the accession opens. You can type here at any time.">' + esc(d.text) + '</textarea>' + dictP('hxField') +
         '<div class="kept" id="keptNote"' + (d.kept ? '' : ' hidden') + '><p>You already had text here, so HxSnap left it alone. Its draft is ready if you want it.</p><button type="button" class="btn small" data-act="append">Add HxSnap’s draft below my text</button></div>' +
         '<div class="row"><button type="button" class="btn primary" data-act="approve"' + (!d.text.trim() || S.appr[acc] ? ' disabled' : '') + '>Approve</button><button type="button" class="btn" data-act="clear">Clear</button>' +
         '<span class="hint" id="hxHint">' + (S.appr[acc] ? 'Approved. Editing the text withdraws the approval.' : 'Editable until you sign. HxSnap never overwrites what you dictate.') + '</span></div>' +
@@ -496,8 +519,9 @@ function centerHtml(acc) {
       '<div class="field"><span class="flabel">PROTOCOL <span class="from">· from the protocol</span></span><div class="pref"><b>' + esc(pr[1]) + '</b><br>' + esc(pr[2]) + '</div><div id="protoFlags">' + protoFlags(e) + '</div></div>' +
       '<div class="field"><span class="flabel">TECHNIQUE <span class="from">· from the protocol</span></span><div class="pref">' + esc(e.technique) + '</div></div>' +
       '<div class="field"><span class="flabel">COMPARISON <span class="from">· from the chart</span></span><div class="pref" id="cmpField">' + esc(comparisonText(e)) + '</div></div>' +
-      '<div class="field"><label for="fFind">FINDINGS</label><textarea id="fFind" rows="6" placeholder="Dictate"></textarea></div>' +
-      '<div class="field"><label for="fImp">IMPRESSION</label><textarea id="fImp" rows="3" placeholder="Dictate"></textarea></div>' +
+      '<div class="field"><div class="fhead"><label for="fFind">FINDINGS</label>' + micBtn('fFind') + '</div><textarea id="fFind" rows="6" placeholder="Dictate or type">' + esc(rp.findings || '') + '</textarea>' + dictP('fFind') + '</div>' +
+      '<div class="field"><div class="fhead"><label for="fImp">IMPRESSION</label>' + micBtn('fImp') + '</div><textarea id="fImp" rows="3" placeholder="Dictate or type">' + esc(rp.impression || '') + '</textarea>' + dictP('fImp') + '</div>' +
+      '<p class="err" id="repErr" role="alert" hidden></p>' +
     '</form>';
 }
 function ctxHtml(acc) {
@@ -655,8 +679,143 @@ function refreshHx(acc) {
   save('drafts', S.drafts); refreshList();
 }
 
+/* ---------- voice dictation: the browser's own speech recognition (Chrome, Edge, Safari) ----------
+   Heard words go in at the cursor and never replace existing text; dictation.js turns spoken
+   commands into punctuation, line breaks and actions. The browser sends speech to its own speech
+   service; HxSnap never receives or stores audio. The activity log records which field, how long
+   dictation ran and how many words it added. */
+var DFIELDS = [['hxField', 'Clinical History'], ['fFind', 'Findings'], ['fImp', 'Impression']];
+var DICT = null;        // the dictation under way: {id, acc, rec, t0, words, last, caret, on}
+var DICT_INPUT = false; // true while dictation changes a field, so its save is marked as dictated
+var CARET = {};         // field id -> where the cursor was when the field last lost focus
+function listening() { return 'Listening. Say “stop dictating” or ' + (coarse() ? 'tap Dictate' : 'press Alt+D') + ' to stop.'; }
+function recogniser() { return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
+function fieldName(id) { for (var i = 0; i < DFIELDS.length; i++) if (DFIELDS[i][0] === id) return DFIELDS[i][1]; return ''; }
+function coarse() { return !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches); }
+function micBtn(id) {
+  var ok = !!recogniser();
+  return '<button type="button" class="mic' + (ok ? '' : ' off') + '" data-act="dictate" data-field="' + id + '" aria-pressed="false" aria-label="Dictate into ' + fieldName(id) + '"' +
+    ' title="' + (ok ? 'Dictate into ' + fieldName(id) + ' (Alt+D)' : 'Voice dictation needs Chrome, Edge or Safari') + '">' + IC.mic + 'Dictate</button>';
+}
+function dictP(id) { return '<p class="dict" id="dict-' + id + '" hidden><span class="dmsg" role="status"></span><span class="dint" aria-hidden="true"></span></p>'; }
+function dictLine(id, msg, interim, isErr) {
+  var p = $('#dict-' + id); if (!p) return;
+  p.hidden = !msg && !interim; p.className = 'dict' + (isErr ? ' err' : '');
+  $('.dmsg', p).textContent = msg || ''; $('.dint', p).textContent = interim || '';
+}
+function setMic(id, on) {
+  var b = $('.mic[data-field="' + id + '"]'); if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+  var f = $('#' + id); if (f) f.classList.toggle('listening', on);
+}
+function note(d, msg) { d.note = msg; d.noteUntil = Date.now() + 4000; dictLine(d.id, msg, ''); }
+function toggleDictation(id) { if (DICT && DICT.id === id) stopDictation(); else startDictation(id); }
+function startDictation(id) {
+  var el = $('#' + id), acc = S.cur, Rec = recogniser(), rec;
+  if (!el || !acc) return;
+  if (DICT) stopDictation(null, false, true);
+  if (!Rec) { dictLine(id, 'Voice dictation is not available in this browser. Use Chrome, Edge or Safari, or type here.', '', true); return; }
+  try { rec = new Rec(); } catch (e) { dictLine(id, 'Voice dictation could not start in this browser.', '', true); return; }
+  rec.continuous = true; rec.interimResults = true; rec.lang = 'en-US';
+  var c = document.activeElement === el ? el.selectionStart : (CARET[id] != null && CARET[id] <= el.value.length ? CARET[id] : el.value.length);
+  var d = DICT = { id: id, acc: acc, rec: rec, t0: Date.now(), words: 0, last: null, caret: c, on: true, starts: [Date.now()] };
+  rec.onresult = function (ev) { onHeard(d, ev); };
+  rec.onerror = function (ev) { if (DICT === d) onDictError(d, ev.error); };
+  rec.onend = function () {
+    if (!d.on) { if (d.finish) d.finish(); return; }
+    // Browsers end a session after a pause. Keep listening until the radiologist stops, unless it keeps ending.
+    var now = Date.now();
+    d.starts = d.starts.filter(function (t) { return now - t < 10000; });
+    if (d.starts.length >= 5) { stopDictation('Dictation kept stopping, so it was turned off. Press Dictate to try again.', true); return; }
+    try { d.starts.push(now); rec.start(); } catch (e) { stopDictation('Dictation stopped.', true); }
+  };
+  try { rec.start(); } catch (e) { DICT = null; dictLine(id, 'Voice dictation could not start: ' + e.message, '', true); return; }
+  if (!coarse()) { el.focus(); el.setSelectionRange(c, c); } // on a phone, focusing would open the keyboard
+  setMic(id, true); dictLine(id, listening(), '');
+}
+/* discard: drop speech still being recognised (the page is changing); otherwise its words still land. */
+function stopDictation(msg, isErr, discard) {
+  var d = DICT; if (!d) return;
+  DICT = null; d.on = false;
+  setMic(d.id, false); dictLine(d.id, msg || '', '', isErr);
+  var finished = false;
+  d.finish = function () { if (!finished) { finished = true; endField(d); } };
+  if (discard) { try { d.rec.abort(); } catch (e) { /* already stopped */ } d.finish(); return; }
+  try { d.rec.stop(); } catch (e) { d.finish(); return; }
+  setTimeout(d.finish, 1500); // in case the browser never reports the end
+}
+/* Logs the field's dictation and saves it now. */
+function endField(d) {
+  var name = fieldName(d.id), words = d.words, secs = Math.max(1, Math.round((Date.now() - d.t0) / 1000)), acc = d.acc;
+  var saved = !live() ? null : d.id === 'hxField' ? (DT[acc] ? pushDraft(acc, 'dictation', true) : null) : (RT[acc] ? pushReport(acc, 'dictation', true) : null);
+  if (words > 0) Promise.resolve(saved).then(function () { audit(acc, 'clinician', 'Dictated into the ' + name, { field: name, seconds: secs, words: words }); });
+}
+function onHeard(d, ev) {
+  var late = !d.on; // results that arrive after Stop still land, but no longer drive commands or the display
+  if (late && (d.acc !== S.cur || !$('#' + d.id))) return;
+  if (!late && DICT !== d) return;
+  var interim = '';
+  for (var i = ev.resultIndex; i < ev.results.length; i++) {
+    var res = ev.results[i];
+    if (res.isFinal) { if (!applyHeard(d, res[0].transcript, late)) return; }
+    else interim += res[0].transcript;
+  }
+  if (DICT === d) dictLine(d.id, Date.now() < (d.noteUntil || 0) ? d.note : listening(), interim);
+}
+/* Returns whether dictation is still going in the same session. */
+function applyHeard(d, transcript, late) {
+  var tokens = window.HxDictation.parse(transcript), batch = [];
+  for (var i = 0; i < tokens.length; i++) {
+    var t = tokens[i];
+    if (t.type !== 'cmd') { batch.push(t); continue; }
+    if (batch.length) { dictInsert(d, batch); batch = []; }
+    if (late) continue;
+    if (t.cmd === 'stop') { stopDictation(); return false; }
+    if (t.cmd === 'undo') dictUndo(d);
+    if (t.cmd === 'next') nextField(d);
+  }
+  if (batch.length) dictInsert(d, batch);
+  return late || DICT === d;
+}
+function caretOf(d, el) { return document.activeElement === el ? el.selectionStart : (d.caret != null && d.caret <= el.value.length ? d.caret : null); }
+function dictInsert(d, tokens) {
+  var el = $('#' + d.id); if (!el) return;
+  var r = window.HxDictation.insert(el.value, caretOf(d, el), tokens);
+  if (r.value === el.value) return;
+  el.value = r.value; d.caret = r.caret; d.last = r.chunk; d.words += window.HxDictation.words(r.chunk.text);
+  if (document.activeElement === el) el.setSelectionRange(r.caret, r.caret);
+  dictChanged(el);
+}
+function dictUndo(d) {
+  var el = $('#' + d.id), r = el && d.last ? window.HxDictation.remove(el.value, d.last) : null;
+  if (!r) { note(d, 'Nothing to delete: the last dictated phrase was already removed or has been edited.'); return; }
+  d.words = Math.max(0, d.words - window.HxDictation.words(d.last.text)); d.last = null;
+  el.value = r.value; d.caret = r.caret;
+  if (document.activeElement === el) el.setSelectionRange(r.caret, r.caret);
+  dictChanged(el); note(d, 'Deleted the last dictated phrase.');
+}
+function dictChanged(el) { DICT_INPUT = true; try { el.dispatchEvent(new Event('input', { bubbles: true })); } finally { DICT_INPUT = false; } }
+function nextField(d) {
+  var ids = DFIELDS.map(function (f) { return f[0]; }), nx = ids[ids.indexOf(d.id) + 1], el = nx && $('#' + nx);
+  if (!el) { note(d, 'Impression is the last field. Say “stop dictating” when you are done.'); return; }
+  endField(d); setMic(d.id, false); dictLine(d.id, '', '');
+  d.id = nx; d.t0 = Date.now(); d.words = 0; d.last = null; d.caret = el.value.length;
+  if (!coarse()) { el.focus(); el.setSelectionRange(d.caret, d.caret); }
+  setMic(nx, true); dictLine(nx, listening(), '');
+}
+function onDictError(d, code) {
+  if (code === 'no-speech' || code === 'aborted') return; // a pause: the session restarts when it ends
+  stopDictation({
+    'not-allowed': 'Microphone access is blocked. Allow the microphone for this site in the browser’s settings, then press Dictate again.',
+    'service-not-allowed': 'This browser’s speech service is turned off or unavailable.',
+    'audio-capture': 'No microphone was found. Connect one, then press Dictate again.',
+    'network': 'Dictation needs a network connection: this browser turns speech into text on its own speech service.',
+    'language-not-supported': 'This browser cannot recognise US English speech.'
+  }[code] || 'Dictation stopped (' + code + ').', true);
+}
+
 /* ---------- router ---------- */
 function render() {
+  stopDictation(null, false, true);
   closeDrawer();
   var h = (location.hash || '#home').slice(1), m;
   if (/^reading/.test(h) && !S.user) { S.pending = h; location.hash = '#login'; return; }
@@ -698,6 +857,7 @@ document.addEventListener('click', function (ev) {
     return;
   }
   if (!acc) return;
+  if (a === 'dictate') { toggleDictation(t.getAttribute('data-field')); return; }
   if (a === 'rerun' && live()) { audit(acc, 'clinician', 'Ran HxSnap again', null); startLive(acc, false); return; }
   var d = S.drafts[acc] || (S.drafts[acc] = { text: '', origin: 'none', kept: false });
   if (a === 'approve') {
@@ -717,17 +877,35 @@ document.addEventListener('click', function (ev) {
     $('#hxField').value = d.text; refreshHx(acc);
   }
 });
-document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && drawerRoot.innerHTML) closeDrawer(); });
+document.addEventListener('keydown', function (ev) {
+  if (ev.key === 'Escape' && drawerRoot.innerHTML) closeDrawer();
+  // Alt+D (Option+D on a Mac) starts or stops dictation: in the focused report field, else Findings.
+  if (ev.altKey && !ev.ctrlKey && !ev.metaKey && ev.code === 'KeyD' && S.cur && $('#fFind')) {
+    ev.preventDefault();
+    if (DICT) stopDictation(); else startDictation(fieldName(ev.target.id) ? ev.target.id : 'fFind');
+  }
+});
+document.addEventListener('focusout', function (ev) { if (fieldName(ev.target.id)) CARET[ev.target.id] = ev.target.selectionStart; });
+function reportInput(id, value, typed) {
+  var acc = S.cur, r = S.report[acc] || (S.report[acc] = { findings: '', impression: '' });
+  r[id === 'fFind' ? 'findings' : 'impression'] = value; r.touched = true;
+  if (live()) pushReport(acc, typed ? 'edit' : 'dictation', false); else save('report', S.report);
+}
 document.addEventListener('input', function (ev) {
+  if ((ev.target.id === 'fFind' || ev.target.id === 'fImp') && S.cur) { reportInput(ev.target.id, ev.target.value, !DICT_INPUT); return; }
   if (ev.target.id !== 'hxField' || !S.cur) return;
   var acc = S.cur, d = S.drafts[acc] || (S.drafts[acc] = { text: '', origin: 'none', kept: false });
   d.text = ev.target.value;
   if (d.text.trim() === '') { d.origin = 'none'; d.kept = false; } else if (d.text !== exam(acc).macro) d.origin = 'user';
   if (S.appr[acc]) { delete S.appr[acc]; save('appr', S.appr); if (!live()) audit(acc, 'clinician', 'Edited the Clinical History; approval withdrawn', null); }
-  if (live()) pushDraft(acc, 'edit', false);
+  if (live()) pushDraft(acc, DICT_INPUT ? 'dictation' : 'edit', false);
   refreshHx(acc);
 });
 document.addEventListener('change', function (ev) {
+  if ((ev.target.id === 'fFind' || ev.target.id === 'fImp') && S.cur) {
+    if (live()) pushReport(S.cur, 'edit', true); else audit(S.cur, 'clinician', 'Edited the ' + fieldName(ev.target.id), { text: ev.target.value });
+    return;
+  }
   if (ev.target.id !== 'hxField' || !S.cur) return;
   if (live()) pushDraft(S.cur, 'edit', true); else audit(S.cur, 'clinician', 'Edited the Clinical History', { text: ev.target.value });
 });

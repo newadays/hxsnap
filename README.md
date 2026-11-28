@@ -36,6 +36,15 @@ verify and reconcile → generate the clinical history → radiologist review an
   log. The switch above the accessions picks **Live**, which runs the agent on the API, or
   **Replay**, which uses recorded results. Live falls back to Replay, with a notice, whenever the
   API can't be reached.
+- **Voice dictation:** each of Clinical History, Findings and Impression has a **Dictate** button
+  (or press Alt+D, Option+D on a Mac). It uses the browser's own speech recognition, so it works
+  in Chrome, Edge and Safari, not Firefox; those browsers send the speech to their own speech
+  service, and HxSnap never receives or stores audio. Words go in at the cursor and never replace
+  what is already there. Spoken commands: "period", "comma", "question mark", "new line",
+  "new paragraph", "next field", "delete that" (the last dictated phrase) and "stop dictating".
+  Findings and Impression are saved with the study; the Activity log records each dictation's
+  field, length and word count. Dictating into an approved Clinical History withdraws the
+  approval, as typing does.
 - **API health check:** https://hxsnap-api.workhelio.workers.dev/health
 
 ## Repository layout
@@ -69,7 +78,7 @@ are delivered separately and never committed.
 cd worker
 npm install
 cp .dev.vars.example .dev.vars                       # then put your Claude API key in .dev.vars
-npx wrangler d1 migrations apply hxsnap --local      # once: audit, drafts and approvals tables
+npx wrangler d1 migrations apply hxsnap --local      # the D1 tables; again after a new migration
 (cd .. && sh data-pipeline/upload_r2.sh fhir --local) # once: the FHIR records (see data-pipeline/)
 npx wrangler dev < /dev/null                         # serves http://localhost:8787
 ```
@@ -106,7 +115,7 @@ until the radiology lead reviews them.
 ## Status
 
 Prototype. The Worker runs the five-stage agent live with Claude (all seven orders in 11 to 15
-seconds) and serves the API routes, with the audit trail, drafts and approvals in D1. The
-frontend is the v4 dictation workspace, in Live mode against it with Replay as the fallback;
-both are deployed. The evaluation passes on all seven orders (see `eval/`). Next up: review of
+seconds) and serves the API routes, with the audit trail, drafts, approvals and the dictated
+report fields in D1. The frontend is the v4 dictation workspace, with voice dictation, in Live
+mode against it with Replay as the fallback; both are deployed. The evaluation passes on all seven orders (see `eval/`). Next up: review of
 the fixtures by the radiology lead.
