@@ -105,5 +105,5 @@ until the radiology lead reviews them.
 Prototype. The Worker runs the five-stage agent live with Claude (all seven orders in 11 to 15
 seconds) and serves the API routes, with the audit trail, drafts and approvals in D1. The
 frontend runs in Live mode against it, with Replay as the fallback; both are deployed. The
-evaluation passes on all seven orders (see `eval/`). Next up: review of the fixtures by the
-radiology lead, and a full smoke test on desktop and phone.
+evaluation passes on all seven orders (see `eval/`), and the smoke test on desktop and phone
+passed on the live site. Next up: review of the fixtures by the radiology lead.
