@@ -18,7 +18,7 @@
  },
  "onc_abdomen": {
   "name": "Oncology · abdomen and pelvis",
-  "cond": "neoplasm|cancer|carcinoma|metasta|polyp|colon|rectal|liver|kidney|anemia",
+  "cond": "neoplasm|cancer|carcinoma|metasta|polyp|colon|rectal|liver|kidney|proteinuria|albuminuria|anemia",
   "labs": [
    "Hemoglobin [Mass",
    "Leukocytes [#",
@@ -37,7 +37,7 @@
  },
  "onc_brain": {
   "name": "Oncology · brain",
-  "cond": "neoplasm|cancer|carcinoma|metasta|seizure|accident|stroke|headache|dementia|cerebr",
+  "cond": "neoplasm|cancer|carcinoma|metasta|seizure|accident|stroke|headache|dementia|alzheimer|cerebr|concussion|brain injury",
   "labs": [
    "Glomerular",
    "Creatinine [Mass/volume] in Blood",
@@ -52,7 +52,7 @@
  },
  "neuro": {
   "name": "Neuro · stroke and weakness",
-  "cond": "accident|stroke|cerebr|seizure|epilep|hypertension|atrial|diabetes|hyperlipid|ischemic heart|infarction|migraine|dementia",
+  "cond": "accident|stroke|cerebr|seizure|epilep|hypertension|atrial|diabetes|hyperlipid|ischemic heart|infarction|migraine|dementia|alzheimer|concussion|brain injury",
   "labs": [
    "Cholesterol in LDL",
    "Hemoglobin A1c",

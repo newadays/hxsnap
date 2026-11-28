@@ -9,6 +9,16 @@
  "must_include": [
   {
    "section": "history",
+   "label": "Alzheimer's disease · since May 2024 · active",
+   "names": [
+    "Alzheimer's disease"
+   ],
+   "refs": [
+    "Condition/5d3caae7-8bec-8462-e508-c0706388504d"
+   ]
+  },
+  {
+   "section": "history",
    "label": "Ischemic heart disease · since January 2003 · active",
    "names": [
     "Ischemic heart disease"
@@ -192,16 +202,6 @@
     "Victim of intimate partner abuse"
    ],
    "refs": []
-  },
-  {
-   "kind": "left_out",
-   "label": "Left out as not relevant: Alzheimer's disease",
-   "names": [
-    "Alzheimer's disease"
-   ],
-   "refs": [
-    "Condition/5d3caae7-8bec-8462-e508-c0706388504d"
-   ]
   },
   {
    "kind": "left_out",

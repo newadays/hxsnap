@@ -114,11 +114,14 @@ until the radiology lead reviews them.
 
 ## Status
 
-Prototype. The Worker runs the five-stage agent live with Claude (all seven orders in 11 to 15
-seconds) and serves the API routes, with the audit trail, drafts, approvals and the dictated
+Prototype. The demo has 20 synthetic patients and 30 imaging orders. The Worker runs the
+five-stage agent live with Claude (10 to 18 seconds per order) and serves the API routes, with the audit trail, drafts, approvals and the dictated
 report fields in D1. The frontend is the v4 dictation workspace in Live mode against it, with
 Replay as the fallback; both are deployed. Voice dictation works in all three report fields and
 has been checked with a real microphone in Safari on an iPhone; in Chrome and Edge it has been
 tested only with a scripted recogniser. Findings and Impression are saved but have no approval
-or sign-off step yet. The evaluation passes on all seven orders (see `eval/`). Next up: review
-of the fixtures by the radiology lead.
+or sign-off step yet. The latest evaluation (`eval/results-2026-11-28.md`, all 30 orders run
+fresh) has 0 hallucinated facts in 395 but one must_not_include hit, so it is marked FAIL: for
+ACC-260432 (brain MRI for weakness) the agent listed an emergency visit for a forearm fracture
+two years earlier, which the fixture leaves out but could be read as fall history. Next up:
+review of the fixtures by the radiology lead, starting with that item.

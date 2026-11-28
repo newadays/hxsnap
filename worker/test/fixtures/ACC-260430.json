@@ -19,12 +19,32 @@
   },
   {
    "section": "history",
+   "label": "Proteinuria due to type 2 diabetes mellitus · since October 2025 · active",
+   "names": [
+    "Proteinuria due to type 2 diabetes mellitus"
+   ],
+   "refs": [
+    "Condition/8a1c3beb-3d4b-8f0e-5f01-608a3a95831c"
+   ]
+  },
+  {
+   "section": "history",
    "label": "Chronic kidney disease stage 2 · since February 2024 · active",
    "names": [
     "Chronic kidney disease stage 2"
    ],
    "refs": [
     "Condition/8a1c3beb-3d4b-8f0e-5522-f30c356e1dc2"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Microalbuminuria due to type 2 diabetes mellitus · since February 2024 · active",
+   "names": [
+    "Microalbuminuria due to type 2 diabetes mellitus"
+   ],
+   "refs": [
+    "Condition/8a1c3beb-3d4b-8f0e-e5db-20341b9b3120"
    ]
   },
   {
@@ -65,16 +85,6 @@
    ],
    "refs": [
     "Condition/8a1c3beb-3d4b-8f0e-b74e-fccc586d703b"
-   ]
-  },
-  {
-   "section": "history",
-   "label": "Disorder of kidney due to diabetes mellitus · since April 2017 · active",
-   "names": [
-    "Disorder of kidney due to diabetes mellitus"
-   ],
-   "refs": [
-    "Condition/8a1c3beb-3d4b-8f0e-8067-bdfe7a491ecc"
    ]
   },
   {
@@ -283,26 +293,6 @@
     "Victim of intimate partner abuse"
    ],
    "refs": []
-  },
-  {
-   "kind": "left_out",
-   "label": "Left out as not relevant: Proteinuria due to type 2 diabetes mellitus",
-   "names": [
-    "Proteinuria due to type 2 diabetes mellitus"
-   ],
-   "refs": [
-    "Condition/8a1c3beb-3d4b-8f0e-5f01-608a3a95831c"
-   ]
-  },
-  {
-   "kind": "left_out",
-   "label": "Left out as not relevant: Microalbuminuria due to type 2 diabetes mellitus",
-   "names": [
-    "Microalbuminuria due to type 2 diabetes mellitus"
-   ],
-   "refs": [
-    "Condition/8a1c3beb-3d4b-8f0e-e5db-20341b9b3120"
-   ]
   },
   {
    "kind": "left_out",

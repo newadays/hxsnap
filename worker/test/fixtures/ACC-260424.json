@@ -9,6 +9,26 @@
  "must_include": [
   {
    "section": "history",
+   "label": "Concussion injury of brain · since June 2026 · resolved September 2026",
+   "names": [
+    "Concussion injury of brain"
+   ],
+   "refs": [
+    "Condition/c2c26478-8894-e096-f1bd-7d3d7756f8c3"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Concussion with no loss of consciousness · since June 2026 · resolved September 2026",
+   "names": [
+    "Concussion with no loss of consciousness"
+   ],
+   "refs": [
+    "Condition/c2c26478-8894-e096-7477-22f00ca988cd"
+   ]
+  },
+  {
+   "section": "history",
    "label": "Non-small cell carcinoma of lung, TNM stage 1 · since March 2026 · active",
    "names": [
     "Non-small cell carcinoma of lung, TNM stage 1"
@@ -292,26 +312,6 @@
     "Victim of intimate partner abuse"
    ],
    "refs": []
-  },
-  {
-   "kind": "left_out",
-   "label": "Left out as not relevant: Concussion injury of brain",
-   "names": [
-    "Concussion injury of brain"
-   ],
-   "refs": [
-    "Condition/c2c26478-8894-e096-f1bd-7d3d7756f8c3"
-   ]
-  },
-  {
-   "kind": "left_out",
-   "label": "Left out as not relevant: Concussion with no loss of consciousness",
-   "names": [
-    "Concussion with no loss of consciousness"
-   ],
-   "refs": [
-    "Condition/c2c26478-8894-e096-7477-22f00ca988cd"
-   ]
   },
   {
    "kind": "left_out",

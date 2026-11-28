@@ -19,6 +19,26 @@
   },
   {
    "section": "history",
+   "label": "Concussion injury of brain · since September 2023 · resolved December 2023",
+   "names": [
+    "Concussion injury of brain"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-e920-d5ec93c6b57a"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Concussion with loss of consciousness · since September 2023 · resolved December 2023",
+   "names": [
+    "Concussion with loss of consciousness"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-382c-de82c382efbd"
+   ]
+  },
+  {
+   "section": "history",
    "label": "Proteinuria due to type 2 diabetes mellitus · since October 2006 · active",
    "names": [
     "Proteinuria due to type 2 diabetes mellitus"
@@ -65,16 +85,6 @@
    ],
    "refs": [
     "Condition/0bbf5fd2-8a15-6ec7-1913-5e6f4ee6f3f1"
-   ]
-  },
-  {
-   "section": "history",
-   "label": "Diabetes mellitus type 2 · since August 1980 · active",
-   "names": [
-    "Diabetes mellitus type 2"
-   ],
-   "refs": [
-    "Condition/0bbf5fd2-8a15-6ec7-764f-9ee09f5cf79b"
    ]
   },
   {
@@ -306,26 +316,6 @@
   },
   {
    "kind": "left_out",
-   "label": "Left out as not relevant: Concussion injury of brain",
-   "names": [
-    "Concussion injury of brain"
-   ],
-   "refs": [
-    "Condition/0bbf5fd2-8a15-6ec7-e920-d5ec93c6b57a"
-   ]
-  },
-  {
-   "kind": "left_out",
-   "label": "Left out as not relevant: Concussion with loss of consciousness",
-   "names": [
-    "Concussion with loss of consciousness"
-   ],
-   "refs": [
-    "Condition/0bbf5fd2-8a15-6ec7-382c-de82c382efbd"
-   ]
-  },
-  {
-   "kind": "left_out",
    "label": "Left out as not relevant: Acute deep venous thrombosis",
    "names": [
     "Acute deep venous thrombosis"
@@ -402,6 +392,26 @@
    ],
    "refs": [
     "Condition/0bbf5fd2-8a15-6ec7-d0b6-05ee6b482758"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Recurrent rectal polyp",
+   "names": [
+    "Recurrent rectal polyp"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-1c48-fd1151bf1d7e"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Polyp of colon",
+   "names": [
+    "Polyp of colon"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-f97e-743884c6c287"
    ]
   }
  ]
