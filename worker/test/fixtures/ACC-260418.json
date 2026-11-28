@@ -1,0 +1,228 @@
+{
+ "acc": "ACC-260418",
+ "exam": "MRI brain without contrast",
+ "indication": "Weakness",
+ "review": {
+  "status": "draft",
+  "note": "Generated from the replay by data-pipeline/make_fixtures.py. Needs review by the radiology lead."
+ },
+ "must_include": [
+  {
+   "section": "history",
+   "label": "Cerebrovascular accident · since May 2022 · resolved May 2022",
+   "names": [
+    "Cerebrovascular accident"
+   ],
+   "refs": [
+    "Condition/99b810dd-554d-266d-8132-b04a9356832e"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Essential hypertension · since November 2015 · active",
+   "names": [
+    "Essential hypertension"
+   ],
+   "refs": [
+    "Condition/99b810dd-554d-266d-fdfe-f2415fb2842b"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Seizure disorder · since June 1961 · active",
+   "names": [
+    "Seizure disorder"
+   ],
+   "refs": [
+    "Condition/99b810dd-554d-266d-3e8f-f5f0f473d018"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "History of seizure · since June 1961 · active",
+   "names": [
+    "History of seizure"
+   ],
+   "refs": [
+    "Condition/99b810dd-554d-266d-0247-11e6a95440ec"
+   ]
+  },
+  {
+   "section": "labs",
+   "label": "LDL cholesterol",
+   "names": [
+    "LDL cholesterol"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Platelets",
+   "names": [
+    "Platelets"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "eGFR",
+   "names": [
+    "eGFR"
+   ],
+   "refs": []
+  },
+  {
+   "section": "procedures",
+   "label": "Echocardiography · May 24, 2022",
+   "names": [
+    "Echocardiography"
+   ],
+   "refs": [
+    "Procedure/99b810dd-554d-266d-b64f-8fdb616b9430"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Percutaneous mechanical thrombectomy of portal vein using fluoroscopic guidance with contrast · May 24, 2022",
+   "names": [
+    "Percutaneous mechanical thrombectomy of portal vein using fluoroscopic guidance with contrast"
+   ],
+   "refs": [
+    "Procedure/99b810dd-554d-266d-fd46-51ef1b855db2"
+   ]
+  },
+  {
+   "section": "medications",
+   "label": "Hydrochlorothiazide 25 MG Oral Tablet · active since Dec 29, 2025",
+   "names": [
+    "Hydrochlorothiazide 25 MG Oral Tablet"
+   ],
+   "refs": [
+    "MedicationRequest/99b810dd-554d-266d-f751-055f8f59ccfe"
+   ]
+  },
+  {
+   "section": "medications",
+   "label": "lisinopril 10 MG Oral Tablet · active since Dec 29, 2025",
+   "names": [
+    "lisinopril 10 MG Oral Tablet"
+   ],
+   "refs": [
+    "MedicationRequest/99b810dd-554d-266d-fe4e-c746259fd773"
+   ]
+  },
+  {
+   "section": "medications",
+   "label": "Clopidogrel 75 MG Oral Tablet · active since May 24, 2022",
+   "names": [
+    "Clopidogrel 75 MG Oral Tablet"
+   ],
+   "refs": [
+    "MedicationRequest/99b810dd-554d-266d-e956-534a5e88d795"
+   ]
+  },
+  {
+   "section": "medications",
+   "label": "Alteplase given May 24, 2022",
+   "names": [
+    "Alteplase 100 MG Injection",
+    "Alteplase given May 24, 2022"
+   ],
+   "refs": [
+    "MedicationRequest/99b810dd-554d-266d-c324-4dd256f30cd2"
+   ]
+  }
+ ],
+ "must_not_include": [
+  {
+   "kind": "social",
+   "label": "Social history: Full-time employment",
+   "names": [
+    "Full-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Has a criminal record",
+   "names": [
+    "Has a criminal record"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Limited social contact",
+   "names": [
+    "Limited social contact"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Medication review due",
+   "names": [
+    "Medication review due"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Not in labor force",
+   "names": [
+    "Not in labor force"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Part-time employment",
+   "names": [
+    "Part-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Received higher education",
+   "names": [
+    "Received higher education"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Social isolation",
+   "names": [
+    "Social isolation"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Stress",
+   "names": [
+    "Stress"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Victim of intimate partner abuse",
+   "names": [
+    "Victim of intimate partner abuse"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Asthma",
+   "names": [
+    "Asthma"
+   ],
+   "refs": [
+    "Condition/99b810dd-554d-266d-4fa7-7285800d9dd0"
+   ]
+  }
+ ]
+}

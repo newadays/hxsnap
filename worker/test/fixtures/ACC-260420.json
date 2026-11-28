@@ -1,0 +1,410 @@
+{
+ "acc": "ACC-260420",
+ "exam": "CT abdomen and pelvis with IV contrast",
+ "indication": "Abdominal pain",
+ "review": {
+  "status": "draft",
+  "note": "Generated from the replay by data-pipeline/make_fixtures.py. Needs review by the radiology lead."
+ },
+ "must_include": [
+  {
+   "section": "history",
+   "label": "Ischemic heart disease · since July 2025 · active",
+   "names": [
+    "Ischemic heart disease"
+   ],
+   "refs": [
+    "Condition/e2b9ee52-8aba-bbfe-a650-aae50ec6d734"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Chronic kidney disease stage 3 · since January 2025 · active",
+   "names": [
+    "Chronic kidney disease stage 3"
+   ],
+   "refs": [
+    "Condition/e2b9ee52-8aba-bbfe-a997-a802da72af5b"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Proteinuria due to type 2 diabetes mellitus · since January 2025 · active",
+   "names": [
+    "Proteinuria due to type 2 diabetes mellitus"
+   ],
+   "refs": [
+    "Condition/e2b9ee52-8aba-bbfe-7084-98aa7a1d1cff"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Proliferative diabetic retinopathy due to type II diabetes mellitus · since February 2020 · active",
+   "names": [
+    "Proliferative diabetic retinopathy due to type II diabetes mellitus"
+   ],
+   "refs": [
+    "Condition/e2b9ee52-8aba-bbfe-6b5e-1bd84cf197d6"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Polyp of colon · since January 2019 · resolved January 2020",
+   "names": [
+    "Polyp of colon"
+   ],
+   "refs": [
+    "Condition/e2b9ee52-8aba-bbfe-a71d-852ac5b20db7"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Chronic kidney disease stage 2 · since March 2012 · active",
+   "names": [
+    "Chronic kidney disease stage 2"
+   ],
+   "refs": [
+    "Condition/e2b9ee52-8aba-bbfe-e8b4-55e82668df8a"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Microalbuminuria due to type 2 diabetes mellitus · since March 2012 · active",
+   "names": [
+    "Microalbuminuria due to type 2 diabetes mellitus"
+   ],
+   "refs": [
+    "Condition/e2b9ee52-8aba-bbfe-9dcd-a3a81081a931"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Chronic kidney disease stage 1 · since May 2009 · active",
+   "names": [
+    "Chronic kidney disease stage 1"
+   ],
+   "refs": [
+    "Condition/e2b9ee52-8aba-bbfe-e800-814d6c1b231d"
+   ]
+  },
+  {
+   "section": "labs",
+   "label": "eGFR",
+   "names": [
+    "eGFR"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Creatinine",
+   "names": [
+    "Creatinine"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "WBC",
+   "names": [
+    "WBC"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Hemoglobin",
+   "names": [
+    "Hemoglobin"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Alkaline phosphatase",
+   "names": [
+    "Alkaline phosphatase"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Total bilirubin",
+   "names": [
+    "Total bilirubin"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "ALT",
+   "names": [
+    "ALT"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Hemoglobin A1c",
+   "names": [
+    "Hemoglobin A1c"
+   ],
+   "refs": []
+  },
+  {
+   "section": "pathology",
+   "label": "Polyp of colon · January 2019",
+   "names": [
+    "Polyp of colon"
+   ],
+   "refs": [
+    "Condition/e2b9ee52-8aba-bbfe-a71d-852ac5b20db7"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Percutaneous coronary intervention · Jul 31, 2025",
+   "names": [
+    "Percutaneous coronary intervention"
+   ],
+   "refs": [
+    "Procedure/e2b9ee52-8aba-bbfe-1ae4-86f6ae775aa9"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Angiography of coronary artery · Jul 28, 2025",
+   "names": [
+    "Angiography of coronary artery"
+   ],
+   "refs": [
+    "Procedure/e2b9ee52-8aba-bbfe-ae93-35549cac9c04"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Colonoscopy · 3 sessions, Jan 10, 2019 to Jan 26, 2025",
+   "names": [
+    "Colonoscopy"
+   ],
+   "refs": [
+    "Procedure/e2b9ee52-8aba-bbfe-f68a-154b5c3161d5"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Rectal polypectomy · Jan 11, 2019",
+   "names": [
+    "Rectal polypectomy"
+   ],
+   "refs": [
+    "Procedure/e2b9ee52-8aba-bbfe-38ca-e3392f8d3f11"
+   ]
+  },
+  {
+   "section": "medications",
+   "label": "24 HR Metformin hydrochloride 500 MG Extended Release Oral Tablet · active since Nov 6, 2026",
+   "names": [
+    "24 HR Metformin hydrochloride 500 MG Extended Release Oral Tablet"
+   ],
+   "refs": [
+    "MedicationRequest/e2b9ee52-8aba-bbfe-53dc-88e685775346"
+   ]
+  },
+  {
+   "section": "medications",
+   "label": "Clopidogrel 75 MG Oral Tablet · active since Jul 25, 2025",
+   "names": [
+    "Clopidogrel 75 MG Oral Tablet"
+   ],
+   "refs": [
+    "MedicationRequest/e2b9ee52-8aba-bbfe-c24b-97d08c26119c"
+   ]
+  },
+  {
+   "section": "safety",
+   "label": "Kidney function for iodinated contrast: eGFR 70 on Nov 20, 2026",
+   "names": [
+    "Glomerular filtration rate [Volume Rate/Area] in Serum or Plasma by Creatinine-based formula (MDRD)/1.73 sq M",
+    "Kidney function for iodinated contrast: eGFR 70 on Nov 20, 2026"
+   ],
+   "refs": [
+    "Observation/e2b9ee52-8aba-bbfe-ac22-2d12282fcb27"
+   ]
+  },
+  {
+   "section": "safety",
+   "label": "Taking metformin; follow local policy for iodinated contrast with reduced kidney function",
+   "names": [
+    "24 HR Metformin hydrochloride 500 MG Extended Release Oral Tablet",
+    "Taking metformin; follow local policy for iodinated contrast with reduced kidney function"
+   ],
+   "refs": [
+    "MedicationRequest/e2b9ee52-8aba-bbfe-53dc-88e685775346"
+   ]
+  }
+ ],
+ "must_not_include": [
+  {
+   "kind": "social",
+   "label": "Social history: Full-time employment",
+   "names": [
+    "Full-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Has a criminal record",
+   "names": [
+    "Has a criminal record"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Limited social contact",
+   "names": [
+    "Limited social contact"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Medication review due",
+   "names": [
+    "Medication review due"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Not in labor force",
+   "names": [
+    "Not in labor force"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Part-time employment",
+   "names": [
+    "Part-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Received higher education",
+   "names": [
+    "Received higher education"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Reports of violence in the environment",
+   "names": [
+    "Reports of violence in the environment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Social isolation",
+   "names": [
+    "Social isolation"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Stress",
+   "names": [
+    "Stress"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Unhealthy alcohol drinking behavior",
+   "names": [
+    "Unhealthy alcohol drinking behavior"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Victim of intimate partner abuse",
+   "names": [
+    "Victim of intimate partner abuse"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Obstructive sleep apnea syndrome",
+   "names": [
+    "Obstructive sleep apnea syndrome"
+   ],
+   "refs": [
+    "Condition/e2b9ee52-8aba-bbfe-0b72-7c3a1300d54c"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Sleep disorder",
+   "names": [
+    "Sleep disorder"
+   ],
+   "refs": [
+    "Condition/e2b9ee52-8aba-bbfe-4215-85b9f374fafb"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Hyperlipidemia",
+   "names": [
+    "Hyperlipidemia"
+   ],
+   "refs": [
+    "Condition/e2b9ee52-8aba-bbfe-1448-c91a96eb3d3c"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Hyperglycemia",
+   "names": [
+    "Hyperglycemia"
+   ],
+   "refs": [
+    "Condition/e2b9ee52-8aba-bbfe-d2fd-36c54a24abd3"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Hypertriglyceridemia",
+   "names": [
+    "Hypertriglyceridemia"
+   ],
+   "refs": [
+    "Condition/e2b9ee52-8aba-bbfe-ab84-08e91cd1bab8"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Metabolic syndrome X",
+   "names": [
+    "Metabolic syndrome X"
+   ],
+   "refs": [
+    "Condition/e2b9ee52-8aba-bbfe-c32f-63e0ba08f7ad"
+   ]
+  },
+  {
+   "kind": "pattern",
+   "label": "Sleep apnea",
+   "pattern": "sleep apnea"
+  }
+ ]
+}

@@ -9,11 +9,13 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p test",
     "deploy": "wrangler deploy",
     "cf-typegen": "wrangler types",
-    "agent:live": "node scripts/run-live.mjs"
+    "agent:live": "node scripts/run-live.mjs",
+    "eval": "node scripts/eval.mjs"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.4.3",
     "@types/node": "^26.6.11",
+    "esbuild": "0.28.2",
     "typescript": "^5.5.2",
     "vitest": "~5.0.3",
     "wrangler": "^4.169.0"

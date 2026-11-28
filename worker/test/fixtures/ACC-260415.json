@@ -1,0 +1,512 @@
+{
+ "acc": "ACC-260415",
+ "exam": "CT chest with IV contrast",
+ "indication": "Malignancy",
+ "review": {
+  "status": "draft",
+  "note": "Generated from the replay by data-pipeline/make_fixtures.py. Needs review by the radiology lead."
+ },
+ "must_include": [
+  {
+   "section": "history",
+   "label": "Non-small cell carcinoma of lung, TNM stage 1 · since December 2023 · active",
+   "names": [
+    "Non-small cell carcinoma of lung, TNM stage 1"
+   ],
+   "refs": [
+    "Condition/5f2851ac-9f6a-c6ec-354d-3e6e4c34fdfc"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Non-small cell lung cancer · since December 2023 · active",
+   "names": [
+    "Non-small cell lung cancer"
+   ],
+   "refs": [
+    "Condition/5f2851ac-9f6a-c6ec-e3da-4b4ed9c2e2d5"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Suspected lung cancer · since November 2023 · active",
+   "names": [
+    "Suspected lung cancer"
+   ],
+   "refs": [
+    "Condition/5f2851ac-9f6a-c6ec-7f88-0522009a5e3d"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Suspected prostate cancer · since June 2018 · resolved June 2018",
+   "names": [
+    "Suspected prostate cancer"
+   ],
+   "refs": [
+    "Condition/5f2851ac-9f6a-c6ec-428f-7056d1532c94"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "History of myocardial infarction · since December 2013 · active",
+   "names": [
+    "History of myocardial infarction"
+   ],
+   "refs": [
+    "Condition/5f2851ac-9f6a-c6ec-85d1-5553adb112ae"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Acute non-ST segment elevation myocardial infarction · since December 2013 · active",
+   "names": [
+    "Acute non-ST segment elevation myocardial infarction"
+   ],
+   "refs": [
+    "Condition/5f2851ac-9f6a-c6ec-a3b6-e17e4b8c4b04"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Ischemic heart disease · since January 2009 · active",
+   "names": [
+    "Ischemic heart disease"
+   ],
+   "refs": [
+    "Condition/5f2851ac-9f6a-c6ec-58d3-688f8f3f2f5e"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Smoking status: ex-smoker (Aug 14, 2026)",
+   "names": [
+    "Smoking status: ex-smoker (Aug 14, 2026)",
+    "Tobacco smoking status"
+   ],
+   "refs": [
+    "Observation/5f2851ac-9f6a-c6ec-c758-544a54c379c7"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Admission Oct 31, 2026: Non-small cell carcinoma of lung, TNM stage 1",
+   "names": [
+    "Admission Oct 31, 2026: Non-small cell carcinoma of lung, TNM stage 1",
+    "Encounter for problem"
+   ],
+   "refs": [
+    "Encounter/5f2851ac-9f6a-c6ec-b104-dfb6df1c6233"
+   ]
+  },
+  {
+   "section": "labs",
+   "label": "Hemoglobin",
+   "names": [
+    "Hemoglobin"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "WBC",
+   "names": [
+    "WBC"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Platelets",
+   "names": [
+    "Platelets"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "eGFR",
+   "names": [
+    "eGFR"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Creatinine",
+   "names": [
+    "Creatinine"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "PSA",
+   "names": [
+    "PSA"
+   ],
+   "refs": []
+  },
+  {
+   "section": "pathology",
+   "label": "Non-small cell carcinoma of lung, TNM stage 1 · December 2023",
+   "names": [
+    "Non-small cell carcinoma of lung, TNM stage 1"
+   ],
+   "refs": [
+    "Condition/5f2851ac-9f6a-c6ec-354d-3e6e4c34fdfc"
+   ]
+  },
+  {
+   "section": "pathology",
+   "label": "Non-small cell lung cancer · December 2023",
+   "names": [
+    "Non-small cell lung cancer"
+   ],
+   "refs": [
+    "Condition/5f2851ac-9f6a-c6ec-e3da-4b4ed9c2e2d5"
+   ]
+  },
+  {
+   "section": "pathology",
+   "label": "Suspected lung cancer · November 2023",
+   "names": [
+    "Suspected lung cancer"
+   ],
+   "refs": [
+    "Condition/5f2851ac-9f6a-c6ec-7f88-0522009a5e3d"
+   ]
+  },
+  {
+   "section": "pathology",
+   "label": "Suspected prostate cancer · June 2018",
+   "names": [
+    "Suspected prostate cancer"
+   ],
+   "refs": [
+    "Condition/5f2851ac-9f6a-c6ec-428f-7056d1532c94"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Combined chemotherapy and radiation therapy · 139 sessions, Dec 24, 2023 to Nov 8, 2026",
+   "names": [
+    "Combined chemotherapy and radiation therapy"
+   ],
+   "refs": [
+    "Procedure/5f2851ac-9f6a-c6ec-c735-5add22cdf297"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Magnetic resonance imaging for measurement of brain volume · Dec 24, 2023",
+   "names": [
+    "Magnetic resonance imaging for measurement of brain volume"
+   ],
+   "refs": [
+    "Procedure/5f2851ac-9f6a-c6ec-6105-617a3c2affc7"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Thoracentesis · Dec 22, 2023",
+   "names": [
+    "Thoracentesis"
+   ],
+   "refs": [
+    "Procedure/5f2851ac-9f6a-c6ec-c5f4-1eba37adacdb"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Computed tomography of chest and abdomen · Nov 16, 2023",
+   "names": [
+    "Computed tomography of chest and abdomen"
+   ],
+   "refs": [
+    "Procedure/5f2851ac-9f6a-c6ec-83ec-7a06cbed4fbd"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Plain X-ray of chest · Nov 11, 2023",
+   "names": [
+    "Plain X-ray of chest"
+   ],
+   "refs": [
+    "Procedure/5f2851ac-9f6a-c6ec-b6b3-5084b1971d7b"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Biopsy of prostate · Jun 15, 2018",
+   "names": [
+    "Biopsy of prostate"
+   ],
+   "refs": [
+    "Procedure/5f2851ac-9f6a-c6ec-d798-524a5f5e4e7b"
+   ]
+  },
+  {
+   "section": "medications",
+   "label": "24 HR nicotine 0.292 MG/HR Transdermal System · active since Dec 18, 1981",
+   "names": [
+    "24 HR nicotine 0.292 MG/HR Transdermal System"
+   ],
+   "refs": [
+    "MedicationRequest/5f2851ac-9f6a-c6ec-88df-e36bd37a7a19"
+   ]
+  },
+  {
+   "section": "safety",
+   "label": "Kidney function for iodinated contrast: eGFR 85 on Aug 14, 2026",
+   "names": [
+    "Glomerular filtration rate [Volume Rate/Area] in Serum or Plasma by Creatinine-based formula (MDRD)/1.73 sq M",
+    "Kidney function for iodinated contrast: eGFR 85 on Aug 14, 2026"
+   ],
+   "refs": [
+    "Observation/5f2851ac-9f6a-c6ec-ac37-4bbd395ffcc7"
+   ]
+  }
+ ],
+ "must_not_include": [
+  {
+   "kind": "social",
+   "label": "Social history: Full-time employment",
+   "names": [
+    "Full-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Has a criminal record",
+   "names": [
+    "Has a criminal record"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Housing unsatisfactory",
+   "names": [
+    "Housing unsatisfactory"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Lack of access to transportation",
+   "names": [
+    "Lack of access to transportation"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Limited social contact",
+   "names": [
+    "Limited social contact"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Medication review due",
+   "names": [
+    "Medication review due"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Not in labor force",
+   "names": [
+    "Not in labor force"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Only received primary school education",
+   "names": [
+    "Only received primary school education"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Part-time employment",
+   "names": [
+    "Part-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Reports of violence in the environment",
+   "names": [
+    "Reports of violence in the environment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Risk activity involvement",
+   "names": [
+    "Risk activity involvement"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Social isolation",
+   "names": [
+    "Social isolation"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Stress",
+   "names": [
+    "Stress"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Transport problem",
+   "names": [
+    "Transport problem"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Unhealthy alcohol drinking behavior",
+   "names": [
+    "Unhealthy alcohol drinking behavior"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Victim of intimate partner abuse",
+   "names": [
+    "Victim of intimate partner abuse"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: History of appendectomy",
+   "names": [
+    "History of appendectomy"
+   ],
+   "refs": [
+    "Condition/5f2851ac-9f6a-c6ec-4441-a1a3d7079423"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: History of coronary artery bypass grafting",
+   "names": [
+    "History of coronary artery bypass grafting"
+   ],
+   "refs": [
+    "Condition/5f2851ac-9f6a-c6ec-2b3e-6b91fa35d9b4"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Metabolic syndrome X",
+   "names": [
+    "Metabolic syndrome X"
+   ],
+   "refs": [
+    "Condition/5f2851ac-9f6a-c6ec-f315-e689be0c595e"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Chronic kidney disease stage 2",
+   "names": [
+    "Chronic kidney disease stage 2"
+   ],
+   "refs": [
+    "Condition/5f2851ac-9f6a-c6ec-c2f7-596e13169b76"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Microalbuminuria due to type 2 diabetes mellitus",
+   "names": [
+    "Microalbuminuria due to type 2 diabetes mellitus"
+   ],
+   "refs": [
+    "Condition/5f2851ac-9f6a-c6ec-7b9c-54cd272a9b6b"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Chronic kidney disease stage 1",
+   "names": [
+    "Chronic kidney disease stage 1"
+   ],
+   "refs": [
+    "Condition/5f2851ac-9f6a-c6ec-834f-482ad0d5fe8d"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Disorder of kidney due to diabetes mellitus",
+   "names": [
+    "Disorder of kidney due to diabetes mellitus"
+   ],
+   "refs": [
+    "Condition/5f2851ac-9f6a-c6ec-656d-70acb9fa54fa"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Essential hypertension",
+   "names": [
+    "Essential hypertension"
+   ],
+   "refs": [
+    "Condition/5f2851ac-9f6a-c6ec-ed09-e100fcaa8dac"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Anemia",
+   "names": [
+    "Anemia"
+   ],
+   "refs": [
+    "Condition/5f2851ac-9f6a-c6ec-904a-227990b813d8"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Prediabetes",
+   "names": [
+    "Prediabetes"
+   ],
+   "refs": [
+    "Condition/5f2851ac-9f6a-c6ec-59c7-e773e5642013"
+   ]
+  },
+  {
+   "kind": "pattern",
+   "label": "Dental conditions",
+   "pattern": "gingiv|dental|caries|\\btooth|\\bteeth"
+  },
+  {
+   "kind": "pattern",
+   "label": "COVID-19",
+   "pattern": "\\bCOVID"
+  }
+ ]
+}

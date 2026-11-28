@@ -1,0 +1,296 @@
+{
+ "acc": "ACC-260422",
+ "exam": "MRI pelvis (prostate) with and without contrast",
+ "indication": "Prostate cancer",
+ "review": {
+  "status": "draft",
+  "note": "Generated from the replay by data-pipeline/make_fixtures.py. Needs review by the radiology lead."
+ },
+ "must_include": [
+  {
+   "section": "history",
+   "label": "Suspected prostate cancer · since June 2017 · resolved June 2017",
+   "names": [
+    "Suspected prostate cancer"
+   ],
+   "refs": [
+    "Condition/2a5701b4-723d-e984-32ff-42222658b3e4"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Neoplasm of prostate · since June 2017 · active",
+   "names": [
+    "Neoplasm of prostate"
+   ],
+   "refs": [
+    "Condition/2a5701b4-723d-e984-6c72-a0816f8fd460"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Carcinoma in situ of prostate · since June 2017 · active",
+   "names": [
+    "Carcinoma in situ of prostate"
+   ],
+   "refs": [
+    "Condition/2a5701b4-723d-e984-118f-ad55fe867767"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Anemia · since April 2007 · active",
+   "names": [
+    "Anemia"
+   ],
+   "refs": [
+    "Condition/2a5701b4-723d-e984-0f19-9056a5feed29"
+   ]
+  },
+  {
+   "section": "labs",
+   "label": "PSA",
+   "names": [
+    "PSA"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "eGFR",
+   "names": [
+    "eGFR"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Creatinine",
+   "names": [
+    "Creatinine"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Hemoglobin",
+   "names": [
+    "Hemoglobin"
+   ],
+   "refs": []
+  },
+  {
+   "section": "pathology",
+   "label": "Suspected prostate cancer · June 2017",
+   "names": [
+    "Suspected prostate cancer"
+   ],
+   "refs": [
+    "Condition/2a5701b4-723d-e984-32ff-42222658b3e4"
+   ]
+  },
+  {
+   "section": "pathology",
+   "label": "Neoplasm of prostate · June 2017",
+   "names": [
+    "Neoplasm of prostate"
+   ],
+   "refs": [
+    "Condition/2a5701b4-723d-e984-6c72-a0816f8fd460"
+   ]
+  },
+  {
+   "section": "pathology",
+   "label": "Carcinoma in situ of prostate · June 2017",
+   "names": [
+    "Carcinoma in situ of prostate"
+   ],
+   "refs": [
+    "Condition/2a5701b4-723d-e984-118f-ad55fe867767"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Hospice care · 7 sessions, Apr 6, 2020 to Apr 12, 2020",
+   "names": [
+    "Hospice care"
+   ],
+   "refs": [
+    "Procedure/2a5701b4-723d-e984-f9bc-d757beb1d757"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Digital examination of rectum · 3 sessions, Jun 1, 2015 to Jun 12, 2017",
+   "names": [
+    "Digital examination of rectum"
+   ],
+   "refs": [
+    "Procedure/2a5701b4-723d-e984-5cff-a380c4e2cc58"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Biopsy of prostate · Jun 12, 2017",
+   "names": [
+    "Biopsy of prostate"
+   ],
+   "refs": [
+    "Procedure/2a5701b4-723d-e984-f55c-12396618542b"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Prostatectomy · Jun 12, 2017",
+   "names": [
+    "Prostatectomy"
+   ],
+   "refs": [
+    "Procedure/2a5701b4-723d-e984-f16a-c6fde3e5abb1"
+   ]
+  },
+  {
+   "section": "safety",
+   "label": "Kidney function for gadolinium contrast: eGFR 84 on Aug 18, 2026",
+   "names": [
+    "Glomerular filtration rate [Volume Rate/Area] in Serum or Plasma by Creatinine-based formula (MDRD)/1.73 sq M",
+    "Kidney function for gadolinium contrast: eGFR 84 on Aug 18, 2026"
+   ],
+   "refs": [
+    "Observation/2a5701b4-723d-e984-d259-c166ec9033f3"
+   ]
+  }
+ ],
+ "must_not_include": [
+  {
+   "kind": "social",
+   "label": "Social history: Full-time employment",
+   "names": [
+    "Full-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Limited social contact",
+   "names": [
+    "Limited social contact"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Medication review due",
+   "names": [
+    "Medication review due"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Misuses drugs",
+   "names": [
+    "Misuses drugs"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Not in labor force",
+   "names": [
+    "Not in labor force"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Part-time employment",
+   "names": [
+    "Part-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Received higher education",
+   "names": [
+    "Received higher education"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Reports of violence in the environment",
+   "names": [
+    "Reports of violence in the environment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Social isolation",
+   "names": [
+    "Social isolation"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Stress",
+   "names": [
+    "Stress"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Hyperlipidemia",
+   "names": [
+    "Hyperlipidemia"
+   ],
+   "refs": [
+    "Condition/2a5701b4-723d-e984-7ab5-edd0f77d80f1"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Prediabetes",
+   "names": [
+    "Prediabetes"
+   ],
+   "refs": [
+    "Condition/2a5701b4-723d-e984-783e-e53961c4eb79"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: History of appendectomy",
+   "names": [
+    "History of appendectomy"
+   ],
+   "refs": [
+    "Condition/2a5701b4-723d-e984-0acf-1d23c959e526"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Sepsis",
+   "names": [
+    "Sepsis"
+   ],
+   "refs": [
+    "Condition/2a5701b4-723d-e984-6ad8-6a054bba5230"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Adolescent idiopathic scoliosis",
+   "names": [
+    "Adolescent idiopathic scoliosis"
+   ],
+   "refs": [
+    "Condition/2a5701b4-723d-e984-a4b0-6aedf0410650"
+   ]
+  }
+ ]
+}

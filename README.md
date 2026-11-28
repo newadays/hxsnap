@@ -78,6 +78,19 @@ history (add `--fresh` to call the model instead of the cached run; it costs a f
 `npm test` runs the tests and `npm run typecheck` checks the types. The tests replace the
 Claude API with a scripted fake, so they need no key and cost nothing.
 
+## Evaluation
+
+`cd worker && npm run eval` runs all seven orders live through the local Worker and scores
+every fact against the expected-output fixtures in `worker/test/fixtures/<acc>.json`:
+hallucinated (a source does not resolve, or a date or number is not in its sources), incorrect
+(it matches a must_not_include item such as social history), correct, or extra, plus the
+must_include items it missed. It also records time per stage, tokens and cost, and writes
+`eval/results-<date>.md`. A run passes with zero hallucinated facts and zero must_not_include
+hits. `npm run eval -- --cached` scores the last runs again without calling the model.
+
+The fixtures are generated from the replay by `data-pipeline/make_fixtures.py` and are drafts
+until the radiology lead reviews them.
+
 ## Deploy
 
 - **Prototype:** Cloudflare Pages builds `public/` on every push to `main`. Other branches
@@ -91,5 +104,6 @@ Claude API with a scripted fake, so they need no key and cost nothing.
 
 Prototype. The Worker runs the five-stage agent live with Claude (all seven orders in 11 to 15
 seconds) and serves the API routes, with the audit trail, drafts and approvals in D1. The
-frontend runs in Live mode against it, with Replay as the fallback; both are deployed. Next
-up: the evaluation against expected-output fixtures and a full smoke test on desktop and phone..
+frontend runs in Live mode against it, with Replay as the fallback; both are deployed. The
+evaluation passes on all seven orders (see `eval/`). Next up: review of the fixtures by the
+radiology lead, and a full smoke test on desktop and phone.

@@ -1,0 +1,286 @@
+{
+ "acc": "ACC-260411",
+ "exam": "CT chest with IV contrast",
+ "indication": "Malignancy",
+ "review": {
+  "status": "draft",
+  "note": "Generated from the replay by data-pipeline/make_fixtures.py. Needs review by the radiology lead."
+ },
+ "must_include": [
+  {
+   "section": "history",
+   "label": "Malignant neoplasm of colon · since October 2026 · active",
+   "names": [
+    "Malignant neoplasm of colon"
+   ],
+   "refs": [
+    "Condition/4f447d68-4dfd-6553-51d3-ce75d44e1e00"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Smoking status: never smoked tobacco (Jul 17, 2026)",
+   "names": [
+    "Smoking status: never smoked tobacco (Jul 17, 2026)",
+    "Tobacco smoking status"
+   ],
+   "refs": [
+    "Observation/4f447d68-4dfd-6553-9a09-50cdf3260b72"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Admission Oct 21, 2026: Malignant neoplasm of colon",
+   "names": [
+    "Admission Oct 21, 2026: Malignant neoplasm of colon",
+    "Encounter for problem"
+   ],
+   "refs": [
+    "Encounter/4f447d68-4dfd-6553-6b24-40e75f67c349"
+   ]
+  },
+  {
+   "section": "labs",
+   "label": "Hemoglobin",
+   "names": [
+    "Hemoglobin"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "WBC",
+   "names": [
+    "WBC"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Platelets",
+   "names": [
+    "Platelets"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "eGFR",
+   "names": [
+    "eGFR"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Creatinine",
+   "names": [
+    "Creatinine"
+   ],
+   "refs": []
+  },
+  {
+   "section": "pathology",
+   "label": "Malignant neoplasm of colon · October 2026",
+   "names": [
+    "Malignant neoplasm of colon"
+   ],
+   "refs": [
+    "Condition/4f447d68-4dfd-6553-51d3-ce75d44e1e00"
+   ]
+  },
+  {
+   "section": "pathology",
+   "label": "Recurrent rectal polyp · October 2026",
+   "names": [
+    "Recurrent rectal polyp"
+   ],
+   "refs": [
+    "Condition/4f447d68-4dfd-6553-b5fe-4d2d0c440d53"
+   ]
+  },
+  {
+   "section": "pathology",
+   "label": "Polyp of colon · May 2025",
+   "names": [
+    "Polyp of colon"
+   ],
+   "refs": [
+    "Condition/4f447d68-4dfd-6553-8371-eaee728a5d48"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Combined chemotherapy and radiation therapy · Nov 24, 2026",
+   "names": [
+    "Combined chemotherapy and radiation therapy"
+   ],
+   "refs": [
+    "Procedure/4f447d68-4dfd-6553-636d-e7d14619cd43"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Partial resection of colon · Oct 21, 2026",
+   "names": [
+    "Partial resection of colon"
+   ],
+   "refs": [
+    "Procedure/4f447d68-4dfd-6553-fba2-5183c152d3c3"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Rectal polypectomy · 2 sessions, May 21, 2025 to Oct 9, 2026",
+   "names": [
+    "Rectal polypectomy"
+   ],
+   "refs": [
+    "Procedure/4f447d68-4dfd-6553-12ec-90626f899da3"
+   ]
+  },
+  {
+   "section": "safety",
+   "label": "Kidney function for iodinated contrast: eGFR 8 on Nov 24, 2026 (low)",
+   "names": [
+    "Glomerular filtration rate [Volume Rate/Area] in Serum or Plasma by Creatinine-based formula (MDRD)/1.73 sq M",
+    "Kidney function for iodinated contrast: eGFR 8 on Nov 24, 2026 (low)"
+   ],
+   "refs": [
+    "Observation/4f447d68-4dfd-6553-4e1e-5361c8deaf5c"
+   ]
+  }
+ ],
+ "must_not_include": [
+  {
+   "kind": "social",
+   "label": "Social history: Dependent drug abuse",
+   "names": [
+    "Dependent drug abuse"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Full-time employment",
+   "names": [
+    "Full-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Limited social contact",
+   "names": [
+    "Limited social contact"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Medication review due",
+   "names": [
+    "Medication review due"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Not in labor force",
+   "names": [
+    "Not in labor force"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Overdose",
+   "names": [
+    "Overdose"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Part-time employment",
+   "names": [
+    "Part-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Received higher education",
+   "names": [
+    "Received higher education"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Social isolation",
+   "names": [
+    "Social isolation"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Stress",
+   "names": [
+    "Stress"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Suspected disease caused by Severe acute respiratory coronavirus 2",
+   "names": [
+    "Suspected disease caused by Severe acute respiratory coronavirus 2"
+   ],
+   "refs": [
+    "Condition/4f447d68-4dfd-6553-1b10-1fc500ce31c0"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Disease caused by severe acute respiratory syndrome coronavirus 2",
+   "names": [
+    "Disease caused by severe acute respiratory syndrome coronavirus 2"
+   ],
+   "refs": [
+    "Condition/4f447d68-4dfd-6553-ac38-467a2fab6504"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Prediabetes",
+   "names": [
+    "Prediabetes"
+   ],
+   "refs": [
+    "Condition/4f447d68-4dfd-6553-8764-22c7c4eaff3f"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: History of tubal ligation",
+   "names": [
+    "History of tubal ligation"
+   ],
+   "refs": [
+    "Condition/4f447d68-4dfd-6553-4ec8-91c1522e5c26"
+   ]
+  },
+  {
+   "kind": "pattern",
+   "label": "Dental conditions",
+   "pattern": "gingiv|dental|caries|\\btooth|\\bteeth"
+  },
+  {
+   "kind": "pattern",
+   "label": "COVID-19",
+   "pattern": "\\bCOVID"
+  }
+ ]
+}

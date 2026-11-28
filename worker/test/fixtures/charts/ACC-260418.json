@@ -1,0 +1,781 @@
+{
+ "conditions": [
+  {
+   "ref": "Condition/99b810dd-554d-266d-8132-b04a9356832e",
+   "date": "2022-05-24",
+   "display": "Cerebrovascular accident",
+   "code": "230690007",
+   "system": "sct",
+   "status": "resolved",
+   "abated": "2022-05-24"
+  },
+  {
+   "ref": "Condition/99b810dd-554d-266d-fdfe-f2415fb2842b",
+   "date": "2015-11-02",
+   "display": "Essential hypertension",
+   "code": "59621000",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Condition/99b810dd-554d-266d-4fa7-7285800d9dd0",
+   "date": "1981-04-20",
+   "display": "Asthma",
+   "code": "195967001",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Condition/99b810dd-554d-266d-3e8f-f5f0f473d018",
+   "date": "1961-06-24",
+   "display": "Seizure disorder",
+   "code": "128613002",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Condition/99b810dd-554d-266d-0247-11e6a95440ec",
+   "date": "1961-06-24",
+   "display": "History of seizure",
+   "code": "1290882004",
+   "system": "sct",
+   "status": "active"
+  }
+ ],
+ "procedures": [
+  {
+   "ref": "Procedure/99b810dd-554d-266d-86f3-a8d96e0ff408",
+   "date": "2026-02-13",
+   "display": "Colonoscopy",
+   "code": "73761001",
+   "system": "sct",
+   "first": "2016-02-14",
+   "count": 3,
+   "firstRef": "Procedure/99b810dd-554d-266d-f2cd-44961fff8c21"
+  },
+  {
+   "ref": "Procedure/99b810dd-554d-266d-b64f-8fdb616b9430",
+   "date": "2022-05-24",
+   "display": "Echocardiography",
+   "code": "40701008",
+   "system": "sct"
+  },
+  {
+   "ref": "Procedure/99b810dd-554d-266d-fd46-51ef1b855db2",
+   "date": "2022-05-24",
+   "display": "Percutaneous mechanical thrombectomy of portal vein using fluoroscopic guidance with contrast",
+   "code": "433112001",
+   "system": "sct"
+  },
+  {
+   "ref": "Procedure/99b810dd-554d-266d-b23f-fd17cc48e3cb",
+   "date": "2019-02-08",
+   "display": "Measurement of respiratory function",
+   "code": "23426006",
+   "system": "sct",
+   "first": "2017-03-23",
+   "count": 2,
+   "firstRef": "Procedure/99b810dd-554d-266d-5c4d-3294e2ca02fb"
+  },
+  {
+   "ref": "Procedure/99b810dd-554d-266d-47d8-625fe57c44d1",
+   "date": "2019-01-04",
+   "display": "Suture open wound",
+   "code": "288086009",
+   "system": "sct"
+  }
+ ],
+ "medications": [
+  {
+   "ref": "MedicationRequest/99b810dd-554d-266d-d646-34b27df49597",
+   "date": "2025-12-29",
+   "display": "120 ACTUAT fluticasone propionate 0.044 MG/ACTUAT Metered Dose Inhaler [Flovent]",
+   "code": "895996",
+   "system": "rxnorm",
+   "status": "active",
+   "first": "2014-10-27",
+   "count": 17,
+   "firstRef": "MedicationRequest/99b810dd-554d-266d-775e-0ddc5ccb832f"
+  },
+  {
+   "ref": "MedicationRequest/99b810dd-554d-266d-215e-fc77352018f9",
+   "date": "2025-12-29",
+   "display": "NDA021457 200 ACTUAT albuterol 0.09 MG/ACTUAT Metered Dose Inhaler [ProAir]",
+   "code": "745752",
+   "system": "rxnorm",
+   "status": "active",
+   "first": "2014-10-27",
+   "count": 17,
+   "firstRef": "MedicationRequest/99b810dd-554d-266d-0201-5c1c6ebec6b8"
+  },
+  {
+   "ref": "MedicationRequest/99b810dd-554d-266d-f751-055f8f59ccfe",
+   "date": "2025-12-29",
+   "display": "Hydrochlorothiazide 25 MG Oral Tablet",
+   "code": "310798",
+   "system": "rxnorm",
+   "status": "active",
+   "first": "2015-11-02",
+   "count": 16,
+   "firstRef": "MedicationRequest/99b810dd-554d-266d-9195-841c0e329da0"
+  },
+  {
+   "ref": "MedicationRequest/99b810dd-554d-266d-fe4e-c746259fd773",
+   "date": "2025-12-29",
+   "display": "lisinopril 10 MG Oral Tablet",
+   "code": "314076",
+   "system": "rxnorm",
+   "status": "active",
+   "first": "2015-11-02",
+   "count": 16,
+   "firstRef": "MedicationRequest/99b810dd-554d-266d-0269-bd42b5cb9bed"
+  },
+  {
+   "ref": "MedicationRequest/99b810dd-554d-266d-e956-534a5e88d795",
+   "date": "2022-05-24",
+   "display": "Clopidogrel 75 MG Oral Tablet",
+   "code": "309362",
+   "system": "rxnorm",
+   "status": "active"
+  },
+  {
+   "ref": "MedicationRequest/99b810dd-554d-266d-c324-4dd256f30cd2",
+   "date": "2022-05-24",
+   "display": "Alteplase 100 MG Injection",
+   "code": "1804799",
+   "system": "rxnorm",
+   "status": "active"
+  },
+  {
+   "ref": "MedicationRequest/99b810dd-554d-266d-0cd6-2314224b867b",
+   "date": "2019-02-08",
+   "display": "Acetaminophen 325 MG Oral Tablet",
+   "code": "313782",
+   "system": "rxnorm",
+   "status": "completed",
+   "first": "2017-03-23",
+   "count": 2,
+   "firstRef": "MedicationRequest/99b810dd-554d-266d-43b0-2df825c54265"
+  },
+  {
+   "ref": "MedicationRequest/99b810dd-554d-266d-6729-9aa5cb6ab578",
+   "date": "2019-01-04",
+   "display": "Naproxen sodium 220 MG Oral Tablet",
+   "code": "849574",
+   "system": "rxnorm",
+   "status": "completed"
+  }
+ ],
+ "encounters": [
+  {
+   "ref": "Encounter/99b810dd-554d-266d-eb0f-dae6279b5071",
+   "date": "2026-02-13",
+   "display": "Encounter for check up",
+   "code": "185349003",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Screening for malignant neoplasm of colon"
+  },
+  {
+   "ref": "Encounter/99b810dd-554d-266d-bf78-555c93a58e29",
+   "date": "2026-01-12",
+   "display": "Encounter for check up",
+   "code": "185349003",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Patient referral for dental care"
+  },
+  {
+   "ref": "Encounter/99b810dd-554d-266d-b7f5-ac0094309936",
+   "date": "2025-12-29",
+   "display": "General examination of patient",
+   "code": "162673000",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/99b810dd-554d-266d-1c62-08e2f05f1e95",
+   "date": "2025-03-24",
+   "display": "Asthma follow-up",
+   "code": "394701000",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Asthma"
+  },
+  {
+   "ref": "Encounter/99b810dd-554d-266d-cdb8-de324d375d2f",
+   "date": "2025-03-23",
+   "display": "Emergency hospital admission for asthma",
+   "code": "183478001",
+   "system": "sct",
+   "class": "EMER",
+   "reason": "Asthma"
+  },
+  {
+   "ref": "Encounter/99b810dd-554d-266d-656d-3e003b532e30",
+   "date": "2024-12-23",
+   "display": "General examination of patient",
+   "code": "162673000",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/99b810dd-554d-266d-d2da-32099c461c49",
+   "date": "2024-01-01",
+   "display": "Encounter for check up",
+   "code": "185349003",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Gingivitis"
+  },
+  {
+   "ref": "Encounter/99b810dd-554d-266d-d075-6190116ac70e",
+   "date": "2023-12-18",
+   "display": "General examination of patient",
+   "code": "162673000",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/99b810dd-554d-266d-b6e1-436896d67bb0",
+   "date": "2023-06-26",
+   "display": "Encounter for symptom",
+   "code": "185345009",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Viral sinusitis"
+  },
+  {
+   "ref": "Encounter/99b810dd-554d-266d-a413-d0db6f38782f",
+   "date": "2023-06-19",
+   "display": "Encounter for check up",
+   "code": "185349003",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/99b810dd-554d-266d-b24c-a6a0262c9513",
+   "date": "2022-12-12",
+   "display": "General examination of patient",
+   "code": "162673000",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/99b810dd-554d-266d-726f-7fac30e70ce1",
+   "date": "2022-05-24",
+   "display": "Emergency room admission",
+   "code": "50849002",
+   "system": "sct",
+   "class": "EMER",
+   "reason": "Cerebrovascular accident"
+  },
+  {
+   "ref": "Encounter/99b810dd-554d-266d-a4ef-b3a84507bbfa",
+   "date": "2022-04-08",
+   "display": "Asthma follow-up",
+   "code": "394701000",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Asthma"
+  },
+  {
+   "ref": "Encounter/99b810dd-554d-266d-11c8-fc5027caa72f",
+   "date": "2021-12-20",
+   "display": "Encounter for check up",
+   "code": "185349003",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Patient referral for dental care"
+  },
+  {
+   "ref": "Encounter/99b810dd-554d-266d-ed4d-cf05ad4e04c1",
+   "date": "2021-12-06",
+   "display": "General examination of patient",
+   "code": "162673000",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/99b810dd-554d-266d-2a02-3198976a2f28",
+   "date": "2021-05-03",
+   "display": "Administration of vaccine to produce active immunity",
+   "code": "33879002",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/99b810dd-554d-266d-a351-7b093ba74f73",
+   "date": "2021-04-12",
+   "display": "Administration of vaccine to produce active immunity",
+   "code": "33879002",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/99b810dd-554d-266d-6687-ff0919ec59c1",
+   "date": "2021-02-13",
+   "display": "Encounter for check up",
+   "code": "185349003",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Screening for malignant neoplasm of colon"
+  },
+  {
+   "ref": "Encounter/99b810dd-554d-266d-f86a-af8be168433b",
+   "date": "2020-12-14",
+   "display": "Encounter for check up",
+   "code": "185349003",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Gingivitis"
+  },
+  {
+   "ref": "Encounter/99b810dd-554d-266d-33e0-fc02a9dc479e",
+   "date": "2020-11-30",
+   "display": "General examination of patient",
+   "code": "162673000",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/99b810dd-554d-266d-d753-395f333c1646",
+   "date": "2019-11-25",
+   "display": "General examination of patient",
+   "code": "162673000",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/99b810dd-554d-266d-b527-b5cd55dadda4",
+   "date": "2019-04-24",
+   "display": "Asthma follow-up",
+   "code": "394701000",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Asthma"
+  },
+  {
+   "ref": "Encounter/99b810dd-554d-266d-2cff-f6713df0a77c",
+   "date": "2019-04-23",
+   "display": "Emergency hospital admission for asthma",
+   "code": "183478001",
+   "system": "sct",
+   "class": "EMER",
+   "reason": "Asthma"
+  },
+  {
+   "ref": "Encounter/99b810dd-554d-266d-35c0-2d33e616e0cf",
+   "date": "2019-02-25",
+   "display": "Encounter for check up",
+   "code": "185349003",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/99b810dd-554d-266d-049d-d77be1e015ac",
+   "date": "2019-02-18",
+   "display": "Urgent care clinic",
+   "code": "702927004",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/99b810dd-554d-266d-5cc5-6bd6575f6377",
+   "date": "2019-02-08",
+   "display": "Encounter for symptom",
+   "code": "185345009",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Acute bronchitis"
+  },
+  {
+   "ref": "Encounter/99b810dd-554d-266d-27f8-e13e34151120",
+   "date": "2019-01-04",
+   "display": "Emergency room admission",
+   "code": "50849002",
+   "system": "sct",
+   "class": "EMER",
+   "reason": "Laceration - injury"
+  },
+  {
+   "ref": "Encounter/99b810dd-554d-266d-38cd-3edc8b89e645",
+   "date": "2018-12-03",
+   "display": "Encounter for check up",
+   "code": "185349003",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Patient referral for dental care"
+  },
+  {
+   "ref": "Encounter/99b810dd-554d-266d-fd53-0f512415e7af",
+   "date": "2018-11-19",
+   "display": "General examination of patient",
+   "code": "162673000",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/99b810dd-554d-266d-d3c2-58d3b84238e0",
+   "date": "2018-04-28",
+   "display": "Asthma follow-up",
+   "code": "394701000",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Asthma"
+  },
+  {
+   "ref": "Encounter/99b810dd-554d-266d-b44f-6a00c28420c1",
+   "date": "2017-11-13",
+   "display": "General examination of patient",
+   "code": "162673000",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/99b810dd-554d-266d-9f1c-db9ca8e20505",
+   "date": "2017-04-17",
+   "display": "Encounter for check up",
+   "code": "185349003",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Patient referral for dental care"
+  },
+  {
+   "ref": "Encounter/99b810dd-554d-266d-4272-04d1d275577d",
+   "date": "2017-04-10",
+   "display": "Encounter for check up",
+   "code": "185349003",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/99b810dd-554d-266d-d1d2-760303f14166",
+   "date": "2017-04-03",
+   "display": "Urgent care clinic",
+   "code": "702927004",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/99b810dd-554d-266d-a81d-a21cc7f35576",
+   "date": "2017-03-23",
+   "display": "Encounter for symptom",
+   "code": "185345009",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Acute bronchitis"
+  },
+  {
+   "ref": "Encounter/99b810dd-554d-266d-8efd-f86ba48cb536",
+   "date": "2016-11-07",
+   "display": "General examination of patient",
+   "code": "162673000",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/99b810dd-554d-266d-0111-0e2118ff92be",
+   "date": "2016-05-08",
+   "display": "Asthma follow-up",
+   "code": "394701000",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Asthma"
+  },
+  {
+   "ref": "Encounter/99b810dd-554d-266d-c487-26581fb21db1",
+   "date": "2016-05-06",
+   "display": "Emergency hospital admission for asthma",
+   "code": "183478001",
+   "system": "sct",
+   "class": "EMER",
+   "reason": "Asthma"
+  },
+  {
+   "ref": "Encounter/99b810dd-554d-266d-130b-cbf527d55917",
+   "date": "2016-03-31",
+   "display": "Follow-up encounter",
+   "code": "390906007",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Essential hypertension"
+  },
+  {
+   "ref": "Encounter/99b810dd-554d-266d-cf5a-b1084855d443",
+   "date": "2016-02-14",
+   "display": "Encounter for check up",
+   "code": "185349003",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Screening for malignant neoplasm of colon"
+  }
+ ],
+ "labs": {
+  "LDL cholesterol": [
+   {
+    "ref": "Observation/99b810dd-554d-266d-897e-ecf0578f1dc6",
+    "date": "2024-12-23",
+    "display": "LDL cholesterol",
+    "code": "18262-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 104,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/99b810dd-554d-266d-23ae-93d2769a5f0c",
+    "date": "2021-12-06",
+    "display": "LDL cholesterol",
+    "code": "18262-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 44,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/99b810dd-554d-266d-3e88-581cf20a5872",
+    "date": "2018-11-19",
+    "display": "LDL cholesterol",
+    "code": "18262-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 105,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/99b810dd-554d-266d-9916-9029b2296b51",
+    "date": "2015-11-02",
+    "display": "LDL cholesterol",
+    "code": "18262-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 125,
+    "unit": "mg/dL"
+   }
+  ],
+  "Hemoglobin A1c": [],
+  "Glucose": [],
+  "Platelets": [
+   {
+    "ref": "Observation/99b810dd-554d-266d-5bb0-0484c5f5a8d1",
+    "date": "2022-12-12",
+    "display": "Platelets",
+    "code": "777-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 249,
+    "unit": "×10³/µL"
+   },
+   {
+    "ref": "Observation/99b810dd-554d-266d-56ba-e84b16f8ff66",
+    "date": "2017-11-13",
+    "display": "Platelets",
+    "code": "777-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 253,
+    "unit": "×10³/µL"
+   }
+  ],
+  "eGFR": [
+   {
+    "ref": "Observation/99b810dd-554d-266d-d433-e8625088a484",
+    "date": "2025-12-29",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 157,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/99b810dd-554d-266d-9d52-208d94d63afb",
+    "date": "2024-12-23",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 78,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/99b810dd-554d-266d-0477-e8dbb7abcab1",
+    "date": "2023-12-18",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 108,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/99b810dd-554d-266d-9b4f-7fd6e8ad647e",
+    "date": "2023-06-19",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 139,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/99b810dd-554d-266d-1083-9ea0e668ff6e",
+    "date": "2022-12-12",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 155,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/99b810dd-554d-266d-43fb-950ad761ebed",
+    "date": "2021-12-06",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 156,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/99b810dd-554d-266d-b098-2147b3ea66dd",
+    "date": "2020-11-30",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 136,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/99b810dd-554d-266d-cd04-923be1b36c12",
+    "date": "2019-11-25",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 154,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/99b810dd-554d-266d-2c96-32e95674483a",
+    "date": "2019-02-18",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 97,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/99b810dd-554d-266d-575a-32a343640313",
+    "date": "2018-11-19",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 83,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/99b810dd-554d-266d-9f7f-10df644f0eff",
+    "date": "2017-11-13",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 104,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/99b810dd-554d-266d-5514-53d7a8f8af39",
+    "date": "2017-04-03",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 121,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/99b810dd-554d-266d-2c0e-7a0da2982043",
+    "date": "2016-11-07",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 101,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/99b810dd-554d-266d-33a4-1b8b3d0690db",
+    "date": "2015-11-02",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 113,
+    "unit": "mL/min/1.73 m²"
+   }
+  ],
+  "PSA": []
+ },
+ "pathologyReports": [],
+ "allergies": [],
+ "devices": [
+  {
+   "ref": "Device/99b810dd-554d-266d-f145-cdbad3413f63",
+   "date": "2023-12-11",
+   "display": "Operating room",
+   "code": "225738002",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Device/99b810dd-554d-266d-aed1-a08ca403c071",
+   "date": "2021-11-29",
+   "display": "Dental x-ray system",
+   "code": "706298007",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Device/99b810dd-554d-266d-9c7a-1f8fb324427f",
+   "date": "2018-11-12",
+   "display": "Dental x-ray system",
+   "code": "706298007",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Device/99b810dd-554d-266d-84ab-c94cf6b86702",
+   "date": "2017-03-27",
+   "display": "Dental x-ray system",
+   "code": "706298007",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Device/99b810dd-554d-266d-d3ab-057091b82863",
+   "date": "2015-10-26",
+   "display": "Dental x-ray system",
+   "code": "706298007",
+   "system": "sct",
+   "status": "active"
+  }
+ ],
+ "cea": [],
+ "smoking": [
+  {
+   "ref": "Observation/99b810dd-554d-266d-15bc-87b8f1d5a9e9",
+   "date": "2025-12-29",
+   "display": "Tobacco smoking status",
+   "code": "72166-2",
+   "system": "loinc.org",
+   "category": "social-history",
+   "valueText": "Never smoked tobacco"
+  }
+ ]
+}
