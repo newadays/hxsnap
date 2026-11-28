@@ -91,6 +91,5 @@ Claude API with a scripted fake, so they need no key and cost nothing.
 
 Prototype. The Worker runs the five-stage agent live with Claude (all seven orders in 11 to 15
 seconds) and serves the API routes, with the audit trail, drafts and approvals in D1. The
-frontend runs in Live mode against it, with Replay as the fallback. Next up: the evaluation
-against expected-output fixtures, then the production deploy of the Worker (until then the live
-site falls back to Replay).
+frontend runs in Live mode against it, with Replay as the fallback; both are deployed. Next
+up: the evaluation against expected-output fixtures and a full smoke test on desktop and phone.
