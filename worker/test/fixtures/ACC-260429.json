@@ -1,0 +1,346 @@
+{
+ "acc": "ACC-260429",
+ "exam": "MRI pelvis (prostate) with and without contrast",
+ "indication": "Prostate cancer",
+ "review": {
+  "status": "draft",
+  "note": "Generated from the replay by data-pipeline/make_fixtures.py. Needs review by the radiology lead."
+ },
+ "must_include": [
+  {
+   "section": "history",
+   "label": "Chronic kidney disease stage 3 · since October 2025 · active",
+   "names": [
+    "Chronic kidney disease stage 3"
+   ],
+   "refs": [
+    "Condition/8a1c3beb-3d4b-8f0e-4dba-73fe5102cfed"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Chronic kidney disease stage 2 · since February 2024 · active",
+   "names": [
+    "Chronic kidney disease stage 2"
+   ],
+   "refs": [
+    "Condition/8a1c3beb-3d4b-8f0e-5522-f30c356e1dc2"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Suspected prostate cancer · since May 2017 · resolved May 2017",
+   "names": [
+    "Suspected prostate cancer"
+   ],
+   "refs": [
+    "Condition/8a1c3beb-3d4b-8f0e-ed0b-3b1e3467fb36"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Neoplasm of prostate · since May 2017 · active",
+   "names": [
+    "Neoplasm of prostate"
+   ],
+   "refs": [
+    "Condition/8a1c3beb-3d4b-8f0e-bda1-79874ededf3f"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Carcinoma in situ of prostate · since May 2017 · active",
+   "names": [
+    "Carcinoma in situ of prostate"
+   ],
+   "refs": [
+    "Condition/8a1c3beb-3d4b-8f0e-4fe5-1f45d6efa03c"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Chronic kidney disease stage 1 · since April 2017 · active",
+   "names": [
+    "Chronic kidney disease stage 1"
+   ],
+   "refs": [
+    "Condition/8a1c3beb-3d4b-8f0e-b74e-fccc586d703b"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Disorder of kidney due to diabetes mellitus · since April 2017 · active",
+   "names": [
+    "Disorder of kidney due to diabetes mellitus"
+   ],
+   "refs": [
+    "Condition/8a1c3beb-3d4b-8f0e-8067-bdfe7a491ecc"
+   ]
+  },
+  {
+   "section": "labs",
+   "label": "PSA",
+   "names": [
+    "PSA"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "eGFR",
+   "names": [
+    "eGFR"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Creatinine",
+   "names": [
+    "Creatinine"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Hemoglobin",
+   "names": [
+    "Hemoglobin"
+   ],
+   "refs": []
+  },
+  {
+   "section": "pathology",
+   "label": "Suspected prostate cancer · May 2017",
+   "names": [
+    "Suspected prostate cancer"
+   ],
+   "refs": [
+    "Condition/8a1c3beb-3d4b-8f0e-ed0b-3b1e3467fb36"
+   ]
+  },
+  {
+   "section": "pathology",
+   "label": "Neoplasm of prostate · May 2017",
+   "names": [
+    "Neoplasm of prostate"
+   ],
+   "refs": [
+    "Condition/8a1c3beb-3d4b-8f0e-bda1-79874ededf3f"
+   ]
+  },
+  {
+   "section": "pathology",
+   "label": "Carcinoma in situ of prostate · May 2017",
+   "names": [
+    "Carcinoma in situ of prostate"
+   ],
+   "refs": [
+    "Condition/8a1c3beb-3d4b-8f0e-4fe5-1f45d6efa03c"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Hospice care · 9 sessions, Feb 28, 2022 to Mar 8, 2022",
+   "names": [
+    "Hospice care"
+   ],
+   "refs": [
+    "Procedure/8a1c3beb-3d4b-8f0e-8a61-3a30e916a011"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Biopsy of prostate · May 1, 2017",
+   "names": [
+    "Biopsy of prostate"
+   ],
+   "refs": [
+    "Procedure/8a1c3beb-3d4b-8f0e-f930-9283a22313fc"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Prostatectomy · May 1, 2017",
+   "names": [
+    "Prostatectomy"
+   ],
+   "refs": [
+    "Procedure/8a1c3beb-3d4b-8f0e-6cec-bafe0fca23d0"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Digital examination of rectum · Apr 17, 2017",
+   "names": [
+    "Digital examination of rectum"
+   ],
+   "refs": [
+    "Procedure/8a1c3beb-3d4b-8f0e-f258-364a4e60ab6e"
+   ]
+  },
+  {
+   "section": "safety",
+   "label": "Kidney function for gadolinium contrast: eGFR 57 on Oct 26, 2026",
+   "names": [
+    "Glomerular filtration rate [Volume Rate/Area] in Serum or Plasma by Creatinine-based formula (MDRD)/1.73 sq M",
+    "Kidney function for gadolinium contrast: eGFR 57 on Oct 26, 2026"
+   ],
+   "refs": [
+    "Observation/8a1c3beb-3d4b-8f0e-afb2-e5db86a11d9e"
+   ]
+  }
+ ],
+ "must_not_include": [
+  {
+   "kind": "social",
+   "label": "Social history: Full-time employment",
+   "names": [
+    "Full-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Housing unsatisfactory",
+   "names": [
+    "Housing unsatisfactory"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Limited social contact",
+   "names": [
+    "Limited social contact"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Medication review due",
+   "names": [
+    "Medication review due"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Not in labor force",
+   "names": [
+    "Not in labor force"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Part-time employment",
+   "names": [
+    "Part-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Received higher education",
+   "names": [
+    "Received higher education"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Social isolation",
+   "names": [
+    "Social isolation"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Stress",
+   "names": [
+    "Stress"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Victim of intimate partner abuse",
+   "names": [
+    "Victim of intimate partner abuse"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Proteinuria due to type 2 diabetes mellitus",
+   "names": [
+    "Proteinuria due to type 2 diabetes mellitus"
+   ],
+   "refs": [
+    "Condition/8a1c3beb-3d4b-8f0e-5f01-608a3a95831c"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Microalbuminuria due to type 2 diabetes mellitus",
+   "names": [
+    "Microalbuminuria due to type 2 diabetes mellitus"
+   ],
+   "refs": [
+    "Condition/8a1c3beb-3d4b-8f0e-e5db-20341b9b3120"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Injury of neck",
+   "names": [
+    "Injury of neck"
+   ],
+   "refs": [
+    "Condition/8a1c3beb-3d4b-8f0e-4224-ca830e48fc01"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Whiplash injury to neck",
+   "names": [
+    "Whiplash injury to neck"
+   ],
+   "refs": [
+    "Condition/8a1c3beb-3d4b-8f0e-a217-7e725698de3d"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Ischemic heart disease",
+   "names": [
+    "Ischemic heart disease"
+   ],
+   "refs": [
+    "Condition/8a1c3beb-3d4b-8f0e-03b4-975b85d55a68"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Essential hypertension",
+   "names": [
+    "Essential hypertension"
+   ],
+   "refs": [
+    "Condition/8a1c3beb-3d4b-8f0e-f1dd-b3448c832fb0"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Hyperlipidemia",
+   "names": [
+    "Hyperlipidemia"
+   ],
+   "refs": [
+    "Condition/8a1c3beb-3d4b-8f0e-34b3-f16950df18fb"
+   ]
+  }
+ ]
+}

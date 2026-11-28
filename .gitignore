@@ -24,3 +24,6 @@ dist/
 cohort/
 *.bundle.json
 /fhir/
+
+# The cohort zip handed to the team (the bundles stay out of git)
+/synthea-cohort*.zip

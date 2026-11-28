@@ -1,0 +1,309 @@
+{
+ "acc": "ACC-260438",
+ "exam": "CT chest with IV contrast",
+ "indication": "Malignancy",
+ "review": {
+  "status": "draft",
+  "note": "Generated from the replay by data-pipeline/make_fixtures.py. Needs review by the radiology lead."
+ },
+ "must_include": [
+  {
+   "section": "history",
+   "label": "Malignant neoplasm of colon · since November 2024 · active",
+   "names": [
+    "Malignant neoplasm of colon"
+   ],
+   "refs": [
+    "Condition/08d03bad-1627-3663-75c7-a6a48e4d99f5"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Malignant neoplasm of breast · since February 2019 · active",
+   "names": [
+    "Malignant neoplasm of breast"
+   ],
+   "refs": [
+    "Condition/08d03bad-1627-3663-4bfd-d5a38285fbe9"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Ischemic heart disease · since October 2016 · active",
+   "names": [
+    "Ischemic heart disease"
+   ],
+   "refs": [
+    "Condition/08d03bad-1627-3663-f4a4-a3f19d4d439f"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Smoking status: never smoked tobacco (Dec 20, 2025)",
+   "names": [
+    "Smoking status: never smoked tobacco (Dec 20, 2025)",
+    "Tobacco smoking status"
+   ],
+   "refs": [
+    "Observation/08d03bad-1627-3663-14cb-d990b94a5ffc"
+   ]
+  },
+  {
+   "section": "labs",
+   "label": "Hemoglobin",
+   "names": [
+    "Hemoglobin"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "WBC",
+   "names": [
+    "WBC"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Platelets",
+   "names": [
+    "Platelets"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "eGFR",
+   "names": [
+    "eGFR"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Creatinine",
+   "names": [
+    "Creatinine"
+   ],
+   "refs": []
+  },
+  {
+   "section": "pathology",
+   "label": "Malignant neoplasm of colon · November 2024",
+   "names": [
+    "Malignant neoplasm of colon"
+   ],
+   "refs": [
+    "Condition/08d03bad-1627-3663-75c7-a6a48e4d99f5"
+   ]
+  },
+  {
+   "section": "pathology",
+   "label": "Recurrent rectal polyp · October 2024",
+   "names": [
+    "Recurrent rectal polyp"
+   ],
+   "refs": [
+    "Condition/08d03bad-1627-3663-6293-866d192e2152"
+   ]
+  },
+  {
+   "section": "pathology",
+   "label": "Polyp of colon · August 2023",
+   "names": [
+    "Polyp of colon"
+   ],
+   "refs": [
+    "Condition/08d03bad-1627-3663-e04f-ad4216c5cc73"
+   ]
+  },
+  {
+   "section": "pathology",
+   "label": "Malignant neoplasm of breast · February 2019",
+   "names": [
+    "Malignant neoplasm of breast"
+   ],
+   "refs": [
+    "Condition/08d03bad-1627-3663-4bfd-d5a38285fbe9"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Combined chemotherapy and radiation therapy · 6 sessions, Dec 21, 2024 to May 24, 2025",
+   "names": [
+    "Combined chemotherapy and radiation therapy"
+   ],
+   "refs": [
+    "Procedure/08d03bad-1627-3663-d05b-7c51d7474bfe"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Partial resection of colon · Nov 27, 2024",
+   "names": [
+    "Partial resection of colon"
+   ],
+   "refs": [
+    "Procedure/08d03bad-1627-3663-ab16-b913a163ecb9"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Rectal polypectomy · 2 sessions, Aug 31, 2023 to Oct 23, 2024",
+   "names": [
+    "Rectal polypectomy"
+   ],
+   "refs": [
+    "Procedure/08d03bad-1627-3663-2693-0b2736d1a755"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Radiation therapy care · 34 sessions, Mar 8, 2019 to Apr 19, 2019",
+   "names": [
+    "Radiation therapy care"
+   ],
+   "refs": [
+    "Procedure/08d03bad-1627-3663-1fd5-d04375aa4af7"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Lumpectomy of breast · Mar 1, 2019",
+   "names": [
+    "Lumpectomy of breast"
+   ],
+   "refs": [
+    "Procedure/08d03bad-1627-3663-e0c3-ddd32e02b49c"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Biopsy of breast · Feb 17, 2019",
+   "names": [
+    "Biopsy of breast"
+   ],
+   "refs": [
+    "Procedure/08d03bad-1627-3663-7ce5-ef7e5c7167e7"
+   ]
+  },
+  {
+   "section": "safety",
+   "label": "Kidney function for iodinated contrast: eGFR 130 on Dec 20, 2025",
+   "names": [
+    "Glomerular filtration rate [Volume Rate/Area] in Serum or Plasma by Creatinine-based formula (MDRD)/1.73 sq M",
+    "Kidney function for iodinated contrast: eGFR 130 on Dec 20, 2025"
+   ],
+   "refs": [
+    "Observation/08d03bad-1627-3663-6b15-e49e5018e9bd"
+   ]
+  }
+ ],
+ "must_not_include": [
+  {
+   "kind": "social",
+   "label": "Social history: Full-time employment",
+   "names": [
+    "Full-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Has a criminal record",
+   "names": [
+    "Has a criminal record"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Limited social contact",
+   "names": [
+    "Limited social contact"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Medication review due",
+   "names": [
+    "Medication review due"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Part-time employment",
+   "names": [
+    "Part-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Received higher education",
+   "names": [
+    "Received higher education"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Stress",
+   "names": [
+    "Stress"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Victim of intimate partner abuse",
+   "names": [
+    "Victim of intimate partner abuse"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Fibromyalgia",
+   "names": [
+    "Fibromyalgia"
+   ],
+   "refs": [
+    "Condition/08d03bad-1627-3663-2596-34b20c1060fe"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Osteoarthritis of knee",
+   "names": [
+    "Osteoarthritis of knee"
+   ],
+   "refs": [
+    "Condition/08d03bad-1627-3663-afcf-e6278e56c634"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Essential hypertension",
+   "names": [
+    "Essential hypertension"
+   ],
+   "refs": [
+    "Condition/08d03bad-1627-3663-9009-6e85a1fe97d1"
+   ]
+  },
+  {
+   "kind": "pattern",
+   "label": "Dental conditions",
+   "pattern": "gingiv|dental|caries|\\btooth|\\bteeth"
+  },
+  {
+   "kind": "pattern",
+   "label": "COVID-19",
+   "pattern": "\\bCOVID"
+  }
+ ]
+}

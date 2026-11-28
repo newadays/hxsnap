@@ -1,0 +1,61 @@
+{
+ "patientId": "e77133e3-c181-6a4c-7ed3-3d6b311e6eed",
+ "patient": {
+  "name": "Ava Connelly",
+  "given": "Ava",
+  "family": "Connelly",
+  "gender": "female",
+  "birthDate": "1954-01-27",
+  "city": "Holyoke",
+  "state": "MA",
+  "race": "White",
+  "mrn": "SYN-8186193"
+ },
+ "counts": {
+  "Observation": 887,
+  "Procedure": 213,
+  "DiagnosticReport": 192,
+  "Claim": 173,
+  "ExplanationOfBenefit": 173,
+  "MedicationRequest": 91,
+  "DocumentReference": 82,
+  "Encounter": 82,
+  "Condition": 60,
+  "SupplyDelivery": 35,
+  "Immunization": 16,
+  "Device": 7,
+  "Medication": 7,
+  "MedicationAdministration": 7,
+  "CarePlan": 6,
+  "CareTeam": 6,
+  "ImagingStudy": 2,
+  "Patient": 1,
+  "Provenance": 1
+ },
+ "total": 2041,
+ "stored": {
+  "CarePlan": 10894,
+  "CareTeam": 9469,
+  "Claim": 385006,
+  "Condition": 60623,
+  "Device": 5852,
+  "DiagnosticReport": 409264,
+  "DocumentReference": 289262,
+  "Encounter": 131501,
+  "ExplanationOfBenefit": 1520157,
+  "ImagingStudy": 2852,
+  "Immunization": 12141,
+  "Medication": 2604,
+  "MedicationAdministration": 4314,
+  "MedicationRequest": 106337,
+  "Observation": 923009,
+  "Patient": 3496,
+  "Procedure": 174281,
+  "Provenance": 127620,
+  "SupplyDelivery": 20094
+ },
+ "source": {
+  "file": "Ava220_Sharmaine326_Connelly992_e77133e3-c181-6a4c-7ed3-3d6b311e6eed.json",
+  "sha256": "a883407cbb47c427ea6f5eb2e42ec35f001528dc7af25765bfc85bf7aca1984b"
+ }
+}

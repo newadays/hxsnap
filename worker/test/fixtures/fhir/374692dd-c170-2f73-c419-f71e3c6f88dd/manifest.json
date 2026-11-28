@@ -1,0 +1,61 @@
+{
+ "patientId": "374692dd-c170-2f73-c419-f71e3c6f88dd",
+ "patient": {
+  "name": "Ross Metz",
+  "given": "Ross",
+  "family": "Metz",
+  "gender": "male",
+  "birthDate": "1966-10-21",
+  "city": "Lawrence",
+  "state": "MA",
+  "race": "White",
+  "mrn": "SYN-7397081"
+ },
+ "counts": {
+  "Observation": 1557,
+  "Procedure": 255,
+  "DiagnosticReport": 241,
+  "Claim": 157,
+  "ExplanationOfBenefit": 157,
+  "MedicationRequest": 82,
+  "Condition": 80,
+  "DocumentReference": 75,
+  "Encounter": 75,
+  "SupplyDelivery": 47,
+  "Immunization": 16,
+  "Device": 7,
+  "ImagingStudy": 5,
+  "Medication": 5,
+  "MedicationAdministration": 5,
+  "CarePlan": 3,
+  "CareTeam": 3,
+  "Patient": 1,
+  "Provenance": 1
+ },
+ "total": 2772,
+ "stored": {
+  "CarePlan": 6230,
+  "CareTeam": 4642,
+  "Claim": 418099,
+  "Condition": 80924,
+  "Device": 5936,
+  "DiagnosticReport": 482469,
+  "DocumentReference": 251524,
+  "Encounter": 117170,
+  "ExplanationOfBenefit": 1725063,
+  "ImagingStudy": 7125,
+  "Immunization": 12059,
+  "Medication": 1865,
+  "MedicationAdministration": 3379,
+  "MedicationRequest": 98218,
+  "Observation": 1631592,
+  "Patient": 3356,
+  "Procedure": 209612,
+  "Provenance": 172946,
+  "SupplyDelivery": 26946
+ },
+ "source": {
+  "file": "Ross213_Metz686_374692dd-c170-2f73-c419-f71e3c6f88dd.json",
+  "sha256": "001ace482a6119755e811081e99354672b0909e41d989f6b409a105e0e0cd0c1"
+ }
+}

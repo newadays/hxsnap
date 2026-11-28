@@ -143,7 +143,7 @@ function viewHome() {
       step6(5, 'Integrate', 'Show the briefing beside PACS and fill the report field.') +
       step6(6, 'Verify', 'Check each fact against its source and flag gaps.') +
     '</div></section>' +
-    '<section class="section"><h2>The demo</h2><p>Five synthetic patients generated with Synthea, with seven imaging orders written the way they usually arrive. Sign in with your name and open a study from the worklist.</p>' +
+    '<section class="section"><h2>The demo</h2><p>' + D.patients.length + ' synthetic patients generated with Synthea, with ' + D.exams.length + ' imaging orders written the way they usually arrive. Sign in with your name and open a study from the worklist.</p>' +
     '<div class="cta" style="margin-top:18px"><a class="btn primary" href="' + (S.user ? '#reading' : '#login') + '">Start the demo</a></div></section>' +
     '</main>' + foot();
 }

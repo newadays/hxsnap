@@ -1,0 +1,61 @@
+{
+ "patientId": "b205579f-1d28-1751-0cc9-6f0a1ce8ebb5",
+ "patient": {
+  "name": "Raul Ebert",
+  "given": "Raul",
+  "family": "Ebert",
+  "gender": "male",
+  "birthDate": "1945-11-22",
+  "city": "Plainfield",
+  "state": "MA",
+  "race": "White",
+  "mrn": "SYN-2983066"
+ },
+ "counts": {
+  "Observation": 389,
+  "Procedure": 208,
+  "Claim": 146,
+  "ExplanationOfBenefit": 146,
+  "DiagnosticReport": 143,
+  "DocumentReference": 94,
+  "Encounter": 94,
+  "MedicationRequest": 52,
+  "Condition": 43,
+  "SupplyDelivery": 33,
+  "Medication": 15,
+  "MedicationAdministration": 15,
+  "Immunization": 13,
+  "ImagingStudy": 12,
+  "CarePlan": 6,
+  "CareTeam": 6,
+  "Device": 6,
+  "Patient": 1,
+  "Provenance": 1
+ },
+ "total": 1423,
+ "stored": {
+  "CarePlan": 11621,
+  "CareTeam": 9353,
+  "Claim": 319003,
+  "Condition": 42826,
+  "Device": 5010,
+  "DiagnosticReport": 293161,
+  "DocumentReference": 280043,
+  "Encounter": 151885,
+  "ExplanationOfBenefit": 1286781,
+  "ImagingStudy": 18214,
+  "Immunization": 9926,
+  "Medication": 5628,
+  "MedicationAdministration": 8348,
+  "MedicationRequest": 58328,
+  "Observation": 420621,
+  "Patient": 3414,
+  "Procedure": 174060,
+  "Provenance": 89322,
+  "SupplyDelivery": 19131
+ },
+ "source": {
+  "file": "Raul814_Ebert178_b205579f-1d28-1751-0cc9-6f0a1ce8ebb5.json",
+  "sha256": "9f8e2943d52bdf920f20a1e865a2945c75d29e2836d2bac88a27f479293eff47"
+ }
+}

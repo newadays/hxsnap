@@ -163,13 +163,18 @@ export const LAB_DECIMALS: Record<string, number> = {
 	'Total bilirubin': 1,
 };
 
-/** Python's round(): halves go to the even neighbour, so values match build.py exactly. */
+/** Python's round(), so values match build.py exactly: it rounds the number's exact binary
+ * value, and only a true half goes to the even neighbour. Scaling first (x * 10 ** digits)
+ * is not enough: 14.95 is stored as 14.9499…, rounds to 14.9, yet 14.95 * 10 is exactly 149.5. */
 export function pyRound(x: number, digits = 0): number {
-	const m = 10 ** digits;
-	const y = x * m;
-	const f = Math.floor(y);
-	const r = y - f === 0.5 ? (f % 2 === 0 ? f : f + 1) : Math.round(y);
-	return r / m;
+	if (!Number.isFinite(x) || Math.abs(x) >= 1e15) return x;
+	const [whole, frac] = Math.abs(x).toFixed(100).split('.'); // the exact decimal expansion
+	const rest = frac.slice(digits);
+	let n = BigInt(whole + frac.slice(0, digits));
+	const half = rest[0] === '5' && /^0*$/.test(rest.slice(1));
+	if (rest[0] > '5' || (rest[0] === '5' && !half) || (half && n % 2n === 1n)) n += 1n;
+	const r = Number(n) / 10 ** digits;
+	return x < 0 ? -r : r;
 }
 
 /** build.py num(v, 2): two decimals, whole numbers from 100 up. */

@@ -1,0 +1,61 @@
+{
+ "patientId": "c2c26478-8894-e096-8015-a199d6cb0b70",
+ "patient": {
+  "name": "Oscar Thiel",
+  "given": "Oscar",
+  "family": "Thiel",
+  "gender": "male",
+  "birthDate": "1963-10-16",
+  "city": "Amesbury",
+  "state": "MA",
+  "race": "American Indian or Alaska Native",
+  "mrn": "SYN-4923260"
+ },
+ "counts": {
+  "Observation": 790,
+  "Procedure": 257,
+  "Claim": 207,
+  "ExplanationOfBenefit": 207,
+  "DiagnosticReport": 163,
+  "MedicationRequest": 115,
+  "DocumentReference": 92,
+  "Encounter": 92,
+  "Medication": 91,
+  "MedicationAdministration": 91,
+  "Condition": 58,
+  "SupplyDelivery": 47,
+  "ImagingStudy": 17,
+  "Immunization": 12,
+  "CarePlan": 8,
+  "CareTeam": 8,
+  "Device": 6,
+  "Patient": 1,
+  "Provenance": 1
+ },
+ "total": 2263,
+ "stored": {
+  "CarePlan": 16052,
+  "CareTeam": 12848,
+  "Claim": 426478,
+  "Condition": 58293,
+  "Device": 5122,
+  "DiagnosticReport": 394002,
+  "DocumentReference": 309995,
+  "Encounter": 148675,
+  "ExplanationOfBenefit": 1657026,
+  "ImagingStudy": 864979,
+  "Immunization": 9250,
+  "Medication": 32008,
+  "MedicationAdministration": 58626,
+  "MedicationRequest": 115884,
+  "Observation": 812676,
+  "Patient": 3442,
+  "Procedure": 218197,
+  "Provenance": 141380,
+  "SupplyDelivery": 26951
+ },
+ "source": {
+  "file": "Oscar384_Thiel172_c2c26478-8894-e096-8015-a199d6cb0b70.json",
+  "sha256": "b6f70f5e289d9effeacf6dd4b3e6375a0f6620acf7bcfacc8c9e927736f6ce1f"
+ }
+}

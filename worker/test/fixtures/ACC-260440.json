@@ -1,0 +1,315 @@
+{
+ "acc": "ACC-260440",
+ "exam": "MRI pelvis (prostate) with and without contrast",
+ "indication": "Prostate cancer",
+ "review": {
+  "status": "draft",
+  "note": "Generated from the replay by data-pipeline/make_fixtures.py. Needs review by the radiology lead."
+ },
+ "must_include": [
+  {
+   "section": "history",
+   "label": "Suspected prostate cancer · since April 2024 · resolved April 2024",
+   "names": [
+    "Suspected prostate cancer"
+   ],
+   "refs": [
+    "Condition/141b3104-36b1-a61a-44ef-af2bfe9272d7"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Neoplasm of prostate · since April 2024 · active",
+   "names": [
+    "Neoplasm of prostate"
+   ],
+   "refs": [
+    "Condition/141b3104-36b1-a61a-a7bc-de891e8ddbd6"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Carcinoma in situ of prostate · since April 2024 · active",
+   "names": [
+    "Carcinoma in situ of prostate"
+   ],
+   "refs": [
+    "Condition/141b3104-36b1-a61a-abc4-a4ad6496bf09"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Chronic kidney disease stage 2 · since February 2018 · active",
+   "names": [
+    "Chronic kidney disease stage 2"
+   ],
+   "refs": [
+    "Condition/141b3104-36b1-a61a-9063-9c997f871e4e"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Chronic kidney disease stage 1 · since March 2017 · active",
+   "names": [
+    "Chronic kidney disease stage 1"
+   ],
+   "refs": [
+    "Condition/141b3104-36b1-a61a-1dcf-899e67fdc58b"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Disorder of kidney due to diabetes mellitus · since March 2017 · active",
+   "names": [
+    "Disorder of kidney due to diabetes mellitus"
+   ],
+   "refs": [
+    "Condition/141b3104-36b1-a61a-8bb5-f5d7edddae7c"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Anemia · since April 1986 · active",
+   "names": [
+    "Anemia"
+   ],
+   "refs": [
+    "Condition/141b3104-36b1-a61a-be87-5719c33d7226"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Emergency visit Jul 17, 2026",
+   "names": [
+    "Emergency room admission",
+    "Emergency visit Jul 17, 2026"
+   ],
+   "refs": [
+    "Encounter/141b3104-36b1-a61a-1831-15857a0cd98f"
+   ]
+  },
+  {
+   "section": "labs",
+   "label": "PSA",
+   "names": [
+    "PSA"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "eGFR",
+   "names": [
+    "eGFR"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Creatinine",
+   "names": [
+    "Creatinine"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Hemoglobin",
+   "names": [
+    "Hemoglobin"
+   ],
+   "refs": []
+  },
+  {
+   "section": "pathology",
+   "label": "Suspected prostate cancer · April 2024",
+   "names": [
+    "Suspected prostate cancer"
+   ],
+   "refs": [
+    "Condition/141b3104-36b1-a61a-44ef-af2bfe9272d7"
+   ]
+  },
+  {
+   "section": "pathology",
+   "label": "Neoplasm of prostate · April 2024",
+   "names": [
+    "Neoplasm of prostate"
+   ],
+   "refs": [
+    "Condition/141b3104-36b1-a61a-a7bc-de891e8ddbd6"
+   ]
+  },
+  {
+   "section": "pathology",
+   "label": "Carcinoma in situ of prostate · April 2024",
+   "names": [
+    "Carcinoma in situ of prostate"
+   ],
+   "refs": [
+    "Condition/141b3104-36b1-a61a-abc4-a4ad6496bf09"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Digital examination of rectum · Apr 12, 2024",
+   "names": [
+    "Digital examination of rectum"
+   ],
+   "refs": [
+    "Procedure/141b3104-36b1-a61a-e67e-04dadc987f54"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Biopsy of prostate · Apr 12, 2024",
+   "names": [
+    "Biopsy of prostate"
+   ],
+   "refs": [
+    "Procedure/141b3104-36b1-a61a-c867-f69bccbe40de"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Prostatectomy · Apr 12, 2024",
+   "names": [
+    "Prostatectomy"
+   ],
+   "refs": [
+    "Procedure/141b3104-36b1-a61a-0af0-69f44827b1d1"
+   ]
+  },
+  {
+   "section": "safety",
+   "label": "Kidney function for gadolinium contrast: eGFR 75 on Sep 25, 2026",
+   "names": [
+    "Glomerular filtration rate [Volume Rate/Area] in Serum or Plasma by Creatinine-based formula (MDRD)/1.73 sq M",
+    "Kidney function for gadolinium contrast: eGFR 75 on Sep 25, 2026"
+   ],
+   "refs": [
+    "Observation/141b3104-36b1-a61a-f372-5b7962e48826"
+   ]
+  }
+ ],
+ "must_not_include": [
+  {
+   "kind": "social",
+   "label": "Social history: Full-time employment",
+   "names": [
+    "Full-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Has a criminal record",
+   "names": [
+    "Has a criminal record"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Limited social contact",
+   "names": [
+    "Limited social contact"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Medication review due",
+   "names": [
+    "Medication review due"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Not in labor force",
+   "names": [
+    "Not in labor force"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Part-time employment",
+   "names": [
+    "Part-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Reports of violence in the environment",
+   "names": [
+    "Reports of violence in the environment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Social isolation",
+   "names": [
+    "Social isolation"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Stress",
+   "names": [
+    "Stress"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Unhealthy alcohol drinking behavior",
+   "names": [
+    "Unhealthy alcohol drinking behavior"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Victim of intimate partner abuse",
+   "names": [
+    "Victim of intimate partner abuse"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Microalbuminuria due to type 2 diabetes mellitus",
+   "names": [
+    "Microalbuminuria due to type 2 diabetes mellitus"
+   ],
+   "refs": [
+    "Condition/141b3104-36b1-a61a-2f05-e2901d8de81f"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Essential hypertension",
+   "names": [
+    "Essential hypertension"
+   ],
+   "refs": [
+    "Condition/141b3104-36b1-a61a-b7cf-dc3d7da23ab0"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Prediabetes",
+   "names": [
+    "Prediabetes"
+   ],
+   "refs": [
+    "Condition/141b3104-36b1-a61a-840d-f6a030aa1e91"
+   ]
+  }
+ ]
+}

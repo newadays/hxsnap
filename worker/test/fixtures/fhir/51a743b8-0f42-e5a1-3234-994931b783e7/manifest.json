@@ -1,0 +1,61 @@
+{
+ "patientId": "51a743b8-0f42-e5a1-3234-994931b783e7",
+ "patient": {
+  "name": "Sherrell Kub",
+  "given": "Sherrell",
+  "family": "Kub",
+  "gender": "female",
+  "birthDate": "1955-05-14",
+  "city": "Worcester",
+  "state": "MA",
+  "race": "White",
+  "mrn": "SYN-9785825"
+ },
+ "counts": {
+  "Observation": 342,
+  "Procedure": 190,
+  "DiagnosticReport": 123,
+  "Claim": 82,
+  "ExplanationOfBenefit": 82,
+  "DocumentReference": 72,
+  "Encounter": 72,
+  "SupplyDelivery": 45,
+  "Condition": 34,
+  "Immunization": 15,
+  "MedicationRequest": 10,
+  "Medication": 8,
+  "MedicationAdministration": 8,
+  "Device": 5,
+  "CarePlan": 4,
+  "CareTeam": 4,
+  "ImagingStudy": 3,
+  "Patient": 1,
+  "Provenance": 1
+ },
+ "total": 1101,
+ "stored": {
+  "CarePlan": 7707,
+  "CareTeam": 6540,
+  "Claim": 237176,
+  "Condition": 34029,
+  "Device": 4183,
+  "DiagnosticReport": 243416,
+  "DocumentReference": 213336,
+  "Encounter": 116512,
+  "ExplanationOfBenefit": 1052504,
+  "ImagingStudy": 4260,
+  "Immunization": 11328,
+  "Medication": 2912,
+  "MedicationAdministration": 5062,
+  "MedicationRequest": 9409,
+  "Observation": 372120,
+  "Patient": 3493,
+  "Procedure": 158367,
+  "Provenance": 69338,
+  "SupplyDelivery": 25834
+ },
+ "source": {
+  "file": "Sherrell611_Hillary281_Kub800_51a743b8-0f42-e5a1-3234-994931b783e7.json",
+  "sha256": "85d16381a627b4c0f151f9faa384365c24f56831a61ae3e1ef483dfb2f7c2273"
+ }
+}

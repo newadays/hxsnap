@@ -1,4 +1,4 @@
-"""Turn five Synthea FHIR R4 bundles into compact demo data plus an agent trace per imaging order.
+"""Turn the Synthea FHIR R4 bundles (20 patients) into compact demo data plus an agent trace per imaging order.
 
 Everything clinical comes from the Synthea records. The only additions are the imaging orders
 (accession, exam, indication), which Synthea does not generate.
@@ -67,6 +67,82 @@ ORDERS = {
         dict(acc="ACC-260422", exam="MRI pelvis (prostate) with and without contrast", modality="MR", anatomy="Pelvis",
              indication="Prostate cancer", profile="onc_prostate", priority="Routine", orderedBy="Urology clinic", time="13:30"),
     ],
+    "Oscar": [
+        dict(acc="ACC-260423", exam="CT chest with IV contrast", modality="CT", anatomy="Chest", indication="Malignancy",
+             profile="onc_chest", priority="Routine", orderedBy="Thoracic oncology", time="13:36"),
+        dict(acc="ACC-260424", exam="MRI brain with and without contrast", modality="MR", anatomy="Brain", indication="Malignancy",
+             profile="onc_brain", priority="Routine", orderedBy="Thoracic oncology", time="13:37"),
+    ],
+    "Jada": [
+        dict(acc="ACC-260425", exam="CT chest with IV contrast", modality="CT", anatomy="Chest", indication="Malignancy",
+             profile="onc_chest", priority="Routine", orderedBy="Thoracic oncology", time="13:44"),
+    ],
+    "Delora": [
+        dict(acc="ACC-260426", exam="CT abdomen and pelvis with IV contrast", modality="CT", anatomy="Abdomen and pelvis", indication="Encounter for observation of specific findings",
+             profile="onc_abdomen", priority="Routine", orderedBy="Oncology clinic", time="13:52"),
+        dict(acc="ACC-260427", exam="CT chest with IV contrast", modality="CT", anatomy="Chest", indication="Malignancy",
+             profile="onc_chest", priority="Routine", orderedBy="Oncology clinic", time="13:53"),
+    ],
+    "Raul": [
+        dict(acc="ACC-260428", exam="MRI brain without contrast", modality="MR", anatomy="Brain", indication="Weakness",
+             profile="neuro", priority="STAT", orderedBy="Emergency department", time="14:02"),
+    ],
+    "Major": [
+        dict(acc="ACC-260429", exam="MRI pelvis (prostate) with and without contrast", modality="MR", anatomy="Pelvis", indication="Prostate cancer",
+             profile="onc_prostate", priority="Routine", orderedBy="Urology clinic", time="14:10"),
+        dict(acc="ACC-260430", exam="CT abdomen and pelvis with IV contrast", modality="CT", anatomy="Abdomen and pelvis", indication="Encounter for observation of specific findings",
+             profile="onc_abdomen", priority="Routine", orderedBy="Urology clinic", time="14:11"),
+    ],
+    "Joline": [
+        dict(acc="ACC-260431", exam="CT abdomen and pelvis with IV contrast", modality="CT", anatomy="Abdomen and pelvis", indication="Abdominal pain",
+             profile="abd_pain", priority="Urgent", orderedBy="Emergency department", time="14:19"),
+        dict(acc="ACC-260432", exam="MRI brain without contrast", modality="MR", anatomy="Brain", indication="Weakness",
+             profile="neuro", priority="Urgent", orderedBy="Emergency department", time="14:20"),
+    ],
+    "Denisha": [
+        dict(acc="ACC-260433", exam="CT chest with IV contrast", modality="CT", anatomy="Chest", indication="Malignancy",
+             profile="onc_chest", priority="Routine", orderedBy="Thoracic oncology", time="14:31"),
+        dict(acc="ACC-260434", exam="MRI brain with and without contrast", modality="MR", anatomy="Brain", indication="Malignancy",
+             profile="onc_brain", priority="Routine", orderedBy="Thoracic oncology", time="14:32"),
+    ],
+    "Sherrell": [
+        dict(acc="ACC-260435", exam="CT abdomen and pelvis with IV contrast", modality="CT", anatomy="Abdomen and pelvis", indication="Encounter for observation of specific findings",
+             profile="onc_abdomen", priority="Routine", orderedBy="Oncology clinic", time="14:45"),
+    ],
+    "Ross": [
+        dict(acc="ACC-260436", exam="MRI brain without contrast", modality="MR", anatomy="Brain", indication="Weakness",
+             profile="neuro", priority="STAT", orderedBy="Emergency department", time="14:58"),
+        dict(acc="ACC-260437", exam="CT abdomen and pelvis with IV contrast", modality="CT", anatomy="Abdomen and pelvis", indication="Abdominal pain",
+             profile="abd_pain", priority="Urgent", orderedBy="Emergency department", time="14:59"),
+    ],
+    "Rachell": [
+        dict(acc="ACC-260438", exam="CT chest with IV contrast", modality="CT", anatomy="Chest", indication="Malignancy",
+             profile="onc_chest", priority="Routine", orderedBy="Breast oncology", time="15:12"),
+        dict(acc="ACC-260439", exam="CT abdomen and pelvis with IV contrast", modality="CT", anatomy="Abdomen and pelvis", indication="Encounter for observation of specific findings",
+             profile="onc_abdomen", priority="Routine", orderedBy="Breast oncology", time="15:13"),
+    ],
+    "Zack": [
+        dict(acc="ACC-260440", exam="MRI pelvis (prostate) with and without contrast", modality="MR", anatomy="Pelvis", indication="Prostate cancer",
+             profile="onc_prostate", priority="Routine", orderedBy="Urology clinic", time="15:26"),
+    ],
+    "Gregorio": [
+        dict(acc="ACC-260441", exam="MRI brain without contrast", modality="MR", anatomy="Brain", indication="Weakness",
+             profile="neuro", priority="Urgent", orderedBy="Emergency department", time="15:40"),
+        dict(acc="ACC-260442", exam="CT abdomen and pelvis with IV contrast", modality="CT", anatomy="Abdomen and pelvis", indication="Abdominal pain",
+             profile="abd_pain", priority="Urgent", orderedBy="Emergency department", time="15:41"),
+    ],
+    "Sofia": [
+        dict(acc="ACC-260443", exam="CT chest with IV contrast", modality="CT", anatomy="Chest", indication="Malignancy",
+             profile="onc_chest", priority="Routine", orderedBy="Breast oncology", time="15:55"),
+    ],
+    "Yanira": [
+        dict(acc="ACC-260444", exam="MRI brain without contrast", modality="MR", anatomy="Brain", indication="Weakness",
+             profile="neuro", priority="STAT", orderedBy="Emergency department", time="16:08"),
+    ],
+    "Ava": [
+        dict(acc="ACC-260445", exam="CT abdomen and pelvis with IV contrast", modality="CT", anatomy="Abdomen and pelvis", indication="Abdominal pain",
+             profile="abd_pain", priority="Urgent", orderedBy="Emergency department", time="16:20"),
+    ],
 }
 
 PROFILES = {
@@ -107,7 +183,7 @@ REF = {"Hemoglobin": (12.0, 17.5), "WBC": (4.0, 11.0), "Platelets": (150, 400), 
 
 # ---------------------------------------------------------------- load a bundle
 def load(prefix):
-    f = glob.glob(f"{COHORT}/{prefix}*.json")[0]
+    (f,) = glob.glob(f"{COHORT}/{prefix}[0-9]*_*.json")
     R = [e["resource"] for e in json.load(open(f))["entry"]]
     return f.split("/")[-1], R
 
@@ -121,6 +197,7 @@ def resdate(r):
     if t == "DocumentReference": return d(r.get("date"))
     if t == "DiagnosticReport": return d(r.get("effectiveDateTime"))
     if t == "ImagingStudy": return d(r.get("started"))
+    if t == "AllergyIntolerance": return d(r.get("recordedDate"))
     return ""
 
 def code(r):
@@ -384,7 +461,8 @@ def run_agent(p, R, byid, src, order):
             mm = next(m for m in p["medications"] if re.search("metformin", m["name"], re.I) and m["status"] == "active")
             safety.append({"text": "Taking metformin; follow local policy for iodinated contrast with reduced kidney function", "src": [mm["ref"]], "flag": True})
     allergies = [r for r in R if r["resourceType"] == "AllergyIntolerance"]
-    safety.append({"text": "No allergies recorded, including contrast" if not allergies else "Allergies recorded; review before contrast", "src": [], "flag": False})
+    safety.append({"text": "No allergies recorded, including contrast" if not allergies else "Allergies recorded; review before contrast",
+                   "src": [src(a) for a in allergies[:3]], "flag": bool(allergies)})
     if order["modality"] == "MR":
         implants = [r for r in R if r["resourceType"] == "Device" and re.search(r"pacemaker|defibrillator|stent|implant|neurostimulator|cochlear|pump", code(r)[1], re.I)]
         safety.append({"text": "No implanted devices recorded" if not implants else "Implanted device recorded; check MRI safety", "src": [src(x) for x in implants[:2]], "flag": bool(implants)})
@@ -456,11 +534,19 @@ def run_agent(p, R, byid, src, order):
         if ck: parts.append(ck["name"].replace("Chronic kidney disease", "chronic kidney disease"))
         if pci: parts.append(f'coronary stent placement {fmt_my(pci["last"])}')
         eg = next((x for x in lab_items if x["lab"] == "eGFR"), None)
-        macro = f'{first} with abdominal pain. History of {", ".join(parts)}.' + (f' Most recent eGFR {eg["last"]} {eg["unit"]}.' if eg else "") + " Evaluate for an acute abdominal or pelvic process."
+        macro = f'{first} with abdominal pain.' + (f' History of {", ".join(parts)}.' if parts else "") + (f' Most recent eGFR {eg["last"]} {eg["unit"]}.' if eg else "") + " Evaluate for an acute abdominal or pelvic process."
     elif pr == "onc_prostate":
         pro = next((g for g in p["procedures"] if re.search("Prostatectomy", g["name"])), None)
         psa = labtxt("PSA")
-        macro = f'{first} with prostate carcinoma in situ, status post prostatectomy {fmt_my(pro["last"]) if pro else ""}. Preoperative {psa}; no PSA since surgery. Evaluate the prostatectomy bed for recurrence.'
+        pcas = [o for o in onc if re.search("prostat", o["name"], re.I)]
+        rank = lambda o: next((i for i, w in enumerate(("carcinoma", "malignant", "neoplasm")) if w in o["name"].lower()), 3)
+        pca = min(pcas, key=rank) if pcas else None  # the most specific diagnosis
+        pname = "prostate carcinoma in situ" if pca and pca["name"] == "Carcinoma in situ of prostate" else (pca["name"].lower() if pca else "prostate cancer")
+        if pro:
+            after = [pt for pt in (lab_series(p, "PSA") or {"points": []})["points"] if pt[0] > pro["last"]]
+            macro = f'{first} with {pname}, status post prostatectomy {fmt_my(pro["last"])}. ' + (f'Preoperative {psa}; no PSA since surgery.' if not after else f'{psa}.') + ' Evaluate the prostatectomy bed for recurrence.'
+        else:
+            macro = f'{first} with {pname} diagnosed {fmt_my(pca["onset"]) if pca else ""}.' + (f' {psa}.' if psa else " No PSA in the record.") + ' Evaluate for local extent and nodal disease.'
     macro = re.sub(r"\s+", " ", macro).strip()
 
     # ------------------------------------------------ agent trace for the animation
@@ -510,10 +596,32 @@ out = {"generatedOn": str(TODAY), "synthea": {"version": "master-branch-latest",
        "command": "java -jar synthea-with-dependencies.jar -p 1 -a <age range> -g <sex> -k keep_<condition>.json Massachusetts",
        "populationCommand": "java -jar synthea-with-dependencies.jar -s 2026 -p 150 -a 55-85 Massachusetts", "populationSize": 197},
        "patients": [], "exams": [], "sources": {}}
-for i, prefix in enumerate(["Georgianna", "Broderick", "Johnathon", "Ezra", "Abel"]):
+PATIENTS = [  # given name, how Synthea made the patient, what the patient was chosen for
+    ("Georgianna", "keep", "colorectal cancer"),
+    ("Broderick", "keep", "lung cancer"),
+    ("Johnathon", "population", "prior stroke"),
+    ("Ezra", "population", "diabetes, kidney and heart disease"),
+    ("Abel", "keep", "prostate cancer"),
+    ("Oscar", "keep", "lung cancer"),
+    ("Jada", "keep", "lung cancer"),
+    ("Delora", "keep", "colon cancer"),
+    ("Raul", "population", "prior stroke, diabetes"),
+    ("Major", "keep", "prostate cancer, kidney disease"),
+    ("Joline", "population", "diabetes, kidney and heart disease"),
+    ("Denisha", "keep", "lung and breast cancer"),
+    ("Sherrell", "keep", "colon and breast cancer"),
+    ("Ross", "population", "prior stroke, kidney disease"),
+    ("Rachell", "keep", "breast and colon cancer"),
+    ("Zack", "keep", "prostate cancer"),
+    ("Gregorio", "population", "diabetes, COPD, heart disease"),
+    ("Sofia", "population", "breast cancer"),
+    ("Yanira", "population", "seizures, dementia, COPD"),
+    ("Ava", "population", "kidney and heart disease"),
+]
+for i, (prefix, method, seed) in enumerate(PATIENTS):
     p, R, byid, src = build_patient(prefix, i + 1)
-    p["method"] = "keep" if prefix in ("Georgianna", "Broderick", "Abel") else "population"
-    p["seedCondition"] = {"Georgianna": "colorectal cancer", "Broderick": "lung cancer", "Johnathon": "prior stroke", "Ezra": "diabetes, kidney and heart disease", "Abel": "prostate cancer"}[prefix]
+    p["method"] = method
+    p["seedCondition"] = seed
     for o in ORDERS[prefix]:
         out["exams"].append(run_agent(p, R, byid, src, o))
     p["exams"] = [o["acc"] for o in ORDERS[prefix]]

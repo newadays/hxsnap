@@ -1,0 +1,499 @@
+{
+ "acc": "ACC-260431",
+ "exam": "CT abdomen and pelvis with IV contrast",
+ "indication": "Abdominal pain",
+ "review": {
+  "status": "draft",
+  "note": "Generated from the replay by data-pipeline/make_fixtures.py. Needs review by the radiology lead."
+ },
+ "must_include": [
+  {
+   "section": "history",
+   "label": "Ischemic heart disease · since April 2025 · active",
+   "names": [
+    "Ischemic heart disease"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-0852-f040c9b6f805"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "History of renal transplant · since June 2017 · active",
+   "names": [
+    "History of renal transplant"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-d0b6-05ee6b482758"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Recurrent rectal polyp · since October 2015 · resolved December 2016",
+   "names": [
+    "Recurrent rectal polyp"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-1c48-fd1151bf1d7e"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Polyp of colon · since May 2014 · resolved December 2016",
+   "names": [
+    "Polyp of colon"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-f97e-743884c6c287"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Awaiting transplantation of kidney · since May 2013 · resolved June 2017",
+   "names": [
+    "Awaiting transplantation of kidney"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-cbe4-4f1a7507285e"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Chronic kidney disease stage 4 · since February 2013 · resolved June 2017",
+   "names": [
+    "Chronic kidney disease stage 4"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-f4b5-3f5be617ff48"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Chronic kidney disease stage 3 · since October 2006 · resolved June 2017",
+   "names": [
+    "Chronic kidney disease stage 3"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-e863-332a1e624d03"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Proteinuria due to type 2 diabetes mellitus · since October 2006 · active",
+   "names": [
+    "Proteinuria due to type 2 diabetes mellitus"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-eb25-a03056dc3674"
+   ]
+  },
+  {
+   "section": "labs",
+   "label": "eGFR",
+   "names": [
+    "eGFR"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Creatinine",
+   "names": [
+    "Creatinine"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "WBC",
+   "names": [
+    "WBC"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Hemoglobin",
+   "names": [
+    "Hemoglobin"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Alkaline phosphatase",
+   "names": [
+    "Alkaline phosphatase"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Total bilirubin",
+   "names": [
+    "Total bilirubin"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "ALT",
+   "names": [
+    "ALT"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Hemoglobin A1c",
+   "names": [
+    "Hemoglobin A1c"
+   ],
+   "refs": []
+  },
+  {
+   "section": "pathology",
+   "label": "Recurrent rectal polyp · October 2015",
+   "names": [
+    "Recurrent rectal polyp"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-1c48-fd1151bf1d7e"
+   ]
+  },
+  {
+   "section": "pathology",
+   "label": "Polyp of colon · May 2014",
+   "names": [
+    "Polyp of colon"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-f97e-743884c6c287"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Percutaneous coronary intervention · May 12, 2025",
+   "names": [
+    "Percutaneous coronary intervention"
+   ],
+   "refs": [
+    "Procedure/0bbf5fd2-8a15-6ec7-44a2-2a775658bbd1"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Angiography of coronary artery · May 9, 2025",
+   "names": [
+    "Angiography of coronary artery"
+   ],
+   "refs": [
+    "Procedure/0bbf5fd2-8a15-6ec7-7d0d-3abe10c8f12b"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Colonoscopy · 2 sessions, Dec 26, 2016 to Dec 26, 2021",
+   "names": [
+    "Colonoscopy"
+   ],
+   "refs": [
+    "Procedure/0bbf5fd2-8a15-6ec7-db4d-9542762bad27"
+   ]
+  },
+  {
+   "section": "medications",
+   "label": "24 HR Metformin hydrochloride 500 MG Extended Release Oral Tablet · active since May 3, 2026",
+   "names": [
+    "24 HR Metformin hydrochloride 500 MG Extended Release Oral Tablet"
+   ],
+   "refs": [
+    "MedicationRequest/0bbf5fd2-8a15-6ec7-66a8-c8e4318650a0"
+   ]
+  },
+  {
+   "section": "medications",
+   "label": "Clopidogrel 75 MG Oral Tablet · active since May 4, 2025",
+   "names": [
+    "Clopidogrel 75 MG Oral Tablet"
+   ],
+   "refs": [
+    "MedicationRequest/0bbf5fd2-8a15-6ec7-4463-21912c25849e"
+   ]
+  },
+  {
+   "section": "safety",
+   "label": "Kidney function for iodinated contrast: eGFR 142 on May 3, 2026",
+   "names": [
+    "Glomerular filtration rate [Volume Rate/Area] in Serum or Plasma by Creatinine-based formula (MDRD)/1.73 sq M",
+    "Kidney function for iodinated contrast: eGFR 142 on May 3, 2026"
+   ],
+   "refs": [
+    "Observation/0bbf5fd2-8a15-6ec7-b0ca-c79709a321ff"
+   ]
+  },
+  {
+   "section": "safety",
+   "label": "Taking metformin; follow local policy for iodinated contrast with reduced kidney function",
+   "names": [
+    "24 HR Metformin hydrochloride 500 MG Extended Release Oral Tablet",
+    "Taking metformin; follow local policy for iodinated contrast with reduced kidney function"
+   ],
+   "refs": [
+    "MedicationRequest/0bbf5fd2-8a15-6ec7-66a8-c8e4318650a0"
+   ]
+  },
+  {
+   "section": "safety",
+   "label": "Allergies recorded; review before contrast",
+   "names": [
+    "Allergic disposition",
+    "Allergies recorded; review before contrast",
+    "Penicillin V"
+   ],
+   "refs": [
+    "AllergyIntolerance/0bbf5fd2-8a15-6ec7-7443-663eb3e373a7",
+    "AllergyIntolerance/0bbf5fd2-8a15-6ec7-ff7a-ef131ad1ce90"
+   ]
+  }
+ ],
+ "must_not_include": [
+  {
+   "kind": "social",
+   "label": "Social history: Full-time employment",
+   "names": [
+    "Full-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Has a criminal record",
+   "names": [
+    "Has a criminal record"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Housing unsatisfactory",
+   "names": [
+    "Housing unsatisfactory"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Limited social contact",
+   "names": [
+    "Limited social contact"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Medication review due",
+   "names": [
+    "Medication review due"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Misuses drugs",
+   "names": [
+    "Misuses drugs"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Not in labor force",
+   "names": [
+    "Not in labor force"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Part-time employment",
+   "names": [
+    "Part-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Received higher education",
+   "names": [
+    "Received higher education"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Reports of violence in the environment",
+   "names": [
+    "Reports of violence in the environment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Respiratory distress",
+   "names": [
+    "Respiratory distress"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Social isolation",
+   "names": [
+    "Social isolation"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Stress",
+   "names": [
+    "Stress"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Victim of intimate partner abuse",
+   "names": [
+    "Victim of intimate partner abuse"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Fracture of bone",
+   "names": [
+    "Fracture of bone"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-6c77-22b677d1a8fd"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Fracture of forearm",
+   "names": [
+    "Fracture of forearm"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-c242-71c01129e0f5"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Concussion injury of brain",
+   "names": [
+    "Concussion injury of brain"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-e920-d5ec93c6b57a"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Concussion with loss of consciousness",
+   "names": [
+    "Concussion with loss of consciousness"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-382c-de82c382efbd"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Acute deep venous thrombosis",
+   "names": [
+    "Acute deep venous thrombosis"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-998f-118eca9dc4bc"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Suspected disease caused by Severe acute respiratory coronavirus 2",
+   "names": [
+    "Suspected disease caused by Severe acute respiratory coronavirus 2"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-6761-b33fef21bddf"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Joint pain",
+   "names": [
+    "Joint pain"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-2de8-bdc1b73c66f1"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Disease caused by severe acute respiratory syndrome coronavirus 2",
+   "names": [
+    "Disease caused by severe acute respiratory syndrome coronavirus 2"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-e790-904e93be6c58"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Pneumonia",
+   "names": [
+    "Pneumonia"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-6f3c-e719679e3b21"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Hypoxemia",
+   "names": [
+    "Hypoxemia"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-9903-be96a58d55b9"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Acute respiratory failure",
+   "names": [
+    "Acute respiratory failure"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-48b7-6ad67560bb83"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Osteoarthritis of hip",
+   "names": [
+    "Osteoarthritis of hip"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-2f7c-cde6c9226716"
+   ]
+  },
+  {
+   "kind": "pattern",
+   "label": "Sleep apnea",
+   "pattern": "sleep apnea"
+  }
+ ]
+}

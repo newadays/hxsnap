@@ -1,0 +1,61 @@
+{
+ "patientId": "8a1c3beb-3d4b-8f0e-1436-bb31b581d836",
+ "patient": {
+  "name": "Major Parisian",
+  "given": "Major",
+  "family": "Parisian",
+  "gender": "male",
+  "birthDate": "1957-02-18",
+  "city": "Easton",
+  "state": "MA",
+  "race": "White",
+  "mrn": "SYN-2821497"
+ },
+ "counts": {
+  "Observation": 1699,
+  "Procedure": 375,
+  "DiagnosticReport": 277,
+  "Claim": 236,
+  "ExplanationOfBenefit": 236,
+  "MedicationRequest": 147,
+  "DocumentReference": 89,
+  "Encounter": 89,
+  "Condition": 87,
+  "SupplyDelivery": 51,
+  "Immunization": 16,
+  "Medication": 14,
+  "MedicationAdministration": 14,
+  "Device": 12,
+  "CarePlan": 6,
+  "CareTeam": 6,
+  "ImagingStudy": 6,
+  "Patient": 1,
+  "Provenance": 1
+ },
+ "total": 3362,
+ "stored": {
+  "CarePlan": 11266,
+  "CareTeam": 9434,
+  "Claim": 566218,
+  "Condition": 87910,
+  "Device": 10041,
+  "DiagnosticReport": 584670,
+  "DocumentReference": 323030,
+  "Encounter": 140759,
+  "ExplanationOfBenefit": 2304147,
+  "ImagingStudy": 8514,
+  "Immunization": 12031,
+  "Medication": 5268,
+  "MedicationAdministration": 9282,
+  "MedicationRequest": 186788,
+  "Observation": 1778359,
+  "Patient": 3406,
+  "Procedure": 310421,
+  "Provenance": 209530,
+  "SupplyDelivery": 29121
+ },
+ "source": {
+  "file": "Major265_Parisian75_8a1c3beb-3d4b-8f0e-1436-bb31b581d836.json",
+  "sha256": "fa148d80817acc4e75b94ebc905aa92d350b2369c48a27fd5570ab3e5ca8f90d"
+ }
+}

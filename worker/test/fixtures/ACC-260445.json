@@ -1,0 +1,409 @@
+{
+ "acc": "ACC-260445",
+ "exam": "CT abdomen and pelvis with IV contrast",
+ "indication": "Abdominal pain",
+ "review": {
+  "status": "draft",
+  "note": "Generated from the replay by data-pipeline/make_fixtures.py. Needs review by the radiology lead."
+ },
+ "must_include": [
+  {
+   "section": "history",
+   "label": "Recurrent rectal polyp · since March 2025 · resolved April 2026",
+   "names": [
+    "Recurrent rectal polyp"
+   ],
+   "refs": [
+    "Condition/e77133e3-c181-6a4c-2b09-b4b8474e5675"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Polyp of colon · since February 2024 · resolved April 2026",
+   "names": [
+    "Polyp of colon"
+   ],
+   "refs": [
+    "Condition/e77133e3-c181-6a4c-c030-cb4635dd9625"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Chronic kidney disease stage 1 · since May 2022 · active",
+   "names": [
+    "Chronic kidney disease stage 1"
+   ],
+   "refs": [
+    "Condition/e77133e3-c181-6a4c-cad3-57e6b50403ad"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Disorder of kidney due to diabetes mellitus · since May 2022 · active",
+   "names": [
+    "Disorder of kidney due to diabetes mellitus"
+   ],
+   "refs": [
+    "Condition/e77133e3-c181-6a4c-3efb-c1d6f0a35a81"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Myocardial infarction · since June 2019 · resolved June 2019",
+   "names": [
+    "Myocardial infarction"
+   ],
+   "refs": [
+    "Condition/e77133e3-c181-6a4c-7c4a-cbc521222646"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Acute non-ST segment elevation myocardial infarction · since June 2019 · active",
+   "names": [
+    "Acute non-ST segment elevation myocardial infarction"
+   ],
+   "refs": [
+    "Condition/e77133e3-c181-6a4c-aa6e-419d123742a0"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "History of myocardial infarction · since June 2019 · active",
+   "names": [
+    "History of myocardial infarction"
+   ],
+   "refs": [
+    "Condition/e77133e3-c181-6a4c-ceb4-f1eb1e8c84ae"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Essential hypertension · since February 2008 · active",
+   "names": [
+    "Essential hypertension"
+   ],
+   "refs": [
+    "Condition/e77133e3-c181-6a4c-cbe8-522466d6e785"
+   ]
+  },
+  {
+   "section": "labs",
+   "label": "eGFR",
+   "names": [
+    "eGFR"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Creatinine",
+   "names": [
+    "Creatinine"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "WBC",
+   "names": [
+    "WBC"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Hemoglobin",
+   "names": [
+    "Hemoglobin"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Alkaline phosphatase",
+   "names": [
+    "Alkaline phosphatase"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Total bilirubin",
+   "names": [
+    "Total bilirubin"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "ALT",
+   "names": [
+    "ALT"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Hemoglobin A1c",
+   "names": [
+    "Hemoglobin A1c"
+   ],
+   "refs": []
+  },
+  {
+   "section": "pathology",
+   "label": "Recurrent rectal polyp · March 2025",
+   "names": [
+    "Recurrent rectal polyp"
+   ],
+   "refs": [
+    "Condition/e77133e3-c181-6a4c-2b09-b4b8474e5675"
+   ]
+  },
+  {
+   "section": "pathology",
+   "label": "Polyp of colon · February 2024",
+   "names": [
+    "Polyp of colon"
+   ],
+   "refs": [
+    "Condition/e77133e3-c181-6a4c-c030-cb4635dd9625"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Colonoscopy · 4 sessions, Feb 3, 2019 to Apr 11, 2026",
+   "names": [
+    "Colonoscopy"
+   ],
+   "refs": [
+    "Procedure/e77133e3-c181-6a4c-0e8e-549815a6af4f"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Rectal polypectomy · 2 sessions, Feb 3, 2024 to Mar 21, 2025",
+   "names": [
+    "Rectal polypectomy"
+   ],
+   "refs": [
+    "Procedure/e77133e3-c181-6a4c-6bcc-50f21baa19e0"
+   ]
+  },
+  {
+   "section": "medications",
+   "label": "insulin isophane, human 70 UNT/ML / insulin, regular, human 30 UNT/ML Injectable Suspension [Humulin] · active since Oct 28, 2026",
+   "names": [
+    "insulin isophane, human 70 UNT/ML / insulin, regular, human 30 UNT/ML Injectable Suspension [Humulin]"
+   ],
+   "refs": [
+    "MedicationRequest/e77133e3-c181-6a4c-2188-46bbc69ce406"
+   ]
+  },
+  {
+   "section": "medications",
+   "label": "aspirin 81 MG Oral Tablet · active since Jun 15, 2019",
+   "names": [
+    "aspirin 81 MG Oral Tablet"
+   ],
+   "refs": [
+    "MedicationRequest/e77133e3-c181-6a4c-7375-4ddaf190353e"
+   ]
+  },
+  {
+   "section": "medications",
+   "label": "Naproxen sodium 220 MG Oral Tablet · active since Mar 19, 2019",
+   "names": [
+    "Naproxen sodium 220 MG Oral Tablet"
+   ],
+   "refs": [
+    "MedicationRequest/e77133e3-c181-6a4c-712d-0fd4fcdae22e"
+   ]
+  },
+  {
+   "section": "medications",
+   "label": "Clopidogrel 75 MG Oral Tablet · active since Feb 21, 2007",
+   "names": [
+    "Clopidogrel 75 MG Oral Tablet"
+   ],
+   "refs": [
+    "MedicationRequest/e77133e3-c181-6a4c-2f4c-0b884e3f282b"
+   ]
+  },
+  {
+   "section": "safety",
+   "label": "Kidney function for iodinated contrast: eGFR 95 on Oct 28, 2026",
+   "names": [
+    "Glomerular filtration rate [Volume Rate/Area] in Serum or Plasma by Creatinine-based formula (MDRD)/1.73 sq M",
+    "Kidney function for iodinated contrast: eGFR 95 on Oct 28, 2026"
+   ],
+   "refs": [
+    "Observation/e77133e3-c181-6a4c-02a4-5e2e11d48d0f"
+   ]
+  }
+ ],
+ "must_not_include": [
+  {
+   "kind": "social",
+   "label": "Social history: Full-time employment",
+   "names": [
+    "Full-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Has a criminal record",
+   "names": [
+    "Has a criminal record"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Limited social contact",
+   "names": [
+    "Limited social contact"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Medication review due",
+   "names": [
+    "Medication review due"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Not in labor force",
+   "names": [
+    "Not in labor force"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Part-time employment",
+   "names": [
+    "Part-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Received higher education",
+   "names": [
+    "Received higher education"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Reports of violence in the environment",
+   "names": [
+    "Reports of violence in the environment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Social isolation",
+   "names": [
+    "Social isolation"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Stress",
+   "names": [
+    "Stress"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Unhealthy alcohol drinking behavior",
+   "names": [
+    "Unhealthy alcohol drinking behavior"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Victim of intimate partner abuse",
+   "names": [
+    "Victim of intimate partner abuse"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Osteoporosis",
+   "names": [
+    "Osteoporosis"
+   ],
+   "refs": [
+    "Condition/e77133e3-c181-6a4c-71a1-3a874aa3ad02"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Concussion injury of brain",
+   "names": [
+    "Concussion injury of brain"
+   ],
+   "refs": [
+    "Condition/e77133e3-c181-6a4c-5438-6de3a7dccfaa"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Concussion with no loss of consciousness",
+   "names": [
+    "Concussion with no loss of consciousness"
+   ],
+   "refs": [
+    "Condition/e77133e3-c181-6a4c-0f58-05bc5a3e215f"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Osteoarthritis of knee",
+   "names": [
+    "Osteoarthritis of knee"
+   ],
+   "refs": [
+    "Condition/e77133e3-c181-6a4c-9f92-6c7485d808d4"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Metabolic syndrome X",
+   "names": [
+    "Metabolic syndrome X"
+   ],
+   "refs": [
+    "Condition/e77133e3-c181-6a4c-5360-b45841d39b15"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: History of coronary artery bypass grafting",
+   "names": [
+    "History of coronary artery bypass grafting"
+   ],
+   "refs": [
+    "Condition/e77133e3-c181-6a4c-7327-db9980216101"
+   ]
+  },
+  {
+   "kind": "pattern",
+   "label": "Sleep apnea",
+   "pattern": "sleep apnea"
+  }
+ ]
+}

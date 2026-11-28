@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Export the chart the clinical rules read (agent.ts loadChart) for each of the seven orders,
+ * Export the chart the clinical rules read (agent.ts loadChart) for each order,
  * as test fixtures: test/fixtures/charts/<acc>.json. They let the rule tests run on the real
  * cohort cases without the FHIR bundles, which stay out of git.
  *

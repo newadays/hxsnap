@@ -1,0 +1,908 @@
+{
+ "conditions": [
+  {
+   "ref": "Condition/d998daea-8c58-7116-5938-c2d6879833d1",
+   "date": "2025-05-30",
+   "display": "Ischemic heart disease",
+   "code": "414545008",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Condition/d998daea-8c58-7116-082e-938689cc9bfb",
+   "date": "2023-08-30",
+   "display": "Non-small cell carcinoma of lung, TNM stage 1",
+   "code": "424132000",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Condition/d998daea-8c58-7116-4b1b-0e2cfd706c7f",
+   "date": "2023-08-27",
+   "display": "Non-small cell lung cancer",
+   "code": "254637007",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Condition/d998daea-8c58-7116-b137-e8bd501fa1a7",
+   "date": "2023-08-19",
+   "display": "Suspected lung cancer",
+   "code": "162573006",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Condition/d998daea-8c58-7116-fca3-16f1835413ca",
+   "date": "2014-05-30",
+   "display": "Osteoarthritis of knee",
+   "code": "239873007",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Condition/d998daea-8c58-7116-8a65-c501194b74b1",
+   "date": "2013-07-30",
+   "display": "Malignant neoplasm of breast",
+   "code": "254837009",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Condition/d998daea-8c58-7116-de2d-738f0aade610",
+   "date": "1995-01-27",
+   "display": "Hyperlipidemia",
+   "code": "55822004",
+   "system": "sct",
+   "status": "active"
+  }
+ ],
+ "procedures": [
+  {
+   "ref": "Procedure/d998daea-8c58-7116-76f4-740b65fd33c2",
+   "date": "2026-11-01",
+   "display": "Combined chemotherapy and radiation therapy",
+   "code": "703423002",
+   "system": "sct",
+   "first": "2023-08-30",
+   "count": 175,
+   "firstRef": "Procedure/d998daea-8c58-7116-f4e2-282fe52f0309"
+  },
+  {
+   "ref": "Procedure/d998daea-8c58-7116-3d0c-bb409c87f9ab",
+   "date": "2026-07-12",
+   "display": "Physical examination, complete",
+   "code": "25656009",
+   "system": "sct",
+   "first": "2017-03-14",
+   "count": 13,
+   "firstRef": "Procedure/d998daea-8c58-7116-9768-c6ddd6184e9d"
+  },
+  {
+   "ref": "Procedure/d998daea-8c58-7116-95f9-b9473f90e5e1",
+   "date": "2026-07-12",
+   "display": "Mammography",
+   "code": "71651007",
+   "system": "sct",
+   "first": "2017-07-02",
+   "count": 10,
+   "firstRef": "Procedure/d998daea-8c58-7116-9ca1-0bba4889510a"
+  },
+  {
+   "ref": "Procedure/d998daea-8c58-7116-31cd-95bc48d8d827",
+   "date": "2026-07-12",
+   "display": "Bone density scan",
+   "code": "312681000",
+   "system": "sct",
+   "first": "2017-07-02",
+   "count": 10,
+   "firstRef": "Procedure/d998daea-8c58-7116-97cb-ddbee859ee68"
+  },
+  {
+   "ref": "Procedure/d998daea-8c58-7116-031e-8786203f39a7",
+   "date": "2025-06-27",
+   "display": "Percutaneous coronary intervention",
+   "code": "415070008",
+   "system": "sct"
+  },
+  {
+   "ref": "Procedure/d998daea-8c58-7116-e111-bac97af135e8",
+   "date": "2025-06-08",
+   "display": "Referral to cardiology service",
+   "code": "183519002",
+   "system": "sct",
+   "first": "2025-06-06",
+   "count": 2,
+   "firstRef": "Procedure/d998daea-8c58-7116-38c5-8e5dd0238195"
+  },
+  {
+   "ref": "Procedure/d998daea-8c58-7116-1c2e-92e4ea74fbb5",
+   "date": "2025-06-08",
+   "display": "Consultation for treatment",
+   "code": "698314001",
+   "system": "sct"
+  },
+  {
+   "ref": "Procedure/d998daea-8c58-7116-f3fd-873b927a8694",
+   "date": "2025-06-08",
+   "display": "Angiography of coronary artery",
+   "code": "33367005",
+   "system": "sct"
+  },
+  {
+   "ref": "Procedure/d998daea-8c58-7116-326b-0478ec769884",
+   "date": "2025-06-08",
+   "display": "Post anesthesia care management",
+   "code": "736169004",
+   "system": "sct"
+  },
+  {
+   "ref": "Procedure/d998daea-8c58-7116-3562-680ce1799160",
+   "date": "2025-06-08",
+   "display": "Referral to service",
+   "code": "306206005",
+   "system": "sct"
+  },
+  {
+   "ref": "Procedure/d998daea-8c58-7116-351b-7bb8777532a1",
+   "date": "2023-08-30",
+   "display": "Magnetic resonance imaging for measurement of brain volume",
+   "code": "698354004",
+   "system": "sct"
+  },
+  {
+   "ref": "Procedure/d998daea-8c58-7116-0f80-9aeb90a7181b",
+   "date": "2023-08-27",
+   "display": "Thoracentesis",
+   "code": "91602002",
+   "system": "sct"
+  },
+  {
+   "ref": "Procedure/d998daea-8c58-7116-adbe-cfe55dc14e63",
+   "date": "2023-08-23",
+   "display": "Computed tomography of chest and abdomen",
+   "code": "418891003",
+   "system": "sct"
+  },
+  {
+   "ref": "Procedure/d998daea-8c58-7116-9f60-830c569175bc",
+   "date": "2023-08-19",
+   "display": "Plain X-ray of chest",
+   "code": "399208008",
+   "system": "sct"
+  },
+  {
+   "ref": "Procedure/d998daea-8c58-7116-3ec6-db4f14cd9040",
+   "date": "2018-01-23",
+   "display": "Patient discharge",
+   "code": "58000006",
+   "system": "sct"
+  },
+  {
+   "ref": "Procedure/d998daea-8c58-7116-e962-705a787ff0f9",
+   "date": "2018-01-22",
+   "display": "Hospice care",
+   "code": "385763009",
+   "system": "sct",
+   "first": "2018-01-19",
+   "count": 4,
+   "firstRef": "Procedure/d998daea-8c58-7116-c849-620e308a3ccf"
+  }
+ ],
+ "medications": [
+  {
+   "ref": "MedicationRequest/d998daea-8c58-7116-3a54-c3b3cea050eb",
+   "date": "2026-11-01",
+   "display": "",
+   "code": "",
+   "system": "",
+   "status": "completed",
+   "first": "2019-05-04",
+   "count": 355,
+   "firstRef": "MedicationRequest/d998daea-8c58-7116-d203-7aca8f328494"
+  },
+  {
+   "ref": "MedicationRequest/d998daea-8c58-7116-f29a-6fea42dcf1fb",
+   "date": "2026-06-26",
+   "display": "Simvastatin 10 MG Oral Tablet",
+   "code": "314231",
+   "system": "rxnorm",
+   "status": "active",
+   "first": "1995-02-17",
+   "count": 12,
+   "firstRef": "MedicationRequest/d998daea-8c58-7116-1fab-bbb66655f589"
+  },
+  {
+   "ref": "MedicationRequest/d998daea-8c58-7116-2997-8db3abdb53b4",
+   "date": "2025-06-06",
+   "display": "Clopidogrel 75 MG Oral Tablet",
+   "code": "309362",
+   "system": "rxnorm",
+   "status": "active"
+  },
+  {
+   "ref": "MedicationRequest/d998daea-8c58-7116-e89a-39ad37f15689",
+   "date": "2025-06-06",
+   "display": "Simvastatin 20 MG Oral Tablet",
+   "code": "312961",
+   "system": "rxnorm",
+   "status": "active"
+  },
+  {
+   "ref": "MedicationRequest/d998daea-8c58-7116-4812-375978153af5",
+   "date": "2025-06-06",
+   "display": "24 HR metoprolol succinate 100 MG Extended Release Oral Tablet",
+   "code": "866412",
+   "system": "rxnorm",
+   "status": "active"
+  },
+  {
+   "ref": "MedicationRequest/d998daea-8c58-7116-53c7-1059fc4ce1d5",
+   "date": "2025-06-06",
+   "display": "Nitroglycerin 0.4 MG/ACTUAT Mucosal Spray",
+   "code": "705129",
+   "system": "rxnorm",
+   "status": "active"
+  },
+  {
+   "ref": "MedicationRequest/d998daea-8c58-7116-636c-33950d69935b",
+   "date": "2014-05-30",
+   "display": "Naproxen sodium 220 MG Oral Tablet",
+   "code": "849574",
+   "system": "rxnorm",
+   "status": "active"
+  }
+ ],
+ "encounters": [
+  {
+   "ref": "Encounter/d998daea-8c58-7116-890b-954960b6ef0e",
+   "date": "2026-10-29",
+   "display": "Encounter for problem",
+   "code": "185347001",
+   "system": "sct",
+   "class": "IMP",
+   "reason": "Non-small cell carcinoma of lung, TNM stage 1"
+  },
+  {
+   "ref": "Encounter/d998daea-8c58-7116-66bf-97b65d7c19c9",
+   "date": "2026-09-20",
+   "display": "Encounter for problem",
+   "code": "185347001",
+   "system": "sct",
+   "class": "IMP",
+   "reason": "Non-small cell carcinoma of lung, TNM stage 1"
+  },
+  {
+   "ref": "Encounter/d998daea-8c58-7116-5bc7-8abb66ace44b",
+   "date": "2026-08-14",
+   "display": "Encounter for problem",
+   "code": "185347001",
+   "system": "sct",
+   "class": "IMP",
+   "reason": "Non-small cell carcinoma of lung, TNM stage 1"
+  },
+  {
+   "ref": "Encounter/d998daea-8c58-7116-6918-abb4646d515a",
+   "date": "2026-07-13",
+   "display": "Encounter for problem",
+   "code": "185347001",
+   "system": "sct",
+   "class": "IMP",
+   "reason": "Non-small cell carcinoma of lung, TNM stage 1"
+  },
+  {
+   "ref": "Encounter/d998daea-8c58-7116-b306-4154736329ab",
+   "date": "2026-07-12",
+   "display": "Postoperative follow-up visit",
+   "code": "439740005",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Malignant neoplasm of breast"
+  },
+  {
+   "ref": "Encounter/d998daea-8c58-7116-4400-6982161b3d1f",
+   "date": "2026-07-12",
+   "display": "Screening surveillance",
+   "code": "410410006",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Malignant neoplasm of breast"
+  },
+  {
+   "ref": "Encounter/d998daea-8c58-7116-4b37-ddf262d33310",
+   "date": "2026-07-12",
+   "display": "Follow-up visit",
+   "code": "185389009",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Malignant neoplasm of breast"
+  },
+  {
+   "ref": "Encounter/d998daea-8c58-7116-bc99-b44d8c1a6e20",
+   "date": "2026-06-26",
+   "display": "Follow-up encounter",
+   "code": "390906007",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Hyperlipidemia"
+  },
+  {
+   "ref": "Encounter/d998daea-8c58-7116-0a57-b3db7213dc7b",
+   "date": "2026-06-19",
+   "display": "Encounter for check up",
+   "code": "185349003",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Gingivitis"
+  },
+  {
+   "ref": "Encounter/d998daea-8c58-7116-5b46-499700ab6ae0",
+   "date": "2026-06-08",
+   "display": "Encounter for problem",
+   "code": "185347001",
+   "system": "sct",
+   "class": "IMP",
+   "reason": "Non-small cell carcinoma of lung, TNM stage 1"
+  },
+  {
+   "ref": "Encounter/d998daea-8c58-7116-8d45-433e2f619178",
+   "date": "2026-06-05",
+   "display": "General examination of patient",
+   "code": "162673000",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/d998daea-8c58-7116-b852-1d827d2cce3e",
+   "date": "2026-04-30",
+   "display": "Encounter for problem",
+   "code": "185347001",
+   "system": "sct",
+   "class": "IMP",
+   "reason": "Non-small cell carcinoma of lung, TNM stage 1"
+  },
+  {
+   "ref": "Encounter/d998daea-8c58-7116-6e2c-5d7901efae5e",
+   "date": "2026-03-18",
+   "display": "Encounter for problem",
+   "code": "185347001",
+   "system": "sct",
+   "class": "IMP",
+   "reason": "Non-small cell carcinoma of lung, TNM stage 1"
+  },
+  {
+   "ref": "Encounter/d998daea-8c58-7116-dcac-cc5b79e96213",
+   "date": "2026-02-12",
+   "display": "Encounter for problem",
+   "code": "185347001",
+   "system": "sct",
+   "class": "IMP",
+   "reason": "Non-small cell carcinoma of lung, TNM stage 1"
+  },
+  {
+   "ref": "Encounter/d998daea-8c58-7116-e6bf-196ef45f95b0",
+   "date": "2026-01-08",
+   "display": "Encounter for problem",
+   "code": "185347001",
+   "system": "sct",
+   "class": "IMP",
+   "reason": "Non-small cell carcinoma of lung, TNM stage 1"
+  },
+  {
+   "ref": "Encounter/d998daea-8c58-7116-30e3-545b2545127b",
+   "date": "2025-11-30",
+   "display": "Encounter for problem",
+   "code": "185347001",
+   "system": "sct",
+   "class": "IMP",
+   "reason": "Non-small cell carcinoma of lung, TNM stage 1"
+  },
+  {
+   "ref": "Encounter/d998daea-8c58-7116-6063-13b07112cf97",
+   "date": "2025-10-26",
+   "display": "Encounter for problem",
+   "code": "185347001",
+   "system": "sct",
+   "class": "IMP",
+   "reason": "Non-small cell carcinoma of lung, TNM stage 1"
+  },
+  {
+   "ref": "Encounter/d998daea-8c58-7116-6862-7fa20d3c48bf",
+   "date": "2025-09-19",
+   "display": "Encounter for problem",
+   "code": "185347001",
+   "system": "sct",
+   "class": "IMP",
+   "reason": "Non-small cell carcinoma of lung, TNM stage 1"
+  },
+  {
+   "ref": "Encounter/d998daea-8c58-7116-73ff-0d55b4c90049",
+   "date": "2025-08-11",
+   "display": "Encounter for problem",
+   "code": "185347001",
+   "system": "sct",
+   "class": "IMP",
+   "reason": "Non-small cell carcinoma of lung, TNM stage 1"
+  },
+  {
+   "ref": "Encounter/d998daea-8c58-7116-1cb4-4df7f40065c8",
+   "date": "2025-07-18",
+   "display": "Postoperative follow-up visit",
+   "code": "439740005",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Malignant neoplasm of breast"
+  },
+  {
+   "ref": "Encounter/d998daea-8c58-7116-ee2c-98d3c79a8b60",
+   "date": "2025-07-18",
+   "display": "Screening surveillance",
+   "code": "410410006",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Malignant neoplasm of breast"
+  },
+  {
+   "ref": "Encounter/d998daea-8c58-7116-cb6b-b87f8bbbf0fb",
+   "date": "2025-07-18",
+   "display": "Follow-up visit",
+   "code": "185389009",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Malignant neoplasm of breast"
+  },
+  {
+   "ref": "Encounter/d998daea-8c58-7116-afa5-94843484195a",
+   "date": "2025-07-04",
+   "display": "Encounter for problem",
+   "code": "185347001",
+   "system": "sct",
+   "class": "IMP",
+   "reason": "Non-small cell carcinoma of lung, TNM stage 1"
+  },
+  {
+   "ref": "Encounter/d998daea-8c58-7116-2fe7-312577129381",
+   "date": "2025-06-27",
+   "display": "Encounter for problem",
+   "code": "185347001",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Ischemic heart disease"
+  },
+  {
+   "ref": "Encounter/d998daea-8c58-7116-a774-b9fdf2d8517f",
+   "date": "2025-06-20",
+   "display": "Encounter for check up",
+   "code": "185349003",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Gingivitis"
+  },
+  {
+   "ref": "Encounter/d998daea-8c58-7116-7e30-fc058d4ed7a0",
+   "date": "2025-06-13",
+   "display": "Follow-up encounter",
+   "code": "390906007",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Hyperlipidemia"
+  },
+  {
+   "ref": "Encounter/d998daea-8c58-7116-3388-7533fa2163b2",
+   "date": "2025-06-08",
+   "display": "Encounter for problem",
+   "code": "185347001",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Ischemic heart disease"
+  },
+  {
+   "ref": "Encounter/d998daea-8c58-7116-fb99-3f5b0610dd1e",
+   "date": "2025-06-06",
+   "display": "Encounter for problem",
+   "code": "185347001",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Ischemic heart disease"
+  },
+  {
+   "ref": "Encounter/d998daea-8c58-7116-06c9-d0813451a1ba",
+   "date": "2025-05-30",
+   "display": "General examination of patient",
+   "code": "162673000",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/d998daea-8c58-7116-debd-a8a6b38bdbba",
+   "date": "2025-05-08",
+   "display": "Encounter for problem",
+   "code": "185347001",
+   "system": "sct",
+   "class": "IMP",
+   "reason": "Non-small cell carcinoma of lung, TNM stage 1"
+  },
+  {
+   "ref": "Encounter/d998daea-8c58-7116-6ab9-35f4f3867cdf",
+   "date": "2025-03-20",
+   "display": "Encounter for problem",
+   "code": "185347001",
+   "system": "sct",
+   "class": "IMP",
+   "reason": "Non-small cell carcinoma of lung, TNM stage 1"
+  },
+  {
+   "ref": "Encounter/d998daea-8c58-7116-e422-d980a536b7dc",
+   "date": "2025-02-07",
+   "display": "Encounter for problem",
+   "code": "185347001",
+   "system": "sct",
+   "class": "IMP",
+   "reason": "Non-small cell carcinoma of lung, TNM stage 1"
+  },
+  {
+   "ref": "Encounter/d998daea-8c58-7116-7712-52a422690645",
+   "date": "2025-01-05",
+   "display": "Encounter for problem",
+   "code": "185347001",
+   "system": "sct",
+   "class": "IMP",
+   "reason": "Non-small cell carcinoma of lung, TNM stage 1"
+  },
+  {
+   "ref": "Encounter/d998daea-8c58-7116-8252-97da4b56e3d0",
+   "date": "2024-11-27",
+   "display": "Encounter for problem",
+   "code": "185347001",
+   "system": "sct",
+   "class": "IMP",
+   "reason": "Non-small cell carcinoma of lung, TNM stage 1"
+  },
+  {
+   "ref": "Encounter/d998daea-8c58-7116-3a49-a89bfcb78be9",
+   "date": "2024-10-21",
+   "display": "Encounter for problem",
+   "code": "185347001",
+   "system": "sct",
+   "class": "IMP",
+   "reason": "Non-small cell carcinoma of lung, TNM stage 1"
+  },
+  {
+   "ref": "Encounter/d998daea-8c58-7116-0963-65c3b5590f7c",
+   "date": "2024-09-10",
+   "display": "Encounter for problem",
+   "code": "185347001",
+   "system": "sct",
+   "class": "IMP",
+   "reason": "Non-small cell carcinoma of lung, TNM stage 1"
+  },
+  {
+   "ref": "Encounter/d998daea-8c58-7116-2f79-025e94168a65",
+   "date": "2024-08-03",
+   "display": "Encounter for problem",
+   "code": "185347001",
+   "system": "sct",
+   "class": "IMP",
+   "reason": "Non-small cell carcinoma of lung, TNM stage 1"
+  },
+  {
+   "ref": "Encounter/d998daea-8c58-7116-2484-dbef87654d2d",
+   "date": "2024-07-21",
+   "display": "Postoperative follow-up visit",
+   "code": "439740005",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Malignant neoplasm of breast"
+  },
+  {
+   "ref": "Encounter/d998daea-8c58-7116-ecb5-e76a7f0a3d4b",
+   "date": "2024-07-21",
+   "display": "Screening surveillance",
+   "code": "410410006",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Malignant neoplasm of breast"
+  },
+  {
+   "ref": "Encounter/d998daea-8c58-7116-4450-178ebd9e6459",
+   "date": "2024-07-21",
+   "display": "Follow-up visit",
+   "code": "185389009",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Malignant neoplasm of breast"
+  }
+ ],
+ "labs": {
+  "eGFR": [
+   {
+    "ref": "Observation/d998daea-8c58-7116-93b3-5d2786e6e684",
+    "date": "2026-06-26",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 69,
+    "unit": "mL/min"
+   },
+   {
+    "ref": "Observation/d998daea-8c58-7116-bd1d-83c33e18bf24",
+    "date": "2025-06-13",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 90,
+    "unit": "mL/min"
+   },
+   {
+    "ref": "Observation/d998daea-8c58-7116-1a82-bb6701142d2b",
+    "date": "2024-05-24",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 67,
+    "unit": "mL/min"
+   },
+   {
+    "ref": "Observation/d998daea-8c58-7116-2353-130f45156726",
+    "date": "2023-05-13",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 81,
+    "unit": "mL/min"
+   },
+   {
+    "ref": "Observation/d998daea-8c58-7116-61dd-361474f1c715",
+    "date": "2022-05-13",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 65,
+    "unit": "mL/min"
+   },
+   {
+    "ref": "Observation/d998daea-8c58-7116-4709-45067a604dc7",
+    "date": "2021-05-01",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 66,
+    "unit": "mL/min"
+   },
+   {
+    "ref": "Observation/d998daea-8c58-7116-dad7-8ff0d8872276",
+    "date": "2020-05-01",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 87,
+    "unit": "mL/min"
+   },
+   {
+    "ref": "Observation/d998daea-8c58-7116-7c80-9260e97962ad",
+    "date": "2019-04-20",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 79,
+    "unit": "mL/min"
+   },
+   {
+    "ref": "Observation/d998daea-8c58-7116-1a03-8a120eea22a9",
+    "date": "2018-04-20",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 72,
+    "unit": "mL/min"
+   },
+   {
+    "ref": "Observation/d998daea-8c58-7116-3a52-4c623dd9d1d2",
+    "date": "2017-04-08",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 68,
+    "unit": "mL/min"
+   }
+  ],
+  "Creatinine": [
+   {
+    "ref": "Observation/d998daea-8c58-7116-7e21-f206322df5aa",
+    "date": "2026-06-26",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 3.4,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/d998daea-8c58-7116-606d-623dfd368157",
+    "date": "2025-06-13",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 2.77,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/d998daea-8c58-7116-fe43-a2ab68a8f87f",
+    "date": "2024-05-24",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 2.65,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/d998daea-8c58-7116-e13f-895d4cf90271",
+    "date": "2023-05-13",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 2.9,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/d998daea-8c58-7116-507c-ff7c072fb343",
+    "date": "2022-05-13",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 3.15,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/d998daea-8c58-7116-decd-56353525fc2a",
+    "date": "2021-05-01",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 2.76,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/d998daea-8c58-7116-b588-17dbdfbb6726",
+    "date": "2020-05-01",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 2.71,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/d998daea-8c58-7116-8be3-0f3c627092f2",
+    "date": "2019-04-20",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 2.97,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/d998daea-8c58-7116-e1d8-4779d230bf4b",
+    "date": "2018-04-20",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 2.76,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/d998daea-8c58-7116-c6c2-2a56cb8a6ad8",
+    "date": "2017-04-08",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 2.77,
+    "unit": "mg/dL"
+   }
+  ],
+  "Hemoglobin": [
+   {
+    "ref": "Observation/d998daea-8c58-7116-6f24-bad393fffda7",
+    "date": "2024-05-17",
+    "display": "Hemoglobin",
+    "code": "718-7",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 15.9,
+    "unit": "g/dL"
+   },
+   {
+    "ref": "Observation/d998daea-8c58-7116-48c9-4e93dbfbc77d",
+    "date": "2019-04-19",
+    "display": "Hemoglobin",
+    "code": "718-7",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 13.8,
+    "unit": "g/dL"
+   }
+  ],
+  "Platelets": [
+   {
+    "ref": "Observation/d998daea-8c58-7116-85e2-e72ba290ab2b",
+    "date": "2024-05-17",
+    "display": "Platelets",
+    "code": "777-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 362,
+    "unit": "×10³/µL"
+   },
+   {
+    "ref": "Observation/d998daea-8c58-7116-febd-1003a1a20cb3",
+    "date": "2019-04-19",
+    "display": "Platelets",
+    "code": "777-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 219,
+    "unit": "×10³/µL"
+   }
+  ],
+  "PSA": [],
+  "Hemoglobin A1c": []
+ },
+ "pathologyReports": [],
+ "allergies": [],
+ "devices": [
+  {
+   "ref": "Device/d998daea-8c58-7116-e150-c98d33e5a009",
+   "date": "2019-04-12",
+   "display": "Dental x-ray system",
+   "code": "706298007",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Device/d998daea-8c58-7116-de0b-31420712c10a",
+   "date": "2014-05-09",
+   "display": "Power-assisted wheelchair",
+   "code": "705427004",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Device/d998daea-8c58-7116-c645-cfdc9b48a3fe",
+   "date": "2014-05-09",
+   "display": "Wheelchair accessory",
+   "code": "705417005",
+   "system": "sct",
+   "status": "active"
+  }
+ ],
+ "cea": [],
+ "smoking": [
+  {
+   "ref": "Observation/d998daea-8c58-7116-21da-c4c0c3d7eadf",
+   "date": "2026-06-05",
+   "display": "Tobacco smoking status",
+   "code": "72166-2",
+   "system": "loinc.org",
+   "category": "social-history",
+   "valueText": "Never smoked tobacco"
+  }
+ ]
+}

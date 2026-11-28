@@ -1,0 +1,1136 @@
+{
+ "conditions": [
+  {
+   "ref": "Condition/5d3caae7-8bec-8462-e508-c0706388504d",
+   "date": "2024-05-17",
+   "display": "Alzheimer's disease",
+   "code": "26929004",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Condition/5d3caae7-8bec-8462-2bac-aae6aa6c02de",
+   "date": "2015-09-25",
+   "display": "Pulmonary emphysema",
+   "code": "87433001",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Condition/5d3caae7-8bec-8462-94bc-07d0d00277fb",
+   "date": "2003-03-01",
+   "display": "History of coronary artery bypass grafting",
+   "code": "399261000",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Condition/5d3caae7-8bec-8462-f4b4-aceef389146e",
+   "date": "2003-01-17",
+   "display": "Osteoporosis",
+   "code": "64859006",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Condition/5d3caae7-8bec-8462-f8ac-d3a67df4c401",
+   "date": "2003-01-17",
+   "display": "Ischemic heart disease",
+   "code": "414545008",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Condition/5d3caae7-8bec-8462-f2c0-64aced06c4a2",
+   "date": "1990-11-09",
+   "display": "Metabolic syndrome X",
+   "code": "237602007",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Condition/5d3caae7-8bec-8462-05c4-606960cdd4e4",
+   "date": "1990-11-09",
+   "display": "Prediabetes",
+   "code": "714628002",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Condition/5d3caae7-8bec-8462-d75e-395a007d82e4",
+   "date": "1984-10-05",
+   "display": "Essential hypertension",
+   "code": "59621000",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Condition/5d3caae7-8bec-8462-4139-7dce6a56820a",
+   "date": "1978-03-28",
+   "display": "History of tubal ligation",
+   "code": "267020005",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Condition/5d3caae7-8bec-8462-df4e-0dcf0d2e22d2",
+   "date": "1951-06-19",
+   "display": "Seizure disorder",
+   "code": "128613002",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Condition/5d3caae7-8bec-8462-3911-2f33981d2865",
+   "date": "1951-06-19",
+   "display": "History of seizure",
+   "code": "1290882004",
+   "system": "sct",
+   "status": "active"
+  }
+ ],
+ "procedures": [
+  {
+   "ref": "Procedure/5d3caae7-8bec-8462-852e-7487a9c92f50",
+   "date": "2026-05-29",
+   "display": "Spirometry",
+   "code": "127783003",
+   "system": "sct",
+   "first": "2017-04-07",
+   "count": 13,
+   "firstRef": "Procedure/5d3caae7-8bec-8462-cd81-c10efc48238b"
+  },
+  {
+   "ref": "Procedure/5d3caae7-8bec-8462-215f-95978aa8785b",
+   "date": "2026-05-29",
+   "display": "Pulmonary rehabilitation",
+   "code": "15081005",
+   "system": "sct",
+   "first": "2019-07-12",
+   "count": 10,
+   "firstRef": "Procedure/5d3caae7-8bec-8462-1eaa-03232bbc4c58"
+  },
+  {
+   "ref": "Procedure/5d3caae7-8bec-8462-84a8-c66999411c65",
+   "date": "2017-10-13",
+   "display": "Patient discharge",
+   "code": "58000006",
+   "system": "sct"
+  },
+  {
+   "ref": "Procedure/5d3caae7-8bec-8462-8217-5c31dbfc9d8d",
+   "date": "2017-10-12",
+   "display": "Hospice care",
+   "code": "385763009",
+   "system": "sct",
+   "first": "2017-09-29",
+   "count": 14,
+   "firstRef": "Procedure/5d3caae7-8bec-8462-0f1b-682e2b2eac47"
+  },
+  {
+   "ref": "Procedure/5d3caae7-8bec-8462-dd4f-1965ac7eabe5",
+   "date": "2017-09-24",
+   "display": "Colonoscopy",
+   "code": "73761001",
+   "system": "sct"
+  }
+ ],
+ "medications": [
+  {
+   "ref": "MedicationRequest/5d3caae7-8bec-8462-e885-2fcf7b3683fd",
+   "date": "2026-06-09",
+   "display": "24 HR Donepezil hydrochloride 10 MG / Memantine hydrochloride 28 MG Extended Release Oral Capsule",
+   "code": "1599803",
+   "system": "rxnorm",
+   "status": "active"
+  },
+  {
+   "ref": "MedicationRequest/5d3caae7-8bec-8462-e797-660932483760",
+   "date": "2026-05-29",
+   "display": "amLODIPine 2.5 MG Oral Tablet",
+   "code": "308136",
+   "system": "rxnorm",
+   "status": "active",
+   "first": "2016-04-01",
+   "count": 14,
+   "firstRef": "MedicationRequest/5d3caae7-8bec-8462-8af6-b72bf3f8b372"
+  },
+  {
+   "ref": "MedicationRequest/5d3caae7-8bec-8462-e8f4-ec84aed7a4fd",
+   "date": "2026-05-29",
+   "display": "Alendronic acid 10 MG Oral Tablet",
+   "code": "904419",
+   "system": "rxnorm",
+   "status": "active",
+   "first": "2016-04-01",
+   "count": 14,
+   "firstRef": "MedicationRequest/5d3caae7-8bec-8462-f8e4-e8b9dd980df1"
+  },
+  {
+   "ref": "MedicationRequest/5d3caae7-8bec-8462-2311-6e82dc41c4fe",
+   "date": "2026-05-29",
+   "display": "60 ACTUAT Fluticasone propionate 0.25 MG/ACTUAT / salmeterol 0.05 MG/ACTUAT Dry Powder Inhaler",
+   "code": "896209",
+   "system": "rxnorm",
+   "status": "active",
+   "first": "2016-04-01",
+   "count": 14,
+   "firstRef": "MedicationRequest/5d3caae7-8bec-8462-292e-b3eeb28d4284"
+  },
+  {
+   "ref": "MedicationRequest/5d3caae7-8bec-8462-26b1-ec2f242e8170",
+   "date": "2026-05-29",
+   "display": "albuterol 5 MG/ML Inhalation Solution",
+   "code": "245314",
+   "system": "rxnorm",
+   "status": "active",
+   "first": "2016-04-01",
+   "count": 14,
+   "firstRef": "MedicationRequest/5d3caae7-8bec-8462-7bb1-9252929e8fcc"
+  },
+  {
+   "ref": "MedicationRequest/5d3caae7-8bec-8462-7578-53aa4b33e0f5",
+   "date": "2024-05-17",
+   "display": "Galantamine 4 MG Oral Tablet",
+   "code": "310436",
+   "system": "rxnorm",
+   "status": "completed"
+  },
+  {
+   "ref": "MedicationRequest/5d3caae7-8bec-8462-4078-4316d7f2e77b",
+   "date": "2023-05-26",
+   "display": "",
+   "code": "",
+   "system": "",
+   "status": "completed",
+   "first": "2018-04-27",
+   "count": 3,
+   "firstRef": "MedicationRequest/5d3caae7-8bec-8462-4149-4063cdab337a"
+  },
+  {
+   "ref": "MedicationRequest/5d3caae7-8bec-8462-deb4-c89b9a9d0ea0",
+   "date": "2003-01-24",
+   "display": "Clopidogrel 75 MG Oral Tablet",
+   "code": "309362",
+   "system": "rxnorm",
+   "status": "active"
+  },
+  {
+   "ref": "MedicationRequest/5d3caae7-8bec-8462-c551-83ae5a1d8b24",
+   "date": "2003-01-24",
+   "display": "Simvastatin 20 MG Oral Tablet",
+   "code": "312961",
+   "system": "rxnorm",
+   "status": "active"
+  },
+  {
+   "ref": "MedicationRequest/5d3caae7-8bec-8462-9d9d-882c09fb958b",
+   "date": "2003-01-24",
+   "display": "24 HR metoprolol succinate 100 MG Extended Release Oral Tablet",
+   "code": "866412",
+   "system": "rxnorm",
+   "status": "active"
+  },
+  {
+   "ref": "MedicationRequest/5d3caae7-8bec-8462-d394-38ea52b85e05",
+   "date": "2003-01-24",
+   "display": "Nitroglycerin 0.4 MG/ACTUAT Mucosal Spray",
+   "code": "705129",
+   "system": "rxnorm",
+   "status": "active"
+  },
+  {
+   "ref": "MedicationRequest/5d3caae7-8bec-8462-d68b-4fa1de36e675",
+   "date": "1975-06-27",
+   "display": "Vitamin B12 5 MG/ML Injectable Solution",
+   "code": "2001499",
+   "system": "rxnorm",
+   "status": "active"
+  },
+  {
+   "ref": "MedicationRequest/5d3caae7-8bec-8462-0eca-bc1f9092be4f",
+   "date": "1951-06-19",
+   "display": "Diazepam 5 MG Oral Tablet",
+   "code": "197591",
+   "system": "rxnorm",
+   "status": "active"
+  }
+ ],
+ "encounters": [
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-7cec-00e9aac35aac",
+   "date": "2026-06-09",
+   "display": "Follow-up consultation",
+   "code": "281036007",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Alzheimer's disease"
+  },
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-6325-160cf4c3f8be",
+   "date": "2026-05-29",
+   "display": "General examination of patient",
+   "code": "162673000",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-ea48-9dc272e426ce",
+   "date": "2025-06-06",
+   "display": "Encounter for check up",
+   "code": "185349003",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Patient referral for dental care"
+  },
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-ded2-a5021c6e9a41",
+   "date": "2025-05-23",
+   "display": "General examination of patient",
+   "code": "162673000",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-6f59-1b3bb182e915",
+   "date": "2025-01-31",
+   "display": "Encounter for symptom",
+   "code": "185345009",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Viral sinusitis"
+  },
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-cbd3-6a1595e1616f",
+   "date": "2025-01-24",
+   "display": "Encounter for check up",
+   "code": "185349003",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Patient referral for dental care"
+  },
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-a221-d0298ca4b389",
+   "date": "2025-01-17",
+   "display": "Urgent care clinic",
+   "code": "702927004",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-d3dd-a79eef152682",
+   "date": "2025-01-10",
+   "display": "Urgent care clinic",
+   "code": "702927004",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-1aac-1cd2b368d520",
+   "date": "2024-05-17",
+   "display": "General examination of patient",
+   "code": "162673000",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-17e1-2c15fa0576bd",
+   "date": "2023-05-26",
+   "display": "Encounter for check up",
+   "code": "185349003",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Patient referral for dental care"
+  },
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-d4ff-2b895e7705ff",
+   "date": "2023-05-12",
+   "display": "General examination of patient",
+   "code": "162673000",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-9b19-419f1f0c5e9a",
+   "date": "2022-05-20",
+   "display": "Encounter for check up",
+   "code": "185349003",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Gingivitis"
+  },
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-3e73-26ca04004056",
+   "date": "2022-05-06",
+   "display": "General examination of patient",
+   "code": "162673000",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-b27c-78623e967379",
+   "date": "2021-05-14",
+   "display": "Encounter for check up",
+   "code": "185349003",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Gingivitis"
+  },
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-f900-66d2fb63161b",
+   "date": "2021-04-30",
+   "display": "General examination of patient",
+   "code": "162673000",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-7cfe-2b2689e2d6c6",
+   "date": "2021-04-02",
+   "display": "Administration of vaccine to produce active immunity",
+   "code": "33879002",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-39ce-f2101c03035a",
+   "date": "2021-03-12",
+   "display": "Administration of vaccine to produce active immunity",
+   "code": "33879002",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-98d4-5738c62f4e06",
+   "date": "2020-05-08",
+   "display": "Encounter for check up",
+   "code": "185349003",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Patient referral for dental care"
+  },
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-acd6-7c9853fd35de",
+   "date": "2020-04-24",
+   "display": "General examination of patient",
+   "code": "162673000",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-8da2-7eb07bc12e8b",
+   "date": "2019-07-12",
+   "display": "Encounter for check up",
+   "code": "185349003",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-85d9-f8584c600682",
+   "date": "2019-07-04",
+   "display": "Encounter for symptom",
+   "code": "185345009",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Acute viral pharyngitis"
+  },
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-20ec-5bbaaf6be0d1",
+   "date": "2019-05-03",
+   "display": "Encounter for check up",
+   "code": "185349003",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Gingivitis"
+  },
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-4801-d1964a04b760",
+   "date": "2019-04-19",
+   "display": "General examination of patient",
+   "code": "162673000",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-a502-db293d1cc14a",
+   "date": "2018-04-27",
+   "display": "Encounter for check up",
+   "code": "185349003",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Gingivitis"
+  },
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-e69b-5e534e6bb98c",
+   "date": "2018-04-13",
+   "display": "General examination of patient",
+   "code": "162673000",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-fcdc-f8023f311cf3",
+   "date": "2017-09-29",
+   "display": "Admission to hospice",
+   "code": "305336008",
+   "system": "sct",
+   "class": "HH",
+   "reason": "Alzheimer's disease"
+  },
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-cd70-58ca7af4b5ad",
+   "date": "2017-09-24",
+   "display": "Encounter for check up",
+   "code": "185349003",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Screening for malignant neoplasm of colon"
+  },
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-d722-bdff47c76e60",
+   "date": "2017-04-07",
+   "display": "General examination of patient",
+   "code": "162673000",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-01a4-396d6c070518",
+   "date": "2016-04-01",
+   "display": "General examination of patient",
+   "code": "162673000",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-3425-54cad7e66cda",
+   "date": "2015-09-25",
+   "display": "Urgent care clinic",
+   "code": "702927004",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-b3bd-7ba988e6040c",
+   "date": "2011-03-04",
+   "display": "General examination of patient",
+   "code": "162673000",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-e1f5-382f12d80be7",
+   "date": "2003-02-28",
+   "display": "Hospital admission",
+   "code": "32485007",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Abnormal findings diagnostic imaging heart+coronary circulat"
+  },
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-26ed-b50d64e9efd0",
+   "date": "2003-01-26",
+   "display": "Encounter for problem",
+   "code": "185347001",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Ischemic heart disease"
+  },
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-57d7-23bc7ed04bc0",
+   "date": "2003-01-17",
+   "display": "General examination of patient",
+   "code": "162673000",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-c357-6a4a73a26705",
+   "date": "1990-11-09",
+   "display": "General examination of patient",
+   "code": "162673000",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-c6df-68d342e68a19",
+   "date": "1984-10-05",
+   "display": "General examination of patient",
+   "code": "162673000",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-c0d6-d50145ec6985",
+   "date": "1982-10-01",
+   "display": "General examination of patient",
+   "code": "162673000",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-7a01-9b454546bf6a",
+   "date": "1978-03-28",
+   "display": "Admission to surgical department",
+   "code": "305408004",
+   "system": "sct",
+   "class": "IMP",
+   "reason": "Sterilization requested"
+  },
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-ea1c-1e7bc8b13694",
+   "date": "1975-06-27",
+   "display": "Encounter for problem",
+   "code": "185347001",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Anemia"
+  },
+  {
+   "ref": "Encounter/5d3caae7-8bec-8462-1be1-4339b8275633",
+   "date": "1971-03-12",
+   "display": "Prenatal visit",
+   "code": "424619006",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Fetus with chromosomal abnormality"
+  }
+ ],
+ "labs": {
+  "LDL cholesterol": [
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-354c-8b726c1665ad",
+    "date": "2024-05-17",
+    "display": "LDL cholesterol",
+    "code": "18262-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 112,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-db1e-354d1ede6fdc",
+    "date": "2021-04-30",
+    "display": "LDL cholesterol",
+    "code": "18262-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 100,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-ab38-6089b841e99a",
+    "date": "2018-04-13",
+    "display": "LDL cholesterol",
+    "code": "18262-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 119,
+    "unit": "mg/dL"
+   }
+  ],
+  "Hemoglobin A1c": [
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-e835-1e664e7a65ad",
+    "date": "2026-05-29",
+    "display": "Hemoglobin A1c",
+    "code": "4548-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 6.2,
+    "unit": "%"
+   },
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-f279-a6f3ed42db0b",
+    "date": "2025-05-23",
+    "display": "Hemoglobin A1c",
+    "code": "4548-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 6.3,
+    "unit": "%"
+   },
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-3273-8c20fd3065d7",
+    "date": "2025-01-17",
+    "display": "Hemoglobin A1c",
+    "code": "4548-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 6.1,
+    "unit": "%"
+   },
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-8879-7766d8fbd612",
+    "date": "2025-01-10",
+    "display": "Hemoglobin A1c",
+    "code": "4548-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 6.1,
+    "unit": "%"
+   },
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-4b38-be4bd605b266",
+    "date": "2024-05-17",
+    "display": "Hemoglobin A1c",
+    "code": "4548-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 6.2,
+    "unit": "%"
+   },
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-a918-1b30c0b686ab",
+    "date": "2023-05-12",
+    "display": "Hemoglobin A1c",
+    "code": "4548-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 6.2,
+    "unit": "%"
+   },
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-ab5f-e22b73f30233",
+    "date": "2022-05-06",
+    "display": "Hemoglobin A1c",
+    "code": "4548-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 6.1,
+    "unit": "%"
+   },
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-a268-3896380a697a",
+    "date": "2021-04-30",
+    "display": "Hemoglobin A1c",
+    "code": "4548-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 6.3,
+    "unit": "%"
+   },
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-8846-41f63d501ceb",
+    "date": "2020-04-24",
+    "display": "Hemoglobin A1c",
+    "code": "4548-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 6.3,
+    "unit": "%"
+   },
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-460c-295777f59aa4",
+    "date": "2019-07-12",
+    "display": "Hemoglobin A1c",
+    "code": "4548-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 6.3,
+    "unit": "%"
+   },
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-bae3-bc6216484651",
+    "date": "2019-04-19",
+    "display": "Hemoglobin A1c",
+    "code": "4548-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 6.3,
+    "unit": "%"
+   },
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-4b46-0ad76325f8bb",
+    "date": "2018-04-13",
+    "display": "Hemoglobin A1c",
+    "code": "4548-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 6,
+    "unit": "%"
+   },
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-0cc8-e315a008fafd",
+    "date": "2017-04-07",
+    "display": "Hemoglobin A1c",
+    "code": "4548-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 5.8,
+    "unit": "%"
+   }
+  ],
+  "Glucose": [
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-e7c7-d60f862ee018",
+    "date": "2026-05-29",
+    "display": "Glucose",
+    "code": "2339-0",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 65,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-7037-71aeaccffb17",
+    "date": "2025-05-23",
+    "display": "Glucose",
+    "code": "2339-0",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 85,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-70f2-9a1a4a1a6dd0",
+    "date": "2025-01-10",
+    "display": "Glucose",
+    "code": "2339-0",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 82,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-eeb6-62d3c9198394",
+    "date": "2024-05-17",
+    "display": "Glucose",
+    "code": "2339-0",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 88,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-b089-af63fe07bccf",
+    "date": "2023-05-12",
+    "display": "Glucose",
+    "code": "2339-0",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 81,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-a158-3f58662a3d59",
+    "date": "2022-05-06",
+    "display": "Glucose",
+    "code": "2339-0",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 93,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-3aeb-3e8021c259a6",
+    "date": "2021-04-30",
+    "display": "Glucose",
+    "code": "2339-0",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 91,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-8869-3d7f6b809cf8",
+    "date": "2020-04-24",
+    "display": "Glucose",
+    "code": "2339-0",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 65,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-1058-056b83c459a8",
+    "date": "2019-07-12",
+    "display": "Glucose",
+    "code": "2339-0",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 99,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-bd65-5e456df8c20d",
+    "date": "2019-04-19",
+    "display": "Glucose",
+    "code": "2339-0",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 90,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-c809-04255d127cd1",
+    "date": "2018-04-13",
+    "display": "Glucose",
+    "code": "2339-0",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 94,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-8df5-3804bf70f79d",
+    "date": "2017-04-07",
+    "display": "Glucose",
+    "code": "2339-0",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 82,
+    "unit": "mg/dL"
+   }
+  ],
+  "Platelets": [
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-dd84-5b8e76923df7",
+    "date": "2023-05-12",
+    "display": "Platelets",
+    "code": "777-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 184,
+    "unit": "×10³/µL"
+   },
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-0e18-a5502b9815b3",
+    "date": "2018-04-13",
+    "display": "Platelets",
+    "code": "777-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 413,
+    "unit": "×10³/µL"
+   }
+  ],
+  "eGFR": [
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-06d1-26b9fe06b8a2",
+    "date": "2026-05-29",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 64,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-3638-b4c861a1423e",
+    "date": "2025-05-23",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 117,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-d204-119512f140c4",
+    "date": "2025-01-10",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 88,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-05e8-01408aa1ae68",
+    "date": "2024-05-17",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 137,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-5c69-9a879ff986da",
+    "date": "2023-05-12",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 75,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-f03e-30d70f426498",
+    "date": "2022-05-06",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 92,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-f7fe-b63f1889505d",
+    "date": "2021-04-30",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 123,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-6076-9943796520df",
+    "date": "2020-04-24",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 134,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-1512-ab6e1d47e57d",
+    "date": "2019-07-12",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 151,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-2f31-4a1b82f256a0",
+    "date": "2019-04-19",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 148,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-0397-5f0e282f0884",
+    "date": "2018-04-13",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 84,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/5d3caae7-8bec-8462-66ba-649354ad0128",
+    "date": "2017-04-07",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 102,
+    "unit": "mL/min/1.73 m²"
+   }
+  ],
+  "PSA": []
+ },
+ "pathologyReports": [],
+ "allergies": [],
+ "devices": [
+  {
+   "ref": "Device/5d3caae7-8bec-8462-7c98-09e65556ae04",
+   "date": "2025-01-03",
+   "display": "Dental x-ray system",
+   "code": "706298007",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Device/5d3caae7-8bec-8462-b9e0-d7ee1f8f28d2",
+   "date": "2023-05-05",
+   "display": "Dental x-ray system",
+   "code": "706298007",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Device/5d3caae7-8bec-8462-2db1-a0a94bc83dcb",
+   "date": "2022-04-29",
+   "display": "Dental x-ray system",
+   "code": "706298007",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Device/5d3caae7-8bec-8462-e85d-958cd0e20ac5",
+   "date": "2021-04-23",
+   "display": "Dental x-ray system",
+   "code": "706298007",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Device/5d3caae7-8bec-8462-5806-e03bf0be5c3e",
+   "date": "2018-04-06",
+   "display": "Dental x-ray system",
+   "code": "706298007",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Device/5d3caae7-8bec-8462-6094-8eecf0a88754",
+   "date": "2018-04-06",
+   "display": "Operating room",
+   "code": "225738002",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Device/5d3caae7-8bec-8462-7208-ae273325cf77",
+   "date": "2017-09-08",
+   "display": "Hospital bed, device",
+   "code": "91537007",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Device/5d3caae7-8bec-8462-f1b3-19b8c8845c67",
+   "date": "2017-09-08",
+   "display": "Commode",
+   "code": "360008003",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Device/5d3caae7-8bec-8462-ecc6-a878d8b99906",
+   "date": "2016-03-11",
+   "display": "Home nebulizer",
+   "code": "170615005",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Device/5d3caae7-8bec-8462-f7b4-8da08d295255",
+   "date": "2016-03-11",
+   "display": "Oxygen concentrator",
+   "code": "336621006",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Device/5d3caae7-8bec-8462-1a9a-3208550d563f",
+   "date": "1990-10-19",
+   "display": "Blood glucose meter",
+   "code": "337414009",
+   "system": "sct",
+   "status": "active"
+  }
+ ],
+ "cea": [],
+ "smoking": [
+  {
+   "ref": "Observation/5d3caae7-8bec-8462-a1d4-025b977d222e",
+   "date": "2026-05-29",
+   "display": "Tobacco smoking status",
+   "code": "72166-2",
+   "system": "loinc.org",
+   "category": "social-history",
+   "valueText": "Ex-smoker"
+  }
+ ]
+}

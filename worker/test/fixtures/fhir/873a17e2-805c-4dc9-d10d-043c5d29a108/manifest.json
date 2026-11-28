@@ -1,0 +1,61 @@
+{
+ "patientId": "873a17e2-805c-4dc9-d10d-043c5d29a108",
+ "patient": {
+  "name": "Sofia Delvalle",
+  "given": "Sofia",
+  "family": "Delvalle",
+  "gender": "female",
+  "birthDate": "1943-10-12",
+  "city": "Worcester",
+  "state": "MA",
+  "race": "Asian",
+  "mrn": "SYN-7472024"
+ },
+ "counts": {
+  "Observation": 449,
+  "Procedure": 161,
+  "DiagnosticReport": 138,
+  "Claim": 97,
+  "ExplanationOfBenefit": 97,
+  "DocumentReference": 77,
+  "Encounter": 77,
+  "Condition": 41,
+  "SupplyDelivery": 38,
+  "MedicationRequest": 20,
+  "Immunization": 13,
+  "Device": 6,
+  "CarePlan": 4,
+  "CareTeam": 4,
+  "ImagingStudy": 3,
+  "Medication": 2,
+  "MedicationAdministration": 2,
+  "Patient": 1,
+  "Provenance": 1
+ },
+ "total": 1231,
+ "stored": {
+  "CarePlan": 7619,
+  "CareTeam": 6531,
+  "Claim": 248476,
+  "Condition": 41150,
+  "Device": 5030,
+  "DiagnosticReport": 274360,
+  "DocumentReference": 222914,
+  "Encounter": 125174,
+  "ExplanationOfBenefit": 1051264,
+  "ImagingStudy": 4272,
+  "Immunization": 9897,
+  "Medication": 746,
+  "MedicationAdministration": 1414,
+  "MedicationRequest": 23622,
+  "Observation": 471793,
+  "Patient": 3450,
+  "Procedure": 137342,
+  "Provenance": 77396,
+  "SupplyDelivery": 21908
+ },
+ "source": {
+  "file": "Sofia418_Lourdes258_Delvalle807_873a17e2-805c-4dc9-d10d-043c5d29a108.json",
+  "sha256": "f6c8850717dfd8fb0b6d0918e43e6dbc3dc2a47a27d9d68912f77df1d53ff644"
+ }
+}

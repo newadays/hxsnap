@@ -1,0 +1,61 @@
+{
+ "patientId": "d998daea-8c58-7116-8cf0-95791a69246f",
+ "patient": {
+  "name": "Denisha Botsford",
+  "given": "Denisha",
+  "family": "Botsford",
+  "gender": "female",
+  "birthDate": "1953-01-16",
+  "city": "Bourne",
+  "state": "MA",
+  "race": "White",
+  "mrn": "SYN-2980307"
+ },
+ "counts": {
+  "Claim": 486,
+  "ExplanationOfBenefit": 486,
+  "MedicationRequest": 372,
+  "Observation": 358,
+  "Medication": 355,
+  "MedicationAdministration": 355,
+  "Procedure": 322,
+  "DiagnosticReport": 162,
+  "DocumentReference": 114,
+  "Encounter": 114,
+  "Condition": 37,
+  "SupplyDelivery": 18,
+  "Immunization": 15,
+  "CarePlan": 4,
+  "CareTeam": 4,
+  "Device": 3,
+  "ImagingStudy": 1,
+  "Patient": 1,
+  "Provenance": 1
+ },
+ "total": 3208,
+ "stored": {
+  "CarePlan": 7199,
+  "CareTeam": 6422,
+  "Claim": 759189,
+  "Condition": 37188,
+  "Device": 2538,
+  "DiagnosticReport": 354617,
+  "DocumentReference": 339306,
+  "Encounter": 188831,
+  "ExplanationOfBenefit": 2524577,
+  "ImagingStudy": 1433,
+  "Immunization": 11611,
+  "Medication": 124540,
+  "MedicationAdministration": 227826,
+  "MedicationRequest": 351222,
+  "Observation": 391840,
+  "Patient": 3493,
+  "Procedure": 293825,
+  "Provenance": 199996,
+  "SupplyDelivery": 10278
+ },
+ "source": {
+  "file": "Denisha680_Melita22_Botsford977_d998daea-8c58-7116-8cf0-95791a69246f.json",
+  "sha256": "9461e492c370cdd7427a04f3b14f101f71124759a88ba61b849f67a02522540f"
+ }
+}

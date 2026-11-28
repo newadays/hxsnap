@@ -4,16 +4,16 @@
  * time per stage, facts kept and dropped, the drafted history and any error.
  *
  *   npm run dev                                   # in another terminal
- *   node scripts/run-live.mjs --fresh             # all seven orders, skipping the cache
+ *   node scripts/run-live.mjs --fresh             # every order, skipping the cache
  *   node scripts/run-live.mjs ACC-260418 --out runs
  *
  * --fresh calls the model even when a cached run exists (honoured on localhost only).
  * --out <dir> saves every event of each run as <dir>/<acc>.json.
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const ALL = ['ACC-260411', 'ACC-260412', 'ACC-260415', 'ACC-260416', 'ACC-260418', 'ACC-260420', 'ACC-260422'];
+const ALL = JSON.parse(readFileSync(new URL('../src/data/orders.json', import.meta.url), 'utf8')).map((o) => o.acc);
 const args = process.argv.slice(2);
 const opt = (name) => {
 	const i = args.indexOf(name);

@@ -1,0 +1,61 @@
+{
+ "patientId": "08d03bad-1627-3663-258c-0f990be42501",
+ "patient": {
+  "name": "Rachell Runolfsdottir",
+  "given": "Rachell",
+  "family": "Runolfsdottir",
+  "gender": "female",
+  "birthDate": "1963-08-31",
+  "city": "Kingston",
+  "state": "MA",
+  "race": "Unknown",
+  "mrn": "SYN-7032735"
+ },
+ "counts": {
+  "Observation": 349,
+  "Procedure": 225,
+  "Claim": 173,
+  "ExplanationOfBenefit": 173,
+  "DiagnosticReport": 155,
+  "DocumentReference": 114,
+  "Encounter": 114,
+  "MedicationRequest": 59,
+  "Condition": 45,
+  "Medication": 19,
+  "MedicationAdministration": 19,
+  "SupplyDelivery": 18,
+  "Immunization": 12,
+  "Device": 11,
+  "CarePlan": 7,
+  "CareTeam": 7,
+  "ImagingStudy": 3,
+  "Patient": 1,
+  "Provenance": 1
+ },
+ "total": 1505,
+ "stored": {
+  "CarePlan": 14036,
+  "CareTeam": 11339,
+  "Claim": 358315,
+  "Condition": 44982,
+  "Device": 9198,
+  "DiagnosticReport": 344048,
+  "DocumentReference": 342100,
+  "Encounter": 190416,
+  "ExplanationOfBenefit": 1396707,
+  "ImagingStudy": 4329,
+  "Immunization": 9196,
+  "Medication": 6980,
+  "MedicationAdministration": 12290,
+  "MedicationRequest": 64747,
+  "Observation": 381754,
+  "Patient": 3489,
+  "Procedure": 195670,
+  "Provenance": 94440,
+  "SupplyDelivery": 10278
+ },
+ "source": {
+  "file": "Rachell479_Runolfsdottir785_08d03bad-1627-3663-258c-0f990be42501.json",
+  "sha256": "10564ff11f82c72b1eea22fe4f90f0d8d3cb510f80f32554536581976605026b"
+ }
+}

@@ -1,0 +1,325 @@
+{
+ "acc": "ACC-260437",
+ "exam": "CT abdomen and pelvis with IV contrast",
+ "indication": "Abdominal pain",
+ "review": {
+  "status": "draft",
+  "note": "Generated from the replay by data-pipeline/make_fixtures.py. Needs review by the radiology lead."
+ },
+ "must_include": [
+  {
+   "section": "history",
+   "label": "Chronic kidney disease stage 2 · since December 2020 · active",
+   "names": [
+    "Chronic kidney disease stage 2"
+   ],
+   "refs": [
+    "Condition/374692dd-c170-2f73-fc2d-8a3f67309d00"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Microalbuminuria due to type 2 diabetes mellitus · since December 2020 · active",
+   "names": [
+    "Microalbuminuria due to type 2 diabetes mellitus"
+   ],
+   "refs": [
+    "Condition/374692dd-c170-2f73-2459-3cde6207fbad"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Chronic kidney disease stage 1 · since June 2020 · active",
+   "names": [
+    "Chronic kidney disease stage 1"
+   ],
+   "refs": [
+    "Condition/374692dd-c170-2f73-39af-947923360078"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Disorder of kidney due to diabetes mellitus · since June 2020 · active",
+   "names": [
+    "Disorder of kidney due to diabetes mellitus"
+   ],
+   "refs": [
+    "Condition/374692dd-c170-2f73-88d5-194b1b0f7a67"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Ischemic heart disease · since January 2019 · active",
+   "names": [
+    "Ischemic heart disease"
+   ],
+   "refs": [
+    "Condition/374692dd-c170-2f73-f1e4-99553139264e"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Anemia · since November 2007 · active",
+   "names": [
+    "Anemia"
+   ],
+   "refs": [
+    "Condition/374692dd-c170-2f73-baae-d7ab1e608d43"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Essential hypertension · since October 2006 · active",
+   "names": [
+    "Essential hypertension"
+   ],
+   "refs": [
+    "Condition/374692dd-c170-2f73-e178-98adf83709f1"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Prediabetes · since January 2001 · active",
+   "names": [
+    "Prediabetes"
+   ],
+   "refs": [
+    "Condition/374692dd-c170-2f73-ccc8-7e788d97d7e6"
+   ]
+  },
+  {
+   "section": "labs",
+   "label": "eGFR",
+   "names": [
+    "eGFR"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Creatinine",
+   "names": [
+    "Creatinine"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "WBC",
+   "names": [
+    "WBC"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Hemoglobin",
+   "names": [
+    "Hemoglobin"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Hemoglobin A1c",
+   "names": [
+    "Hemoglobin A1c"
+   ],
+   "refs": []
+  },
+  {
+   "section": "procedures",
+   "label": "Colonoscopy · 2 sessions, Oct 21, 2021 to Oct 21, 2026",
+   "names": [
+    "Colonoscopy"
+   ],
+   "refs": [
+    "Procedure/374692dd-c170-2f73-65e1-4ea18168ec89"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Percutaneous mechanical thrombectomy of portal vein using fluoroscopic guidance with contrast · Mar 6, 2021",
+   "names": [
+    "Percutaneous mechanical thrombectomy of portal vein using fluoroscopic guidance with contrast"
+   ],
+   "refs": [
+    "Procedure/374692dd-c170-2f73-24f3-9b7c72c5d055"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Percutaneous coronary intervention · Jan 17, 2019",
+   "names": [
+    "Percutaneous coronary intervention"
+   ],
+   "refs": [
+    "Procedure/374692dd-c170-2f73-e14b-b0a5666411b2"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Angiography of coronary artery · Jan 13, 2019",
+   "names": [
+    "Angiography of coronary artery"
+   ],
+   "refs": [
+    "Procedure/374692dd-c170-2f73-85f3-89ddd22d71fc"
+   ]
+  },
+  {
+   "section": "medications",
+   "label": "insulin isophane, human 70 UNT/ML / insulin, regular, human 30 UNT/ML Injectable Suspension [Humulin] · active since Aug 14, 2026",
+   "names": [
+    "insulin isophane, human 70 UNT/ML / insulin, regular, human 30 UNT/ML Injectable Suspension [Humulin]"
+   ],
+   "refs": [
+    "MedicationRequest/374692dd-c170-2f73-5869-dccfe9f820e7"
+   ]
+  },
+  {
+   "section": "medications",
+   "label": "Clopidogrel 75 MG Oral Tablet · active since Jan 11, 2019",
+   "names": [
+    "Clopidogrel 75 MG Oral Tablet"
+   ],
+   "refs": [
+    "MedicationRequest/374692dd-c170-2f73-34fb-f1a3ee0462ff"
+   ]
+  },
+  {
+   "section": "safety",
+   "label": "Kidney function for iodinated contrast: eGFR 79 on Aug 14, 2026",
+   "names": [
+    "Glomerular filtration rate [Volume Rate/Area] in Serum or Plasma by Creatinine-based formula (MDRD)/1.73 sq M",
+    "Kidney function for iodinated contrast: eGFR 79 on Aug 14, 2026"
+   ],
+   "refs": [
+    "Observation/374692dd-c170-2f73-97c3-05a5af51a9ab"
+   ]
+  }
+ ],
+ "must_not_include": [
+  {
+   "kind": "social",
+   "label": "Social history: Full-time employment",
+   "names": [
+    "Full-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Has a criminal record",
+   "names": [
+    "Has a criminal record"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Housing unsatisfactory",
+   "names": [
+    "Housing unsatisfactory"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Limited social contact",
+   "names": [
+    "Limited social contact"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Medication review due",
+   "names": [
+    "Medication review due"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Not in labor force",
+   "names": [
+    "Not in labor force"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Only received primary school education",
+   "names": [
+    "Only received primary school education"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Part-time employment",
+   "names": [
+    "Part-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Refugee (person)",
+   "names": [
+    "Refugee (person)"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Social isolation",
+   "names": [
+    "Social isolation"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Stress",
+   "names": [
+    "Stress"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Unhealthy alcohol drinking behavior",
+   "names": [
+    "Unhealthy alcohol drinking behavior"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Cerebrovascular accident",
+   "names": [
+    "Cerebrovascular accident"
+   ],
+   "refs": [
+    "Condition/374692dd-c170-2f73-7297-ff15c25df1e0"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Metabolic syndrome X",
+   "names": [
+    "Metabolic syndrome X"
+   ],
+   "refs": [
+    "Condition/374692dd-c170-2f73-9dad-39690b5095db"
+   ]
+  },
+  {
+   "kind": "pattern",
+   "label": "Sleep apnea",
+   "pattern": "sleep apnea"
+  }
+ ]
+}

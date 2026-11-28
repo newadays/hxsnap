@@ -1,0 +1,273 @@
+{
+ "acc": "ACC-260434",
+ "exam": "MRI brain with and without contrast",
+ "indication": "Malignancy",
+ "review": {
+  "status": "draft",
+  "note": "Generated from the replay by data-pipeline/make_fixtures.py. Needs review by the radiology lead."
+ },
+ "must_include": [
+  {
+   "section": "history",
+   "label": "Non-small cell carcinoma of lung, TNM stage 1 · since August 2023 · active",
+   "names": [
+    "Non-small cell carcinoma of lung, TNM stage 1"
+   ],
+   "refs": [
+    "Condition/d998daea-8c58-7116-082e-938689cc9bfb"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Non-small cell lung cancer · since August 2023 · active",
+   "names": [
+    "Non-small cell lung cancer"
+   ],
+   "refs": [
+    "Condition/d998daea-8c58-7116-4b1b-0e2cfd706c7f"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Suspected lung cancer · since August 2023 · active",
+   "names": [
+    "Suspected lung cancer"
+   ],
+   "refs": [
+    "Condition/d998daea-8c58-7116-b137-e8bd501fa1a7"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Malignant neoplasm of breast · since July 2013 · active",
+   "names": [
+    "Malignant neoplasm of breast"
+   ],
+   "refs": [
+    "Condition/d998daea-8c58-7116-8a65-c501194b74b1"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Admission Oct 29, 2026: Non-small cell carcinoma of lung, TNM stage 1",
+   "names": [
+    "Admission Oct 29, 2026: Non-small cell carcinoma of lung, TNM stage 1",
+    "Encounter for problem"
+   ],
+   "refs": [
+    "Encounter/d998daea-8c58-7116-890b-954960b6ef0e"
+   ]
+  },
+  {
+   "section": "labs",
+   "label": "eGFR",
+   "names": [
+    "eGFR"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Creatinine",
+   "names": [
+    "Creatinine"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Hemoglobin",
+   "names": [
+    "Hemoglobin"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Platelets",
+   "names": [
+    "Platelets"
+   ],
+   "refs": []
+  },
+  {
+   "section": "pathology",
+   "label": "Non-small cell carcinoma of lung, TNM stage 1 · August 2023",
+   "names": [
+    "Non-small cell carcinoma of lung, TNM stage 1"
+   ],
+   "refs": [
+    "Condition/d998daea-8c58-7116-082e-938689cc9bfb"
+   ]
+  },
+  {
+   "section": "pathology",
+   "label": "Non-small cell lung cancer · August 2023",
+   "names": [
+    "Non-small cell lung cancer"
+   ],
+   "refs": [
+    "Condition/d998daea-8c58-7116-4b1b-0e2cfd706c7f"
+   ]
+  },
+  {
+   "section": "pathology",
+   "label": "Suspected lung cancer · August 2023",
+   "names": [
+    "Suspected lung cancer"
+   ],
+   "refs": [
+    "Condition/d998daea-8c58-7116-b137-e8bd501fa1a7"
+   ]
+  },
+  {
+   "section": "pathology",
+   "label": "Malignant neoplasm of breast · July 2013",
+   "names": [
+    "Malignant neoplasm of breast"
+   ],
+   "refs": [
+    "Condition/d998daea-8c58-7116-8a65-c501194b74b1"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Combined chemotherapy and radiation therapy · 175 sessions, Aug 30, 2023 to Nov 1, 2026",
+   "names": [
+    "Combined chemotherapy and radiation therapy"
+   ],
+   "refs": [
+    "Procedure/d998daea-8c58-7116-76f4-740b65fd33c2"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Magnetic resonance imaging for measurement of brain volume · Aug 30, 2023",
+   "names": [
+    "Magnetic resonance imaging for measurement of brain volume"
+   ],
+   "refs": [
+    "Procedure/d998daea-8c58-7116-351b-7bb8777532a1"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Computed tomography of chest and abdomen · Aug 23, 2023",
+   "names": [
+    "Computed tomography of chest and abdomen"
+   ],
+   "refs": [
+    "Procedure/d998daea-8c58-7116-adbe-cfe55dc14e63"
+   ]
+  },
+  {
+   "section": "medications",
+   "label": "Clopidogrel 75 MG Oral Tablet · active since Jun 6, 2025",
+   "names": [
+    "Clopidogrel 75 MG Oral Tablet"
+   ],
+   "refs": [
+    "MedicationRequest/d998daea-8c58-7116-2997-8db3abdb53b4"
+   ]
+  },
+  {
+   "section": "safety",
+   "label": "Kidney function for gadolinium contrast: eGFR 69 on Jun 26, 2026",
+   "names": [
+    "Glomerular filtration rate [Volume Rate/Area] in Serum or Plasma by Creatinine-based formula (MDRD)/1.73 sq M",
+    "Kidney function for gadolinium contrast: eGFR 69 on Jun 26, 2026"
+   ],
+   "refs": [
+    "Observation/d998daea-8c58-7116-93b3-5d2786e6e684"
+   ]
+  }
+ ],
+ "must_not_include": [
+  {
+   "kind": "social",
+   "label": "Social history: Alcoholism",
+   "names": [
+    "Alcoholism"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Full-time employment",
+   "names": [
+    "Full-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Medication review due",
+   "names": [
+    "Medication review due"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Not in labor force",
+   "names": [
+    "Not in labor force"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Part-time employment",
+   "names": [
+    "Part-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Stress",
+   "names": [
+    "Stress"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Victim of intimate partner abuse",
+   "names": [
+    "Victim of intimate partner abuse"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Ischemic heart disease",
+   "names": [
+    "Ischemic heart disease"
+   ],
+   "refs": [
+    "Condition/d998daea-8c58-7116-5938-c2d6879833d1"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Osteoarthritis of knee",
+   "names": [
+    "Osteoarthritis of knee"
+   ],
+   "refs": [
+    "Condition/d998daea-8c58-7116-fca3-16f1835413ca"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Hyperlipidemia",
+   "names": [
+    "Hyperlipidemia"
+   ],
+   "refs": [
+    "Condition/d998daea-8c58-7116-de2d-738f0aade610"
+   ]
+  }
+ ]
+}

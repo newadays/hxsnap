@@ -5,7 +5,7 @@
 import { env, exports } from 'cloudflare:workers';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AgentEvent, Briefing } from '../src/agent';
-import { PROFILES, getOrder } from '../src/config';
+import { ORDERS, PROFILES, getOrder } from '../src/config';
 import { fakeClaude, readSse, replayExam, seedFhir, text, toolUse } from './helpers';
 
 const ACC = 'ACC-260418';
@@ -61,12 +61,13 @@ beforeEach(async () => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('GET /api/worklist', () => {
-	it('lists the seven orders with a patient summary and status', async () => {
+	it('lists every order with a patient summary and status', async () => {
 		const res = await api('/api/worklist', { headers: { Origin: 'https://hxsnap.pages.dev' } });
 		expect(res.headers.get('Access-Control-Allow-Origin')).toBe('https://hxsnap.pages.dev');
 		const body = (await res.json()) as { date: string; orders: Record<string, any>[] }; // eslint-disable-line @typescript-eslint/no-explicit-any
 		expect(body.date).toBe('2026-11-27');
-		expect(body.orders.map((o) => o.acc)).toEqual(['ACC-260411', 'ACC-260412', 'ACC-260415', 'ACC-260416', 'ACC-260418', 'ACC-260420', 'ACC-260422']);
+		expect(body.orders.map((o) => o.acc)).toEqual(ORDERS.map((o) => o.acc));
+		expect(body.orders.length).toBeGreaterThanOrEqual(25);
 		expect(body.orders.find((o) => o.acc === ACC)).toMatchObject({
 			exam: 'MRI brain without contrast',
 			indication: 'Weakness',

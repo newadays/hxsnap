@@ -1,0 +1,406 @@
+{
+ "acc": "ACC-260423",
+ "exam": "CT chest with IV contrast",
+ "indication": "Malignancy",
+ "review": {
+  "status": "draft",
+  "note": "Generated from the replay by data-pipeline/make_fixtures.py. Needs review by the radiology lead."
+ },
+ "must_include": [
+  {
+   "section": "history",
+   "label": "Non-small cell carcinoma of lung, TNM stage 1 · since March 2026 · active",
+   "names": [
+    "Non-small cell carcinoma of lung, TNM stage 1"
+   ],
+   "refs": [
+    "Condition/c2c26478-8894-e096-1367-d9671342f7fc"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Non-small cell lung cancer · since March 2026 · active",
+   "names": [
+    "Non-small cell lung cancer"
+   ],
+   "refs": [
+    "Condition/c2c26478-8894-e096-7ecc-2a1d425b45ff"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Suspected lung cancer · since March 2026 · active",
+   "names": [
+    "Suspected lung cancer"
+   ],
+   "refs": [
+    "Condition/c2c26478-8894-e096-73c2-d276228999b0"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Smoking status: never smoked tobacco (Mar 11, 2026)",
+   "names": [
+    "Smoking status: never smoked tobacco (Mar 11, 2026)",
+    "Tobacco smoking status"
+   ],
+   "refs": [
+    "Observation/c2c26478-8894-e096-ccd9-30c180516f64"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Admission Nov 2, 2026: Non-small cell carcinoma of lung, TNM stage 1",
+   "names": [
+    "Admission Nov 2, 2026: Non-small cell carcinoma of lung, TNM stage 1",
+    "Encounter for problem"
+   ],
+   "refs": [
+    "Encounter/c2c26478-8894-e096-325d-f8a4d5d6190b"
+   ]
+  },
+  {
+   "section": "labs",
+   "label": "Hemoglobin",
+   "names": [
+    "Hemoglobin"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "WBC",
+   "names": [
+    "WBC"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Platelets",
+   "names": [
+    "Platelets"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "eGFR",
+   "names": [
+    "eGFR"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Creatinine",
+   "names": [
+    "Creatinine"
+   ],
+   "refs": []
+  },
+  {
+   "section": "pathology",
+   "label": "Non-small cell carcinoma of lung, TNM stage 1 · March 2026",
+   "names": [
+    "Non-small cell carcinoma of lung, TNM stage 1"
+   ],
+   "refs": [
+    "Condition/c2c26478-8894-e096-1367-d9671342f7fc"
+   ]
+  },
+  {
+   "section": "pathology",
+   "label": "Non-small cell lung cancer · March 2026",
+   "names": [
+    "Non-small cell lung cancer"
+   ],
+   "refs": [
+    "Condition/c2c26478-8894-e096-7ecc-2a1d425b45ff"
+   ]
+  },
+  {
+   "section": "pathology",
+   "label": "Suspected lung cancer · March 2026",
+   "names": [
+    "Suspected lung cancer"
+   ],
+   "refs": [
+    "Condition/c2c26478-8894-e096-73c2-d276228999b0"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Combined chemotherapy and radiation therapy · 43 sessions, Mar 23, 2026 to Nov 7, 2026",
+   "names": [
+    "Combined chemotherapy and radiation therapy"
+   ],
+   "refs": [
+    "Procedure/c2c26478-8894-e096-db87-bc57d0f68251"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "High resolution computed tomography of chest without contrast · 12 sessions, Apr 29, 2026 to Nov 7, 2026",
+   "names": [
+    "High resolution computed tomography of chest without contrast"
+   ],
+   "refs": [
+    "Procedure/c2c26478-8894-e096-c4d5-cd5c95a6c705"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Magnetic resonance imaging for measurement of brain volume · Mar 23, 2026",
+   "names": [
+    "Magnetic resonance imaging for measurement of brain volume"
+   ],
+   "refs": [
+    "Procedure/c2c26478-8894-e096-2214-32b38ef837ba"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Fine needle aspiration biopsy of lung · Mar 20, 2026",
+   "names": [
+    "Fine needle aspiration biopsy of lung"
+   ],
+   "refs": [
+    "Procedure/c2c26478-8894-e096-f2cd-fc3ce8be24e5"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Computed tomography of chest and abdomen · Mar 18, 2026",
+   "names": [
+    "Computed tomography of chest and abdomen"
+   ],
+   "refs": [
+    "Procedure/c2c26478-8894-e096-708d-02f2795de951"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Plain X-ray of chest · Mar 3, 2026",
+   "names": [
+    "Plain X-ray of chest"
+   ],
+   "refs": [
+    "Procedure/c2c26478-8894-e096-b005-6cc126c3474d"
+   ]
+  },
+  {
+   "section": "safety",
+   "label": "Kidney function for iodinated contrast: eGFR 27 on Nov 2, 2026 (low)",
+   "names": [
+    "Glomerular filtration rate [Volume Rate/Area] in Serum or Plasma by Creatinine-based formula (MDRD)/1.73 sq M",
+    "Kidney function for iodinated contrast: eGFR 27 on Nov 2, 2026 (low)"
+   ],
+   "refs": [
+    "Observation/c2c26478-8894-e096-e99c-e48fa1828a97"
+   ]
+  }
+ ],
+ "must_not_include": [
+  {
+   "kind": "social",
+   "label": "Social history: Dependent drug abuse",
+   "names": [
+    "Dependent drug abuse"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Full-time employment",
+   "names": [
+    "Full-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Housing unsatisfactory",
+   "names": [
+    "Housing unsatisfactory"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Lack of access to transportation",
+   "names": [
+    "Lack of access to transportation"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Limited social contact",
+   "names": [
+    "Limited social contact"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Medication review due",
+   "names": [
+    "Medication review due"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Not in labor force",
+   "names": [
+    "Not in labor force"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Overdose",
+   "names": [
+    "Overdose"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Part-time employment",
+   "names": [
+    "Part-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Reports of violence in the environment",
+   "names": [
+    "Reports of violence in the environment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Risk activity involvement",
+   "names": [
+    "Risk activity involvement"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Social isolation",
+   "names": [
+    "Social isolation"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Stress",
+   "names": [
+    "Stress"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Transport problem",
+   "names": [
+    "Transport problem"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Victim of intimate partner abuse",
+   "names": [
+    "Victim of intimate partner abuse"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Concussion injury of brain",
+   "names": [
+    "Concussion injury of brain"
+   ],
+   "refs": [
+    "Condition/c2c26478-8894-e096-f1bd-7d3d7756f8c3"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Concussion with no loss of consciousness",
+   "names": [
+    "Concussion with no loss of consciousness"
+   ],
+   "refs": [
+    "Condition/c2c26478-8894-e096-7477-22f00ca988cd"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Hyperlipidemia",
+   "names": [
+    "Hyperlipidemia"
+   ],
+   "refs": [
+    "Condition/c2c26478-8894-e096-2c53-8c5cc9422c2f"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Essential hypertension",
+   "names": [
+    "Essential hypertension"
+   ],
+   "refs": [
+    "Condition/c2c26478-8894-e096-8f00-566e8a9dfc33"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Metabolic syndrome X",
+   "names": [
+    "Metabolic syndrome X"
+   ],
+   "refs": [
+    "Condition/c2c26478-8894-e096-be53-a6fdfac7cf42"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Prediabetes",
+   "names": [
+    "Prediabetes"
+   ],
+   "refs": [
+    "Condition/c2c26478-8894-e096-e84c-668bd7df1999"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Anemia",
+   "names": [
+    "Anemia"
+   ],
+   "refs": [
+    "Condition/c2c26478-8894-e096-4458-f37f2cef7a0d"
+   ]
+  },
+  {
+   "kind": "pattern",
+   "label": "Dental conditions",
+   "pattern": "gingiv|dental|caries|\\btooth|\\bteeth"
+  },
+  {
+   "kind": "pattern",
+   "label": "COVID-19",
+   "pattern": "\\bCOVID"
+  }
+ ]
+}

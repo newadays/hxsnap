@@ -1,0 +1,358 @@
+{
+ "acc": "ACC-260427",
+ "exam": "CT chest with IV contrast",
+ "indication": "Malignancy",
+ "review": {
+  "status": "draft",
+  "note": "Generated from the replay by data-pipeline/make_fixtures.py. Needs review by the radiology lead."
+ },
+ "must_include": [
+  {
+   "section": "history",
+   "label": "Malignant neoplasm of colon · since December 2025 · active",
+   "names": [
+    "Malignant neoplasm of colon"
+   ],
+   "refs": [
+    "Condition/aec1a55b-a364-7e1c-4cdd-d7973dd62777"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Ischemic heart disease · since November 2011 · active",
+   "names": [
+    "Ischemic heart disease"
+   ],
+   "refs": [
+    "Condition/aec1a55b-a364-7e1c-9581-7b27262cd140"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Smoking status: ex-smoker (Feb 14, 2026)",
+   "names": [
+    "Smoking status: ex-smoker (Feb 14, 2026)",
+    "Tobacco smoking status"
+   ],
+   "refs": [
+    "Observation/aec1a55b-a364-7e1c-80ad-e266a10bc6a8"
+   ]
+  },
+  {
+   "section": "labs",
+   "label": "Hemoglobin",
+   "names": [
+    "Hemoglobin"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "WBC",
+   "names": [
+    "WBC"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Platelets",
+   "names": [
+    "Platelets"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "eGFR",
+   "names": [
+    "eGFR"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Creatinine",
+   "names": [
+    "Creatinine"
+   ],
+   "refs": []
+  },
+  {
+   "section": "pathology",
+   "label": "Malignant neoplasm of colon · December 2025",
+   "names": [
+    "Malignant neoplasm of colon"
+   ],
+   "refs": [
+    "Condition/aec1a55b-a364-7e1c-4cdd-d7973dd62777"
+   ]
+  },
+  {
+   "section": "pathology",
+   "label": "Recurrent rectal polyp · December 2025",
+   "names": [
+    "Recurrent rectal polyp"
+   ],
+   "refs": [
+    "Condition/aec1a55b-a364-7e1c-8f2d-e309eac91133"
+   ]
+  },
+  {
+   "section": "pathology",
+   "label": "Polyp of colon · November 2024",
+   "names": [
+    "Polyp of colon"
+   ],
+   "refs": [
+    "Condition/aec1a55b-a364-7e1c-795a-4cd88fb00f05"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Combined chemotherapy and radiation therapy · 6 sessions, Feb 20, 2026 to Jul 28, 2026",
+   "names": [
+    "Combined chemotherapy and radiation therapy"
+   ],
+   "refs": [
+    "Procedure/aec1a55b-a364-7e1c-d096-609270530c40"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Partial resection of colon · Jan 10, 2026",
+   "names": [
+    "Partial resection of colon"
+   ],
+   "refs": [
+    "Procedure/aec1a55b-a364-7e1c-e908-45567fd48917"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Rectal polypectomy · 2 sessions, Nov 8, 2024 to Dec 21, 2025",
+   "names": [
+    "Rectal polypectomy"
+   ],
+   "refs": [
+    "Procedure/aec1a55b-a364-7e1c-fa1c-555e6ec9be78"
+   ]
+  },
+  {
+   "section": "medications",
+   "label": "24 HR Metformin hydrochloride 500 MG Extended Release Oral Tablet · active since Feb 14, 2026",
+   "names": [
+    "24 HR Metformin hydrochloride 500 MG Extended Release Oral Tablet"
+   ],
+   "refs": [
+    "MedicationRequest/aec1a55b-a364-7e1c-9f69-edb19302b127"
+   ]
+  },
+  {
+   "section": "safety",
+   "label": "Kidney function for iodinated contrast: eGFR 13 on Jul 28, 2026 (low)",
+   "names": [
+    "Glomerular filtration rate [Volume Rate/Area] in Serum or Plasma by Creatinine-based formula (MDRD)/1.73 sq M",
+    "Kidney function for iodinated contrast: eGFR 13 on Jul 28, 2026 (low)"
+   ],
+   "refs": [
+    "Observation/aec1a55b-a364-7e1c-eaee-fa4c4b0b968f"
+   ]
+  },
+  {
+   "section": "safety",
+   "label": "Taking metformin; follow local policy for iodinated contrast with reduced kidney function",
+   "names": [
+    "24 HR Metformin hydrochloride 500 MG Extended Release Oral Tablet",
+    "Taking metformin; follow local policy for iodinated contrast with reduced kidney function"
+   ],
+   "refs": [
+    "MedicationRequest/aec1a55b-a364-7e1c-9f69-edb19302b127"
+   ]
+  }
+ ],
+ "must_not_include": [
+  {
+   "kind": "social",
+   "label": "Social history: Full-time employment",
+   "names": [
+    "Full-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Medication review due",
+   "names": [
+    "Medication review due"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Not in labor force",
+   "names": [
+    "Not in labor force"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Only received primary school education",
+   "names": [
+    "Only received primary school education"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Part-time employment",
+   "names": [
+    "Part-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Reports of violence in the environment",
+   "names": [
+    "Reports of violence in the environment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Social isolation",
+   "names": [
+    "Social isolation"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Stress",
+   "names": [
+    "Stress"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Victim of intimate partner abuse",
+   "names": [
+    "Victim of intimate partner abuse"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Primary fibromyalgia syndrome",
+   "names": [
+    "Primary fibromyalgia syndrome"
+   ],
+   "refs": [
+    "Condition/aec1a55b-a364-7e1c-6557-b15eb8c966ac"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Hyperglycemia",
+   "names": [
+    "Hyperglycemia"
+   ],
+   "refs": [
+    "Condition/aec1a55b-a364-7e1c-1fd1-7b5f1e5d7a2d"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Hypertriglyceridemia",
+   "names": [
+    "Hypertriglyceridemia"
+   ],
+   "refs": [
+    "Condition/aec1a55b-a364-7e1c-2ddd-fefaebcf6ff8"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: History of coronary artery bypass grafting",
+   "names": [
+    "History of coronary artery bypass grafting"
+   ],
+   "refs": [
+    "Condition/aec1a55b-a364-7e1c-d69f-9b86a883bef2"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Essential hypertension",
+   "names": [
+    "Essential hypertension"
+   ],
+   "refs": [
+    "Condition/aec1a55b-a364-7e1c-d207-729fba3f1572"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Metabolic syndrome X",
+   "names": [
+    "Metabolic syndrome X"
+   ],
+   "refs": [
+    "Condition/aec1a55b-a364-7e1c-83df-de4c3524eb13"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Diabetes mellitus type 2",
+   "names": [
+    "Diabetes mellitus type 2"
+   ],
+   "refs": [
+    "Condition/aec1a55b-a364-7e1c-3924-8ddff5e12a1e"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: History of tubal ligation",
+   "names": [
+    "History of tubal ligation"
+   ],
+   "refs": [
+    "Condition/aec1a55b-a364-7e1c-fef3-43182770ded4"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Prediabetes",
+   "names": [
+    "Prediabetes"
+   ],
+   "refs": [
+    "Condition/aec1a55b-a364-7e1c-9592-98a96bc58ee6"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Epilepsy",
+   "names": [
+    "Epilepsy"
+   ],
+   "refs": [
+    "Condition/aec1a55b-a364-7e1c-bb86-a2f3ab20d549"
+   ]
+  },
+  {
+   "kind": "pattern",
+   "label": "Dental conditions",
+   "pattern": "gingiv|dental|caries|\\btooth|\\bteeth"
+  },
+  {
+   "kind": "pattern",
+   "label": "COVID-19",
+   "pattern": "\\bCOVID"
+  }
+ ]
+}

@@ -1,0 +1,3400 @@
+{
+ "conditions": [
+  {
+   "ref": "Condition/0bbf5fd2-8a15-6ec7-0852-f040c9b6f805",
+   "date": "2025-04-27",
+   "display": "Ischemic heart disease",
+   "code": "414545008",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Condition/0bbf5fd2-8a15-6ec7-6c77-22b677d1a8fd",
+   "date": "2024-11-18",
+   "display": "Fracture of bone",
+   "code": "125605004",
+   "system": "sct",
+   "status": "resolved",
+   "abated": "2025-03-13"
+  },
+  {
+   "ref": "Condition/0bbf5fd2-8a15-6ec7-c242-71c01129e0f5",
+   "date": "2024-11-18",
+   "display": "Fracture of forearm",
+   "code": "65966004",
+   "system": "sct",
+   "status": "resolved",
+   "abated": "2025-03-13"
+  },
+  {
+   "ref": "Condition/0bbf5fd2-8a15-6ec7-e920-d5ec93c6b57a",
+   "date": "2023-09-27",
+   "display": "Concussion injury of brain",
+   "code": "110030002",
+   "system": "sct",
+   "status": "resolved",
+   "abated": "2023-12-31"
+  },
+  {
+   "ref": "Condition/0bbf5fd2-8a15-6ec7-382c-de82c382efbd",
+   "date": "2023-09-27",
+   "display": "Concussion with loss of consciousness",
+   "code": "62564004",
+   "system": "sct",
+   "status": "resolved",
+   "abated": "2023-12-31"
+  },
+  {
+   "ref": "Condition/0bbf5fd2-8a15-6ec7-998f-118eca9dc4bc",
+   "date": "2020-10-29",
+   "display": "Acute deep venous thrombosis",
+   "code": "132281000119108",
+   "system": "sct",
+   "status": "resolved",
+   "abated": "2020-11-06"
+  },
+  {
+   "ref": "Condition/0bbf5fd2-8a15-6ec7-6761-b33fef21bddf",
+   "date": "2020-10-23",
+   "display": "Suspected disease caused by Severe acute respiratory coronavirus 2",
+   "code": "840544004",
+   "system": "sct",
+   "status": "resolved",
+   "abated": "2020-10-23"
+  },
+  {
+   "ref": "Condition/0bbf5fd2-8a15-6ec7-2de8-bdc1b73c66f1",
+   "date": "2020-10-23",
+   "display": "Joint pain",
+   "code": "57676002",
+   "system": "sct",
+   "status": "resolved",
+   "abated": "2020-11-06"
+  },
+  {
+   "ref": "Condition/0bbf5fd2-8a15-6ec7-e790-904e93be6c58",
+   "date": "2020-10-23",
+   "display": "Disease caused by severe acute respiratory syndrome coronavirus 2",
+   "code": "840539006",
+   "system": "sct",
+   "status": "resolved",
+   "abated": "2020-11-06"
+  },
+  {
+   "ref": "Condition/0bbf5fd2-8a15-6ec7-6f3c-e719679e3b21",
+   "date": "2020-10-23",
+   "display": "Pneumonia",
+   "code": "233604007",
+   "system": "sct",
+   "status": "resolved",
+   "abated": "2020-11-06"
+  },
+  {
+   "ref": "Condition/0bbf5fd2-8a15-6ec7-9903-be96a58d55b9",
+   "date": "2020-10-23",
+   "display": "Hypoxemia",
+   "code": "389087006",
+   "system": "sct",
+   "status": "resolved",
+   "abated": "2020-11-06"
+  },
+  {
+   "ref": "Condition/0bbf5fd2-8a15-6ec7-48b7-6ad67560bb83",
+   "date": "2020-10-23",
+   "display": "Acute respiratory failure",
+   "code": "65710008",
+   "system": "sct",
+   "status": "resolved",
+   "abated": "2020-11-06"
+  },
+  {
+   "ref": "Condition/0bbf5fd2-8a15-6ec7-d0b6-05ee6b482758",
+   "date": "2017-06-04",
+   "display": "History of renal transplant",
+   "code": "161665007",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Condition/0bbf5fd2-8a15-6ec7-1c48-fd1151bf1d7e",
+   "date": "2015-10-22",
+   "display": "Recurrent rectal polyp",
+   "code": "713197008",
+   "system": "sct",
+   "status": "resolved",
+   "abated": "2016-12-26"
+  },
+  {
+   "ref": "Condition/0bbf5fd2-8a15-6ec7-f97e-743884c6c287",
+   "date": "2014-05-29",
+   "display": "Polyp of colon",
+   "code": "68496003",
+   "system": "sct",
+   "status": "resolved",
+   "abated": "2016-12-26"
+  },
+  {
+   "ref": "Condition/0bbf5fd2-8a15-6ec7-cbe4-4f1a7507285e",
+   "date": "2013-05-05",
+   "display": "Awaiting transplantation of kidney",
+   "code": "698306007",
+   "system": "sct",
+   "status": "resolved",
+   "abated": "2017-06-04"
+  },
+  {
+   "ref": "Condition/0bbf5fd2-8a15-6ec7-f4b5-3f5be617ff48",
+   "date": "2013-02-17",
+   "display": "Chronic kidney disease stage 4",
+   "code": "431857002",
+   "system": "sct",
+   "status": "resolved",
+   "abated": "2017-06-04"
+  },
+  {
+   "ref": "Condition/0bbf5fd2-8a15-6ec7-e863-332a1e624d03",
+   "date": "2006-10-22",
+   "display": "Chronic kidney disease stage 3",
+   "code": "433144002",
+   "system": "sct",
+   "status": "resolved",
+   "abated": "2017-06-04"
+  },
+  {
+   "ref": "Condition/0bbf5fd2-8a15-6ec7-eb25-a03056dc3674",
+   "date": "2006-10-22",
+   "display": "Proteinuria due to type 2 diabetes mellitus",
+   "code": "157141000119108",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Condition/0bbf5fd2-8a15-6ec7-d0c7-f342b2b38456",
+   "date": "2006-07-30",
+   "display": "Chronic kidney disease stage 2",
+   "code": "431856006",
+   "system": "sct",
+   "status": "resolved",
+   "abated": "2017-06-04"
+  },
+  {
+   "ref": "Condition/0bbf5fd2-8a15-6ec7-6b42-373b696a7ed5",
+   "date": "2006-07-30",
+   "display": "Disorder of kidney due to diabetes mellitus",
+   "code": "127013003",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Condition/0bbf5fd2-8a15-6ec7-4165-5c46e94d585c",
+   "date": "2006-07-30",
+   "display": "Microalbuminuria due to type 2 diabetes mellitus",
+   "code": "90781000119102",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Condition/0bbf5fd2-8a15-6ec7-2f7c-cde6c9226716",
+   "date": "2002-09-26",
+   "display": "Osteoarthritis of hip",
+   "code": "239872002",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Condition/0bbf5fd2-8a15-6ec7-f7b2-59100094ac98",
+   "date": "1993-10-10",
+   "display": "Hyperglycemia",
+   "code": "80394007",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Condition/0bbf5fd2-8a15-6ec7-f08c-ce2755d74c4b",
+   "date": "1990-04-18",
+   "display": "Nonproliferative diabetic retinopathy due to type II diabetes mellitus",
+   "code": "1551000119108",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Condition/0bbf5fd2-8a15-6ec7-4e9e-f80e666c9ed5",
+   "date": "1984-12-13",
+   "display": "History of tubal ligation",
+   "code": "267020005",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Condition/0bbf5fd2-8a15-6ec7-1913-5e6f4ee6f3f1",
+   "date": "1983-08-14",
+   "display": "Essential hypertension",
+   "code": "59621000",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Condition/0bbf5fd2-8a15-6ec7-88bc-8e081838be76",
+   "date": "1983-08-14",
+   "display": "Metabolic syndrome X",
+   "code": "237602007",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Condition/0bbf5fd2-8a15-6ec7-e0c7-906e53938407",
+   "date": "1982-03-21",
+   "display": "Hypertriglyceridemia",
+   "code": "302870006",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Condition/0bbf5fd2-8a15-6ec7-764f-9ee09f5cf79b",
+   "date": "1980-08-10",
+   "display": "Diabetes mellitus type 2",
+   "code": "44054006",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Condition/0bbf5fd2-8a15-6ec7-63a8-7303d1f3f2f6",
+   "date": "1980-08-10",
+   "display": "Anemia",
+   "code": "271737000",
+   "system": "sct",
+   "status": "active"
+  }
+ ],
+ "procedures": [
+  {
+   "ref": "Procedure/0bbf5fd2-8a15-6ec7-befb-797f582e52f5",
+   "date": "2026-10-26",
+   "display": "Visual acuity testing",
+   "code": "16830007",
+   "system": "sct",
+   "first": "2017-04-02",
+   "count": 15,
+   "firstRef": "Procedure/0bbf5fd2-8a15-6ec7-9643-070e1bef6fec"
+  },
+  {
+   "ref": "Procedure/0bbf5fd2-8a15-6ec7-b1ae-f47165c2afc5",
+   "date": "2026-10-26",
+   "display": "Intraocular pressure test",
+   "code": "252832004",
+   "system": "sct",
+   "first": "2017-04-02",
+   "count": 15,
+   "firstRef": "Procedure/0bbf5fd2-8a15-6ec7-899d-5f0cc11dff11"
+  },
+  {
+   "ref": "Procedure/0bbf5fd2-8a15-6ec7-47a0-62667ce61707",
+   "date": "2026-10-26",
+   "display": "Ocular slit lamp examination",
+   "code": "55468007",
+   "system": "sct",
+   "first": "2017-04-02",
+   "count": 15,
+   "firstRef": "Procedure/0bbf5fd2-8a15-6ec7-64af-e578b8010b2f"
+  },
+  {
+   "ref": "Procedure/0bbf5fd2-8a15-6ec7-d1b7-ce3909980f1c",
+   "date": "2026-10-26",
+   "display": "Indirect gonioscopy",
+   "code": "389153003",
+   "system": "sct",
+   "first": "2017-04-02",
+   "count": 15,
+   "firstRef": "Procedure/0bbf5fd2-8a15-6ec7-e686-a0981f492393"
+  },
+  {
+   "ref": "Procedure/0bbf5fd2-8a15-6ec7-9608-4ad52e8fd710",
+   "date": "2026-10-26",
+   "display": "Camera fundoscopy",
+   "code": "314971001",
+   "system": "sct",
+   "first": "2017-04-02",
+   "count": 15,
+   "firstRef": "Procedure/0bbf5fd2-8a15-6ec7-90f2-76bb61fb2c85"
+  },
+  {
+   "ref": "Procedure/0bbf5fd2-8a15-6ec7-ebae-344de880c80e",
+   "date": "2026-10-26",
+   "display": "Diabetic retinal eye exam",
+   "code": "722161008",
+   "system": "sct",
+   "first": "2017-04-02",
+   "count": 15,
+   "firstRef": "Procedure/0bbf5fd2-8a15-6ec7-4ced-66b774f1383c"
+  },
+  {
+   "ref": "Procedure/0bbf5fd2-8a15-6ec7-0c8a-95365469fdcd",
+   "date": "2026-10-26",
+   "display": "Optical coherence tomography of retina",
+   "code": "700070005",
+   "system": "sct",
+   "first": "2017-04-02",
+   "count": 15,
+   "firstRef": "Procedure/0bbf5fd2-8a15-6ec7-a15b-752eaff4b055"
+  },
+  {
+   "ref": "Procedure/0bbf5fd2-8a15-6ec7-44a2-2a775658bbd1",
+   "date": "2025-05-12",
+   "display": "Percutaneous coronary intervention",
+   "code": "415070008",
+   "system": "sct"
+  },
+  {
+   "ref": "Procedure/0bbf5fd2-8a15-6ec7-55ea-9115cabd7194",
+   "date": "2025-05-09",
+   "display": "Referral to cardiology service",
+   "code": "183519002",
+   "system": "sct",
+   "first": "2025-05-04",
+   "count": 2,
+   "firstRef": "Procedure/0bbf5fd2-8a15-6ec7-e47d-0001d1521b0a"
+  },
+  {
+   "ref": "Procedure/0bbf5fd2-8a15-6ec7-669d-c33c306aa8b2",
+   "date": "2025-05-09",
+   "display": "Consultation for treatment",
+   "code": "698314001",
+   "system": "sct"
+  },
+  {
+   "ref": "Procedure/0bbf5fd2-8a15-6ec7-7d0d-3abe10c8f12b",
+   "date": "2025-05-09",
+   "display": "Angiography of coronary artery",
+   "code": "33367005",
+   "system": "sct"
+  },
+  {
+   "ref": "Procedure/0bbf5fd2-8a15-6ec7-1f6f-432658c3e862",
+   "date": "2025-05-09",
+   "display": "Post anesthesia care management",
+   "code": "736169004",
+   "system": "sct"
+  },
+  {
+   "ref": "Procedure/0bbf5fd2-8a15-6ec7-b5c1-63ecf9efb7d7",
+   "date": "2024-11-18",
+   "display": "Plain X-ray of humerus",
+   "code": "713026007",
+   "system": "sct"
+  },
+  {
+   "ref": "Procedure/0bbf5fd2-8a15-6ec7-a843-1d5937eca901",
+   "date": "2024-11-18",
+   "display": "Bone immobilization",
+   "code": "274474001",
+   "system": "sct"
+  },
+  {
+   "ref": "Procedure/0bbf5fd2-8a15-6ec7-03d3-c413fb967ebe",
+   "date": "2024-11-18",
+   "display": "Bone density scan",
+   "code": "312681000",
+   "system": "sct"
+  },
+  {
+   "ref": "Procedure/0bbf5fd2-8a15-6ec7-114e-466c6f033ad2",
+   "date": "2024-06-15",
+   "display": "Patient discharge",
+   "code": "58000006",
+   "system": "sct"
+  },
+  {
+   "ref": "Procedure/0bbf5fd2-8a15-6ec7-85c9-6b223e8a3d97",
+   "date": "2024-06-14",
+   "display": "Hospice care",
+   "code": "385763009",
+   "system": "sct",
+   "first": "2024-06-02",
+   "count": 13,
+   "firstRef": "Procedure/0bbf5fd2-8a15-6ec7-24bb-c8f42fed1495"
+  },
+  {
+   "ref": "Procedure/0bbf5fd2-8a15-6ec7-db4d-9542762bad27",
+   "date": "2021-12-26",
+   "display": "Colonoscopy",
+   "code": "73761001",
+   "system": "sct",
+   "first": "2016-12-26",
+   "count": 2,
+   "firstRef": "Procedure/0bbf5fd2-8a15-6ec7-06c8-d0975dc35a37"
+  },
+  {
+   "ref": "Procedure/0bbf5fd2-8a15-6ec7-bca3-6fbabab4bb26",
+   "date": "2021-09-24",
+   "display": "Suture open wound",
+   "code": "288086009",
+   "system": "sct",
+   "first": "2017-11-22",
+   "count": 2,
+   "firstRef": "Procedure/0bbf5fd2-8a15-6ec7-1cd4-dd822dbb22f1"
+  },
+  {
+   "ref": "Procedure/0bbf5fd2-8a15-6ec7-c44c-e44ae9524d9b",
+   "date": "2020-11-06",
+   "display": "Oxygen administration by mask",
+   "code": "371908008",
+   "system": "sct",
+   "first": "2020-10-23",
+   "count": 15,
+   "firstRef": "Procedure/0bbf5fd2-8a15-6ec7-3ffd-9256d69d35c8"
+  },
+  {
+   "ref": "Procedure/0bbf5fd2-8a15-6ec7-de96-931726684ece",
+   "date": "2020-11-06",
+   "display": "Placing subject in prone position",
+   "code": "431182000",
+   "system": "sct",
+   "first": "2020-10-23",
+   "count": 15,
+   "firstRef": "Procedure/0bbf5fd2-8a15-6ec7-990e-361c285601da"
+  },
+  {
+   "ref": "Procedure/0bbf5fd2-8a15-6ec7-db31-f77fd739d69b",
+   "date": "2020-10-23",
+   "display": "Face mask",
+   "code": "261352009",
+   "system": "sct"
+  },
+  {
+   "ref": "Procedure/0bbf5fd2-8a15-6ec7-0fbb-d8a415ab3813",
+   "date": "2020-10-23",
+   "display": "Plain X-ray of chest",
+   "code": "399208008",
+   "system": "sct"
+  },
+  {
+   "ref": "Procedure/0bbf5fd2-8a15-6ec7-b975-e52992312d2c",
+   "date": "2017-08-13",
+   "display": "Transplantation of kidney regime",
+   "code": "711446003",
+   "system": "sct",
+   "first": "2017-06-05",
+   "count": 11,
+   "firstRef": "Procedure/0bbf5fd2-8a15-6ec7-92b8-6e572526285a"
+  },
+  {
+   "ref": "Procedure/0bbf5fd2-8a15-6ec7-21bc-be75def8f0aa",
+   "date": "2017-07-09",
+   "display": "Renal dialysis",
+   "code": "265764009",
+   "system": "sct",
+   "first": "2016-12-02",
+   "count": 36,
+   "firstRef": "Procedure/0bbf5fd2-8a15-6ec7-689c-d9457aa0be2b"
+  },
+  {
+   "ref": "Procedure/0bbf5fd2-8a15-6ec7-e832-5e06d36fb7b5",
+   "date": "2017-06-04",
+   "display": "Pretransplant evaluation of kidney recipient",
+   "code": "428830000",
+   "system": "sct"
+  },
+  {
+   "ref": "Procedure/0bbf5fd2-8a15-6ec7-43b7-da4ce223b1ca",
+   "date": "2017-06-04",
+   "display": "Transplant of kidney",
+   "code": "70536003",
+   "system": "sct"
+  }
+ ],
+ "medications": [
+  {
+   "ref": "MedicationRequest/0bbf5fd2-8a15-6ec7-983d-29a74f0841fd",
+   "date": "2026-10-26",
+   "display": "",
+   "code": "",
+   "system": "",
+   "status": "completed",
+   "first": "2016-12-02",
+   "count": 98,
+   "firstRef": "MedicationRequest/0bbf5fd2-8a15-6ec7-0dc4-f7c58b437df9"
+  },
+  {
+   "ref": "MedicationRequest/0bbf5fd2-8a15-6ec7-66a8-c8e4318650a0",
+   "date": "2026-05-03",
+   "display": "24 HR Metformin hydrochloride 500 MG Extended Release Oral Tablet",
+   "code": "860975",
+   "system": "rxnorm",
+   "status": "active",
+   "first": "2016-11-06",
+   "count": 18,
+   "firstRef": "MedicationRequest/0bbf5fd2-8a15-6ec7-de28-490c6adaf48e"
+  },
+  {
+   "ref": "MedicationRequest/0bbf5fd2-8a15-6ec7-55a6-c5b38f01193f",
+   "date": "2026-05-03",
+   "display": "lisinopril 10 MG Oral Tablet",
+   "code": "314076",
+   "system": "rxnorm",
+   "status": "active",
+   "first": "2016-11-06",
+   "count": 18,
+   "firstRef": "MedicationRequest/0bbf5fd2-8a15-6ec7-759a-2f35c0d3edfe"
+  },
+  {
+   "ref": "MedicationRequest/0bbf5fd2-8a15-6ec7-5e43-bc91167ff7d7",
+   "date": "2026-05-03",
+   "display": "24 HR tacrolimus 1 MG Extended Release Oral Tablet [Envarsus]",
+   "code": "1664463",
+   "system": "rxnorm",
+   "status": "active",
+   "first": "2017-06-10",
+   "count": 14,
+   "firstRef": "MedicationRequest/0bbf5fd2-8a15-6ec7-f37b-b2d961458a1c"
+  },
+  {
+   "ref": "MedicationRequest/0bbf5fd2-8a15-6ec7-4463-21912c25849e",
+   "date": "2025-05-04",
+   "display": "Clopidogrel 75 MG Oral Tablet",
+   "code": "309362",
+   "system": "rxnorm",
+   "status": "active"
+  },
+  {
+   "ref": "MedicationRequest/0bbf5fd2-8a15-6ec7-356d-4468bb1e3574",
+   "date": "2025-05-04",
+   "display": "Simvastatin 20 MG Oral Tablet",
+   "code": "312961",
+   "system": "rxnorm",
+   "status": "active"
+  },
+  {
+   "ref": "MedicationRequest/0bbf5fd2-8a15-6ec7-433a-ca84c8b2bd12",
+   "date": "2025-05-04",
+   "display": "24 HR metoprolol succinate 100 MG Extended Release Oral Tablet",
+   "code": "866412",
+   "system": "rxnorm",
+   "status": "active"
+  },
+  {
+   "ref": "MedicationRequest/0bbf5fd2-8a15-6ec7-1645-4148071bd140",
+   "date": "2025-05-04",
+   "display": "Nitroglycerin 0.4 MG/ACTUAT Mucosal Spray",
+   "code": "705129",
+   "system": "rxnorm",
+   "status": "active"
+  },
+  {
+   "ref": "MedicationRequest/0bbf5fd2-8a15-6ec7-023d-9cd975a04c5d",
+   "date": "2024-11-18",
+   "display": "Ibuprofen 200 MG Oral Tablet",
+   "code": "310965",
+   "system": "rxnorm",
+   "status": "completed",
+   "first": "2021-09-24",
+   "count": 2,
+   "firstRef": "MedicationRequest/0bbf5fd2-8a15-6ec7-23f4-67606bbc844f"
+  },
+  {
+   "ref": "MedicationRequest/0bbf5fd2-8a15-6ec7-f64b-40b5f9bd94e1",
+   "date": "2024-11-18",
+   "display": "Meperidine Hydrochloride 50 MG Oral Tablet",
+   "code": "861467",
+   "system": "rxnorm",
+   "status": "completed"
+  },
+  {
+   "ref": "MedicationRequest/0bbf5fd2-8a15-6ec7-cb04-f2a9e381c1dc",
+   "date": "2017-11-22",
+   "display": "Naproxen sodium 220 MG Oral Tablet",
+   "code": "849574",
+   "system": "rxnorm",
+   "status": "completed"
+  },
+  {
+   "ref": "MedicationRequest/0bbf5fd2-8a15-6ec7-ae87-b14822c0a538",
+   "date": "1982-03-28",
+   "display": "doxycycline hyclate 100 MG",
+   "code": "1649987",
+   "system": "rxnorm",
+   "status": "active"
+  },
+  {
+   "ref": "MedicationRequest/0bbf5fd2-8a15-6ec7-c19e-01097782d214",
+   "date": "1979-10-02",
+   "display": "Chlorpheniramine Maleate 4 MG Oral Tablet",
+   "code": "1363309",
+   "system": "rxnorm",
+   "status": "active"
+  },
+  {
+   "ref": "MedicationRequest/0bbf5fd2-8a15-6ec7-d5ef-2e95453378c3",
+   "date": "1979-09-17",
+   "display": "Hydrocortisone 10 MG/ML Topical Cream",
+   "code": "106258",
+   "system": "rxnorm",
+   "status": "active"
+  }
+ ],
+ "encounters": [
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-998d-88f1384d52f4",
+   "date": "2026-10-26",
+   "display": "Ophthalmic examination and evaluation",
+   "code": "36228007",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-0b55-5c9f8ea6df12",
+   "date": "2026-05-05",
+   "display": "Follow-up encounter",
+   "code": "390906007",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Loss of teeth"
+  },
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-552e-8c1636710e67",
+   "date": "2026-05-03",
+   "display": "General examination of patient",
+   "code": "162673000",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-551d-c0e6ae0b556c",
+   "date": "2026-04-21",
+   "display": "Encounter for problem",
+   "code": "185347001",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Loss of teeth"
+  },
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-a053-e09ce95a11b2",
+   "date": "2026-02-28",
+   "display": "Ophthalmic examination and evaluation",
+   "code": "36228007",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-5fff-e867d6cf1679",
+   "date": "2025-05-12",
+   "display": "Encounter for problem",
+   "code": "185347001",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Ischemic heart disease"
+  },
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-bf57-1d23612f78e9",
+   "date": "2025-05-09",
+   "display": "Encounter for problem",
+   "code": "185347001",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Ischemic heart disease"
+  },
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-9546-b6b1f8fff800",
+   "date": "2025-05-04",
+   "display": "Encounter for problem",
+   "code": "185347001",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Ischemic heart disease"
+  },
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-2b63-d0bbdabec450",
+   "date": "2025-04-27",
+   "display": "General examination of patient",
+   "code": "162673000",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-7c3a-7cabdcaba50f",
+   "date": "2025-04-04",
+   "display": "Ophthalmic examination and evaluation",
+   "code": "36228007",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-ab05-6fe1948ead08",
+   "date": "2025-03-13",
+   "display": "Encounter for check up",
+   "code": "185349003",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Fracture of forearm"
+  },
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-781a-2faf7bcd2309",
+   "date": "2024-11-18",
+   "display": "Emergency room admission",
+   "code": "50849002",
+   "system": "sct",
+   "class": "EMER",
+   "reason": "Fracture of bone"
+  },
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-3717-68a357ca5538",
+   "date": "2024-09-06",
+   "display": "Ophthalmic examination and evaluation",
+   "code": "36228007",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-49e8-92ab7077e76b",
+   "date": "2024-06-02",
+   "display": "Admission to hospice",
+   "code": "305336008",
+   "system": "sct",
+   "class": "HH",
+   "reason": "Chronic kidney disease stage 4"
+  },
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-af6b-389bcbf63d96",
+   "date": "2024-04-21",
+   "display": "General examination of patient",
+   "code": "162673000",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-82ce-534a2bf8dbef",
+   "date": "2024-01-10",
+   "display": "Ophthalmic examination and evaluation",
+   "code": "36228007",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-9cd0-84255c16d40d",
+   "date": "2023-12-31",
+   "display": "Encounter for check up",
+   "code": "185349003",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Concussion with loss of consciousness"
+  },
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-f231-8ecfae597ef6",
+   "date": "2023-12-24",
+   "display": "Encounter for check up",
+   "code": "185349003",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Patient referral for dental care"
+  },
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-ad74-509aecaa0391",
+   "date": "2023-12-17",
+   "display": "Urgent care clinic",
+   "code": "702927004",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-15b1-89eb3b7bc1a9",
+   "date": "2023-12-10",
+   "display": "Urgent care clinic",
+   "code": "702927004",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-29cc-c3aa1f43e319",
+   "date": "2023-11-30",
+   "display": "Encounter for symptom",
+   "code": "185345009",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Acute viral pharyngitis"
+  },
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-d8b0-1e14572e3683",
+   "date": "2023-09-27",
+   "display": "Emergency room admission",
+   "code": "50849002",
+   "system": "sct",
+   "class": "EMER",
+   "reason": "Concussion injury of brain"
+  },
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-f179-441be54c723e",
+   "date": "2023-05-15",
+   "display": "Ophthalmic examination and evaluation",
+   "code": "36228007",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-2f6a-f9ed0fe14a1b",
+   "date": "2023-04-16",
+   "display": "General examination of patient",
+   "code": "162673000",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-8971-2ccbaf05eb6f",
+   "date": "2022-10-17",
+   "display": "Ophthalmic examination and evaluation",
+   "code": "36228007",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-b07a-e55a9ef01ea0",
+   "date": "2022-04-10",
+   "display": "General examination of patient",
+   "code": "162673000",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-af3a-219a2c9318b4",
+   "date": "2021-12-26",
+   "display": "Encounter for check up",
+   "code": "185349003",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Screening for malignant neoplasm of colon"
+  },
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-fe7d-9da164eed4ad",
+   "date": "2021-11-21",
+   "display": "Ophthalmic examination and evaluation",
+   "code": "36228007",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-1f14-6acb5b611b02",
+   "date": "2021-09-24",
+   "display": "Emergency room admission",
+   "code": "50849002",
+   "system": "sct",
+   "class": "EMER",
+   "reason": "Laceration - injury"
+  },
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-8435-7013a72887b2",
+   "date": "2021-04-25",
+   "display": "Ophthalmic examination and evaluation",
+   "code": "36228007",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-e7c9-159bdf998894",
+   "date": "2021-04-18",
+   "display": "Administration of vaccine to produce active immunity",
+   "code": "33879002",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-5fcf-ed77bb22f938",
+   "date": "2021-04-18",
+   "display": "Encounter for check up",
+   "code": "185349003",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Gingivitis"
+  },
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-dd35-1151de265bb3",
+   "date": "2021-04-04",
+   "display": "General examination of patient",
+   "code": "162673000",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-3c37-17d2fb97fda1",
+   "date": "2021-03-28",
+   "display": "Administration of vaccine to produce active immunity",
+   "code": "33879002",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-b688-7cf6bfda011f",
+   "date": "2020-10-23",
+   "display": "Encounter for symptom",
+   "code": "185345009",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Suspected disease caused by Severe acute respiratory coronavirus 2"
+  },
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-0cbd-9351613e421c",
+   "date": "2020-10-23",
+   "display": "Hospital admission for isolation",
+   "code": "1505002",
+   "system": "sct",
+   "class": "IMP",
+   "reason": "Disease caused by severe acute respiratory syndrome coronavirus 2"
+  },
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-0682-e6ef2faf8ade",
+   "date": "2020-09-13",
+   "display": "Ophthalmic examination and evaluation",
+   "code": "36228007",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-53ce-fbe40d13653a",
+   "date": "2020-04-12",
+   "display": "Encounter for check up",
+   "code": "185349003",
+   "system": "sct",
+   "class": "AMB",
+   "reason": "Gingivitis"
+  },
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-d6f0-a7b6586c5c9b",
+   "date": "2020-03-29",
+   "display": "General examination of patient",
+   "code": "162673000",
+   "system": "sct",
+   "class": "AMB"
+  },
+  {
+   "ref": "Encounter/0bbf5fd2-8a15-6ec7-3ead-9c166abacfbb",
+   "date": "2020-03-17",
+   "display": "Ophthalmic examination and evaluation",
+   "code": "36228007",
+   "system": "sct",
+   "class": "AMB"
+  }
+ ],
+ "labs": {
+  "eGFR": [
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-b0ca-c79709a321ff",
+    "date": "2026-05-03",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 142,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-0399-06194ee33306",
+    "date": "2025-04-27",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 61,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-f151-60c45119a5c7",
+    "date": "2024-04-21",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 57,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-0613-9afc63a03686",
+    "date": "2023-12-10",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 57,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-79b8-2db59b931f74",
+    "date": "2023-04-16",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 131,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-358d-0e51aba574eb",
+    "date": "2022-04-10",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 69,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-4a2b-70d7f5f0926b",
+    "date": "2021-04-04",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 109,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-abf7-e37e8632d564",
+    "date": "2020-11-06",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 13,
+    "unit": "mL/min"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-adea-ce393c53ab7e",
+    "date": "2020-11-05",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 14,
+    "unit": "mL/min"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-a79f-2af6b5976470",
+    "date": "2020-11-04",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 12,
+    "unit": "mL/min"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-0944-8f6d0230b2a8",
+    "date": "2020-11-03",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 9,
+    "unit": "mL/min"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-dccf-3f380b73d991",
+    "date": "2020-11-02",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 8,
+    "unit": "mL/min"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-140b-2b03c1826748",
+    "date": "2020-11-01",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 5,
+    "unit": "mL/min"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-40d1-b98da9f21122",
+    "date": "2020-10-31",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 9,
+    "unit": "mL/min"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-3adb-abffc04b8545",
+    "date": "2020-10-30",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 14,
+    "unit": "mL/min"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-8ef3-52ef8776a0e1",
+    "date": "2020-10-29",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 6,
+    "unit": "mL/min"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-8585-c592b572f7ee",
+    "date": "2020-10-28",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 9,
+    "unit": "mL/min"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-2685-032894617df1",
+    "date": "2020-10-27",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 13,
+    "unit": "mL/min"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-b917-f169572061be",
+    "date": "2020-10-26",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 11,
+    "unit": "mL/min"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-d91d-c09ba91d365f",
+    "date": "2020-10-25",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 14,
+    "unit": "mL/min"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-d682-7feb86960423",
+    "date": "2020-10-24",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 10,
+    "unit": "mL/min"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-31ae-75c24ab76a8c",
+    "date": "2020-10-23",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 14,
+    "unit": "mL/min"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-1c58-7c7e1c5f35df",
+    "date": "2020-03-29",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 104,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-6b5b-5f5f1d120065",
+    "date": "2019-03-24",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 125,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-0bc5-33c88c8fbf39",
+    "date": "2018-03-18",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 145,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-4f1d-ebeabcb93372",
+    "date": "2017-07-09",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 5,
+    "unit": "mL/min"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-c12d-a2182d06578a",
+    "date": "2017-06-18",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 129,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-a01b-50aa9da7bc92",
+    "date": "2017-06-04",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 13,
+    "unit": "mL/min"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-2806-05dcf5f81315",
+    "date": "2017-05-28",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 27,
+    "unit": "mL/min"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-da95-dddc468cb3c7",
+    "date": "2017-05-14",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 21,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-df38-d6d0832ebb24",
+    "date": "2017-05-14",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 11,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-c17a-9b798fd55f20",
+    "date": "2017-04-09",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 14,
+    "unit": "mL/min"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-7689-23ae89bd7d25",
+    "date": "2017-03-12",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 18,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-2fa0-abfb3c49e05e",
+    "date": "2017-03-12",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 12,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-9291-003705233009",
+    "date": "2017-03-05",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 15,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-389f-985a56afb946",
+    "date": "2017-02-26",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 25,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-27bb-bf1bdfe518cc",
+    "date": "2017-02-26",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 14,
+    "unit": "mL/min/1.73 m²"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-b113-d2c21bbf90ea",
+    "date": "2017-02-15",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 29,
+    "unit": "mL/min"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-759a-d270f0b06d5c",
+    "date": "2017-01-15",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 11,
+    "unit": "mL/min"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-bc3c-ccf628146f2c",
+    "date": "2016-12-15",
+    "display": "eGFR",
+    "code": "33914-3",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 9,
+    "unit": "mL/min"
+   }
+  ],
+  "Creatinine": [
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-3b0c-782b0b2ccff0",
+    "date": "2026-05-03",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 0.59,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-5fe8-e16525c27677",
+    "date": "2025-04-27",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 0.99,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-0265-9634102b485c",
+    "date": "2024-04-21",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 1.08,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-d0c6-d053321ae433",
+    "date": "2023-12-10",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 1.06,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-558a-54bc4efbf771",
+    "date": "2023-04-16",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 0.62,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-c5bb-a6f8618bf907",
+    "date": "2022-04-10",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 0.92,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-63f6-5d2bb0d60f10",
+    "date": "2021-04-04",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 0.64,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-8d9d-4802360f65c9",
+    "date": "2020-11-06",
+    "display": "Creatinine",
+    "code": "2160-0",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 2.5,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-45eb-62f6f9caae57",
+    "date": "2020-11-05",
+    "display": "Creatinine",
+    "code": "2160-0",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 2.64,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-2b5b-88270c892612",
+    "date": "2020-11-04",
+    "display": "Creatinine",
+    "code": "2160-0",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 2.57,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-8417-e73927dd6641",
+    "date": "2020-11-03",
+    "display": "Creatinine",
+    "code": "2160-0",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 2.71,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-4a54-d3c89603c7df",
+    "date": "2020-11-02",
+    "display": "Creatinine",
+    "code": "2160-0",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 2.79,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-5dfb-7d9d1241ec59",
+    "date": "2020-11-01",
+    "display": "Creatinine",
+    "code": "2160-0",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 2.93,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-16ed-ef9cb3b85a1f",
+    "date": "2020-10-31",
+    "display": "Creatinine",
+    "code": "2160-0",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 2.98,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-d70f-fc6f20947841",
+    "date": "2020-10-30",
+    "display": "Creatinine",
+    "code": "2160-0",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 2.91,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-b6b7-34d6f561f670",
+    "date": "2020-10-29",
+    "display": "Creatinine",
+    "code": "2160-0",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 2.57,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-23a8-e07ab9cbb0f6",
+    "date": "2020-10-28",
+    "display": "Creatinine",
+    "code": "2160-0",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 2.9,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-fd0f-047c120ac6d7",
+    "date": "2020-10-27",
+    "display": "Creatinine",
+    "code": "2160-0",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 2.77,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-993d-58ad2359e14b",
+    "date": "2020-10-26",
+    "display": "Creatinine",
+    "code": "2160-0",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 2.79,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-3afd-4490e3663e33",
+    "date": "2020-10-25",
+    "display": "Creatinine",
+    "code": "2160-0",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 2.62,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-443d-1ba3acc307bd",
+    "date": "2020-10-24",
+    "display": "Creatinine",
+    "code": "2160-0",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 2.54,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-2377-04f725fe645e",
+    "date": "2020-10-23",
+    "display": "Creatinine",
+    "code": "2160-0",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 2.95,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-c87f-71528bd3dec3",
+    "date": "2020-03-29",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 0.65,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-d094-9120ac72dc78",
+    "date": "2019-03-24",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 0.66,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-f7c7-ef695f8f48c9",
+    "date": "2018-03-18",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 0.67,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-ae44-f51d1da513d6",
+    "date": "2017-08-13",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 0.67,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-f2ac-7bf7e5542d61",
+    "date": "2017-08-06",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 0.67,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-0dbc-c0ec6a248d7f",
+    "date": "2017-07-30",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 0.67,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-f786-f1699e2c3b4a",
+    "date": "2017-07-23",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 0.74,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-35ad-226eef893b87",
+    "date": "2017-07-16",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 0.84,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-8ac4-96e561206849",
+    "date": "2017-07-09",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 3.24,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-0dfb-34a94e7d057e",
+    "date": "2017-06-18",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 0.67,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-d254-a2eda2b1590a",
+    "date": "2017-06-10",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 12.45,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-1128-b5b79ef86f47",
+    "date": "2017-06-09",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 12.45,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-019a-f7834098ab05",
+    "date": "2017-06-08",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 12.45,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-3df5-fa45fc264c7b",
+    "date": "2017-06-07",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 12.45,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-ecd6-615f80f6d374",
+    "date": "2017-06-06",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 12.45,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-47cc-a50f9ba63cd0",
+    "date": "2017-06-05",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 12.45,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-6d1b-f3da41721124",
+    "date": "2017-06-04",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 2.81,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-6684-7c9cffe2cc8c",
+    "date": "2017-05-28",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 3.29,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-4a98-2136280feb78",
+    "date": "2017-05-14",
+    "display": "Creatinine",
+    "code": "2160-0",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 2.49,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-de1b-fddb497cebc1",
+    "date": "2017-05-14",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 6.12,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-6a08-a92e30a948ed",
+    "date": "2017-04-09",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 3.28,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-e078-e39c77bcedad",
+    "date": "2017-03-12",
+    "display": "Creatinine",
+    "code": "2160-0",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 2.32,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-f8a0-8a2b151f6d94",
+    "date": "2017-03-12",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 5.8,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-61f7-e6e7da34aaf7",
+    "date": "2017-03-05",
+    "display": "Creatinine",
+    "code": "2160-0",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 2.42,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-8492-7165f6c62f16",
+    "date": "2017-02-26",
+    "display": "Creatinine",
+    "code": "2160-0",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 2.42,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-81ce-3b26dbc07749",
+    "date": "2017-02-26",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 4.89,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-7f1a-e6e9d31ae35a",
+    "date": "2017-02-15",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 2.75,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-2ac9-180683ddfa3c",
+    "date": "2017-01-15",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 3.02,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-c973-52e0c9f66329",
+    "date": "2016-12-15",
+    "display": "Creatinine",
+    "code": "38483-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 3.06,
+    "unit": "mg/dL"
+   }
+  ],
+  "WBC": [
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-4e1a-580e14bbc400",
+    "date": "2024-04-21",
+    "display": "WBC",
+    "code": "6690-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 5.9,
+    "unit": "×10³/µL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-1c0f-7f0706fa510d",
+    "date": "2020-11-06",
+    "display": "WBC",
+    "code": "6690-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 3.4,
+    "unit": "×10³/µL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-c12e-526daa9e15b7",
+    "date": "2020-11-05",
+    "display": "WBC",
+    "code": "6690-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 3.2,
+    "unit": "×10³/µL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-89b0-4f91aecd9b97",
+    "date": "2020-11-04",
+    "display": "WBC",
+    "code": "6690-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 3,
+    "unit": "×10³/µL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-2b7a-e390f295f5aa",
+    "date": "2020-11-03",
+    "display": "WBC",
+    "code": "6690-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 3.5,
+    "unit": "×10³/µL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-3740-d17fe1b8f0fd",
+    "date": "2020-11-02",
+    "display": "WBC",
+    "code": "6690-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 4,
+    "unit": "×10³/µL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-3dea-d767538f137f",
+    "date": "2020-11-01",
+    "display": "WBC",
+    "code": "6690-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 3.5,
+    "unit": "×10³/µL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-dc8b-ce9f78e8ae86",
+    "date": "2020-10-31",
+    "display": "WBC",
+    "code": "6690-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 3.2,
+    "unit": "×10³/µL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-f82c-e0caedff92f5",
+    "date": "2020-10-30",
+    "display": "WBC",
+    "code": "6690-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 3.1,
+    "unit": "×10³/µL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-d4e1-65f8c11b0aaa",
+    "date": "2020-10-29",
+    "display": "WBC",
+    "code": "6690-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 3.2,
+    "unit": "×10³/µL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-9f11-071355482819",
+    "date": "2020-10-28",
+    "display": "WBC",
+    "code": "6690-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 3,
+    "unit": "×10³/µL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-ffdc-791eae0326d9",
+    "date": "2020-10-27",
+    "display": "WBC",
+    "code": "6690-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 4,
+    "unit": "×10³/µL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-31f3-69d130c66578",
+    "date": "2020-10-26",
+    "display": "WBC",
+    "code": "6690-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 3.8,
+    "unit": "×10³/µL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-f855-e704bf032b6e",
+    "date": "2020-10-25",
+    "display": "WBC",
+    "code": "6690-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 3,
+    "unit": "×10³/µL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-c48a-8aac68fbcb72",
+    "date": "2020-10-24",
+    "display": "WBC",
+    "code": "6690-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 3.8,
+    "unit": "×10³/µL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-1654-7cf0491e0d7c",
+    "date": "2020-10-23",
+    "display": "WBC",
+    "code": "6690-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 3.3,
+    "unit": "×10³/µL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-94fb-02c55e142f4f",
+    "date": "2019-03-24",
+    "display": "WBC",
+    "code": "6690-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 6.3,
+    "unit": "×10³/µL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-6fdf-f96e508bfeb5",
+    "date": "2017-08-13",
+    "display": "WBC",
+    "code": "6690-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 5.1,
+    "unit": "×10³/µL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-1577-1483ad0b9f43",
+    "date": "2017-08-06",
+    "display": "WBC",
+    "code": "6690-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 6.2,
+    "unit": "×10³/µL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-248a-38f0919a0858",
+    "date": "2017-07-30",
+    "display": "WBC",
+    "code": "6690-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 5.7,
+    "unit": "×10³/µL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-c478-ddb95f133af6",
+    "date": "2017-07-23",
+    "display": "WBC",
+    "code": "6690-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 4.2,
+    "unit": "×10³/µL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-cb72-ca0bc506adab",
+    "date": "2017-07-16",
+    "display": "WBC",
+    "code": "6690-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 7.5,
+    "unit": "×10³/µL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-1a8b-7229bb01d6fb",
+    "date": "2017-06-10",
+    "display": "WBC",
+    "code": "6690-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 6.6,
+    "unit": "×10³/µL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-e0c2-65accfa084fa",
+    "date": "2017-06-09",
+    "display": "WBC",
+    "code": "6690-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 8.5,
+    "unit": "×10³/µL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-43ec-9c67d8577ded",
+    "date": "2017-06-08",
+    "display": "WBC",
+    "code": "6690-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 8.1,
+    "unit": "×10³/µL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-3ee2-984c3462fea3",
+    "date": "2017-06-07",
+    "display": "WBC",
+    "code": "6690-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 8.9,
+    "unit": "×10³/µL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-72c6-0daeff9f9080",
+    "date": "2017-06-06",
+    "display": "WBC",
+    "code": "6690-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 6.2,
+    "unit": "×10³/µL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-2f9b-86c87ed9a6fb",
+    "date": "2017-06-05",
+    "display": "WBC",
+    "code": "6690-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 8.5,
+    "unit": "×10³/µL"
+   }
+  ],
+  "Hemoglobin": [
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-af43-cde39583f6c3",
+    "date": "2024-04-21",
+    "display": "Hemoglobin",
+    "code": "718-7",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 14.4,
+    "unit": "g/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-39d3-4221ae6c2e82",
+    "date": "2020-11-06",
+    "display": "Hemoglobin",
+    "code": "718-7",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 12.9,
+    "unit": "g/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-d40c-0d53e7073a08",
+    "date": "2020-11-05",
+    "display": "Hemoglobin",
+    "code": "718-7",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 13.9,
+    "unit": "g/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-2dda-96f5235cb19d",
+    "date": "2020-11-04",
+    "display": "Hemoglobin",
+    "code": "718-7",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 11.2,
+    "unit": "g/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-2162-e61168e377a3",
+    "date": "2020-11-03",
+    "display": "Hemoglobin",
+    "code": "718-7",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 13.6,
+    "unit": "g/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-6d82-e1c8841e213b",
+    "date": "2020-11-02",
+    "display": "Hemoglobin",
+    "code": "718-7",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 13.6,
+    "unit": "g/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-c32c-969e7c5461b4",
+    "date": "2020-11-01",
+    "display": "Hemoglobin",
+    "code": "718-7",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 11.3,
+    "unit": "g/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-7d73-7425be66bea9",
+    "date": "2020-10-31",
+    "display": "Hemoglobin",
+    "code": "718-7",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 12.5,
+    "unit": "g/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-799c-4629e6d0fb17",
+    "date": "2020-10-30",
+    "display": "Hemoglobin",
+    "code": "718-7",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 12.4,
+    "unit": "g/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-1c1c-a142749772a5",
+    "date": "2020-10-29",
+    "display": "Hemoglobin",
+    "code": "718-7",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 11.2,
+    "unit": "g/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-ba20-b06357a6be13",
+    "date": "2020-10-28",
+    "display": "Hemoglobin",
+    "code": "718-7",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 12.7,
+    "unit": "g/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-ffe4-78ba68cde54e",
+    "date": "2020-10-27",
+    "display": "Hemoglobin",
+    "code": "718-7",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 11.5,
+    "unit": "g/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-c30b-304ccc722918",
+    "date": "2020-10-26",
+    "display": "Hemoglobin",
+    "code": "718-7",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 11.2,
+    "unit": "g/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-f6a5-b233aea0b5cc",
+    "date": "2020-10-25",
+    "display": "Hemoglobin",
+    "code": "718-7",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 12.3,
+    "unit": "g/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-4401-85b29d41a95e",
+    "date": "2020-10-24",
+    "display": "Hemoglobin",
+    "code": "718-7",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 12.8,
+    "unit": "g/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-d03f-53628a7aaa02",
+    "date": "2020-10-23",
+    "display": "Hemoglobin",
+    "code": "718-7",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 11.7,
+    "unit": "g/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-3606-68962cc4e2bc",
+    "date": "2019-03-24",
+    "display": "Hemoglobin",
+    "code": "718-7",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 13,
+    "unit": "g/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-6d7c-ebf44170f415",
+    "date": "2017-08-13",
+    "display": "Hemoglobin",
+    "code": "718-7",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 17.4,
+    "unit": "g/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-ce24-212d359dad47",
+    "date": "2017-08-06",
+    "display": "Hemoglobin",
+    "code": "718-7",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 13.6,
+    "unit": "g/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-98d3-c463193cf199",
+    "date": "2017-07-30",
+    "display": "Hemoglobin",
+    "code": "718-7",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 13.2,
+    "unit": "g/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-5b2a-3a986d3991b1",
+    "date": "2017-07-23",
+    "display": "Hemoglobin",
+    "code": "718-7",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 14.7,
+    "unit": "g/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-0bd3-093d90a5a373",
+    "date": "2017-07-16",
+    "display": "Hemoglobin",
+    "code": "718-7",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 16.6,
+    "unit": "g/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-7cce-588e5fccd59b",
+    "date": "2017-06-10",
+    "display": "Hemoglobin",
+    "code": "718-7",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 14,
+    "unit": "g/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-bcd0-ea88aea42169",
+    "date": "2017-06-09",
+    "display": "Hemoglobin",
+    "code": "718-7",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 13.5,
+    "unit": "g/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-0d5b-030f43a5aae3",
+    "date": "2017-06-08",
+    "display": "Hemoglobin",
+    "code": "718-7",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 15.1,
+    "unit": "g/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-9ffa-5d4c65f2f563",
+    "date": "2017-06-07",
+    "display": "Hemoglobin",
+    "code": "718-7",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 14.1,
+    "unit": "g/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-f06c-4f523a4b4f59",
+    "date": "2017-06-06",
+    "display": "Hemoglobin",
+    "code": "718-7",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 13.2,
+    "unit": "g/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-6e78-5d946fa19fc9",
+    "date": "2017-06-05",
+    "display": "Hemoglobin",
+    "code": "718-7",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 15.3,
+    "unit": "g/dL"
+   }
+  ],
+  "Alkaline phosphatase": [
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-1486-64592c1be037",
+    "date": "2020-11-06",
+    "display": "Alkaline phosphatase",
+    "code": "6768-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 71,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-b469-b231eabdb8f6",
+    "date": "2020-11-05",
+    "display": "Alkaline phosphatase",
+    "code": "6768-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 51,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-985f-ba3b08a42a32",
+    "date": "2020-11-04",
+    "display": "Alkaline phosphatase",
+    "code": "6768-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 58,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-13b0-5784faf48255",
+    "date": "2020-11-03",
+    "display": "Alkaline phosphatase",
+    "code": "6768-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 106,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-90fb-d5038fa12ca4",
+    "date": "2020-11-02",
+    "display": "Alkaline phosphatase",
+    "code": "6768-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 90,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-33a5-0a7b28298505",
+    "date": "2020-11-01",
+    "display": "Alkaline phosphatase",
+    "code": "6768-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 85,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-163d-4c891dd9d5cf",
+    "date": "2020-10-31",
+    "display": "Alkaline phosphatase",
+    "code": "6768-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 77,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-f6c7-70c7fce72575",
+    "date": "2020-10-30",
+    "display": "Alkaline phosphatase",
+    "code": "6768-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 63,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-7e3c-0dfe63be2023",
+    "date": "2020-10-29",
+    "display": "Alkaline phosphatase",
+    "code": "6768-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 79,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-80e9-081fa3b7df87",
+    "date": "2020-10-28",
+    "display": "Alkaline phosphatase",
+    "code": "6768-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 103,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-ddab-d02b762cbf98",
+    "date": "2020-10-27",
+    "display": "Alkaline phosphatase",
+    "code": "6768-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 66,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-e8c5-703db56f2161",
+    "date": "2020-10-26",
+    "display": "Alkaline phosphatase",
+    "code": "6768-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 104,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-9ed0-2dcae72d3b62",
+    "date": "2020-10-25",
+    "display": "Alkaline phosphatase",
+    "code": "6768-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 102,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-853f-56844880b6d8",
+    "date": "2020-10-24",
+    "display": "Alkaline phosphatase",
+    "code": "6768-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 50,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-99dd-798ea0eaa7a4",
+    "date": "2020-10-23",
+    "display": "Alkaline phosphatase",
+    "code": "6768-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 100,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-d69f-8982398301bf",
+    "date": "2017-07-09",
+    "display": "Alkaline phosphatase",
+    "code": "6768-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 93,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-0175-666886af4be2",
+    "date": "2017-05-28",
+    "display": "Alkaline phosphatase",
+    "code": "6768-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 121,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-1b7d-498a4092a2ab",
+    "date": "2017-04-09",
+    "display": "Alkaline phosphatase",
+    "code": "6768-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 22,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-400c-79be7fe63257",
+    "date": "2017-02-15",
+    "display": "Alkaline phosphatase",
+    "code": "6768-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 60,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-d138-b8e24f300286",
+    "date": "2017-01-15",
+    "display": "Alkaline phosphatase",
+    "code": "6768-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 128,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-933b-a8c8825bd3b0",
+    "date": "2016-12-15",
+    "display": "Alkaline phosphatase",
+    "code": "6768-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 111,
+    "unit": "U/L"
+   }
+  ],
+  "Total bilirubin": [
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-9d91-c7cbd864b656",
+    "date": "2020-11-06",
+    "display": "Total bilirubin",
+    "code": "1975-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 9.5,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-ad8f-70279654df12",
+    "date": "2020-11-05",
+    "display": "Total bilirubin",
+    "code": "1975-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 11.7,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-7205-9465639c3bb3",
+    "date": "2020-11-04",
+    "display": "Total bilirubin",
+    "code": "1975-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 14.9,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-0ce7-e8b3f3093b8a",
+    "date": "2020-11-03",
+    "display": "Total bilirubin",
+    "code": "1975-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 14.9,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-0cb8-8f453991e293",
+    "date": "2020-11-02",
+    "display": "Total bilirubin",
+    "code": "1975-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 8.3,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-a7b3-448c80c12b85",
+    "date": "2020-11-01",
+    "display": "Total bilirubin",
+    "code": "1975-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 9.5,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-a0b4-ac0bb4aff763",
+    "date": "2020-10-31",
+    "display": "Total bilirubin",
+    "code": "1975-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 6.9,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-fa84-a3c149307747",
+    "date": "2020-10-30",
+    "display": "Total bilirubin",
+    "code": "1975-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 9.4,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-af26-4c27a48faaea",
+    "date": "2020-10-29",
+    "display": "Total bilirubin",
+    "code": "1975-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 7.9,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-d13f-1f28e9ee506f",
+    "date": "2020-10-28",
+    "display": "Total bilirubin",
+    "code": "1975-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 13.2,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-1f2a-417359e88fc7",
+    "date": "2020-10-27",
+    "display": "Total bilirubin",
+    "code": "1975-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 14.2,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-b4dd-76036a5e6091",
+    "date": "2020-10-26",
+    "display": "Total bilirubin",
+    "code": "1975-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 7.2,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-0bdb-189d9be4a195",
+    "date": "2020-10-25",
+    "display": "Total bilirubin",
+    "code": "1975-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 12.8,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-ebc9-d85e9d032d29",
+    "date": "2020-10-24",
+    "display": "Total bilirubin",
+    "code": "1975-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 13.2,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-8a82-737ef2f304e1",
+    "date": "2020-10-23",
+    "display": "Total bilirubin",
+    "code": "1975-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 11.5,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-9b51-f78989a6301b",
+    "date": "2017-07-09",
+    "display": "Total bilirubin",
+    "code": "1975-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 0.3,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-a34e-7271c3ddd5f0",
+    "date": "2017-05-28",
+    "display": "Total bilirubin",
+    "code": "1975-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 0.7,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-3e72-4a3b7ba805ec",
+    "date": "2017-04-09",
+    "display": "Total bilirubin",
+    "code": "1975-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 0.6,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-4bc2-64744a61933d",
+    "date": "2017-02-15",
+    "display": "Total bilirubin",
+    "code": "1975-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 0.2,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-9f2f-385036bdffc8",
+    "date": "2017-01-15",
+    "display": "Total bilirubin",
+    "code": "1975-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 0.5,
+    "unit": "mg/dL"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-5433-25e3c5192242",
+    "date": "2016-12-15",
+    "display": "Total bilirubin",
+    "code": "1975-2",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 0.4,
+    "unit": "mg/dL"
+   }
+  ],
+  "ALT": [
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-859c-8b363baa5b2c",
+    "date": "2020-11-06",
+    "display": "ALT",
+    "code": "1742-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 43,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-3f6c-2d0953b2ea33",
+    "date": "2020-11-05",
+    "display": "ALT",
+    "code": "1742-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 6,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-7722-800cd9a34809",
+    "date": "2020-11-04",
+    "display": "ALT",
+    "code": "1742-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 36,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-9339-25dc45c8e8d0",
+    "date": "2020-11-03",
+    "display": "ALT",
+    "code": "1742-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 27,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-bb2c-bf6e76cd2dbd",
+    "date": "2020-11-02",
+    "display": "ALT",
+    "code": "1742-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 29,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-b1fc-7c70daaf7321",
+    "date": "2020-11-01",
+    "display": "ALT",
+    "code": "1742-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 4,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-c5af-77bf1713bd9e",
+    "date": "2020-10-31",
+    "display": "ALT",
+    "code": "1742-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 13,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-99e3-72f117d40ebf",
+    "date": "2020-10-30",
+    "display": "ALT",
+    "code": "1742-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 28,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-21e2-1d0d55bfc7a9",
+    "date": "2020-10-29",
+    "display": "ALT",
+    "code": "1742-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 11,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-02ad-9e2bc4ca9031",
+    "date": "2020-10-28",
+    "display": "ALT",
+    "code": "1742-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 18,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-706a-d85856c3d87b",
+    "date": "2020-10-27",
+    "display": "ALT",
+    "code": "1742-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 13,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-ac93-344b3d069705",
+    "date": "2020-10-26",
+    "display": "ALT",
+    "code": "1742-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 0,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-db31-a9bd979fdeea",
+    "date": "2020-10-25",
+    "display": "ALT",
+    "code": "1742-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 9,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-3a21-3cf79dd41f9d",
+    "date": "2020-10-24",
+    "display": "ALT",
+    "code": "1742-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 23,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-a98b-34bea89cd7a2",
+    "date": "2020-10-23",
+    "display": "ALT",
+    "code": "1742-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 15,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-50d2-f36034a92e55",
+    "date": "2017-07-09",
+    "display": "ALT",
+    "code": "1742-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 43,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-cf3f-d7443813e469",
+    "date": "2017-05-28",
+    "display": "ALT",
+    "code": "1742-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 36,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-7b4e-ff328c387791",
+    "date": "2017-04-09",
+    "display": "ALT",
+    "code": "1742-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 43,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-324a-8cf9a3881502",
+    "date": "2017-02-15",
+    "display": "ALT",
+    "code": "1742-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 51,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-c448-005f8a13a893",
+    "date": "2017-01-15",
+    "display": "ALT",
+    "code": "1742-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 22,
+    "unit": "U/L"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-2ce4-faa435bc65dc",
+    "date": "2016-12-15",
+    "display": "ALT",
+    "code": "1742-6",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 53,
+    "unit": "U/L"
+   }
+  ],
+  "Hemoglobin A1c": [
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-0ec1-3151028ab2a2",
+    "date": "2026-05-03",
+    "display": "Hemoglobin A1c",
+    "code": "4548-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 5.5,
+    "unit": "%"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-d12e-0d453bc78d8f",
+    "date": "2025-04-27",
+    "display": "Hemoglobin A1c",
+    "code": "4548-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 5.5,
+    "unit": "%"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-0ff9-11fbd9182073",
+    "date": "2024-04-21",
+    "display": "Hemoglobin A1c",
+    "code": "4548-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 5.5,
+    "unit": "%"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-909a-cbda89b86c63",
+    "date": "2023-12-17",
+    "display": "Hemoglobin A1c",
+    "code": "4548-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 5.5,
+    "unit": "%"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-221a-3052a9e62062",
+    "date": "2023-12-10",
+    "display": "Hemoglobin A1c",
+    "code": "4548-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 5.5,
+    "unit": "%"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-0259-fbd8e7ae3dea",
+    "date": "2023-04-16",
+    "display": "Hemoglobin A1c",
+    "code": "4548-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 5.5,
+    "unit": "%"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-cccd-a68d135d2a52",
+    "date": "2022-04-10",
+    "display": "Hemoglobin A1c",
+    "code": "4548-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 5.5,
+    "unit": "%"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-943b-595d46543507",
+    "date": "2021-04-04",
+    "display": "Hemoglobin A1c",
+    "code": "4548-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 5.5,
+    "unit": "%"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-51c6-ff8bff0defb9",
+    "date": "2020-03-29",
+    "display": "Hemoglobin A1c",
+    "code": "4548-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 5.5,
+    "unit": "%"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-f09e-04ff7a00d43b",
+    "date": "2019-03-24",
+    "display": "Hemoglobin A1c",
+    "code": "4548-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 5.5,
+    "unit": "%"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-361c-851c79b8ccb0",
+    "date": "2018-03-18",
+    "display": "Hemoglobin A1c",
+    "code": "4548-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 5.5,
+    "unit": "%"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-355b-94677d3862e2",
+    "date": "2017-06-25",
+    "display": "Hemoglobin A1c",
+    "code": "4548-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 5.5,
+    "unit": "%"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-9d51-c7d0b384a653",
+    "date": "2017-06-18",
+    "display": "Hemoglobin A1c",
+    "code": "4548-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 5.5,
+    "unit": "%"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-12c0-1eadd3113752",
+    "date": "2017-05-14",
+    "display": "Hemoglobin A1c",
+    "code": "4548-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 5.5,
+    "unit": "%"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-15e0-808519e00f99",
+    "date": "2017-03-12",
+    "display": "Hemoglobin A1c",
+    "code": "4548-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 5.5,
+    "unit": "%"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-e822-8731c1487af5",
+    "date": "2017-03-05",
+    "display": "Hemoglobin A1c",
+    "code": "4548-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 5.5,
+    "unit": "%"
+   },
+   {
+    "ref": "Observation/0bbf5fd2-8a15-6ec7-d14d-dd65805ece2d",
+    "date": "2017-02-26",
+    "display": "Hemoglobin A1c",
+    "code": "4548-4",
+    "system": "loinc.org",
+    "category": "laboratory",
+    "value": 5.5,
+    "unit": "%"
+   }
+  ],
+  "PSA": []
+ },
+ "pathologyReports": [],
+ "allergies": [
+  {
+   "ref": "AllergyIntolerance/0bbf5fd2-8a15-6ec7-7443-663eb3e373a7",
+   "date": "1979-10-01",
+   "display": "Allergic disposition",
+   "code": "609328004",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "AllergyIntolerance/0bbf5fd2-8a15-6ec7-ff7a-ef131ad1ce90",
+   "date": "1979-10-01",
+   "display": "Penicillin V",
+   "code": "7984",
+   "system": "rxnorm",
+   "status": "active"
+  }
+ ],
+ "devices": [
+  {
+   "ref": "Device/0bbf5fd2-8a15-6ec7-1bac-f8dc2e294fdc",
+   "date": "2026-04-14",
+   "display": "Denture, device",
+   "code": "8060009",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Device/0bbf5fd2-8a15-6ec7-8e1d-651430b39abd",
+   "date": "2026-03-31",
+   "display": "Dental x-ray system",
+   "code": "706298007",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Device/0bbf5fd2-8a15-6ec7-44c7-cef780754602",
+   "date": "2024-05-12",
+   "display": "Hospital bed, device",
+   "code": "91537007",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Device/0bbf5fd2-8a15-6ec7-f0e4-08e8f43ee7e7",
+   "date": "2023-12-03",
+   "display": "Dental x-ray system",
+   "code": "706298007",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Device/0bbf5fd2-8a15-6ec7-7665-458966e8bcef",
+   "date": "2017-06-11",
+   "display": "Dental x-ray system",
+   "code": "706298007",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Device/0bbf5fd2-8a15-6ec7-3ad5-4999ea6d8ff4",
+   "date": "2017-04-30",
+   "display": "Dental x-ray system",
+   "code": "706298007",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Device/0bbf5fd2-8a15-6ec7-1de6-79d03469e451",
+   "date": "2017-04-30",
+   "display": "Operating room",
+   "code": "225738002",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Device/0bbf5fd2-8a15-6ec7-a70b-f912c2653c6c",
+   "date": "2017-04-02",
+   "display": "Denture, device",
+   "code": "8060009",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Device/0bbf5fd2-8a15-6ec7-c413-e30b1615adb3",
+   "date": "2017-03-05",
+   "display": "Dental x-ray system",
+   "code": "706298007",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Device/0bbf5fd2-8a15-6ec7-44ff-4ce0c4f1fab9",
+   "date": "2002-09-05",
+   "display": "Manual wheelchair",
+   "code": "228869008",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Device/0bbf5fd2-8a15-6ec7-a645-95233e12b4bf",
+   "date": "2002-09-05",
+   "display": "Wheelchair accessory",
+   "code": "705417005",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Device/0bbf5fd2-8a15-6ec7-1d1a-3e14c5c570ad",
+   "date": "2001-11-25",
+   "display": "Dental x-ray system",
+   "code": "706298007",
+   "system": "sct",
+   "status": "active"
+  },
+  {
+   "ref": "Device/0bbf5fd2-8a15-6ec7-ab41-0b35fd032559",
+   "date": "1980-07-20",
+   "display": "Blood glucose meter",
+   "code": "337414009",
+   "system": "sct",
+   "status": "active"
+  }
+ ],
+ "cea": [],
+ "smoking": [
+  {
+   "ref": "Observation/0bbf5fd2-8a15-6ec7-72d4-35c8e51d13c2",
+   "date": "2026-05-03",
+   "display": "Tobacco smoking status",
+   "code": "72166-2",
+   "system": "loinc.org",
+   "category": "social-history",
+   "valueText": "Never smoked tobacco"
+  }
+ ]
+}

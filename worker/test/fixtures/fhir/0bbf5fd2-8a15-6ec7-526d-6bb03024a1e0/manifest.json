@@ -1,0 +1,63 @@
+{
+ "patientId": "0bbf5fd2-8a15-6ec7-526d-6bb03024a1e0",
+ "patient": {
+  "name": "Joline Cummings",
+  "given": "Joline",
+  "family": "Cummings",
+  "gender": "female",
+  "birthDate": "1949-05-29",
+  "city": "Andover",
+  "state": "MA",
+  "race": "White",
+  "mrn": "SYN-3217612"
+ },
+ "counts": {
+  "Observation": 1975,
+  "Procedure": 376,
+  "DiagnosticReport": 357,
+  "Claim": 292,
+  "ExplanationOfBenefit": 292,
+  "MedicationRequest": 159,
+  "DocumentReference": 133,
+  "Encounter": 133,
+  "SupplyDelivery": 124,
+  "Medication": 98,
+  "MedicationAdministration": 98,
+  "Condition": 82,
+  "ImagingStudy": 38,
+  "Device": 13,
+  "Immunization": 13,
+  "CarePlan": 11,
+  "CareTeam": 11,
+  "AllergyIntolerance": 2,
+  "Patient": 1,
+  "Provenance": 1
+ },
+ "total": 4209,
+ "stored": {
+  "AllergyIntolerance": 1535,
+  "CarePlan": 21096,
+  "CareTeam": 17322,
+  "Claim": 678954,
+  "Condition": 82979,
+  "Device": 10975,
+  "DiagnosticReport": 792180,
+  "DocumentReference": 499590,
+  "Encounter": 213258,
+  "ExplanationOfBenefit": 2768943,
+  "ImagingStudy": 57536,
+  "Immunization": 9925,
+  "Medication": 37721,
+  "MedicationAdministration": 59561,
+  "MedicationRequest": 157637,
+  "Observation": 1888212,
+  "Patient": 3426,
+  "Procedure": 311932,
+  "Provenance": 262024,
+  "SupplyDelivery": 71683
+ },
+ "source": {
+  "file": "Joline447_Cummings51_0bbf5fd2-8a15-6ec7-526d-6bb03024a1e0.json",
+  "sha256": "1cff76ad1c12c222a3e63ebfb227c53231566b471ff202cecd601fc1f08752ea"
+ }
+}

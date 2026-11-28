@@ -1,0 +1,231 @@
+{
+ "acc": "ACC-260443",
+ "exam": "CT chest with IV contrast",
+ "indication": "Malignancy",
+ "review": {
+  "status": "draft",
+  "note": "Generated from the replay by data-pipeline/make_fixtures.py. Needs review by the radiology lead."
+ },
+ "must_include": [
+  {
+   "section": "history",
+   "label": "Malignant neoplasm of breast · since March 1985 · active",
+   "names": [
+    "Malignant neoplasm of breast"
+   ],
+   "refs": [
+    "Condition/873a17e2-805c-4dc9-3b8e-fe53ba051a49"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Smoking status: never smoked tobacco (Apr 14, 2026)",
+   "names": [
+    "Smoking status: never smoked tobacco (Apr 14, 2026)",
+    "Tobacco smoking status"
+   ],
+   "refs": [
+    "Observation/873a17e2-805c-4dc9-420e-53b5ad7daca6"
+   ]
+  },
+  {
+   "section": "labs",
+   "label": "Hemoglobin",
+   "names": [
+    "Hemoglobin"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "WBC",
+   "names": [
+    "WBC"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Platelets",
+   "names": [
+    "Platelets"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "eGFR",
+   "names": [
+    "eGFR"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Creatinine",
+   "names": [
+    "Creatinine"
+   ],
+   "refs": []
+  },
+  {
+   "section": "pathology",
+   "label": "Malignant neoplasm of breast · March 1985",
+   "names": [
+    "Malignant neoplasm of breast"
+   ],
+   "refs": [
+    "Condition/873a17e2-805c-4dc9-3b8e-fe53ba051a49"
+   ]
+  },
+  {
+   "section": "safety",
+   "label": "Kidney function for iodinated contrast: eGFR 70 on Apr 17, 2026",
+   "names": [
+    "Glomerular filtration rate [Volume Rate/Area] in Serum or Plasma by Creatinine-based formula (MDRD)/1.73 sq M",
+    "Kidney function for iodinated contrast: eGFR 70 on Apr 17, 2026"
+   ],
+   "refs": [
+    "Observation/873a17e2-805c-4dc9-f418-81cf7f02ddf0"
+   ]
+  }
+ ],
+ "must_not_include": [
+  {
+   "kind": "social",
+   "label": "Social history: Full-time employment",
+   "names": [
+    "Full-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Has a criminal record",
+   "names": [
+    "Has a criminal record"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Limited social contact",
+   "names": [
+    "Limited social contact"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Medication review due",
+   "names": [
+    "Medication review due"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Not in labor force",
+   "names": [
+    "Not in labor force"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Part-time employment",
+   "names": [
+    "Part-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Received higher education",
+   "names": [
+    "Received higher education"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Refugee (person)",
+   "names": [
+    "Refugee (person)"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Reports of violence in the environment",
+   "names": [
+    "Reports of violence in the environment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Risk activity involvement",
+   "names": [
+    "Risk activity involvement"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Social isolation",
+   "names": [
+    "Social isolation"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Stress",
+   "names": [
+    "Stress"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Osteoporosis",
+   "names": [
+    "Osteoporosis"
+   ],
+   "refs": [
+    "Condition/873a17e2-805c-4dc9-89a4-11af040f3a60"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Hyperlipidemia",
+   "names": [
+    "Hyperlipidemia"
+   ],
+   "refs": [
+    "Condition/873a17e2-805c-4dc9-93fe-88e837594dc0"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Prediabetes",
+   "names": [
+    "Prediabetes"
+   ],
+   "refs": [
+    "Condition/873a17e2-805c-4dc9-0f6a-453f66ecb436"
+   ]
+  },
+  {
+   "kind": "pattern",
+   "label": "Dental conditions",
+   "pattern": "gingiv|dental|caries|\\btooth|\\bteeth"
+  },
+  {
+   "kind": "pattern",
+   "label": "COVID-19",
+   "pattern": "\\bCOVID"
+  }
+ ]
+}

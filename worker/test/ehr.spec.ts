@@ -242,6 +242,13 @@ describe('helpers', () => {
 		expect([pyRound(0.5), pyRound(1.5), pyRound(2.5), pyRound(78.4), pyRound(0.125, 2), pyRound(104.6)]).toEqual([0, 2, 2, 78, 0.12, 105]);
 	});
 
+	it('pyRound rounds the stored value, like Python, even when scaling it would land on a half', () => {
+		// 14.95 is stored as 14.9499…, 2.85 as 2.8500…01; Python gives 14.9 and 2.9.
+		expect([pyRound(14.95, 1), pyRound(2.85, 1), pyRound(13.25, 1), pyRound(1.005, 2), pyRound(2.675, 2), pyRound(0.375, 2), pyRound(-14.95, 1)]).toEqual([
+			14.9, 2.9, 13.2, 1, 2.67, 0.38, -14.9,
+		]);
+	});
+
 	it('redactSocial drops social items from a condition list and whole social sentences', () => {
 		const { text, withheld } = redactSocial(
 			'Patient has a history of stroke (disorder), stress (finding), hypertension (disorder).\nPatient is a victim of abuse.\nNo complaints.',

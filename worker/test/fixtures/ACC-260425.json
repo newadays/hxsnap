@@ -1,0 +1,326 @@
+{
+ "acc": "ACC-260425",
+ "exam": "CT chest with IV contrast",
+ "indication": "Malignancy",
+ "review": {
+  "status": "draft",
+  "note": "Generated from the replay by data-pipeline/make_fixtures.py. Needs review by the radiology lead."
+ },
+ "must_include": [
+  {
+   "section": "history",
+   "label": "Non-small cell carcinoma of lung, TNM stage 1 · since March 2026 · active",
+   "names": [
+    "Non-small cell carcinoma of lung, TNM stage 1"
+   ],
+   "refs": [
+    "Condition/b4a0409f-a7c5-2751-564f-a4fec06267e9"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Non-small cell lung cancer · since March 2026 · active",
+   "names": [
+    "Non-small cell lung cancer"
+   ],
+   "refs": [
+    "Condition/b4a0409f-a7c5-2751-d4f5-9a9f2dab41c6"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Suspected lung cancer · since February 2026 · active",
+   "names": [
+    "Suspected lung cancer"
+   ],
+   "refs": [
+    "Condition/b4a0409f-a7c5-2751-a1a9-523817cccf6a"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Smoking status: ex-smoker (Apr 26, 2026)",
+   "names": [
+    "Smoking status: ex-smoker (Apr 26, 2026)",
+    "Tobacco smoking status"
+   ],
+   "refs": [
+    "Observation/b4a0409f-a7c5-2751-8763-eca89ea3c35d"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Admission Nov 14, 2026: Non-small cell carcinoma of lung, TNM stage 1",
+   "names": [
+    "Admission Nov 14, 2026: Non-small cell carcinoma of lung, TNM stage 1",
+    "Encounter for problem"
+   ],
+   "refs": [
+    "Encounter/b4a0409f-a7c5-2751-6a63-abeced2ef234"
+   ]
+  },
+  {
+   "section": "labs",
+   "label": "Hemoglobin",
+   "names": [
+    "Hemoglobin"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "WBC",
+   "names": [
+    "WBC"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Platelets",
+   "names": [
+    "Platelets"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "eGFR",
+   "names": [
+    "eGFR"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Creatinine",
+   "names": [
+    "Creatinine"
+   ],
+   "refs": []
+  },
+  {
+   "section": "pathology",
+   "label": "Non-small cell carcinoma of lung, TNM stage 1 · March 2026",
+   "names": [
+    "Non-small cell carcinoma of lung, TNM stage 1"
+   ],
+   "refs": [
+    "Condition/b4a0409f-a7c5-2751-564f-a4fec06267e9"
+   ]
+  },
+  {
+   "section": "pathology",
+   "label": "Non-small cell lung cancer · March 2026",
+   "names": [
+    "Non-small cell lung cancer"
+   ],
+   "refs": [
+    "Condition/b4a0409f-a7c5-2751-d4f5-9a9f2dab41c6"
+   ]
+  },
+  {
+   "section": "pathology",
+   "label": "Suspected lung cancer · February 2026",
+   "names": [
+    "Suspected lung cancer"
+   ],
+   "refs": [
+    "Condition/b4a0409f-a7c5-2751-a1a9-523817cccf6a"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Combined chemotherapy and radiation therapy · 36 sessions, Mar 2, 2026 to Nov 22, 2026",
+   "names": [
+    "Combined chemotherapy and radiation therapy"
+   ],
+   "refs": [
+    "Procedure/b4a0409f-a7c5-2751-5868-e8191a4c7ea6"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "High resolution computed tomography of chest without contrast · 6 sessions, Apr 11, 2026 to Oct 10, 2026",
+   "names": [
+    "High resolution computed tomography of chest without contrast"
+   ],
+   "refs": [
+    "Procedure/b4a0409f-a7c5-2751-a8b2-f8760ae521c1"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Magnetic resonance imaging for measurement of brain volume · Mar 2, 2026",
+   "names": [
+    "Magnetic resonance imaging for measurement of brain volume"
+   ],
+   "refs": [
+    "Procedure/b4a0409f-a7c5-2751-2ecd-5522c137fddd"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Computed tomography of chest and abdomen · Feb 14, 2026",
+   "names": [
+    "Computed tomography of chest and abdomen"
+   ],
+   "refs": [
+    "Procedure/b4a0409f-a7c5-2751-6a19-8b7c58cf9b38"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Plain X-ray of chest · Feb 9, 2026",
+   "names": [
+    "Plain X-ray of chest"
+   ],
+   "refs": [
+    "Procedure/b4a0409f-a7c5-2751-63b1-4a57a74c528c"
+   ]
+  },
+  {
+   "section": "safety",
+   "label": "Kidney function for iodinated contrast: eGFR 13 on Nov 14, 2026 (low)",
+   "names": [
+    "Glomerular filtration rate [Volume Rate/Area] in Serum or Plasma by Creatinine-based formula (MDRD)/1.73 sq M",
+    "Kidney function for iodinated contrast: eGFR 13 on Nov 14, 2026 (low)"
+   ],
+   "refs": [
+    "Observation/b4a0409f-a7c5-2751-7c9d-e089b7521e97"
+   ]
+  }
+ ],
+ "must_not_include": [
+  {
+   "kind": "social",
+   "label": "Social history: Full-time employment",
+   "names": [
+    "Full-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Limited social contact",
+   "names": [
+    "Limited social contact"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Medication review due",
+   "names": [
+    "Medication review due"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Not in labor force",
+   "names": [
+    "Not in labor force"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Part-time employment",
+   "names": [
+    "Part-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Received higher education",
+   "names": [
+    "Received higher education"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Social isolation",
+   "names": [
+    "Social isolation"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Stress",
+   "names": [
+    "Stress"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Unhealthy alcohol drinking behavior",
+   "names": [
+    "Unhealthy alcohol drinking behavior"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Victim of intimate partner abuse",
+   "names": [
+    "Victim of intimate partner abuse"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Suspected disease caused by Severe acute respiratory coronavirus 2",
+   "names": [
+    "Suspected disease caused by Severe acute respiratory coronavirus 2"
+   ],
+   "refs": [
+    "Condition/b4a0409f-a7c5-2751-83af-a9a4a504b083"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Joint pain",
+   "names": [
+    "Joint pain"
+   ],
+   "refs": [
+    "Condition/b4a0409f-a7c5-2751-e2c0-49b662eecbce"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Disease caused by severe acute respiratory syndrome coronavirus 2",
+   "names": [
+    "Disease caused by severe acute respiratory syndrome coronavirus 2"
+   ],
+   "refs": [
+    "Condition/b4a0409f-a7c5-2751-bf6e-c6ed5c252617"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: History of tubal ligation",
+   "names": [
+    "History of tubal ligation"
+   ],
+   "refs": [
+    "Condition/b4a0409f-a7c5-2751-1ae1-a1f942addf6b"
+   ]
+  },
+  {
+   "kind": "pattern",
+   "label": "Dental conditions",
+   "pattern": "gingiv|dental|caries|\\btooth|\\bteeth"
+  },
+  {
+   "kind": "pattern",
+   "label": "COVID-19",
+   "pattern": "\\bCOVID"
+  }
+ ]
+}

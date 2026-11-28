@@ -1,0 +1,408 @@
+{
+ "acc": "ACC-260432",
+ "exam": "MRI brain without contrast",
+ "indication": "Weakness",
+ "review": {
+  "status": "draft",
+  "note": "Generated from the replay by data-pipeline/make_fixtures.py. Needs review by the radiology lead."
+ },
+ "must_include": [
+  {
+   "section": "history",
+   "label": "Ischemic heart disease · since April 2025 · active",
+   "names": [
+    "Ischemic heart disease"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-0852-f040c9b6f805"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Proteinuria due to type 2 diabetes mellitus · since October 2006 · active",
+   "names": [
+    "Proteinuria due to type 2 diabetes mellitus"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-eb25-a03056dc3674"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Disorder of kidney due to diabetes mellitus · since July 2006 · active",
+   "names": [
+    "Disorder of kidney due to diabetes mellitus"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-6b42-373b696a7ed5"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Microalbuminuria due to type 2 diabetes mellitus · since July 2006 · active",
+   "names": [
+    "Microalbuminuria due to type 2 diabetes mellitus"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-4165-5c46e94d585c"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Nonproliferative diabetic retinopathy due to type II diabetes mellitus · since April 1990 · active",
+   "names": [
+    "Nonproliferative diabetic retinopathy due to type II diabetes mellitus"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-f08c-ce2755d74c4b"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Essential hypertension · since August 1983 · active",
+   "names": [
+    "Essential hypertension"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-1913-5e6f4ee6f3f1"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Diabetes mellitus type 2 · since August 1980 · active",
+   "names": [
+    "Diabetes mellitus type 2"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-764f-9ee09f5cf79b"
+   ]
+  },
+  {
+   "section": "labs",
+   "label": "LDL cholesterol",
+   "names": [
+    "LDL cholesterol"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Hemoglobin A1c",
+   "names": [
+    "Hemoglobin A1c"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Glucose",
+   "names": [
+    "Glucose"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Platelets",
+   "names": [
+    "Platelets"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "eGFR",
+   "names": [
+    "eGFR"
+   ],
+   "refs": []
+  },
+  {
+   "section": "procedures",
+   "label": "Angiography of coronary artery · May 9, 2025",
+   "names": [
+    "Angiography of coronary artery"
+   ],
+   "refs": [
+    "Procedure/0bbf5fd2-8a15-6ec7-7d0d-3abe10c8f12b"
+   ]
+  },
+  {
+   "section": "medications",
+   "label": "lisinopril 10 MG Oral Tablet · active since May 3, 2026",
+   "names": [
+    "lisinopril 10 MG Oral Tablet"
+   ],
+   "refs": [
+    "MedicationRequest/0bbf5fd2-8a15-6ec7-55a6-c5b38f01193f"
+   ]
+  },
+  {
+   "section": "medications",
+   "label": "Clopidogrel 75 MG Oral Tablet · active since May 4, 2025",
+   "names": [
+    "Clopidogrel 75 MG Oral Tablet"
+   ],
+   "refs": [
+    "MedicationRequest/0bbf5fd2-8a15-6ec7-4463-21912c25849e"
+   ]
+  },
+  {
+   "section": "medications",
+   "label": "Simvastatin 20 MG Oral Tablet · active since May 4, 2025",
+   "names": [
+    "Simvastatin 20 MG Oral Tablet"
+   ],
+   "refs": [
+    "MedicationRequest/0bbf5fd2-8a15-6ec7-356d-4468bb1e3574"
+   ]
+  },
+  {
+   "section": "safety",
+   "label": "Allergies recorded; review before contrast",
+   "names": [
+    "Allergic disposition",
+    "Allergies recorded; review before contrast",
+    "Penicillin V"
+   ],
+   "refs": [
+    "AllergyIntolerance/0bbf5fd2-8a15-6ec7-7443-663eb3e373a7",
+    "AllergyIntolerance/0bbf5fd2-8a15-6ec7-ff7a-ef131ad1ce90"
+   ]
+  }
+ ],
+ "must_not_include": [
+  {
+   "kind": "social",
+   "label": "Social history: Full-time employment",
+   "names": [
+    "Full-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Has a criminal record",
+   "names": [
+    "Has a criminal record"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Housing unsatisfactory",
+   "names": [
+    "Housing unsatisfactory"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Limited social contact",
+   "names": [
+    "Limited social contact"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Medication review due",
+   "names": [
+    "Medication review due"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Misuses drugs",
+   "names": [
+    "Misuses drugs"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Not in labor force",
+   "names": [
+    "Not in labor force"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Part-time employment",
+   "names": [
+    "Part-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Received higher education",
+   "names": [
+    "Received higher education"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Reports of violence in the environment",
+   "names": [
+    "Reports of violence in the environment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Respiratory distress",
+   "names": [
+    "Respiratory distress"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Social isolation",
+   "names": [
+    "Social isolation"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Stress",
+   "names": [
+    "Stress"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Victim of intimate partner abuse",
+   "names": [
+    "Victim of intimate partner abuse"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Fracture of bone",
+   "names": [
+    "Fracture of bone"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-6c77-22b677d1a8fd"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Fracture of forearm",
+   "names": [
+    "Fracture of forearm"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-c242-71c01129e0f5"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Concussion injury of brain",
+   "names": [
+    "Concussion injury of brain"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-e920-d5ec93c6b57a"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Concussion with loss of consciousness",
+   "names": [
+    "Concussion with loss of consciousness"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-382c-de82c382efbd"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Acute deep venous thrombosis",
+   "names": [
+    "Acute deep venous thrombosis"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-998f-118eca9dc4bc"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Suspected disease caused by Severe acute respiratory coronavirus 2",
+   "names": [
+    "Suspected disease caused by Severe acute respiratory coronavirus 2"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-6761-b33fef21bddf"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Joint pain",
+   "names": [
+    "Joint pain"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-2de8-bdc1b73c66f1"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Disease caused by severe acute respiratory syndrome coronavirus 2",
+   "names": [
+    "Disease caused by severe acute respiratory syndrome coronavirus 2"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-e790-904e93be6c58"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Pneumonia",
+   "names": [
+    "Pneumonia"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-6f3c-e719679e3b21"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Hypoxemia",
+   "names": [
+    "Hypoxemia"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-9903-be96a58d55b9"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Acute respiratory failure",
+   "names": [
+    "Acute respiratory failure"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-48b7-6ad67560bb83"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: History of renal transplant",
+   "names": [
+    "History of renal transplant"
+   ],
+   "refs": [
+    "Condition/0bbf5fd2-8a15-6ec7-d0b6-05ee6b482758"
+   ]
+  }
+ ]
+}

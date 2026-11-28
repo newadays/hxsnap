@@ -1,0 +1,61 @@
+{
+ "patientId": "fd2ef5b5-2838-9938-e769-1c14035de29c",
+ "patient": {
+  "name": "Gregorio Rohan",
+  "given": "Gregorio",
+  "family": "Rohan",
+  "gender": "male",
+  "birthDate": "1953-07-27",
+  "city": "Fall River",
+  "state": "MA",
+  "race": "Native Hawaiian or Other Pacific Islander",
+  "mrn": "SYN-1927593"
+ },
+ "counts": {
+  "Observation": 464,
+  "Procedure": 254,
+  "Claim": 138,
+  "ExplanationOfBenefit": 138,
+  "DiagnosticReport": 123,
+  "SupplyDelivery": 120,
+  "MedicationRequest": 83,
+  "DocumentReference": 55,
+  "Encounter": 55,
+  "Condition": 41,
+  "ImagingStudy": 27,
+  "Medication": 16,
+  "MedicationAdministration": 16,
+  "Device": 15,
+  "Immunization": 15,
+  "CarePlan": 5,
+  "CareTeam": 5,
+  "Patient": 1,
+  "Provenance": 1
+ },
+ "total": 1572,
+ "stored": {
+  "CarePlan": 10731,
+  "CareTeam": 8026,
+  "Claim": 372594,
+  "Condition": 40913,
+  "Device": 13039,
+  "DiagnosticReport": 223349,
+  "DocumentReference": 177558,
+  "Encounter": 87563,
+  "ExplanationOfBenefit": 1565406,
+  "ImagingStudy": 42018,
+  "Immunization": 11446,
+  "Medication": 6007,
+  "MedicationAdministration": 8829,
+  "MedicationRequest": 89110,
+  "Observation": 492539,
+  "Patient": 3468,
+  "Procedure": 211496,
+  "Provenance": 98566,
+  "SupplyDelivery": 71998
+ },
+ "source": {
+  "file": "Gregorio366_Rohan584_fd2ef5b5-2838-9938-e769-1c14035de29c.json",
+  "sha256": "ad52d8502644e0a6fef572cd73357b910a61271d2ba616c39fc5ec992fddf711"
+ }
+}

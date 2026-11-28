@@ -1,0 +1,61 @@
+{
+ "patientId": "b4a0409f-a7c5-2751-4822-2262f4ca0d01",
+ "patient": {
+  "name": "Jada Bergnaum",
+  "given": "Jada",
+  "family": "Bergnaum",
+  "gender": "female",
+  "birthDate": "1968-02-25",
+  "city": "Stoneham",
+  "state": "MA",
+  "race": "White",
+  "mrn": "SYN-5290573"
+ },
+ "counts": {
+  "Observation": 563,
+  "Procedure": 166,
+  "Claim": 161,
+  "ExplanationOfBenefit": 161,
+  "MedicationRequest": 115,
+  "DiagnosticReport": 97,
+  "Medication": 74,
+  "MedicationAdministration": 74,
+  "DocumentReference": 46,
+  "Encounter": 46,
+  "Condition": 45,
+  "Immunization": 15,
+  "SupplyDelivery": 9,
+  "ImagingStudy": 7,
+  "CarePlan": 5,
+  "CareTeam": 5,
+  "Device": 4,
+  "Patient": 1,
+  "Provenance": 1
+ },
+ "total": 1595,
+ "stored": {
+  "CarePlan": 8586,
+  "CareTeam": 7641,
+  "Claim": 309318,
+  "Condition": 45385,
+  "Device": 3335,
+  "DiagnosticReport": 239762,
+  "DocumentReference": 171513,
+  "Encounter": 74509,
+  "ExplanationOfBenefit": 1118638,
+  "ImagingStudy": 444447,
+  "Immunization": 11341,
+  "Medication": 25982,
+  "MedicationAdministration": 47524,
+  "MedicationRequest": 127641,
+  "Observation": 592718,
+  "Patient": 3491,
+  "Procedure": 140189,
+  "Provenance": 99986,
+  "SupplyDelivery": 5139
+ },
+ "source": {
+  "file": "Jada948_Jackeline690_Bergnaum523_b4a0409f-a7c5-2751-4822-2262f4ca0d01.json",
+  "sha256": "846ca58777b88892e4ac49ac685fcb6d69ac34dd507e8b8714bfd3ce3d489c86"
+ }
+}

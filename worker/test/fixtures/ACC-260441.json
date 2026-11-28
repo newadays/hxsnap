@@ -1,0 +1,292 @@
+{
+ "acc": "ACC-260441",
+ "exam": "MRI brain without contrast",
+ "indication": "Weakness",
+ "review": {
+  "status": "draft",
+  "note": "Generated from the replay by data-pipeline/make_fixtures.py. Needs review by the radiology lead."
+ },
+ "must_include": [
+  {
+   "section": "history",
+   "label": "Nonproliferative diabetic retinopathy due to type II diabetes mellitus · since July 2015 · active",
+   "names": [
+    "Nonproliferative diabetic retinopathy due to type II diabetes mellitus"
+   ],
+   "refs": [
+    "Condition/fd2ef5b5-2838-9938-2152-14040af7d948"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Ischemic heart disease · since January 2011 · active",
+   "names": [
+    "Ischemic heart disease"
+   ],
+   "refs": [
+    "Condition/fd2ef5b5-2838-9938-b347-42684790b4df"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Diabetes mellitus type 2 · since December 2005 · active",
+   "names": [
+    "Diabetes mellitus type 2"
+   ],
+   "refs": [
+    "Condition/fd2ef5b5-2838-9938-49d1-be7eb66ce2c0"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Essential hypertension · since August 1989 · active",
+   "names": [
+    "Essential hypertension"
+   ],
+   "refs": [
+    "Condition/fd2ef5b5-2838-9938-0dab-bbe46844cf28"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Prediabetes · since October 1981 · active",
+   "names": [
+    "Prediabetes"
+   ],
+   "refs": [
+    "Condition/fd2ef5b5-2838-9938-fdbb-6d55324dadfd"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Emergency visit Aug 31, 2026",
+   "names": [
+    "Emergency room admission",
+    "Emergency visit Aug 31, 2026"
+   ],
+   "refs": [
+    "Encounter/fd2ef5b5-2838-9938-d398-e7865ddf2500"
+   ]
+  },
+  {
+   "section": "labs",
+   "label": "LDL cholesterol",
+   "names": [
+    "LDL cholesterol"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Hemoglobin A1c",
+   "names": [
+    "Hemoglobin A1c"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Glucose",
+   "names": [
+    "Glucose"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Platelets",
+   "names": [
+    "Platelets"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "eGFR",
+   "names": [
+    "eGFR"
+   ],
+   "refs": []
+  },
+  {
+   "section": "medications",
+   "label": "lisinopril 10 MG Oral Tablet · active since Sep 7, 2026",
+   "names": [
+    "lisinopril 10 MG Oral Tablet"
+   ],
+   "refs": [
+    "MedicationRequest/fd2ef5b5-2838-9938-f5c6-f8662da88ea9"
+   ]
+  },
+  {
+   "section": "medications",
+   "label": "Clopidogrel 75 MG Oral Tablet · active since Jan 10, 2011",
+   "names": [
+    "Clopidogrel 75 MG Oral Tablet"
+   ],
+   "refs": [
+    "MedicationRequest/fd2ef5b5-2838-9938-e304-0a730d4c4670"
+   ]
+  },
+  {
+   "section": "medications",
+   "label": "Simvastatin 20 MG Oral Tablet · active since Jan 10, 2011",
+   "names": [
+    "Simvastatin 20 MG Oral Tablet"
+   ],
+   "refs": [
+    "MedicationRequest/fd2ef5b5-2838-9938-0dc4-1c848f8a68a8"
+   ]
+  }
+ ],
+ "must_not_include": [
+  {
+   "kind": "social",
+   "label": "Social history: Full-time employment",
+   "names": [
+    "Full-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Medication review due",
+   "names": [
+    "Medication review due"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Part-time employment",
+   "names": [
+    "Part-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Social isolation",
+   "names": [
+    "Social isolation"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Stress",
+   "names": [
+    "Stress"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Unhealthy alcohol drinking behavior",
+   "names": [
+    "Unhealthy alcohol drinking behavior"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Osteoporosis",
+   "names": [
+    "Osteoporosis"
+   ],
+   "refs": [
+    "Condition/fd2ef5b5-2838-9938-1b14-07487508fe78"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Hyperglycemia",
+   "names": [
+    "Hyperglycemia"
+   ],
+   "refs": [
+    "Condition/fd2ef5b5-2838-9938-6751-e64b23333bd7"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Hypertriglyceridemia",
+   "names": [
+    "Hypertriglyceridemia"
+   ],
+   "refs": [
+    "Condition/fd2ef5b5-2838-9938-3749-b7e264aabf87"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Pulmonary emphysema",
+   "names": [
+    "Pulmonary emphysema"
+   ],
+   "refs": [
+    "Condition/fd2ef5b5-2838-9938-afec-d5f6d5c6f18f"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Metabolic syndrome X",
+   "names": [
+    "Metabolic syndrome X"
+   ],
+   "refs": [
+    "Condition/fd2ef5b5-2838-9938-7049-b01197a74f6b"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: History of appendectomy",
+   "names": [
+    "History of appendectomy"
+   ],
+   "refs": [
+    "Condition/fd2ef5b5-2838-9938-d0c4-aa95e5678986"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Obstructive sleep apnea syndrome",
+   "names": [
+    "Obstructive sleep apnea syndrome"
+   ],
+   "refs": [
+    "Condition/fd2ef5b5-2838-9938-305d-af0967e1d37e"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Sleep disorder",
+   "names": [
+    "Sleep disorder"
+   ],
+   "refs": [
+    "Condition/fd2ef5b5-2838-9938-06a8-140da624f2f9"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Anemia",
+   "names": [
+    "Anemia"
+   ],
+   "refs": [
+    "Condition/fd2ef5b5-2838-9938-21ab-4bcfde87f8a1"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Sepsis",
+   "names": [
+    "Sepsis"
+   ],
+   "refs": [
+    "Condition/fd2ef5b5-2838-9938-f017-0bbd54c97b4d"
+   ]
+  }
+ ]
+}

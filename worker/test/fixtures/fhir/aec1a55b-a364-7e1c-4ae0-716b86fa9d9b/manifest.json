@@ -1,0 +1,61 @@
+{
+ "patientId": "aec1a55b-a364-7e1c-4ae0-716b86fa9d9b",
+ "patient": {
+  "name": "Delora Roob",
+  "given": "Delora",
+  "family": "Roob",
+  "gender": "female",
+  "birthDate": "1969-11-08",
+  "city": "Framingham",
+  "state": "MA",
+  "race": "White",
+  "mrn": "SYN-1732681"
+ },
+ "counts": {
+  "Observation": 464,
+  "Procedure": 114,
+  "Claim": 111,
+  "ExplanationOfBenefit": 111,
+  "DiagnosticReport": 107,
+  "MedicationRequest": 67,
+  "Condition": 45,
+  "DocumentReference": 44,
+  "Encounter": 44,
+  "SupplyDelivery": 25,
+  "Immunization": 15,
+  "Medication": 14,
+  "MedicationAdministration": 14,
+  "CarePlan": 5,
+  "CareTeam": 5,
+  "Device": 4,
+  "ImagingStudy": 2,
+  "Patient": 1,
+  "Provenance": 1
+ },
+ "total": 1193,
+ "stored": {
+  "CarePlan": 10530,
+  "CareTeam": 8172,
+  "Claim": 241829,
+  "Condition": 45021,
+  "Device": 3345,
+  "DiagnosticReport": 210213,
+  "DocumentReference": 143839,
+  "Encounter": 72448,
+  "ExplanationOfBenefit": 919185,
+  "ImagingStudy": 2896,
+  "Immunization": 11523,
+  "Medication": 5078,
+  "MedicationAdministration": 8866,
+  "MedicationRequest": 77109,
+  "Observation": 484741,
+  "Patient": 3497,
+  "Procedure": 95770,
+  "Provenance": 75100,
+  "SupplyDelivery": 14419
+ },
+ "source": {
+  "file": "Delora619_Stefania815_Roob72_aec1a55b-a364-7e1c-4ae0-716b86fa9d9b.json",
+  "sha256": "b1aca813eb55d4dd1c6315c75aff20dcb353fefeff6bc0f1d02feddafde82b49"
+ }
+}

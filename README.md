@@ -31,8 +31,8 @@ verify and reconcile → generate the clinical history → radiologist review an
 ## Try it
 
 - **Prototype:** https://hxsnap.pages.dev, the v4 dictation workspace: an accession list, a
-  PACS placeholder with the report template, and the clinical context panel (five synthetic Synthea
-  patients, seven imaging orders). HxSnap works in the background; its steps go to the Activity
+  PACS placeholder with the report template, and the clinical context panel (20 synthetic Synthea
+  patients, 30 imaging orders). HxSnap works in the background; its steps go to the Activity
   log. The switch above the accessions picks **Live**, which runs the agent on the API, or
   **Replay**, which uses recorded results. Live falls back to Replay, with a notice, whenever the
   API can't be reached.
@@ -92,7 +92,7 @@ Claude API with a scripted fake, so they need no key and cost nothing.
 
 ## Evaluation
 
-`cd worker && npm run eval` runs all seven orders live through the local Worker and scores
+`cd worker && npm run eval` runs every order live through the local Worker and scores
 every fact against the expected-output fixtures in `worker/test/fixtures/<acc>.json`:
 hallucinated (a source does not resolve, or a date or number is not in its sources), incorrect
 (it matches a must_not_include item such as social history), correct, or extra, plus the

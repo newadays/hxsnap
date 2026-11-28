@@ -1,0 +1,332 @@
+{
+ "acc": "ACC-260428",
+ "exam": "MRI brain without contrast",
+ "indication": "Weakness",
+ "review": {
+  "status": "draft",
+  "note": "Generated from the replay by data-pipeline/make_fixtures.py. Needs review by the radiology lead."
+ },
+ "must_include": [
+  {
+   "section": "history",
+   "label": "Cerebrovascular accident · since March 2024 · resolved March 2024",
+   "names": [
+    "Cerebrovascular accident"
+   ],
+   "refs": [
+    "Condition/b205579f-1d28-1751-2004-4b8cbcd77110"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Diabetes mellitus type 2 · since February 2012 · active",
+   "names": [
+    "Diabetes mellitus type 2"
+   ],
+   "refs": [
+    "Condition/b205579f-1d28-1751-be76-4fff65ffe2f4"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Ischemic heart disease · since January 2004 · active",
+   "names": [
+    "Ischemic heart disease"
+   ],
+   "refs": [
+    "Condition/b205579f-1d28-1751-4c25-67a08d555cc0"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Essential hypertension · since December 2001 · active",
+   "names": [
+    "Essential hypertension"
+   ],
+   "refs": [
+    "Condition/b205579f-1d28-1751-04ae-156ffa03b501"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Chronic intractable migraine without aura · since June 1990 · active",
+   "names": [
+    "Chronic intractable migraine without aura"
+   ],
+   "refs": [
+    "Condition/b205579f-1d28-1751-4fd1-81399a24292b"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Prediabetes · since November 1985 · active",
+   "names": [
+    "Prediabetes"
+   ],
+   "refs": [
+    "Condition/b205579f-1d28-1751-9e85-0acbcfebd7b1"
+   ]
+  },
+  {
+   "section": "labs",
+   "label": "LDL cholesterol",
+   "names": [
+    "LDL cholesterol"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Hemoglobin A1c",
+   "names": [
+    "Hemoglobin A1c"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Glucose",
+   "names": [
+    "Glucose"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Platelets",
+   "names": [
+    "Platelets"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "eGFR",
+   "names": [
+    "eGFR"
+   ],
+   "refs": []
+  },
+  {
+   "section": "procedures",
+   "label": "Echocardiography · Mar 2, 2024",
+   "names": [
+    "Echocardiography"
+   ],
+   "refs": [
+    "Procedure/b205579f-1d28-1751-d402-75aeeb74d53b"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Percutaneous mechanical thrombectomy of portal vein using fluoroscopic guidance with contrast · Mar 2, 2024",
+   "names": [
+    "Percutaneous mechanical thrombectomy of portal vein using fluoroscopic guidance with contrast"
+   ],
+   "refs": [
+    "Procedure/b205579f-1d28-1751-8caf-3a0cb7e3addb"
+   ]
+  },
+  {
+   "section": "medications",
+   "label": "Hydrochlorothiazide 25 MG Oral Tablet · active since May 14, 2026",
+   "names": [
+    "Hydrochlorothiazide 25 MG Oral Tablet"
+   ],
+   "refs": [
+    "MedicationRequest/b205579f-1d28-1751-a14c-1d0d66190252"
+   ]
+  },
+  {
+   "section": "medications",
+   "label": "amLODIPine 2.5 MG Oral Tablet · active since May 14, 2026",
+   "names": [
+    "amLODIPine 2.5 MG Oral Tablet"
+   ],
+   "refs": [
+    "MedicationRequest/b205579f-1d28-1751-70af-eef850a1cdc9"
+   ]
+  },
+  {
+   "section": "medications",
+   "label": "Alteplase given Mar 2, 2024",
+   "names": [
+    "Alteplase 100 MG Injection",
+    "Alteplase given Mar 2, 2024"
+   ],
+   "refs": [
+    "MedicationRequest/b205579f-1d28-1751-6f77-4aedc05e5fc3"
+   ]
+  },
+  {
+   "section": "medications",
+   "label": "Clopidogrel 75 MG Oral Tablet · active since Jan 15, 2004",
+   "names": [
+    "Clopidogrel 75 MG Oral Tablet"
+   ],
+   "refs": [
+    "MedicationRequest/b205579f-1d28-1751-ad2a-e999f8659ede"
+   ]
+  },
+  {
+   "section": "medications",
+   "label": "Simvastatin 20 MG Oral Tablet · active since Jan 15, 2004",
+   "names": [
+    "Simvastatin 20 MG Oral Tablet"
+   ],
+   "refs": [
+    "MedicationRequest/b205579f-1d28-1751-26ba-83511fa80e91"
+   ]
+  }
+ ],
+ "must_not_include": [
+  {
+   "kind": "social",
+   "label": "Social history: Dependent drug abuse",
+   "names": [
+    "Dependent drug abuse"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Full-time employment",
+   "names": [
+    "Full-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Housing unsatisfactory",
+   "names": [
+    "Housing unsatisfactory"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Limited social contact",
+   "names": [
+    "Limited social contact"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Medication review due",
+   "names": [
+    "Medication review due"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Only received primary school education",
+   "names": [
+    "Only received primary school education"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Overdose",
+   "names": [
+    "Overdose"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Part-time employment",
+   "names": [
+    "Part-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Social isolation",
+   "names": [
+    "Social isolation"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Stress",
+   "names": [
+    "Stress"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Unhealthy alcohol drinking behavior",
+   "names": [
+    "Unhealthy alcohol drinking behavior"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Osteoporosis",
+   "names": [
+    "Osteoporosis"
+   ],
+   "refs": [
+    "Condition/b205579f-1d28-1751-4fda-64858083b240"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Metabolic syndrome X",
+   "names": [
+    "Metabolic syndrome X"
+   ],
+   "refs": [
+    "Condition/b205579f-1d28-1751-7f0b-5c89e696d922"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Hypertriglyceridemia",
+   "names": [
+    "Hypertriglyceridemia"
+   ],
+   "refs": [
+    "Condition/b205579f-1d28-1751-51de-f0882f753dea"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Osteoarthritis of hip",
+   "names": [
+    "Osteoarthritis of hip"
+   ],
+   "refs": [
+    "Condition/b205579f-1d28-1751-57d5-415f8910a388"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Impacted molars",
+   "names": [
+    "Impacted molars"
+   ],
+   "refs": [
+    "Condition/b205579f-1d28-1751-05be-c06fb083ff14"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Anemia",
+   "names": [
+    "Anemia"
+   ],
+   "refs": [
+    "Condition/b205579f-1d28-1751-322f-603d69e46797"
+   ]
+  }
+ ]
+}

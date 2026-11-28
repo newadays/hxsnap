@@ -1,0 +1,61 @@
+{
+ "patientId": "141b3104-36b1-a61a-0fa1-924be4fcea24",
+ "patient": {
+  "name": "Zack Weimann",
+  "given": "Zack",
+  "family": "Weimann",
+  "gender": "male",
+  "birthDate": "1964-02-14",
+  "city": "Boston",
+  "state": "MA",
+  "race": "White",
+  "mrn": "SYN-2550654"
+ },
+ "counts": {
+  "Observation": 2282,
+  "Procedure": 392,
+  "DiagnosticReport": 319,
+  "Claim": 204,
+  "ExplanationOfBenefit": 204,
+  "MedicationRequest": 118,
+  "Condition": 107,
+  "DocumentReference": 86,
+  "Encounter": 86,
+  "SupplyDelivery": 71,
+  "Device": 16,
+  "Medication": 14,
+  "MedicationAdministration": 14,
+  "Immunization": 12,
+  "ImagingStudy": 9,
+  "CarePlan": 5,
+  "CareTeam": 5,
+  "Patient": 1,
+  "Provenance": 1
+ },
+ "total": 3946,
+ "stored": {
+  "CarePlan": 9558,
+  "CareTeam": 7831,
+  "Claim": 572107,
+  "Condition": 108442,
+  "Device": 13318,
+  "DiagnosticReport": 680517,
+  "DocumentReference": 327984,
+  "Encounter": 133359,
+  "ExplanationOfBenefit": 2406548,
+  "ImagingStudy": 12708,
+  "Immunization": 8953,
+  "Medication": 5268,
+  "MedicationAdministration": 9360,
+  "MedicationRequest": 141396,
+  "Observation": 2369035,
+  "Patient": 3411,
+  "Procedure": 325885,
+  "Provenance": 245718,
+  "SupplyDelivery": 40625
+ },
+ "source": {
+  "file": "Zack583_Weimann465_141b3104-36b1-a61a-0fa1-924be4fcea24.json",
+  "sha256": "6d414ff33bc3ebc2ab7c966900acdbc3676bf926936c48553b1640c100981ae4"
+ }
+}

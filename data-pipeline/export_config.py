@@ -2,7 +2,7 @@
 
 Writes three files into worker/src/data/:
 
-    orders.json    the seven imaging orders (ORDERS), each with the patient's FHIR id
+    orders.json    the imaging orders (ORDERS), each with the patient's FHIR id
     profiles.json  what each exam type looks for (PROFILES)
     rules.json     the social-history pattern (SOCIAL), lab short names (SHORT_LAB),
                    reference ranges (REF) and the demo's study date (TODAY)

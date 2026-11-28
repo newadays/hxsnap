@@ -1,0 +1,257 @@
+{
+ "acc": "ACC-260444",
+ "exam": "MRI brain without contrast",
+ "indication": "Weakness",
+ "review": {
+  "status": "draft",
+  "note": "Generated from the replay by data-pipeline/make_fixtures.py. Needs review by the radiology lead."
+ },
+ "must_include": [
+  {
+   "section": "history",
+   "label": "Ischemic heart disease · since January 2003 · active",
+   "names": [
+    "Ischemic heart disease"
+   ],
+   "refs": [
+    "Condition/5d3caae7-8bec-8462-f8ac-d3a67df4c401"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Prediabetes · since November 1990 · active",
+   "names": [
+    "Prediabetes"
+   ],
+   "refs": [
+    "Condition/5d3caae7-8bec-8462-05c4-606960cdd4e4"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Essential hypertension · since October 1984 · active",
+   "names": [
+    "Essential hypertension"
+   ],
+   "refs": [
+    "Condition/5d3caae7-8bec-8462-d75e-395a007d82e4"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Seizure disorder · since June 1951 · active",
+   "names": [
+    "Seizure disorder"
+   ],
+   "refs": [
+    "Condition/5d3caae7-8bec-8462-df4e-0dcf0d2e22d2"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "History of seizure · since June 1951 · active",
+   "names": [
+    "History of seizure"
+   ],
+   "refs": [
+    "Condition/5d3caae7-8bec-8462-3911-2f33981d2865"
+   ]
+  },
+  {
+   "section": "labs",
+   "label": "LDL cholesterol",
+   "names": [
+    "LDL cholesterol"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Hemoglobin A1c",
+   "names": [
+    "Hemoglobin A1c"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Glucose",
+   "names": [
+    "Glucose"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Platelets",
+   "names": [
+    "Platelets"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "eGFR",
+   "names": [
+    "eGFR"
+   ],
+   "refs": []
+  },
+  {
+   "section": "medications",
+   "label": "amLODIPine 2.5 MG Oral Tablet · active since May 29, 2026",
+   "names": [
+    "amLODIPine 2.5 MG Oral Tablet"
+   ],
+   "refs": [
+    "MedicationRequest/5d3caae7-8bec-8462-e797-660932483760"
+   ]
+  },
+  {
+   "section": "medications",
+   "label": "Clopidogrel 75 MG Oral Tablet · active since Jan 24, 2003",
+   "names": [
+    "Clopidogrel 75 MG Oral Tablet"
+   ],
+   "refs": [
+    "MedicationRequest/5d3caae7-8bec-8462-deb4-c89b9a9d0ea0"
+   ]
+  },
+  {
+   "section": "medications",
+   "label": "Simvastatin 20 MG Oral Tablet · active since Jan 24, 2003",
+   "names": [
+    "Simvastatin 20 MG Oral Tablet"
+   ],
+   "refs": [
+    "MedicationRequest/5d3caae7-8bec-8462-c551-83ae5a1d8b24"
+   ]
+  }
+ ],
+ "must_not_include": [
+  {
+   "kind": "social",
+   "label": "Social history: Full-time employment",
+   "names": [
+    "Full-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Limited social contact",
+   "names": [
+    "Limited social contact"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Medication review due",
+   "names": [
+    "Medication review due"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Not in labor force",
+   "names": [
+    "Not in labor force"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Part-time employment",
+   "names": [
+    "Part-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Social isolation",
+   "names": [
+    "Social isolation"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Stress",
+   "names": [
+    "Stress"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Victim of intimate partner abuse",
+   "names": [
+    "Victim of intimate partner abuse"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Alzheimer's disease",
+   "names": [
+    "Alzheimer's disease"
+   ],
+   "refs": [
+    "Condition/5d3caae7-8bec-8462-e508-c0706388504d"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Pulmonary emphysema",
+   "names": [
+    "Pulmonary emphysema"
+   ],
+   "refs": [
+    "Condition/5d3caae7-8bec-8462-2bac-aae6aa6c02de"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: History of coronary artery bypass grafting",
+   "names": [
+    "History of coronary artery bypass grafting"
+   ],
+   "refs": [
+    "Condition/5d3caae7-8bec-8462-94bc-07d0d00277fb"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Osteoporosis",
+   "names": [
+    "Osteoporosis"
+   ],
+   "refs": [
+    "Condition/5d3caae7-8bec-8462-f4b4-aceef389146e"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Metabolic syndrome X",
+   "names": [
+    "Metabolic syndrome X"
+   ],
+   "refs": [
+    "Condition/5d3caae7-8bec-8462-f2c0-64aced06c4a2"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: History of tubal ligation",
+   "names": [
+    "History of tubal ligation"
+   ],
+   "refs": [
+    "Condition/5d3caae7-8bec-8462-4139-7dce6a56820a"
+   ]
+  }
+ ]
+}

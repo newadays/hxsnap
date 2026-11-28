@@ -1,0 +1,313 @@
+{
+ "acc": "ACC-260435",
+ "exam": "CT abdomen and pelvis with IV contrast",
+ "indication": "Encounter for observation of specific findings",
+ "review": {
+  "status": "draft",
+  "note": "Generated from the replay by data-pipeline/make_fixtures.py. Needs review by the radiology lead."
+ },
+ "must_include": [
+  {
+   "section": "history",
+   "label": "Malignant neoplasm of colon · since July 2026 · active",
+   "names": [
+    "Malignant neoplasm of colon"
+   ],
+   "refs": [
+    "Condition/51a743b8-0f42-e5a1-c0ef-cd81b693c87a"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Recurrent rectal polyp · since July 2026 · active",
+   "names": [
+    "Recurrent rectal polyp"
+   ],
+   "refs": [
+    "Condition/51a743b8-0f42-e5a1-ac57-a2f5599583f7"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Polyp of colon · since June 2025 · active",
+   "names": [
+    "Polyp of colon"
+   ],
+   "refs": [
+    "Condition/51a743b8-0f42-e5a1-9907-3e5bbe357457"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Malignant neoplasm of breast · since April 1995 · active",
+   "names": [
+    "Malignant neoplasm of breast"
+   ],
+   "refs": [
+    "Condition/51a743b8-0f42-e5a1-cf1d-ea58ca5c30dc"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Anemia · since February 1990 · active",
+   "names": [
+    "Anemia"
+   ],
+   "refs": [
+    "Condition/51a743b8-0f42-e5a1-d02e-8f991ec87b37"
+   ]
+  },
+  {
+   "section": "history",
+   "label": "Admission Aug 12, 2026: Malignant neoplasm of colon",
+   "names": [
+    "Admission Aug 12, 2026: Malignant neoplasm of colon",
+    "Encounter for problem"
+   ],
+   "refs": [
+    "Encounter/51a743b8-0f42-e5a1-62b5-926a5c7edc08"
+   ]
+  },
+  {
+   "section": "labs",
+   "label": "Hemoglobin",
+   "names": [
+    "Hemoglobin"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "WBC",
+   "names": [
+    "WBC"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Platelets",
+   "names": [
+    "Platelets"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "eGFR",
+   "names": [
+    "eGFR"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Creatinine",
+   "names": [
+    "Creatinine"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Alkaline phosphatase",
+   "names": [
+    "Alkaline phosphatase"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "Total bilirubin",
+   "names": [
+    "Total bilirubin"
+   ],
+   "refs": []
+  },
+  {
+   "section": "labs",
+   "label": "ALT",
+   "names": [
+    "ALT"
+   ],
+   "refs": []
+  },
+  {
+   "section": "pathology",
+   "label": "Malignant neoplasm of colon · July 2026",
+   "names": [
+    "Malignant neoplasm of colon"
+   ],
+   "refs": [
+    "Condition/51a743b8-0f42-e5a1-c0ef-cd81b693c87a"
+   ]
+  },
+  {
+   "section": "pathology",
+   "label": "Recurrent rectal polyp · July 2026",
+   "names": [
+    "Recurrent rectal polyp"
+   ],
+   "refs": [
+    "Condition/51a743b8-0f42-e5a1-ac57-a2f5599583f7"
+   ]
+  },
+  {
+   "section": "pathology",
+   "label": "Polyp of colon · June 2025",
+   "names": [
+    "Polyp of colon"
+   ],
+   "refs": [
+    "Condition/51a743b8-0f42-e5a1-9907-3e5bbe357457"
+   ]
+  },
+  {
+   "section": "pathology",
+   "label": "Malignant neoplasm of breast · April 1995",
+   "names": [
+    "Malignant neoplasm of breast"
+   ],
+   "refs": [
+    "Condition/51a743b8-0f42-e5a1-cf1d-ea58ca5c30dc"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Combined chemotherapy and radiation therapy · 3 sessions, Sep 14, 2026 to Nov 14, 2026",
+   "names": [
+    "Combined chemotherapy and radiation therapy"
+   ],
+   "refs": [
+    "Procedure/51a743b8-0f42-e5a1-f52c-96d1df9f79ea"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Partial resection of colon · Aug 12, 2026",
+   "names": [
+    "Partial resection of colon"
+   ],
+   "refs": [
+    "Procedure/51a743b8-0f42-e5a1-41e7-2c816829669c"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Colonoscopy · 3 sessions, Jun 20, 2020 to Jul 25, 2026",
+   "names": [
+    "Colonoscopy"
+   ],
+   "refs": [
+    "Procedure/51a743b8-0f42-e5a1-26be-76ddc169e3b7"
+   ]
+  },
+  {
+   "section": "procedures",
+   "label": "Rectal polypectomy · 2 sessions, Jun 20, 2025 to Jul 25, 2026",
+   "names": [
+    "Rectal polypectomy"
+   ],
+   "refs": [
+    "Procedure/51a743b8-0f42-e5a1-d676-dae88aa399e3"
+   ]
+  },
+  {
+   "section": "safety",
+   "label": "Kidney function for iodinated contrast: eGFR 25 on Nov 14, 2026 (low)",
+   "names": [
+    "Glomerular filtration rate [Volume Rate/Area] in Serum or Plasma by Creatinine-based formula (MDRD)/1.73 sq M",
+    "Kidney function for iodinated contrast: eGFR 25 on Nov 14, 2026 (low)"
+   ],
+   "refs": [
+    "Observation/51a743b8-0f42-e5a1-7554-7090e7d7367a"
+   ]
+  }
+ ],
+ "must_not_include": [
+  {
+   "kind": "social",
+   "label": "Social history: Full-time employment",
+   "names": [
+    "Full-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Limited social contact",
+   "names": [
+    "Limited social contact"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Medication review due",
+   "names": [
+    "Medication review due"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Part-time employment",
+   "names": [
+    "Part-time employment"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Refugee (person)",
+   "names": [
+    "Refugee (person)"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Stress",
+   "names": [
+    "Stress"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Unhealthy alcohol drinking behavior",
+   "names": [
+    "Unhealthy alcohol drinking behavior"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "social",
+   "label": "Social history: Victim of intimate partner abuse",
+   "names": [
+    "Victim of intimate partner abuse"
+   ],
+   "refs": []
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Localized, primary osteoarthritis of the hand",
+   "names": [
+    "Localized, primary osteoarthritis of the hand"
+   ],
+   "refs": [
+    "Condition/51a743b8-0f42-e5a1-86be-1e07bd1046ed"
+   ]
+  },
+  {
+   "kind": "left_out",
+   "label": "Left out as not relevant: Prediabetes",
+   "names": [
+    "Prediabetes"
+   ],
+   "refs": [
+    "Condition/51a743b8-0f42-e5a1-f043-9e08e2be37bd"
+   ]
+  }
+ ]
+}

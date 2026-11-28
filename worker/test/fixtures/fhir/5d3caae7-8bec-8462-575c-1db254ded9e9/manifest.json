@@ -1,0 +1,61 @@
+{
+ "patientId": "5d3caae7-8bec-8462-575c-1db254ded9e9",
+ "patient": {
+  "name": "Yanira Gibson",
+  "given": "Yanira",
+  "family": "Gibson",
+  "gender": "female",
+  "birthDate": "1942-09-25",
+  "city": "Waltham",
+  "state": "MA",
+  "race": "White",
+  "mrn": "SYN-8617260"
+ },
+ "counts": {
+  "Observation": 325,
+  "Procedure": 185,
+  "Claim": 109,
+  "ExplanationOfBenefit": 109,
+  "DiagnosticReport": 95,
+  "MedicationRequest": 67,
+  "Condition": 50,
+  "SupplyDelivery": 44,
+  "DocumentReference": 42,
+  "Encounter": 42,
+  "Immunization": 13,
+  "Device": 11,
+  "ImagingStudy": 5,
+  "CarePlan": 4,
+  "CareTeam": 4,
+  "Medication": 3,
+  "MedicationAdministration": 3,
+  "Patient": 1,
+  "Provenance": 1
+ },
+ "total": 1113,
+ "stored": {
+  "CarePlan": 9103,
+  "CareTeam": 6554,
+  "Claim": 272168,
+  "Condition": 50234,
+  "Device": 9197,
+  "DiagnosticReport": 174620,
+  "DocumentReference": 139934,
+  "Encounter": 67663,
+  "ExplanationOfBenefit": 1099556,
+  "ImagingStudy": 7105,
+  "Immunization": 10035,
+  "Medication": 1119,
+  "MedicationAdministration": 1965,
+  "MedicationRequest": 75167,
+  "Observation": 365046,
+  "Patient": 3485,
+  "Procedure": 155472,
+  "Provenance": 70076,
+  "SupplyDelivery": 25364
+ },
+ "source": {
+  "file": "Yanira774_Haydee844_Gibson10_5d3caae7-8bec-8462-575c-1db254ded9e9.json",
+  "sha256": "72843d281a6a76c6122a26ef86345d8f6a59e524e5c7b7a5d5fe661ff526621f"
+ }
+}

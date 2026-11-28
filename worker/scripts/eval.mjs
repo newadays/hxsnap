@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Evaluate the agent on all seven orders against the expected-output fixtures
+ * Evaluate the agent on every order against the expected-output fixtures
  * (test/fixtures/<acc>.json) and write eval/results-<date>.md at the repository root.
  *
  *   npx wrangler dev < /dev/null      # in another terminal, with the API key in .dev.vars
