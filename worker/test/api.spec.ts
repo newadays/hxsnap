@@ -55,7 +55,7 @@ const status = async () => ((await getJson('/api/worklist')).orders as { acc: st
 
 beforeAll(seedFhir);
 beforeEach(async () => {
-	await env.DB.batch(['DELETE FROM audit', 'DELETE FROM drafts', 'DELETE FROM approvals'].map((q) => env.DB.prepare(q)));
+	await env.DB.batch(['DELETE FROM audit', 'DELETE FROM drafts', 'DELETE FROM approvals', 'DELETE FROM report_fields'].map((q) => env.DB.prepare(q)));
 	await env.RUNS.delete(`latest:${ACC}`);
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -197,6 +197,38 @@ describe('approve, edit and withdraw', () => {
 		expect((await send(`/api/studies/${ACC}/draft`, 'PUT', { text: 'x'.repeat(4001) })).status).toBe(400);
 		expect((await send(`/api/studies/${ACC}/draft`, 'PUT', { text: 'x', reason: 'delete' })).status).toBe(400);
 		expect((await send(`/api/studies/ACC-999999/draft`, 'PUT', { text: 'x' })).status).toBe(404);
+	});
+});
+
+describe('dictated report fields', () => {
+	it('saves Findings and Impression, returns them with the study and logs typed edits', async () => {
+		expect((await getJson(`/api/studies/${ACC}`)).report).toEqual({ findings: '', impression: '', updatedAt: null });
+		let r = await send(`/api/studies/${ACC}/report`, 'PUT', { findings: 'No acute infarct.' });
+		expect(r.status).toBe(200);
+		r = await send(`/api/studies/${ACC}/report`, 'PUT', { impression: 'Normal MRI brain.' });
+		expect(((await r.json()) as { report: unknown }).report).toMatchObject({ findings: 'No acute infarct.', impression: 'Normal MRI brain.' });
+		expect((await getJson(`/api/studies/${ACC}`)).report).toMatchObject({ findings: 'No acute infarct.', impression: 'Normal MRI brain.' });
+		expect((await actions()).slice(0, 2)).toEqual(['Edited the Impression', 'Edited the Findings']);
+	});
+
+	it('does not log an edit for dictated text: the page logs each dictation once', async () => {
+		await send(`/api/studies/${ACC}/report`, 'PUT', { findings: 'Dictated findings.', reason: 'dictation' });
+		expect((await getJson(`/api/studies/${ACC}`)).report.findings).toBe('Dictated findings.');
+		expect(await actions()).toEqual([]);
+	});
+
+	it('withdraws an approval when the history is dictated into, without a separate edit entry', async () => {
+		await send(`/api/studies/${ACC}/approve`, 'POST', { by: 'Dr. Test Reader', text: 'Approved text.' });
+		const r = await send(`/api/studies/${ACC}/draft`, 'PUT', { text: 'Approved text. Dictated addition.', reason: 'dictation' });
+		expect(await r.json()).toMatchObject({ withdrawn: true, approval: null });
+		expect((await actions()).slice(0, 2)).toEqual(['Edited the Clinical History; approval withdrawn', 'Approved the Clinical History']);
+	});
+
+	it('rejects bad input', async () => {
+		expect((await send(`/api/studies/${ACC}/report`, 'PUT', {})).status).toBe(400);
+		expect((await send(`/api/studies/${ACC}/report`, 'PUT', { findings: 'x'.repeat(8001) })).status).toBe(400);
+		expect((await send(`/api/studies/${ACC}/report`, 'PUT', { findings: 'x', reason: 'clear' })).status).toBe(400);
+		expect((await send(`/api/studies/${ACC}/report`, 'PUT', { findings: 3 })).status).toBe(400);
 	});
 });
 

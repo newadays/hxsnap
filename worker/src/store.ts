@@ -95,6 +95,24 @@ export async function deleteApproval(db: D1Database, acc: string): Promise<boole
 	return (r.meta.changes ?? 0) > 0;
 }
 
+export interface ReportFields {
+	findings: string;
+	impression: string;
+	updatedAt: number | null;
+}
+
+export async function getReport(db: D1Database, acc: string): Promise<ReportFields> {
+	const r = await db.prepare('SELECT findings, impression, updated_at FROM report_fields WHERE acc = ?').bind(acc).first<{ findings: string; impression: string; updated_at: number }>();
+	return r ? { findings: r.findings, impression: r.impression, updatedAt: r.updated_at } : { findings: '', impression: '', updatedAt: null };
+}
+
+export async function putReport(db: D1Database, acc: string, findings: string, impression: string, t = Date.now()): Promise<void> {
+	await db
+		.prepare('INSERT INTO report_fields (acc, findings, impression, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT (acc) DO UPDATE SET findings = excluded.findings, impression = excluded.impression, updated_at = excluded.updated_at')
+		.bind(acc, findings, impression, t)
+		.run();
+}
+
 /** The latest run-lifecycle event per accession. */
 export async function latestRunEvents(db: D1Database): Promise<Map<string, { action: string; t: number }>> {
 	const { results } = await db

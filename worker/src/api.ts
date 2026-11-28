@@ -17,10 +17,12 @@ import {
 	type Draft,
 	getApproval,
 	getDraft,
+	getReport,
 	latestRunEvents,
 	listAudit,
 	putApproval,
 	putDraft,
+	putReport,
 	RUN_FAILED,
 	RUN_STARTED,
 	RUN_WAITING,
@@ -106,12 +108,13 @@ export async function patient(env: Env, id: string): Promise<Response> {
 
 export async function study(env: Env, acc: string): Promise<Response> {
 	const order = getOrder(acc)!;
-	const [latest, draft, approval, runs, patientInfo] = await Promise.all([
+	const [latest, draft, approval, runs, patientInfo, report] = await Promise.all([
 		env.RUNS.get<LatestRun>(latestKey(acc), 'json'),
 		getDraft(env.DB, acc),
 		getApproval(env.DB, acc),
 		latestRunEvents(env.DB),
 		patientSummary(env.FHIR, order.patientId),
+		getReport(env.DB, acc),
 	]);
 	const events = latest?.events ?? [];
 	const last = <K extends AgentEvent['event']>(kind: K) => [...events].reverse().find((e) => e.event === kind) as Extract<AgentEvent, { event: K }> | undefined;
@@ -147,6 +150,7 @@ export async function study(env: Env, acc: string): Promise<Response> {
 			: null,
 		draft: draft ?? { text: '', origin: 'none', updatedAt: null },
 		approval,
+		report,
 	});
 }
 
@@ -162,12 +166,16 @@ function originOf(text: string, history: string | null): Draft['origin'] {
 	return history !== null && text === history ? 'hxsnap' : 'user';
 }
 
-/** PUT /api/studies/:acc/draft {text, reason?}: save the field; a change withdraws any approval. */
+/** PUT /api/studies/:acc/draft {text, reason?}: save the field; a change withdraws any approval.
+ * reason "dictation" means the text came from voice dictation, which the page logs once per
+ * dictation, so no "Edited" entry is added here (an approval withdrawal still is). */
 export async function saveDraft(env: Env, acc: string, request: Request): Promise<Response> {
 	const body = await readJson(request);
 	const text = str(body, 'text', { max: MAX_TEXT, required: true, allowEmpty: true })!;
 	const reason = str(body, 'reason', { max: 20 });
-	if (reason !== undefined && !['edit', 'clear', 'append'].includes(reason)) throw new HttpError(400, 'invalid_argument', 'reason must be edit, clear or append');
+	if (reason !== undefined && !['edit', 'clear', 'append', 'dictation'].includes(reason)) {
+		throw new HttpError(400, 'invalid_argument', 'reason must be edit, clear, append or dictation');
+	}
 	const prev = await getDraft(env.DB, acc);
 	if (prev && prev.text === text) return json({ draft: prev, approval: await getApproval(env.DB, acc), withdrawn: false });
 
@@ -177,7 +185,7 @@ export async function saveDraft(env: Env, acc: string, request: Request): Promis
 	if (withdrawn) await addAudit(env.DB, acc, { actor: 'clinician', action: 'Edited the Clinical History; approval withdrawn' });
 	if (text.trim() === '') await addAudit(env.DB, acc, { actor: 'clinician', action: 'Cleared the Clinical History' });
 	else if (reason === 'append') await addAudit(env.DB, acc, { actor: 'clinician', action: 'Added HxSnap’s draft below their own text', detail: { text } });
-	else await addAudit(env.DB, acc, { actor: 'clinician', action: 'Edited the Clinical History', detail: { text } });
+	else if (reason !== 'dictation') await addAudit(env.DB, acc, { actor: 'clinician', action: 'Edited the Clinical History', detail: { text } });
 	return json({ draft: await getDraft(env.DB, acc), approval: null, withdrawn });
 }
 
@@ -194,6 +202,26 @@ export async function approve(env: Env, acc: string, request: Request): Promise<
 	await putApproval(env.DB, acc, by, text);
 	await addAudit(env.DB, acc, { actor: 'clinician', action: 'Approved the Clinical History', stage: 5, detail: { text, by } });
 	return json({ approval: await getApproval(env.DB, acc), draft: await getDraft(env.DB, acc) });
+}
+
+/** PUT /api/studies/:acc/report {findings?, impression?, reason?}: save the dictated report fields.
+ * Typed changes are logged as edits; reason "dictation" is logged by the page, once per dictation. */
+export async function saveReport(env: Env, acc: string, request: Request): Promise<Response> {
+	const body = await readJson(request);
+	const findings = str(body, 'findings', { max: 8000, allowEmpty: true });
+	const impression = str(body, 'impression', { max: 8000, allowEmpty: true });
+	const reason = str(body, 'reason', { max: 20 });
+	if (reason !== undefined && !['edit', 'dictation'].includes(reason)) throw new HttpError(400, 'invalid_argument', 'reason must be edit or dictation');
+	if (findings === undefined && impression === undefined) throw new HttpError(400, 'invalid_argument', 'send findings, impression or both');
+	const prev = await getReport(env.DB, acc);
+	const next = { findings: findings ?? prev.findings, impression: impression ?? prev.impression };
+	if (next.findings === prev.findings && next.impression === prev.impression) return json({ report: prev });
+	await putReport(env.DB, acc, next.findings, next.impression);
+	if (reason !== 'dictation') {
+		if (next.findings !== prev.findings) await addAudit(env.DB, acc, { actor: 'clinician', action: 'Edited the Findings', detail: { text: next.findings } });
+		if (next.impression !== prev.impression) await addAudit(env.DB, acc, { actor: 'clinician', action: 'Edited the Impression', detail: { text: next.impression } });
+	}
+	return json({ report: await getReport(env.DB, acc) });
 }
 
 export async function audit(env: Env, acc: string): Promise<Response> {

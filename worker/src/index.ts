@@ -9,6 +9,7 @@
  *                                       the cache, on localhost only
  *   GET  /api/studies/:acc              latest briefing, drafted history, draft, approval, stages
  *   PUT  /api/studies/:acc/draft        {text, reason?} save the Clinical History field
+ *   PUT  /api/studies/:acc/report       {findings?, impression?, reason?} save the dictated fields
  *   POST /api/studies/:acc/approve      {by, text} approve it
  *   GET  /api/studies/:acc/audit        the audit trail, newest first
  *   POST /api/studies/:acc/events       {action, detail?, stage?} a clinician event from the UI
@@ -16,7 +17,7 @@
  *
  * Local dev: `npx wrangler dev < /dev/null` (http://localhost:8787). Tests: `npm test`.
  */
-import { approve, audit, clinicianEvent, HttpError, patient, runStream, saveDraft, source, study, worklist } from './api';
+import { approve, audit, clinicianEvent, HttpError, patient, runStream, saveDraft, saveReport, source, study, worklist } from './api';
 import { getOrder } from './config';
 import { EhrError } from './ehr';
 import { json, preflight, withCors } from './http';
@@ -59,6 +60,7 @@ const ROUTES: [RegExp, Record<string, Handler>][] = [
 	],
 	[new RegExp(`^/api/studies/(${ACC})$`), { GET: (_r, env, _c, [acc]) => study(env, acc) }],
 	[new RegExp(`^/api/studies/(${ACC})/draft$`), { PUT: (r, env, _c, [acc]) => saveDraft(env, acc, r) }],
+	[new RegExp(`^/api/studies/(${ACC})/report$`), { PUT: (r, env, _c, [acc]) => saveReport(env, acc, r) }],
 	[new RegExp(`^/api/studies/(${ACC})/approve$`), { POST: (r, env, _c, [acc]) => approve(env, acc, r) }],
 	[new RegExp(`^/api/studies/(${ACC})/audit$`), { GET: (_r, env, _c, [acc]) => audit(env, acc) }],
 	[new RegExp(`^/api/studies/(${ACC})/events$`), { POST: (r, env, _c, [acc]) => clinicianEvent(env, acc, r) }],
