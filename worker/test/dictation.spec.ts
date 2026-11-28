@@ -71,6 +71,22 @@ describe('insert', () => {
 		expect(say('Findings unremarkable', 'Findings'.length, 'are').value).toBe('Findings are unremarkable');
 	});
 
+	it('lowercases the capital Safari puts on a phrase that carries on a sentence', () => {
+		let r = say('', null, 'I want to add a note about how to');
+		r = say(r.value, r.caret, 'Investigate the MRI images');
+		expect(r.value).toBe('I want to add a note about how to investigate the MRI images');
+		expect(say('Mild edema,', null, 'Resolving').value).toBe('Mild edema, resolving');
+		expect(say('Mild edema', null, 'A small effusion').value).toBe('Mild edema a small effusion');
+	});
+
+	it('keeps "I", acronyms and sequence names, and capitals after a full stop or a colon', () => {
+		expect(say('Compared with the prior', null, 'MRI there is no change').value).toBe('Compared with the prior MRI there is no change');
+		expect(say('Increased signal on', null, 'T2 images').value).toBe('Increased signal on T2 images');
+		expect(say('As discussed', null, "I'm concerned").value).toBe("As discussed I'm concerned");
+		expect(say('No change.', null, 'Stable').value).toBe('No change. Stable');
+		expect(say('Impression:', null, 'Normal').value).toBe('Impression: Normal');
+	});
+
 	it('keeps punctuation the recogniser already wrote', () => {
 		expect(say('Mild edema', null, ', resolving.').value).toBe('Mild edema, resolving.');
 	});

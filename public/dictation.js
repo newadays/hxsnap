@@ -40,6 +40,18 @@
 
   function sentenceStart(s) { return /^\s*$/.test(s) || /[.?!]\s*$/.test(s) || /\n\s*$/.test(s); }
 
+  /* Mid-sentence: the text so far ends in a word or a comma. */
+  function continuing(s) { return /[A-Za-z0-9,;]\s*$/.test(s); }
+
+  /* Safari, and Chrome on phones, start every phrase with a capital, even one that carries on a
+     sentence. Lowercase it there, but only for a plain capitalised word: "I", "MRI" and "T2" stay.
+     A name at the start of such a phrase is lowercased too; that is the trade-off. */
+  function decapitalise(text) {
+    var m = /^([A-Z][a-z]*)(?![A-Za-z0-9])/.exec(text);
+    if (!m || m[1] === 'I') return text;
+    return text.charAt(0).toLowerCase() + text.slice(1);
+  }
+
   /* Insert text tokens at the caret. Returns the new value, the new caret and the inserted
      chunk ({start, end, text}) so it can be removed again. Existing text is never changed. */
   function insert(value, caret, tokens) {
@@ -52,6 +64,7 @@
         var text = t.text.replace(/\s+/g, ' ').trim();
         if (!text) return;
         if (sentenceStart(sofar)) text = text.charAt(0).toUpperCase() + text.slice(1);
+        else if (continuing(sofar)) text = decapitalise(text);
         var space = sofar.length && !/[\s(\[]$/.test(sofar) && !/^[.,:;?!)\]]/.test(text);
         add += (space ? ' ' : '') + text;
       } else if (t.type === 'punct' || t.type === 'break') {
