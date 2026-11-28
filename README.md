@@ -30,9 +30,12 @@ verify and reconcile → generate the clinical history → radiologist review an
 
 ## Try it
 
-- **Prototype:** https://hxsnap.pages.dev (five synthetic Synthea patients, seven imaging orders).
-  The worklist switches between **Live**, which runs the agent on the API, and **Replay**, which
-  replays recorded runs. Live falls back to Replay, with a notice, whenever the API can't be reached.
+- **Prototype:** https://hxsnap.pages.dev, the v4 dictation workspace: an accession list, a
+  PACS placeholder with the report template, and the clinical context panel (five synthetic Synthea
+  patients, seven imaging orders). HxSnap works in the background; its steps go to the Activity
+  log. The switch above the accessions picks **Live**, which runs the agent on the API, or
+  **Replay**, which uses recorded results. Live falls back to Replay, with a notice, whenever the
+  API can't be reached.
 - **API health check:** https://hxsnap-api.workhelio.workers.dev/health
 
 ## Repository layout
@@ -104,6 +107,6 @@ until the radiology lead reviews them.
 
 Prototype. The Worker runs the five-stage agent live with Claude (all seven orders in 11 to 15
 seconds) and serves the API routes, with the audit trail, drafts and approvals in D1. The
-frontend runs in Live mode against it, with Replay as the fallback; both are deployed. The
-evaluation passes on all seven orders (see `eval/`), and the smoke test on desktop and phone
-passed on the live site. Next up: review of the fixtures by the radiology lead.
+frontend is the v4 dictation workspace, in Live mode against it with Replay as the fallback;
+both are deployed. The evaluation passes on all seven orders (see `eval/`). Next up: review of
+the fixtures by the radiology lead.

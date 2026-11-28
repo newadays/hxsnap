@@ -398,6 +398,21 @@ details.sec[open] > summary::after{transform:rotate(-135deg);margin-bottom:-2px}
 .adet summary{font-size:12.5px;color:var(--blue);cursor:pointer;min-height:26px;display:inline-flex;align-items:center}
 .adet .raw{margin-top:6px;max-height:260px}
 @media (max-width:640px){.arow{grid-template-columns:minmax(0,1fr);gap:4px}}
+/* Live mode */
+.acc-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.modesw{display:inline-flex;gap:2px;padding:2px;border-radius:999px;border:1px solid var(--line-strong);background:var(--sunk)}
+.modesw button{border:0;background:none;color:var(--muted);font:inherit;font-size:12px;font-weight:600;padding:4px 11px;border-radius:999px;min-height:28px;cursor:pointer}
+.modesw button[aria-pressed="true"]{background:var(--blue-mid);color:var(--blue-strong)}
+.notice{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding:10px 12px;border:1px solid var(--flag-line);border-radius:10px;background:var(--flag-soft);font-size:12.5px;color:var(--text)}
+.notice svg{width:15px;height:15px;flex:none;color:var(--flag)}
+.callout.err{background:var(--red-soft);border:1px solid #5A2A26}
+.callout.err h3{color:var(--red)}
+.ctxstat.err{color:var(--red)}
+.ctxstat.err svg{width:15px;height:15px}
+.ast.err{color:var(--red)}
+.citefor{padding:10px 12px;border-radius:10px;background:var(--flag-soft);border:1px solid var(--flag-line);font-size:13.5px}
+mark.cite{background:#5A4A2A;color:var(--text);border-radius:3px;padding:0 2px}
+.drawer dd.cite{background:var(--flag-soft);box-shadow:0 0 0 3px var(--flag-soft);border-radius:4px;color:var(--flag)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>

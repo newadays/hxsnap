@@ -192,7 +192,7 @@ export async function approve(env: Env, acc: string, request: Request): Promise<
 		await addAudit(env.DB, acc, { actor: 'clinician', action: 'Edited the Clinical History', detail: { text } });
 	}
 	await putApproval(env.DB, acc, by, text);
-	await addAudit(env.DB, acc, { actor: 'clinician', action: 'Approved the Clinical History for the report', stage: 5, detail: { text, by } });
+	await addAudit(env.DB, acc, { actor: 'clinician', action: 'Approved the Clinical History', stage: 5, detail: { text, by } });
 	return json({ approval: await getApproval(env.DB, acc), draft: await getDraft(env.DB, acc) });
 }
 
@@ -244,9 +244,9 @@ async function offerDraft(env: Env, acc: string, text: string): Promise<void> {
 	const d = await getDraft(env.DB, acc);
 	if (!d || d.text.trim() === '') {
 		await putDraft(env.DB, acc, text, 'hxsnap');
-		await addAudit(env.DB, acc, { actor: 'agent', action: 'Inserted the draft into the report’s Clinical History field', detail: { text } });
+		await addAudit(env.DB, acc, { actor: 'agent', action: 'Filled the Clinical History field', detail: { text } });
 	} else if (!(d.origin === 'hxsnap' && d.text === text)) {
-		await addAudit(env.DB, acc, { actor: 'agent', action: 'Left the radiologist’s own Clinical History text unchanged and offered the draft' });
+		await addAudit(env.DB, acc, { actor: 'agent', action: 'Left the radiologist’s Clinical History unchanged and offered the draft' });
 	}
 }
 

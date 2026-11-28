@@ -105,7 +105,7 @@ describe('POST /api/studies/:acc/run', () => {
 		expect(audited.at(-1)).toBe('Run started'); // newest first
 		expect(audited[0]).toBe('Waiting for radiologist approval');
 		expect([...audited].reverse()).toEqual(expect.arrayContaining(steps));
-		expect(audited).toContain('Inserted the draft into the report’s Clinical History field');
+		expect(audited).toContain('Filled the Clinical History field');
 	});
 
 	it('fills an empty Clinical History field with the draft and reports the study as awaiting approval', async () => {
@@ -126,7 +126,7 @@ describe('POST /api/studies/:acc/run', () => {
 		const s = await getJson(`/api/studies/${ACC}`);
 		expect(s.draft).toMatchObject({ text: 'Dictated: left arm weakness since this morning.', origin: 'user' });
 		expect(s.history.text).toBe(HISTORY.text);
-		expect(await actions()).toContain('Left the radiologist’s own Clinical History text unchanged and offered the draft');
+		expect(await actions()).toContain('Left the radiologist’s Clinical History unchanged and offered the draft');
 	});
 
 	it('streams the verified briefing and the failed stage when the model fails mid-run', async () => {
@@ -175,10 +175,10 @@ describe('approve, edit and withdraw', () => {
 		expect(trail).toEqual([
 			'Cleared the Clinical History',
 			'Edited the Clinical History; approval withdrawn',
-			'Approved the Clinical History for the report',
+			'Approved the Clinical History',
 			'Edited the Clinical History',
 			'Edited the Clinical History; approval withdrawn',
-			'Approved the Clinical History for the report',
+			'Approved the Clinical History',
 			'Waiting for radiologist approval',
 		]);
 	});
