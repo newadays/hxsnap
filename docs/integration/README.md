@@ -9,7 +9,7 @@ Each topic file is short and self-contained. Last full review: 2026-11-29.
 | [powerscribe-merge-fields.md](powerscribe-merge-fields.md) | putting text into a PowerScribe report through AutoText | verified against Microsoft Learn |
 | [powerscribe-write-paths.md](powerscribe-write-paths.md) | getting HxSnap's history *into* PowerScribe (HL7, custom fields, RAS) | verified, untested |
 | [dragon-copilot.md](dragon-copilot.md) | building a Dragon Copilot (radiologists) extension | verified against microsoft/dragon-copilot-extension-samples @ af08c94 |
-| [rsna-hackathon-2026.md](rsna-hackathon-2026.md) | hackathon dates, rules, data, credits | public pages only; toolkit needs sign-in |
+| [rsna-hackathon-2026.md](rsna-hackathon-2026.md) | hackathon dates, rules, credits, FHIR/DICOMweb servers, fake EHR | toolkit read 2026-11-29 |
 | [questions-for-microsoft.md](questions-for-microsoft.md) | talking to Microsoft or Nuance | draft |
 | [team-workflow.md](team-workflow.md) | contributing without conflicts; local Claude Code | current |
 

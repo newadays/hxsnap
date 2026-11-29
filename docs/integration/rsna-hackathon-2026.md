@@ -1,7 +1,7 @@
 # RSNA 2026 Vibe Coding Hackathon
 
-Status: public pages read 2026-11-29 (https://hackathon.rsna.org). The **Toolkit, Datasets and
-Tutorials** page and mentor office hours are behind sign-in and were NOT read.
+Status: public pages and participant Toolkit page read 2026-11-29 (https://hackathon.rsna.org).
+Mentor office hours (sign-in) not read.
 
 ## Dates (Central Time)
 - Account creation closes **Nov 29, 2026, 11:59 PM CT** (sign in with the sign-up-form email; 6-digit code, no password).
@@ -26,16 +26,27 @@ https://hackathon.rsna.org/#/team/29eded55-e2a1-48e6-a63c-31e7770d21ac
 Sponsors: Microsoft, Amazon Web Services. Supporters: Adaption, Anthropic, ArgosX, Fovia,
 OpenYard and Johns Hopkins BIDS, Boring Radiology, SIIM, The Hospital for Sick Children.
 
-## Credits, fake EMRs, APIs
-- No API credits, sandbox EHRs or FHIR servers are listed on the public pages.
-- The site's code has a sign-in-only resources section with "Toolkit", "Datasets",
-  "Tutorials", so any credits (e.g. from Microsoft, AWS, Anthropic) would be there.
-  **To do:** sign in and read https://hackathon.rsna.org/#/resources.
-- Ask Microsoft directly about: Azure credits, a Dragon Copilot (radiologists) test
-  environment, access to the PowerScribe One Web Services API docs.
-- Free synthetic data HxSnap already uses: Synthea FHIR. Other public options:
-  SMART Health IT sandbox (https://launch.smarthealthit.org), HAPI FHIR public server
-  (https://hapi.fhir.org), Epic's open FHIR sandbox (https://fhir.epic.com). *Not verified today.*
+## Credits, fake EMRs, APIs (participant Toolkit page, read 2026-11-29)
+Full details, codes and claim links are on the sign-in-only Toolkit page
+(https://hackathon.rsna.org/#/resources). Only public links are repeated here.
+
+| Resource | What it is | Use for HxSnap |
+|---|---|---|
+| **SIIM Hackathon API** | FHIR and DICOMweb test servers, per-person API key (request form on the Toolkit page). Keys are rate-limited and **stop Dec 2, 6:00 PM CT**. No security scans or load tests. Docs: https://imaginginformatics.github.io/hackathon-docs/ and an AI-agent guide: https://imaginginformatics.github.io/hackathon-docs/getting-started/ai-agents/ | **High.** Point the agent's `get_fhir_resource` tool at a real FHIR server instead of R2 bundles, a strong "Execution & Integration" story. Request a key today. |
+| **WintEHR** | Hackable EHR sandbox with synthetic patients; FHIR, SMART on FHIR, CDS, DICOM. https://github.com/ultraub/WintEHR | **High.** A fake EMR to demo the full loop: EHR order, then HxSnap, then report. SMART on FHIR launch is the realistic way a hospital would open HxSnap. |
+| **Anthropic Claude API credits** | $100 on a Claude Console org, first come first served, valid 90 days from Nov 29 | **High.** HxSnap's Worker calls Claude. Claim early; create the Console account first. |
+| GitHub Copilot (top tier, 1 month) | Codes handed out on site; personal GitHub accounts only | Medium: extra coding agent. |
+| AWS Free Tier + Kiro | Up to $200 for new AWS customers; Kiro agentic IDE, credits via Slack | Low: HxSnap runs on Cloudflare. |
+| ArgosX scans | Security scan of a public web app by URL; 3 Pro scans per team with a team code | Medium: scan hxsnap.pages.dev. Expect it to flag the API's lack of authentication. |
+| Adaption Builder | Dataset and model-training credits | Low. |
+
+Datasets: RSNA MIRA (https://imaging.rsna.org/), Registry of Open Data on AWS
+(https://registry.opendata.aws/). Tutorials: AWS radiology app with Kiro
+(https://catalog.workshops.aws/research-to-radiology-app), AWS GenAI healthcare workshop
+(https://catalog.workshops.aws/genai-healthcare-hackathon).
+Microsoft is collecting short participant videos or quotes (form on the Toolkit page).
+
+Not offered: a PowerScribe or Dragon Copilot test environment. Ask Microsoft on site.
 
 ## Help
 Team Slack channel, mentor office hours (sign-in), informatics@rsna.org.

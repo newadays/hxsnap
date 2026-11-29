@@ -29,6 +29,8 @@ Status: current, 2026-11-29. Sources are in the linked topic files.
 4. **Use E only as a demo fallback.**
 
 ## For the hackathon (Nov 30 to Dec 2)
+- Request a SIIM FHIR key today and try WintEHR as the fake EHR (see rsna-hackathon-2026.md):
+  pulling history from a real FHIR server makes the integration story much stronger.
 - Add an "Export" panel to the existing workspace showing the same approved history as
   (a) an HL7 ORM with OBX `H^…`, (b) a Dragon Copilot draft-report JSON. Both are synthetic.
 - Optionally run Microsoft's `extensions-sandbox` and `PreDraftReport.Console.QuickStart`
