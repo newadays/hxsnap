@@ -1,7 +1,6 @@
 # Questions for Microsoft / Nuance (HxSnap)
 
-Status: draft, 2026-11-29. Short answers by number are fine. radfeedback has its own
-list (kept outside this repo); merge the two if you meet the same people.
+Status: draft, 2026-11-29. Short answers by number are fine.
 
 ## Dragon Copilot pre-draft (`partnerInitiated`)
 1. Can a pre-draft contain only a `clinical_history` section? How does Dragon Copilot show it

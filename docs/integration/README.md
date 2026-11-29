@@ -11,10 +11,6 @@ Each topic file is short and self-contained. Last full review: 2026-11-29.
 | [dragon-copilot.md](dragon-copilot.md) | building a Dragon Copilot (radiologists) extension | verified against microsoft/dragon-copilot-extension-samples @ af08c94 |
 | [rsna-hackathon-2026.md](rsna-hackathon-2026.md) | hackathon dates, rules, credits, FHIR/DICOMweb servers, fake EHR | toolkit read 2026-11-29 |
 | [questions-for-microsoft.md](questions-for-microsoft.md) | talking to Microsoft or Nuance | draft |
-| [team-workflow.md](team-workflow.md) | contributing without conflicts; local Claude Code | current |
-
-Notes from the separate radfeedback project are kept outside this repo on purpose:
-vendor interface details stay out of tracked files.
 
 ## Rules for this knowledge base
 - One topic per file, under ~150 lines. Split a file before it grows past that.

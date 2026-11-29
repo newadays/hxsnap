@@ -35,9 +35,8 @@ and .../2-09-observation-results, .../2-06-order-control-status-combinations, ..
   `services/auth.asmx/SignIn`, `services/customfield.asmx/SetOrderCustomFieldByName`,
   `services/explorer.asmx/SearchByAccession`, `services/report.asmx/GetReport`.
   Its README example pushes radiation dose into a custom field by accession.
-- This is the same RAS family radfeedback reads from (`BrowseOrdersDV`, `GetReportChain`,
-  after github.com/pmcheng/reportdiff). *To confirm with Nuance:* whether writing custom
-  fields over RAS is supported on current PowerScribe One.
+- *To confirm with Nuance:* whether writing custom fields over RAS is supported on current
+  PowerScribe One.
 
 ## 3. PowerScribe One Web Services API
 Microsoft Learn mentions an "SSL certificate renewal for Dragon Copilot (radiologists) and

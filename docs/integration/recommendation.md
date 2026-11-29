@@ -25,7 +25,7 @@ Status: current, 2026-11-29. Sources are in the linked topic files.
 2. **Strategic path: C (Dragon Copilot pre-draft)**, because Microsoft is a hackathon sponsor
    and is steering partners there. Ask Microsoft whether a draft with only a
    `clinical_history` section is allowed and how it merges with the radiologist's template.
-3. **Skip D** for HxSnap. It suits radfeedback-style checks, not history insertion.
+3. **Skip D** for HxSnap. It suits report quality checks, not history insertion.
 4. **Use E only as a demo fallback.**
 
 ## For the hackathon (Nov 30 to Dec 2)
@@ -36,4 +36,4 @@ Status: current, 2026-11-29. Sources are in the linked topic files.
 - Optionally run Microsoft's `extensions-sandbox` and `PreDraftReport.Console.QuickStart`
   locally to show a real schema-validated submission.
 - Judging weights "Execution & Integration": one slide showing these routes helps.
-- This touches application code, so agree it with the team first (see team-workflow.md).
+- This touches application code, so agree it with the team first.

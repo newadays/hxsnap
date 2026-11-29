@@ -17,11 +17,6 @@ Mentor office hours (sign-in) not read.
 - Judged on: relevance to medical imaging, applicability, originality and creativity,
   **execution and integration**. Judges' and Audience Choice, no cash or material prizes.
 
-## HxSnap team page
-Listed as "HxSnap", Forming, Looking for members: Shritik Devkota (team lead, Cleveland Clinic)
-and Nickolas Goranov (University of Miami). 2 members listed; Gbenga is not listed yet.
-https://hackathon.rsna.org/#/team/29eded55-e2a1-48e6-a63c-31e7770d21ac
-
 ## Sponsors and supporters
 Sponsors: Microsoft, Amazon Web Services. Supporters: Adaption, Anthropic, ArgosX, Fovia,
 OpenYard and Johns Hopkins BIDS, Boring Radiology, SIIM, The Hospital for Sick Children.
