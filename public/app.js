@@ -29,7 +29,7 @@ var S = {
   appr: null,                   // acc -> {by, at}
   audit: null,                  // acc -> [{t, actor, to, action, stage, detail}] (Replay; Live reads the API)
   report: null,                 // acc -> {findings, impression, touched}
-  cur: load('cur', null), pending: null,
+  cur: load('cur', null), back: null, // back: where Sign in returns to
   mode: load('mode', 'live'),   // 'live' (the HxSnap API) or 'replay' (data.js)
   fallback: null,               // why Live fell back to Replay, if it did
   liveStatus: {}                // acc -> status from GET /api/worklist
@@ -120,7 +120,7 @@ function viewHome() {
       '<p class="eyebrow">Radiology workflow agent</p>' +
       '<h1 style="margin-top:10px">The right history for the right exam.</h1>' +
       '<p class="lead">When a study opens, HxSnap reads the chart, keeps only what matters for that exam, and writes a report-ready clinical history you can check line by line.</p>' +
-      '<div class="cta"><a class="btn primary" href="' + (S.user ? '#reading' : '#login') + '">Start the demo</a><a class="btn" href="#how">How the agent works</a></div>' +
+      '<div class="cta"><a class="btn primary" href="#reading">Start the demo</a><a class="btn" href="#how">How the agent works</a></div>' +
     '</div>' +
     '<div class="card flowcard" aria-label="What happens when a study opens"><div class="flow">' +
       flowRow('#E8F0FD', IC.doc, 'Accession opens in PACS', 'CT chest with IV contrast. Indication on the order: “Malignancy”.') +
@@ -143,8 +143,8 @@ function viewHome() {
       step6(5, 'Integrate', 'Show the briefing beside PACS and fill the report field.') +
       step6(6, 'Verify', 'Check each fact against its source and flag gaps.') +
     '</div></section>' +
-    '<section class="section"><h2>The demo</h2><p>' + D.patients.length + ' synthetic patients generated with Synthea, with ' + D.exams.length + ' imaging orders written the way they usually arrive. Sign in with your name and open a study from the worklist.</p>' +
-    '<div class="cta" style="margin-top:18px"><a class="btn primary" href="' + (S.user ? '#reading' : '#login') + '">Start the demo</a></div></section>' +
+    '<section class="section"><h2>The demo</h2><p>' + D.patients.length + ' synthetic patients generated with Synthea, with ' + D.exams.length + ' imaging orders written the way they usually arrive. Open a study from the worklist.</p>' +
+    '<div class="cta" style="margin-top:18px"><a class="btn primary" href="#reading">Start the demo</a></div></section>' +
     '</main>' + foot();
 }
 function flowRow(bg, ic, h, p) { return '<div class="flow-row"><span class="flow-ic" style="background:' + bg + ';color:#2462D8">' + ic + '</span><div><h3>' + esc(h) + '</h3><p>' + esc(p) + '</p></div></div>'; }
@@ -153,7 +153,7 @@ function step6(n, h, p) { return '<div class="step6"><span class="n">0' + n + '<
 
 function viewLogin() {
   return bar() + '<main class="login"><form class="card" id="loginForm" novalidate>' + sized(LOGO, 40) +
-    '<h1>Who’s reading today?</h1><p>Type your name to start. There is no password; your name only labels this demo session.</p>' +
+    '<h1>Who’s reading today?</h1><p>Signing in is optional. There is no password; your name only labels approvals in this demo session.</p>' +
     '<div class="field"><label for="nm">Your name</label><input class="input" id="nm" autocomplete="name" placeholder="e.g. Dr. John Smith" value="' + esc(S.user ? S.user.name : '') + '"></div>' +
     '<div class="field"><label for="role">Role</label><select class="input" id="role"><option>Radiologist</option><option>Radiology fellow</option><option>Radiology resident</option><option>Referring clinician</option></select></div>' +
     '<p class="err" id="err" role="alert"></p>' +
@@ -818,7 +818,7 @@ function render() {
   stopDictation(null, false, true);
   closeDrawer();
   var h = (location.hash || '#home').slice(1), m;
-  if (/^reading/.test(h) && !S.user) { S.pending = h; location.hash = '#login'; return; }
+  if (h !== 'login') S.back = h;
   if (h === 'login') app.innerHTML = viewLogin();
   else if (h === 'reading') { app.innerHTML = viewReading(); if (live()) checkLive(); }
   else if ((m = h.match(/^reading-(ACC-\d+)$/)) && exam(m[1])) { S.cur = m[1]; save('cur', S.cur); app.innerHTML = viewReading(); startRun(m[1]); refreshHx(m[1]); if (live()) checkLive(); }
@@ -836,8 +836,7 @@ document.addEventListener('submit', function (ev) {
   var name = $('#nm').value.trim();
   if (!name) { $('#err').textContent = 'Type your name to continue.'; $('#nm').focus(); return; }
   S.user = { name: name.slice(0, 40), role: $('#role').value }; save('user', S.user);
-  var go = S.pending || 'reading'; S.pending = null;
-  location.hash = '#' + go;
+  location.hash = '#' + (/^reading/.test(S.back) ? S.back : 'reading');
 });
 document.addEventListener('click', function (ev) {
   var t = ev.target.closest('[data-act],[data-src],[data-acc]');
@@ -845,7 +844,7 @@ document.addEventListener('click', function (ev) {
   if (t.hasAttribute('data-src')) { openSource(t.getAttribute('data-src'), t.getAttribute('data-all'), t.getAttribute('data-fact')); return; }
   if (t.hasAttribute('data-acc')) { location.hash = '#reading-' + t.getAttribute('data-acc'); return; }
   var a = t.getAttribute('data-act'), acc = S.cur;
-  if (a === 'signout') { S.user = null; save('user', null); location.hash = '#home'; render(); return; }
+  if (a === 'signout') { S.user = null; save('user', null); render(); return; }
   if (a === 'closeDrawer') { closeDrawer(); return; }
   if (a === 'chart') { openChart(); return; }
   if (a === 'log') { openLog(); return; }
