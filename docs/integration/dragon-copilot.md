@@ -34,6 +34,20 @@ https://learn.microsoft.com/en-us/industry/healthcare/dragon-copilot/about/what-
   `QualityCheckResult.recommendations[]`.
 - No accession number or order context today, so HxSnap can't look up the patient. Poor fit.
 
+## What changed since mid-October 2026 (checked 2026-11-29)
+43 commits on main since 2026-10-10; most are dependency bumps. The ones that matter:
+- **2026-11-05, #330 "AIDraft - PartnerInitiated"**: `partnerInitiated` and
+  `preDraftReportGeneration` moved from a contributor's fork into main, with schemas, C# models,
+  the simulated-endpoint console sample, and the CLI `pre-draft-report` template. This is the
+  route HxSnap would use, and it is now official rather than experimental.
+  Submission needs the Entra application permission `AiFindingsWriters` (Partner Communications API).
+- **2026-10-23, #313**: the sandbox runs the CLI wizard and has a preview pane that shows results
+  as a radiologist would see them.
+- **2026-11-18, #371**: the CLI now needs Node 22.12+ (runs on Node 24).
+- **2026-10-28, #344**: physician-side manifest 0.3.0 and API 1.2.0. Not radiology.
+- No change to `contractBased`: requests still carry only report text, DOB, sex and session data
+  (no accession), and `relevanceFilteringCriteria` is still declarative, not enforced.
+
 ## Tooling you can run locally, no Microsoft account
 - `radiologists/tools/extensions-sandbox`: Node 20.19+/22.12+, `npm install && npm run dev`,
   UI on http://localhost:3000. Validates manifests and payloads; has a manifest wizard.
