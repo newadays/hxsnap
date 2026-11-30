@@ -79,6 +79,11 @@ h1,h2{text-wrap:balance}
 .hero h1{font-size:48px;line-height:1.08;font-weight:700;letter-spacing:-.02em}
 .hero p.lead{font-size:19px;color:var(--muted);margin-top:18px;max-width:52ch}
 .hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.cta .btn svg,.dictlink svg{width:16px;height:16px;flex:none}
+.cta .btn,.dictlink{display:inline-flex;align-items:center;gap:7px}
+.ctanote{margin-top:14px;max-width:560px;color:var(--muted);font-size:13.5px;line-height:1.5}
+@media (max-width:760px){.dictlink span{display:none}}
 .flowcard{padding:22px}
 .flow{display:flex;flex-direction:column;gap:10px}
 .flow-row{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start}

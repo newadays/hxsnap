@@ -35,6 +35,8 @@ h1,h2,h3,p{margin:0}
 .conn{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
 .dot.off{background:#6b7177}
+.back{font-size:12.5px;color:#9CC7FF;text-decoration:none;padding:4px 10px;border:1px solid var(--line);border-radius:999px}
+.back:hover{border-color:#9CC7FF}
 .launch{margin-left:auto;font-size:12.5px;color:var(--muted)}
 .launch a{color:#9CC7FF}
 .layout{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:calc(100vh - 50px)}
@@ -79,6 +81,7 @@ dd{margin:0;overflow-wrap:anywhere}
   <span class="tag syn">Synthetic data only</span>
   <span class="spacer"></span>
   <span class="conn" id="fc" hidden></span>
+  <a class="back" href="/#reading" target="hxsnap" title="HxSnap's clinical context, sources and steering, in its own window">Open HxSnap ↗</a>
   <span class="conn" id="conn"><span class="dot" aria-hidden="true"></span>HL7 interface listening</span>
 </header>
 <div class="layout">

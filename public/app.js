@@ -133,7 +133,8 @@ function viewHome() {
       '<p class="eyebrow">Radiology workflow agent</p>' +
       '<h1 style="margin-top:10px">The right history for the right exam.</h1>' +
       '<p class="lead">When a study opens, HxSnap reads the chart, keeps only what matters for that exam, and writes a report-ready clinical history you can check line by line.</p>' +
-      '<div class="cta"><a class="btn primary" href="#reading">Start the demo</a><a class="btn" href="#how">How the agent works</a></div>' +
+      '<div class="cta"><a class="btn primary" href="#reading">Start the demo</a><a class="btn" href="powerscribe.html" target="hxsnap-dictation">' + IC.doc + 'Open the dictation system</a><a class="btn" href="#how">How the agent works</a></div>' +
+      '<p class="ctanote">For the full picture, open both: HxSnap here, and the dictation system (a simulated PowerScribe One) in another window. The history arrives in its report template on its own' + (D.ehr ? ', and HxSnap follows whichever report is open there.' : '.') + '</p>' +
     '</div>' +
     '<div class="card flowcard" aria-label="What happens when a study opens"><div class="flow">' +
       flowRow('#E8F0FD', IC.doc, 'Accession opens in PACS', 'CT chest with IV contrast. Indication on the order: “Malignancy”.') +
@@ -157,7 +158,7 @@ function viewHome() {
       step6(6, 'Verify', 'Check each fact against its source and flag gaps.') +
     '</div></section>' +
     '<section class="section"><h2>The demo</h2><p>' + D.patients.length + ' synthetic patients generated with Synthea, with ' + D.exams.length + ' imaging orders written the way they usually arrive. Open a study from the worklist.</p>' +
-    '<div class="cta" style="margin-top:18px"><a class="btn primary" href="#reading">Start the demo</a></div></section>' +
+    '<div class="cta" style="margin-top:18px"><a class="btn primary" href="#reading">Start the demo</a><a class="btn" href="powerscribe.html" target="hxsnap-dictation">' + IC.doc + 'Open the dictation system</a></div></section>' +
     '</main>' + foot();
 }
 function flowRow(bg, ic, h, p) { return '<div class="flow-row"><span class="flow-ic" style="background:' + bg + ';color:#2462D8">' + ic + '</span><div><h3>' + esc(h) + '</h3><p>' + esc(p) + '</p></div></div>'; }
@@ -245,7 +246,8 @@ function bar() {
     ? '<span class="who"><span class="avatar" style="width:28px;height:28px;font-size:11px">' + esc(initials(S.user.name)) + '</span><span class="whoname">' + esc(S.user.name) + '</span></span><button type="button" class="btn small" data-act="signout">Sign out</button>'
     : '<a class="btn small" href="#login">Sign in</a>';
   return '<header class="bar"><div class="wrap"><a class="logo" href="#home">' + LOGO + 'HxSnap</a><span class="tagline">Less clicking. Less chart hunting.</span>' +
-    '<span class="spacer"></span><span class="note">Demo · synthetic patients</span>' + right + '</div></header>';
+    '<span class="spacer"></span><span class="note">Demo · synthetic patients</span>' +
+    '<a class="btn small dictlink" href="powerscribe.html" target="hxsnap-dictation" aria-label="Open the dictation system" title="The simulated PowerScribe One report template, where HxSnap\u2019s history arrives. Opens in its own window.">' + IC.doc + '<span>Dictation system</span></a>' + right + '</div></header>';
 }
 
 /* ---------- background run: no steps on screen, everything goes to the activity log ---------- */
@@ -990,7 +992,8 @@ function fcOpen(acc, tries) {
   }
   FC.last = acc + ' opened in the dictation system'; fcPaint();
   var h = location.hash.slice(1);
-  if (h === 'login' || h === 'reading-' + acc) return;
+  // Follow only in the workspace: the landing and sign-in pages stay where they are.
+  if (!/^reading/.test(h) || h === 'reading-' + acc) return;
   audit(acc, 'clinician', 'Opened by the reading session (FHIRcast)', null);
   location.hash = '#reading-' + acc;
 }
