@@ -42,6 +42,10 @@ svg{flex:none}
 .sim{padding:1px 8px;border:1px solid #5a4a2a;border-radius:3px;color:var(--warn);font-size:11.5px;white-space:nowrap}
 .spacer{flex:1}
 .back{font-size:12px;color:#8fc6f5;text-decoration:none;padding:3px 10px;border:1px solid var(--line);border-radius:3px;white-space:nowrap}
+.explainbtn{background:transparent;font:inherit;font-size:12px;cursor:pointer}
+.explainbtn[aria-pressed="true"]{background:#1d3b57}
+/* Teaching text for demos: hidden until Explain is on. */
+body:not(.explain) .teach{display:none}
 .back:hover{border-color:#8fc6f5}
 .tabs{display:flex;gap:4px;padding:0 10px;background:var(--win);overflow-x:auto;scrollbar-width:none}
 .tab{background:none;border:0;padding:7px 22px 6px;font-size:13.5px;color:var(--text);border-bottom:2px solid transparent;white-space:nowrap}
@@ -190,6 +194,7 @@ details.raw-hl7 pre{margin:0;padding:10px;background:#0b0b0b;border:1px solid va
     <h1><span class="appic" aria-hidden="true"><svg width="12" height="12"><use href="#i-mic"/></svg></span>Dictation system</h1>
     <span class="sim">Simulated PowerScribe One · synthetic data only</span>
     <span class="spacer"></span>
+    <button type="button" class="back explainbtn" id="explain" aria-pressed="false" title="Show what each part of this simulation is for">Explain</button>
     <a class="back" href="/#reading" target="hxsnap" title="HxSnap's clinical context, sources and steering, in its own window">Open HxSnap ↗</a>
   </header>
   <nav class="tabs" role="tablist" aria-label="Ribbon">

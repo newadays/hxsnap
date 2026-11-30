@@ -1,6 +1,6 @@
 /* HxSnap export: the Clinical History in the two shapes a dictation system can take it.
-   Pure functions with no DOM, so they can be tested on their own; app.js calls them on approval
-   and powerscribe.html parses what they produce.
+   Pure functions with no DOM, so they can be tested on their own. The interface engine
+   (ehr/interface/engine.mjs) and app.js send what they produce; powerscribe.html parses it.
 
    1. An HL7 v2.3 ORM^O01 order update. The history goes in OBX with value type CE and code H,
       which PowerScribe One maps to the History merge field (525); the indication goes in OBR-31

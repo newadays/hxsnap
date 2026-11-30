@@ -74,8 +74,8 @@
     cast(o ? acc : null);
     ribbon();
     if (!o) {
-      $('main').innerHTML = '<div class="blankpage"><b>No report open.</b><br>Open an order from the worklist on the left. ' +
-        'Its report template loads with the merge fields filled from the order, including the Clinical History HxSnap sent.' +
+      $('main').innerHTML = '<div class="blankpage"><b>No report open.</b><br>Open an order from the worklist on the left.' +
+        '<span class="teach"> Its report template loads with the merge fields filled from the order, including the Clinical History HxSnap sent.</span>' +
         (closedMsg ? '<br><br>' + esc(closedMsg) : '') + '</div>';
       $('fields').innerHTML = '<li class="plain">Open a report to list its fields.</li>';
       $('custom').textContent = 'None';
@@ -97,15 +97,15 @@
         FIELDS.map(function (f) { return '<p><b>' + f[1] + ':</b> ' + (f[0] in values ? mf(f[0], values[f[0]]) : fld(f[0])) + '</p>'; }).join('') +
       '</div>' +
       dragonPanel(acc) +
-      '<p class="note">Green text in brackets came in on the order and was placed by the template’s merge fields when the report opened. Nobody pasted it. The radiologist edits it like any other text and signs the report.</p>' +
-      '<details class="raw-hl7"><summary>HL7 message received ' + time(o.at) + '</summary>' +
+      '<p class="note teach">Green text in brackets came in on the order and was placed by the template’s merge fields when the report opened. Nobody pasted it. The radiologist edits it like any other text and signs the report.</p>' +
+      '<details class="raw-hl7 teach"><summary>HL7 message received ' + time(o.at) + '</summary>' +
         '<dl><dt>Message type</dt><dd>ORM^O01 · control ID ' + esc(p.controlId) + '</dd><dt>{History}</dt><dd>OBX, value type CE, code H</dd><dt>{Reason For Study}</dt><dd>OBR-31</dd></dl>' +
         '<pre>' + esc(o.msg.replace(/\r/g, '\n')) + '</pre></details>' +
       '</div>';
     $('fields').innerHTML = FIELDS.map(function (f) { return '<li><button type="button" data-goto="' + esc(f[0]) + '">' + esc(f[0]) + '</button></li>'; }).join('');
     $('custom').innerHTML = p.history ? 'HxSnap Clinical History <span style="color:var(--faint)">(fills {History})</span>' : 'None';
     $('launch').hidden = false;
-    $('launch').innerHTML = '<svg width="16" height="16" aria-hidden="true"><use href="#i-hx"/></svg>Without FHIRcast:&nbsp;<a href="/launch?accession=' + encodeURIComponent(acc) + '" target="hxsnap">Open in HxSnap</a>&nbsp;(a PACS URL-launch button)';
+    $('launch').innerHTML = '<svg width="16" height="16" aria-hidden="true"><use href="#i-hx"/></svg><span class="teach">Without FHIRcast:&nbsp;</span><a href="/launch?accession=' + encodeURIComponent(acc) + '" target="hxsnap">Open in HxSnap</a><span class="teach">&nbsp;(a PACS URL-launch button)</span>';
     renderList();
   }
 
@@ -198,6 +198,15 @@
   }
 
   function showErr(msg) { var e = $('err'); e.textContent = msg || ''; e.hidden = !msg; }
+
+  /* Explain: shows the teaching text (what a merge field is, the raw HL7) for demos. */
+  function explain(on) {
+    document.body.classList.toggle('explain', on);
+    $('explain').setAttribute('aria-pressed', String(on));
+    try { localStorage.setItem('ps.explain', on ? '1' : ''); } catch (e) { /* storage unavailable */ }
+  }
+  try { explain(localStorage.getItem('ps.explain') === '1'); } catch (e) { explain(false); }
+  $('explain').addEventListener('click', function () { explain(!document.body.classList.contains('explain')); });
 
   document.addEventListener('click', function (ev) {
     var ps = ev.target.closest('[data-ps]'), o = current && orders[current];

@@ -20,9 +20,9 @@ var drawerRoot = document.getElementById('drawerRoot');
 var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- state ---------- */
-function load(k, dflt) { try { var v = sessionStorage.getItem('hx4.' + k); return v ? JSON.parse(v) : dflt; } catch (e) { return dflt; } }
+function load(k, dflt) { try { var v = sessionStorage.getItem('hxsnap.' + k); return v ? JSON.parse(v) : dflt; } catch (e) { return dflt; } }
 var REPLAY_ONLY = { done: 1, drafts: 1, sent: 1, audit: 1 }; // Live mode keeps these in the API instead
-function save(k, v) { if (REPLAY_ONLY[k] && S.mode === 'live') return; try { sessionStorage.setItem('hx4.' + k, JSON.stringify(v)); } catch (e) { /* storage unavailable: keep in memory */ } }
+function save(k, v) { if (REPLAY_ONLY[k] && S.mode === 'live') return; try { sessionStorage.setItem('hxsnap.' + k, JSON.stringify(v)); } catch (e) { /* storage unavailable: keep in memory */ } }
 /* Each mode has its own study state; S.done, S.drafts, S.sent and S.audit point at the current one. */
 var STORE = {
   replay: { done: load('done', {}), drafts: load('drafts', {}), sent: load('sent', {}), audit: load('audit', {}) },
@@ -134,7 +134,7 @@ function viewHome() {
       '<h1 style="margin-top:10px">The right history for the right exam.</h1>' +
       '<p class="lead">When a study opens, HxSnap reads the chart, keeps only what matters for that exam, and writes a report-ready clinical history you can check line by line.</p>' +
       '<div class="cta"><a class="btn primary" href="#reading">Start the demo</a><a class="btn" href="powerscribe.html" target="hxsnap-dictation">' + IC.doc + 'Open the dictation system</a><a class="btn" href="#how">How the agent works</a></div>' +
-      '<p class="ctanote">For the full picture, open both: HxSnap here, and the dictation system (a simulated PowerScribe One) in another window. The history arrives in its report template on its own' + (D.ehr ? ', and HxSnap follows whichever report is open there.' : '.') + '</p>' +
+      '<p class="ctanote">Open both side by side: the history arrives in the dictation system’s report on its own' + (D.ehr ? ', and HxSnap follows the report open there.' : '.') + '</p>' +
     '</div>' +
     '<div class="card flowcard" aria-label="What happens when a study opens"><div class="flow">' +
       flowRow('#E8F0FD', IC.doc, 'Accession opens in PACS', 'CT chest with IV contrast. Indication on the order: “Malignancy”.') +
@@ -143,31 +143,29 @@ function viewHome() {
       '<div class="flow-line"></div>' +
       flowRow('#E4F4EA', IC.check, 'Briefing and Clinical History', 'Every line cites its source. Gaps and conflicts are flagged.') +
     '</div>' + (exam('ACC-260415') ? '<div class="sample"><b>CLINICAL HISTORY · drafted by HxSnap</b>' + esc(exam('ACC-260415').macro) + '</div>' : '') + '</div></section>' +
-    '<section class="section"><h2>What radiologists get</h2><p>Orders often say little more than “Abdominal pain” or “Malignancy”. HxSnap fills in the context that changes how you read the study.</p><div class="grid4">' +
-      feat(IC.filter, 'Exam-specific context', 'A stroke MRI and a staging CT on the same patient get different histories, labs and safety checks.') +
-      feat(IC.doc, 'Already in your report', 'One to three sentences, sent to the report template’s Clinical History field before you open the study. Steer it if you want a different emphasis.') +
-      feat(IC.check, 'Every fact cited', 'Click any line to open the FHIR record it came from: a condition, a lab, a procedure or a note.') +
-      feat(IC.alert, 'Gaps and conflicts flagged', 'Missing staging, disagreeing lab results, or a care status that does not add up, shown rather than resolved.') +
+    '<section class="section"><h2>What radiologists get</h2><p>Orders often say little more than “abd pain” or “Malignancy”. HxSnap adds the history that changes how you read the study.</p><div class="grid4">' +
+      feat(IC.filter, 'Made for the exam', 'A stroke MRI and a staging CT on the same patient get different histories.') +
+      feat(IC.doc, 'Already in your report', 'About 30 words, in the report’s Clinical History before you open the study.') +
+      feat(IC.check, 'Every fact cited', 'Each line opens the record it came from.') +
+      feat(IC.alert, 'Gaps and conflicts flagged', 'Shown beside the report, never guessed.') +
     '</div></section>' +
-    '<section class="section" id="how"><h2>How the agent works</h2><p>Four actors: you, the HxSnap agent, a language model, and the EHR’s FHIR store. The demo runs each tool call and hand-off live, or replays a recorded run, and logs every one.</p><div class="steps6">' +
-      step6(1, 'Identify the study', 'Accession, modality, anatomy and the indication on the order.') +
-      step6(2, 'Retrieve from the EHR', 'Patient manifest, then targeted FHIR queries.') +
-      step6(3, 'Filter for the exam', 'Keep what this exam needs; list what was left out.') +
-      step6(4, 'Summarize twice', 'A detailed briefing and a short clinical history.') +
-      step6(5, 'Integrate', 'Send the history to the report template and show the briefing beside it.') +
-      step6(6, 'Verify', 'Check each fact against its source and flag gaps.') +
-    '</div></section>' +
-    '<section class="section"><h2>The demo</h2><p>' + D.patients.length + ' synthetic patients generated with Synthea, with ' + D.exams.length + ' imaging orders written the way they usually arrive. Open a study from the worklist.</p>' +
-    '<div class="cta" style="margin-top:18px"><a class="btn primary" href="#reading">Start the demo</a><a class="btn" href="powerscribe.html" target="hxsnap-dictation">' + IC.doc + 'Open the dictation system</a></div></section>' +
+    '<section class="section" id="how"><h2>How the agent works</h2><p>The model decides what is relevant; code checks every fact.</p><div class="steps6">' +
+      step(1, 'Retrieve', 'Targeted FHIR queries for this exam and indication.') +
+      step(2, 'Extract', 'The model picks what bears on the exam and cites each record.') +
+      step(3, 'Verify', 'Code checks every name, date and number against its record, and flags gaps and conflicts.') +
+      step(4, 'Write', 'A short history from verified facts only, checked again.') +
+      step(5, 'Send', 'To PowerScribe’s {History} field and Dragon Copilot, before you open the study.') +
+    '</div>' +
+    '<div class="cta" style="margin-top:22px"><a class="btn primary" href="#reading">Start the demo</a><a class="btn" href="powerscribe.html" target="hxsnap-dictation">' + IC.doc + 'Open the dictation system</a></div></section>' +
     '</main>' + foot();
 }
 function flowRow(bg, ic, h, p) { return '<div class="flow-row"><span class="flow-ic" style="background:' + bg + ';color:#2462D8">' + ic + '</span><div><h3>' + esc(h) + '</h3><p>' + esc(p) + '</p></div></div>'; }
 function feat(ic, h, p) { return '<div class="card feat"><span class="flow-ic" style="background:var(--blue-soft);color:var(--blue)">' + ic + '</span><h3>' + esc(h) + '</h3><p>' + esc(p) + '</p></div>'; }
-function step6(n, h, p) { return '<div class="step6"><span class="n">0' + n + '</span><h3>' + esc(h) + '</h3><p>' + esc(p) + '</p></div>'; }
+function step(n, h, p) { return '<div class="step6"><span class="n">0' + n + '</span><h3>' + esc(h) + '</h3><p>' + esc(p) + '</p></div>'; }
 
 function viewLogin() {
   return bar() + '<main class="login"><form class="card" id="loginForm" novalidate>' + sized(LOGO, 40) +
-    '<h1>Who’s reading today?</h1><p>Signing in is optional. There is no password; your name only labels your preferences and feedback in this demo.</p>' +
+    '<h1>Who’s reading today?</h1><p>Optional, no password: your name labels your feedback and preferences.</p>' +
     '<div class="field"><label for="nm">Your name</label><input class="input" id="nm" autocomplete="name" placeholder="e.g. Dr. John Smith" value="' + esc(S.user ? S.user.name : '') + '"></div>' +
     '<div class="field"><label for="role">Role</label><select class="input" id="role"><option>Radiologist</option><option>Radiology fellow</option><option>Radiology resident</option><option>Referring clinician</option></select></div>' +
     '<p class="err" id="err" role="alert"></p>' +
@@ -244,9 +242,9 @@ function pTimeline(p) {
 function bar() {
   var right = S.user
     ? '<span class="who"><span class="avatar" style="width:28px;height:28px;font-size:11px">' + esc(initials(S.user.name)) + '</span><span class="whoname">' + esc(S.user.name) + '</span></span><button type="button" class="btn small" data-act="signout">Sign out</button>'
-    : '<a class="btn small" href="#login">Sign in</a>';
-  return '<header class="bar"><div class="wrap"><a class="logo" href="#home">' + LOGO + 'HxSnap</a><span class="tagline">Less clicking. Less chart hunting.</span>' +
-    '<span class="spacer"></span><span class="note">Demo · synthetic patients</span>' +
+    : '<a class="btn small" href="#login" title="Add your name: it labels your feedback and preferences">Demo user</a>';
+  return '<header class="bar"><div class="wrap"><a class="logo" href="#home">' + LOGO + 'HxSnap</a>' +
+    '<span class="spacer"></span><span class="note">Synthetic data</span>' +
     '<a class="btn small dictlink" href="powerscribe.html" target="hxsnap-dictation" aria-label="Open the dictation system" title="The simulated PowerScribe One report template, where HxSnap\u2019s history arrives. Opens in its own window.">' + IC.doc + '<span>Dictation system</span></a>' + right + '</div></header>';
 }
 
@@ -390,7 +388,7 @@ function onLiveEvent(acc, r, kind, data) {
   else if (kind === 'stage') { if (data.stage <= 4) r.stages[data.stage - 1] = { status: data.status, detail: data.detail }; }
   else if (kind === 'briefing') applyBriefing(acc, data);
   else if (kind === 'history_draft') L[acc].macro = data.text;
-  else if (kind === 'done' || kind === 'waiting_for_approval') { r.done = true; finishRun(acc); refreshStatuses(); }
+  else if (kind === 'done') { r.done = true; finishRun(acc); refreshStatuses(); }
   else if (kind === 'error') {
     r.error = data; r.done = true;
     if (data.stage <= 4) r.stages[data.stage - 1] = { status: 'failed', detail: data.message };
@@ -442,7 +440,7 @@ function accState(acc) {
     if (r && !r.done) return [r.focus ? 'Rewriting…' : 'Reading chart…', 'run'];
     if (r && r.error && !(S.drafts[acc] && S.drafts[acc].text)) return ['Stopped', 'err'];
     var srv = S.liveStatus[acc];
-    return srv === 'Sent' ? ['Sent', 'ok'] : srv === 'Agent running' ? ['Reading chart…', 'run'] : srv === 'History ready' || srv === 'Awaiting approval' ? ['History ready', 'ready'] : r && r.done ? ['History ready', 'ready'] : ['', ''];
+    return srv === 'Sent' ? ['Sent', 'ok'] : srv === 'Agent running' ? ['Reading chart…', 'run'] : srv === 'History ready' ? ['History ready', 'ready'] : r && r.done ? ['History ready', 'ready'] : ['', ''];
   }
   if (RUNNING[acc]) return ['Reading chart…', 'run'];
   if (S.sent[acc] && S.drafts[acc] && S.sent[acc].text === S.drafts[acc].text) return ['Sent', 'ok'];
@@ -463,10 +461,9 @@ function prio(e) { return { STAT: 0, Urgent: 1, Routine: 2 }[e.priority]; }
 function accList() {
   return D.exams.slice().sort(function (a, b) { return prio(a) - prio(b) || a.time.localeCompare(b.time); }).map(function (e) {
     var p = patient(e.patient), st = accState(e.acc);
-    return '<button type="button" class="acc" data-acc="' + e.acc + '" aria-pressed="' + (e.acc === S.cur) + '">' +
+    return '<button type="button" class="acc" data-acc="' + e.acc + '" title="' + esc(e.exam + ' · ' + e.acc) + '" aria-pressed="' + (e.acc === S.cur) + '">' +
       '<span class="acc-exam">' + esc(e.exam) + '</span>' +
-      '<small>' + esc(p.name) + ' · ' + p.age + ' ' + sexShort(p) + '</small>' +
-      '<small><span class="prio ' + e.priority.toLowerCase() + '">' + esc(e.priority) + '</span> · ' + esc(e.acc) + (st[0] ? ' · <span class="ast ' + st[1] + '">' + esc(st[0]) + '</span>' : '') + '</small></button>';
+      '<small><span class="prio ' + e.priority.toLowerCase() + '">' + esc(e.priority) + '</span> · ' + esc(p.name) + ' · ' + p.age + ' ' + sexShort(p) + (st[0] ? ' · <span class="ast ' + st[1] + '">' + esc(st[0]) + '</span>' : '') + '</small></button>';
   }).join('');
 }
 function refreshList() { var l = $('#accList'); if (l) l.innerHTML = accList(); }
@@ -479,35 +476,36 @@ var CHIPS = [
   ['Oncologic history', 'Lead with the oncologic history: diagnoses, stage, treatments and their dates'],
   ['Surgical history', 'Lead with the surgical history: operations and their dates'],
   ['Shorter', 'Make it shorter: one or two sentences'],
-  ['More detail', 'Give more detail, up to three sentences'],
   ['Why this exam?', 'Explain from the chart why this exam was ordered']
 ];
+/* A question goes to the chart; anything else steers a rewrite. */
+var QUESTION = /\?\s*$|^(when|what|which|who|why|how|is|was|were|are|does|did|do|has|had|have|any)\b/i;
+function isQuestion(v) { return QUESTION.test(String(v || '').trim()); }
 function centerHtml(acc) {
   var e = exam(acc), p = patient(e.patient), ok = canSteer(), off = ok ? '' : ' disabled';
-  return '<section class="card report hxcard" aria-label="Clinical History">' +
-      '<div class="report-head"><h2 class="label">Clinical History</h2><span>' + esc(p.name) + ' · ' + p.age + ' ' + sexShort(p) + ' · ' + esc(p.mrn) + ' · ' + esc(e.exam) + ' · ' + esc(e.acc) + '</span></div>' +
+  return '<section class="card report hxcard" aria-labelledby="hxTitle">' +
+      '<div class="report-head"><h2 class="label" id="hxTitle">Clinical History</h2><span>' + esc(p.name) + ' · ' + p.age + ' ' + sexShort(p) + ' · ' + esc(e.exam) + ' · ' + esc(e.acc) + '</span></div>' +
       '<div class="field hx" id="hxBody">' + hxBody(acc) + '</div>' +
-      '<form class="field" id="steerForm" autocomplete="off">' +
-        '<div class="fhead"><label for="steerField">Steer it</label>' + (ok ? micBtn('steerField') : '') + '</div>' +
+      '<form class="field steer" id="steerForm" autocomplete="off">' +
+        '<div class="steerbox"><label class="sr-only" for="steerField">Steer the history or ask the chart</label>' +
+        '<textarea id="steerField" rows="1" maxlength="300" placeholder="' + (ok ? 'Steer it, or ask a question…' : 'Steering needs the simulated EHR') + '"' + off + '></textarea>' +
+        (ok ? micBtn('steerField') : '') + '<button type="submit" class="btn primary small" id="steerGo"' + off + '>Rewrite</button></div>' + (ok ? dictP('steerField') : '') +
         '<div class="qchips" role="group" aria-label="Quick focus">' + CHIPS.map(function (c) { return '<button type="button" class="qchip" data-act="steer" data-focus="' + esc(c[1]) + '"' + off + '>' + esc(c[0]) + '</button>'; }).join('') + '</div>' +
-        '<textarea id="steerField" rows="2" maxlength="300" placeholder="What are you looking for? For example “focus on the surgical history”, or ask “when was the last PSA?”"' + off + '></textarea>' + (ok ? dictP('steerField') : '') +
-        '<div class="row"><button type="submit" class="btn primary"' + off + '>Rewrite the history</button><button type="button" class="btn" data-act="ask"' + off + '>Ask the chart</button>' +
-        '<span class="hint">' + (ok ? 'A rewrite is checked like the first draft and sent to the report as a new version. A question is answered here, from the same verified facts.' : 'Steering and questions run on the simulated EHR or with a local API.') + '</span></div>' +
         '<div id="askOut" aria-live="polite">' + askHtml(acc) + '</div>' +
       '</form>' +
-      '<div class="field" id="fbBox">' + fbHtml(acc) + '</div>' +
+      '<div class="field fb" id="fbBox">' + fbHtml(acc) + '</div>' +
     '</section>';
 }
 /* The history as sent, where it went, and its versions. */
 function hxBody(acc) {
   var d = S.drafts[acc] || { text: '' }, r = live() ? LR[acc] : null, busy = running(acc), m = S.meta[acc] || {};
-  var badge = busy ? [r && r.focus ? 'Rewriting with your focus…' : 'HxSnap is reading the chart…', 'run'] : accState(acc)[0] === 'Sent' ? ['Sent to the report', 'ok'] : d.text ? ['Ready to send', 'warn'] : ['No history yet', ''];
-  var out = '<div class="hx-head"><span class="flabel">CLINICAL HISTORY · HxSnap' + (d.origin === 'steered' ? ', steered' : '') + '</span><span class="badge ' + badge[1] + '">' + esc(badge[0]) + '</span></div>';
+  var badge = busy ? [r && r.focus ? 'Rewriting…' : 'Reading the chart…', 'run'] : accState(acc)[0] === 'Sent' ? ['Sent', 'ok'] : d.text ? ['Ready', 'warn'] : ['', ''];
+  var out = '<div class="hx-head">' + (d.origin === 'steered' ? '<span class="muted">Steered</span>' : '<span></span>') + (badge[0] ? '<span class="badge ' + badge[1] + '">' + esc(badge[0]) + '</span>' : '') + '</div>';
   if (d.text) out += '<p class="hxtext" id="hxText">' + esc(d.text) + '</p>';
-  else if (r && r.error) out += '<p class="hxtext none">HxSnap stopped: ' + esc(r.error.message) + ' Nothing was sent, so the report template shows the order’s indication only.</p>';
-  else out += '<p class="hxtext none">' + (busy ? 'The history appears here and in the report template when HxSnap finishes.' : 'Nothing yet.') + '</p>';
+  else if (r && r.error) out += '<p class="hxtext none">HxSnap stopped: ' + esc(r.error.message) + ' Nothing was sent; the report shows the order’s indication.</p>';
+  else out += '<p class="hxtext none">' + (busy ? 'The history appears here and in the report when HxSnap finishes.' : 'Nothing yet.') + '</p>';
   if (HX_ERR[acc]) out += '<p class="err" role="alert">' + esc(HX_ERR[acc]) + '</p>';
-  if (d.text) out += '<div class="row"><button type="button" class="btn small" data-act="copy">Copy</button><span class="hint deliv" id="hxDeliv">' + deliveryText(acc) + '</span></div>';
+  if (d.text) out += '<div class="row"><button type="button" class="btn small" data-act="copy">Copy</button>' + deliveryText(acc) + '</div>';
   var vs = m.versions || [];
   if (vs.length > 1) {
     out += '<details class="vers"><summary>' + plural(vs.length, 'version') + '</summary><ol class="vlist">' + vs.map(function (v) {
@@ -516,17 +514,21 @@ function hxBody(acc) {
   }
   return out;
 }
+/* Where the history went, in a few words; protocol details in the tooltip. */
 function deliveryText(acc) {
-  var d = S.drafts[acc] || { text: '' };
+  var d = S.drafts[acc] || { text: '' }, line = function (cls, text, title) { return '<span class="hint deliv ' + cls + '" id="hxDeliv"' + (title ? ' title="' + esc(title) + '"' : '') + '>' + text + '</span>'; };
   if (live() && D.ehr) {
     var dl = (S.meta[acc] || {}).delivery;
-    if (dl && dl.current) return 'Sent ' + hhmm(dl.t) + ' to PowerScribe {History} (' + esc(dl.powerscribe || 'not sent') + ') and Dragon Copilot (' + esc(dl.dragon || 'not sent') + '). If the report was already open, it keeps the earlier text: copy this one in.';
-    if (dl) return 'Sending this version (an earlier one went at ' + hhmm(dl.t) + ')…';
-    return 'Sending to the report…';
+    if (dl && dl.current) {
+      // A report already open when this version arrived keeps its earlier text.
+      var stale = FC.open === acc && FC.openedAt && dl.t > FC.openedAt;
+      return line(stale ? 'warn' : 'ok', stale ? 'Sent ' + hhmm(dl.t) + ', after the report was opened: copy it in' : '✓ Sent ' + hhmm(dl.t) + ' to the report',
+        'PowerScribe {History}: ' + (dl.powerscribe || 'not sent') + ' · Dragon Copilot: ' + (dl.dragon || 'not sent'));
+    }
+    return line('', 'Sending…');
   }
   var sent = S.sent[acc];
-  if (sent && sent.text === d.text) return 'Sent ' + hhmm(sent.at) + ' to the simulated dictation system (open it from “What was sent”).';
-  return 'Not sent yet.';
+  return sent && sent.text === d.text ? line('ok', '✓ Sent ' + hhmm(sent.at) + ' to the simulated dictation system') : line('', 'Not sent yet');
 }
 function askHtml(acc) {
   var a = S.answers[acc];
@@ -535,21 +537,18 @@ function askHtml(acc) {
   if (a.error) return '<div class="answer err" role="alert">' + esc(a.error) + '</div>';
   return '<div class="answer"><p class="flabel">“' + esc(a.question) + '”</p><p>' + esc(a.answer) + '</p>' +
     (a.facts.length ? '<div class="items">' + a.facts.map(function (f) { return '<div class="it"><span class="t">' + esc(f.text) + '</span>' + srcChips(f.src, f.text) + '</div>'; }).join('') + '</div>' : '') +
-    '<div class="row">' + (a.found ? '<button type="button" class="btn small" data-act="add-answer">Add this to the history</button>' : '') +
-    '<span class="hint">' + (a.found ? 'Answered from the facts HxSnap verified for this study.' : 'Not in the facts HxSnap gathered. Rewrite the history with this as the focus to search the chart for it.') + '</span></div></div>';
+    '<div class="row">' + (a.found ? '<button type="button" class="btn small" data-act="add-answer">Add to the history</button>' : '<span class="hint">Not in the verified facts. Steer the history with it to search the chart.</span>') + '</div></div>';
 }
 function fbHtml(acc) {
-  if (S.fbDone === acc) return '<p class="hint">Thanks. Saved with this version of the history, for the test set.</p>';
+  if (S.fbDone === acc) return '<p class="hint">Thanks: saved for the test set.</p>';
   var k = S.fbKind;
-  return '<div class="row"><span class="flabel">Was this history right?</span>' +
-    '<button type="button" class="btn small" data-act="fb" data-kind="good">Yes</button>' +
-    '<button type="button" class="btn small" data-act="fb" data-kind="wrong" aria-pressed="' + (k === 'wrong') + '">Something is wrong</button>' +
-    '<button type="button" class="btn small" data-act="fb" data-kind="missing" aria-pressed="' + (k === 'missing') + '">Something is missing</button></div>' +
-    (k ? '<textarea id="fbNote" rows="2" maxlength="1000" placeholder="' + (k === 'wrong' ? 'What is wrong?' : 'What is missing?') + '"></textarea><div class="row"><button type="button" class="btn small primary" data-act="fb-send">Send feedback</button></div>' : '');
+  return '<div class="row"><span class="hint">Right history?</span>' +
+    '<button type="button" class="btn small icon" data-act="fb" data-kind="good" aria-label="Yes, this history is right">👍</button>' +
+    '<button type="button" class="btn small icon" data-act="fb" data-kind="wrong" aria-label="No, something is wrong or missing" aria-pressed="' + (k === 'wrong') + '">👎</button></div>' +
+    (k ? '<textarea id="fbNote" rows="2" maxlength="1000" placeholder="What is wrong or missing?"></textarea><div class="row"><button type="button" class="btn small primary" data-act="fb-send">Send</button></div>' : '');
 }
 function ctxHtml(acc) {
-  var e = exam(acc);
-  var ident = '<dl class="ident"><dt>Accession</dt><dd class="mono">' + esc(e.acc) + '</dd><dt>Modality</dt><dd>' + esc(e.modality) + '</dd><dt>Anatomy</dt><dd>' + esc(e.anatomy) + '</dd><dt>Indication on order</dt><dd>“' + esc(e.indication) + '”</dd></dl>';
+  var e = exam(acc), ident = '';
   var lr = live() ? LR[acc] : null;
   if (lr && lr.error) {
     return '<div class="ctx-head"><h2>Clinical context</h2><span class="ctxstat err">' + IC.alert + 'HxSnap stopped</span></div>' + ident +
@@ -625,24 +624,26 @@ function prefsDrawer(j) {
     '<div class="row"><button type="submit" class="btn primary small">Add</button></div><p class="err" id="prefErr" role="alert" hidden></p></form>', true);
 }
 /* The question, conflicts, gaps, cited facts and what was left out. */
+/* Short section names for the panel (the briefing's own titles are longer). */
+var TITLE = { history: 'History', labs: 'Labs', pathology: 'Pathology', procedures: 'Procedures', medications: 'Medications', safety: 'Safety' };
 function ctxFacts(e) {
-  var q = (e.question || e.macro.split('. ').pop()).replace(/\.$/, '');
   var callouts = (e.discrepancies.length ? '<div class="callout warn"><h3>' + IC.alert + ' Conflicting information</h3><ul>' + e.discrepancies.map(function (d) { return '<li>' + esc(d.text) + ' ' + srcChips(d.src, d.text) + '</li>'; }).join('') + '</ul></div>' : '') +
-    (e.missing.length ? '<div class="callout gap"><h3>Searched for, not found</h3><ul>' + e.missing.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></div>' : '');
-  var secs = e.sections.map(function (s, i) {
+    (e.missing.length ? '<details class="gaps"><summary>' + plural(e.missing.length, 'gap') + ' in the record</summary><ul>' + e.missing.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></details>' : '');
+  var empty = e.sections.filter(function (s) { return !s.items.length; }).map(function (s) { return TITLE[s.key] || s.title; });
+  var secs = e.sections.filter(function (s) { return s.items.length; }).map(function (s, i) {
     var body;
     if (s.key === 'labs') {
-      body = s.items.length ? s.items.map(function (it) {
+      body = s.items.map(function (it) {
         return '<div class="lab"><span>' + esc(it.lab) + ' <small>' + esc(fdate(it.date)) + (it.note ? ' · ' + esc(it.note) : '') + '</small></span>' +
           '<span class="v' + (it.flag ? ' flag' : '') + '">' + esc(it.last) + (it.flagCode ? ' ' + it.flagCode : '') + ' <small>' + esc(it.unit) + '</small></span>' +
           '<span class="lab-r">' + spark(it.trend, it.ref, 70, 22) + srcChips(it.src, it.lab + ' ' + it.unit + ' ' + it.trend.map(function (t) { return t[1] + ' on ' + fdate(t[0]); }).join(', ')) + '</span></div>';
-      }).join('') : '<p class="none">No results for this exam’s lab panel.</p>';
+      }).join('');
     } else {
-      body = s.items.length ? s.items.map(function (it) { return '<div class="it' + (it.flag ? ' flag' : '') + '"><span class="t">' + esc(it.text) + '</span>' + srcChips(it.src, it.text) + '</div>'; }).join('') : '<p class="none">Nothing relevant found.</p>';
+      body = s.items.map(function (it) { return '<div class="it' + (it.flag ? ' flag' : '') + '"><span class="t">' + esc(it.text) + '</span>' + srcChips(it.src, it.text) + '</div>'; }).join('');
     }
-    return '<details class="sec"' + (i < 2 || s.key === 'safety' ? ' open' : '') + '><summary>' + esc(s.title) + ' <span class="cnt">' + s.items.length + '</span></summary><div class="items">' + body + '</div></details>';
-  }).join('');
-  return (q ? '<p class="question"><span>What the history needs to answer</span>' + esc(q) + '.</p>' : '') + callouts + secs +
+    return '<details class="sec"' + (i < 3 || s.key === 'safety' ? ' open' : '') + '><summary>' + esc(TITLE[s.key] || s.title) + ' <span class="cnt">' + s.items.length + '</span></summary><div class="items">' + body + '</div></details>';
+  }).join('') + (empty.length ? '<p class="none-in">Nothing relevant in ' + esc(empty.join(', ').toLowerCase()) + '.</p>' : '');
+  return callouts + secs +
     '<details class="leftout"><summary>' + plural(e.leftOutCount, 'condition') + ' left out as not relevant' + (e.sensitiveHidden ? '; social history never shown' : '') + '</summary><ul>' + e.leftOut.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>';
 }
 
@@ -980,8 +981,8 @@ function fcMessage(ws, raw) {
     var ids = (r.identifier || []).concat((r.imagingStudy || []).map(function (x) { return x.identifier; }));
     ids.forEach(function (i) { if (!acc && i && i.type && (i.type.coding || []).some(function (x) { return x.code === 'ACSN'; })) acc = i.value; });
   });
-  if (/-close$/i.test(name)) { FC.last = (acc ? acc + ' closed' : 'Report closed') + ' in the dictation system'; fcPaint(); return; }
-  if (acc) fcOpen(acc, 0);
+  if (/-close$/i.test(name)) { FC.open = null; FC.last = (acc ? acc + ' closed' : 'Report closed') + ' in the dictation system'; fcPaint(); if (acc) refreshHx(acc); return; }
+  if (acc) { FC.open = acc; FC.openedAt = Date.now(); fcOpen(acc, 0); }
 }
 function fcOpen(acc, tries) {
   if (!exam(acc)) {
@@ -1051,8 +1052,11 @@ function steerWith(focus) {
 }
 function steerFromField() {
   var f = $('#steerField'); if (!f || !f.value.trim()) { if (f) f.focus(); return; }
-  var v = f.value; f.value = ''; steerWith(v);
+  if (isQuestion(f.value)) { askChart(); return; }
+  var v = f.value; f.value = ''; steerLabel(); steerWith(v);
 }
+/* The one button says what Enter will do: rewrite the history, or ask the chart. */
+function steerLabel() { var f = $('#steerField'), b = $('#steerGo'); if (f && b) b.textContent = isQuestion(f.value) ? 'Ask' : 'Rewrite'; }
 function askChart() {
   var acc = S.cur, f = $('#steerField'), q = f ? f.value.trim() : '';
   if (!acc || !canSteer()) return;
@@ -1060,7 +1064,7 @@ function askChart() {
   stopDictation();
   S.answers[acc] = { pending: true }; refreshHx(acc);
   api('POST', '/api/studies/' + acc + '/ask', { question: q.slice(0, 300) }).then(function (a) {
-    S.answers[acc] = a; if (f) f.value = ''; refreshHx(acc);
+    S.answers[acc] = a; if (f) f.value = ''; steerLabel(); refreshHx(acc);
   }).catch(function (err) { S.answers[acc] = { error: 'No answer: ' + err.message }; refreshHx(acc); });
 }
 function copyHistory(acc, btn) {
@@ -1086,6 +1090,7 @@ function addPref() {
   if (!text) { $('#prefText').focus(); return; }
   api('POST', '/api/preferences', { scope: scope, text: text, by: clinicianName() }).then(prefsDrawer).catch(function (err) { e.textContent = err.message; e.hidden = false; });
 }
+document.addEventListener('input', function (ev) { if (ev.target.id === 'steerField') steerLabel(); });
 document.addEventListener('keydown', function (ev) {
   if (ev.key === 'Escape' && drawerRoot.innerHTML) closeDrawer();
   // Alt+D (Option+D on a Mac) starts or stops dictation into the steering box.
