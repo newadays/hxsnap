@@ -93,7 +93,9 @@ function checkLive() {
     refreshList();
   }).catch(function () { fallBack(LIVE_DOWN); });
 }
+var LAUNCH_MISS = (function () { try { return new URLSearchParams(location.search).get('notfound'); } catch (e) { return null; } })();
 function notice() {
+  if (LAUNCH_MISS) return '<div class="notice" role="status">' + IC.alert + '<span>The PACS asked for ' + esc(LAUNCH_MISS) + ', which is not on today\u2019s worklist.</span></div>';
   if (!S.fallback || (live() && !D.ehr)) return '';
   return '<div class="notice" role="status">' + IC.alert + '<span>' + esc(S.fallback) + '</span><button type="button" class="btn small" data-act="mode-live">' + (D.ehr ? 'Try again' : 'Try Live again') + '</button></div>';
 }
@@ -450,7 +452,7 @@ function accState(acc) {
 function viewReading() {
   var acc = S.cur && exam(S.cur) ? S.cur : null;
   return bar() + '<main class="ws">' +
-    '<nav class="acc-col" aria-label="Accessions"><div class="acc-top"><h2 class="label">Open an accession</h2>' + modeSwitch() + '</div>' + notice() + '<div class="acc-list" id="accList">' + accList() + '</div></nav>' +
+    '<nav class="acc-col" aria-label="Accessions"><div class="acc-top"><h2 class="label">Open an accession</h2>' + modeSwitch() + '</div>' + notice() + '<div id="fcBar">' + fcBar() + '</div>' + '<div class="acc-list" id="accList">' + accList() + '</div></nav>' +
     '<div class="center">' + (acc ? centerHtml(acc) : emptyCenter()) + '</div>' +
     '<aside class="card ctx" id="ctx" aria-label="Clinical context" aria-live="polite">' + (acc ? ctxHtml(acc) : '<div class="ctx-empty"><h2>Clinical context</h2><p>Open an accession. HxSnap reads the chart in the background and sends the Clinical History to your report template.</p></div>') + '</aside>' +
     '</main>' + foot();
@@ -916,6 +918,84 @@ function render() {
 }
 window.addEventListener('hashchange', render);
 
+/* ---------- FHIRcast: follow the study open in the PACS or dictation system ----------
+   On the simulated EHR, HxSnap subscribes to the reading room's FHIRcast hub (ehr/fhircast,
+   through /api/hub). When the driving application opens a report or study, HxSnap opens the
+   same accession, so it can sit on a second monitor with no clicks. FHIRcast 3.0: subscribe
+   with a form POST, then events arrive on a WebSocket and are acknowledged. */
+var FC = { topic: (function () { try { return new URLSearchParams(location.search).get('topic'); } catch (e) { return null; } })() || 'hxsnap-reading-room',
+  want: load('fc', true), state: 'off', last: null, ws: null, retry: 0, timer: null };
+var FC_EVENTS = 'DiagnosticReport-open,DiagnosticReport-close,ImagingStudy-open,ImagingStudy-close';
+function fcBar() {
+  if (!D.ehr) return '';
+  var head = { off: 'Not following the reading session', connecting: 'Connecting to the reading session\u2026', on: 'Following the reading session', down: 'Reading session unavailable' }[FC.state];
+  var sub = FC.state === 'on' ? (FC.last || 'Opens whatever study is open in the dictation system') : FC.state === 'down' ? 'FHIRcast hub unreachable; retrying' : FC.state === 'off' ? 'Turn on to follow the open study (FHIRcast)' : 'FHIRcast';
+  return '<button type="button" class="fcbar ' + FC.state + '" data-act="fc" aria-pressed="' + (FC.want ? 'true' : 'false') + '" title="FHIRcast topic: ' + esc(FC.topic) + '. Click to turn ' + (FC.want ? 'off' : 'on') + '.">' +
+    '<i aria-hidden="true"></i><span><b>' + head + '</b><small>' + esc(sub) + '</small></span></button>';
+}
+function fcPaint() { var el = document.getElementById('fcBar'); if (el) el.innerHTML = fcBar(); }
+function fcToggle() {
+  FC.want = !FC.want; save('fc', FC.want);
+  if (FC.want) fcStart(); else fcStop();
+}
+function fcStop() {
+  clearTimeout(FC.timer);
+  if (FC.ws) { var w = FC.ws; FC.ws = null; try { w.close(); } catch (e) { /* already closed */ } }
+  FC.state = 'off'; fcPaint();
+}
+function fcRetry() {
+  FC.ws = null;
+  if (!FC.want) return;
+  FC.state = 'down'; fcPaint();
+  clearTimeout(FC.timer);
+  FC.timer = setTimeout(fcStart, Math.min(30000, 2000 * Math.pow(2, FC.retry++)));
+}
+function fcStart() {
+  if (!D.ehr || !FC.want || FC.ws || !window.WebSocket) return;
+  FC.state = 'connecting'; fcPaint();
+  var form = new URLSearchParams({ 'hub.mode': 'subscribe', 'hub.channel.type': 'websocket', 'hub.topic': FC.topic, 'hub.events': FC_EVENTS,
+    'hub.lease_seconds': '28800', 'subscriber.name': 'HxSnap' });
+  fetch('/api/hub', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form.toString() })
+    .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
+    .then(function (j) {
+      // The hub's WebSocket, reached through this page's own origin (and its reverse proxy).
+      var path = new URL(j['hub.channel.endpoint']).pathname;
+      var ws = FC.ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + path);
+      ws.onmessage = function (m) { fcMessage(ws, m.data); };
+      ws.onclose = function () { if (FC.ws === ws) fcRetry(); };
+    })
+    .catch(fcRetry);
+}
+function fcMessage(ws, raw) {
+  var d; try { d = JSON.parse(raw); } catch (e) { return; }
+  if (d['hub.mode'] === 'subscribe') { FC.state = 'on'; FC.retry = 0; fcPaint(); return; }
+  if (d['hub.mode'] === 'denied' || d['hub.mode'] === 'unsubscribe') { try { ws.close(); } catch (e) { /* closing */ } return; }
+  if (!d.event) return;
+  ws.send(JSON.stringify({ id: d.id, status: '200' }));
+  var name = d.event['hub.event'] || '', ctx = d.event.context || [], acc = null;
+  ctx.forEach(function (c) {
+    var r = c.resource || {};
+    var ids = (r.identifier || []).concat((r.imagingStudy || []).map(function (x) { return x.identifier; }));
+    ids.forEach(function (i) { if (!acc && i && i.type && (i.type.coding || []).some(function (x) { return x.code === 'ACSN'; })) acc = i.value; });
+  });
+  if (/-close$/i.test(name)) { FC.last = (acc ? acc + ' closed' : 'Report closed') + ' in the dictation system'; fcPaint(); return; }
+  if (acc) fcOpen(acc, 0);
+}
+function fcOpen(acc, tries) {
+  if (!exam(acc)) {
+    // A brand-new order may not be on this page's worklist yet: check again shortly.
+    FC.last = acc + ' opened; not on the worklist yet'; fcPaint();
+    if (tries < 4) setTimeout(function () { fcOpen(acc, tries + 1); }, 2500);
+    return;
+  }
+  FC.last = acc + ' opened in the dictation system'; fcPaint();
+  var h = location.hash.slice(1);
+  if (h === 'login' || h === 'reading-' + acc) return;
+  audit(acc, 'clinician', 'Opened by the reading session (FHIRcast)', null);
+  location.hash = '#reading-' + acc;
+}
+setTimeout(fcStart, 300);
+
 /* ---------- events ---------- */
 document.addEventListener('submit', function (ev) {
   ev.preventDefault();
@@ -935,6 +1015,7 @@ document.addEventListener('click', function (ev) {
   var a = t.getAttribute('data-act'), acc = S.cur;
   if (a === 'signout') { S.user = null; save('user', null); render(); return; }
   if (a === 'closeDrawer') { closeDrawer(); return; }
+  if (a === 'fc') { fcToggle(); return; }
   if (a === 'chart') { openChart(); return; }
   if (a === 'log') { openLog(); return; }
   if (a === 'export') { openExport(); return; }

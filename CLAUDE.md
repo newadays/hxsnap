@@ -33,6 +33,8 @@ A laptop, a cloud Claude project and a Proxmox VM all work on it. To keep them f
 - `eval/`: evaluation results. `docs/integration/`: research and plans, one topic per file.
 - `ehr/interface/engine.mjs`: sends verified histories to PowerScribe ({History}, HL7) and
   Dragon Copilot automatically; `ehr/scenarios.py`: hard test patients with answer keys.
+- `ehr/fhircast/hub.mjs`: the reading room's FHIRcast hub; HxSnap follows the study open in the
+  dictation system (docs/integration/pacs-integration.md).
 
 ## Commands
 - Prototype: `python3 -m http.server 8788 --directory public`, then http://localhost:8788

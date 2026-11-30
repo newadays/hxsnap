@@ -28,9 +28,9 @@ make_config() {
     if (error) throw new Error("cannot read wrangler.jsonc");
     delete config.$schema;
     config.assets = { directory: "../public", run_worker_first: ["/data.js", "/health", "/api/*"] };
-    config.vars = { ...config.vars, FHIR_BASE_URL: process.argv[1], INTERFACE_URL: process.argv[2] };
+    config.vars = { ...config.vars, FHIR_BASE_URL: process.argv[1], INTERFACE_URL: process.argv[2], FHIRCAST_URL: process.argv[3] };
     fs.writeFileSync(".wrangler-ehr.json", JSON.stringify(config, null, 1) + "\n");
-  ' "$FHIR" "http://127.0.0.1:${INTERFACE_PORT:-8790}")
+  ' "$FHIR" "http://127.0.0.1:${INTERFACE_PORT:-8790}" "http://127.0.0.1:${FHIRCAST_PORT:-8792}")
 }
 
 if [ "${1:-}" = --run ]; then
@@ -94,3 +94,24 @@ systemctl daemon-reload
 systemctl enable -q hxsnap-interface.service
 systemctl restart hxsnap-interface.service
 echo "interface engine: journalctl -u hxsnap-interface -f"
+
+# The reading room's FHIRcast hub: the simulated dictation system publishes which study is open,
+# HxSnap follows it. HxSnap's API passes /api/hub through to it. See ehr/fhircast/hub.mjs.
+cat > /etc/systemd/system/hxsnap-fhircast.service <<EOT
+[Unit]
+Description=FHIRcast hub of the simulated reading room (127.0.0.1:${FHIRCAST_PORT:-8792})
+After=network-online.target
+
+[Service]
+ExecStart=$(command -v node) $EHR/fhircast/hub.mjs
+Environment=FHIRCAST_PORT=${FHIRCAST_PORT:-8792}
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+EOT
+systemctl daemon-reload
+systemctl enable -q hxsnap-fhircast.service
+systemctl restart hxsnap-fhircast.service
+echo "FHIRcast hub: journalctl -u hxsnap-fhircast -f"

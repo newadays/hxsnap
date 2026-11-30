@@ -322,3 +322,23 @@ describe('CORS', () => {
 		expect(res.headers.get('Access-Control-Allow-Methods')).toContain('DELETE');
 	});
 });
+
+describe('PACS integration routes', () => {
+	it('URL launch opens the study for a known accession', async () => {
+		const acc = ORDERS[0].acc;
+		const res = await api(`/launch?accession=${acc.toLowerCase()}`, { redirect: 'manual' });
+		expect(res.status).toBe(302);
+		expect(res.headers.get('Location')).toBe(`/#reading-${acc}`);
+	});
+
+	it('URL launch with an unknown accession opens the worklist and says so', async () => {
+		const res = await api('/launch?accession=ACC-999999', { redirect: 'manual' });
+		expect(res.headers.get('Location')).toBe('/?notfound=ACC-999999#reading');
+		expect((await api('/launch', { redirect: 'manual' })).headers.get('Location')).toBe('/#reading');
+	});
+
+	it('has no FHIRcast hub unless one is configured', async () => {
+		const res = await api('/api/hub', { method: 'POST' });
+		expect(res.status).toBe(404);
+	});
+});

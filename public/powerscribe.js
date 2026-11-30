@@ -40,7 +40,7 @@
     }
     orders[parsed.acc] = { msg: msg, parsed: parsed, at: at || Date.now(), seen: parsed.acc === current };
     renderList();
-    if (current === parsed.acc || !current) open(parsed.acc);
+    if (current === parsed.acc) open(parsed.acc); // a report opens when someone opens it (FHIRcast tells others)
     return parsed;
   }
 
@@ -62,11 +62,13 @@
   function open(acc) {
     var o = orders[acc];
     current = acc;
+    cast(o ? acc : null);
     if (!o) { $('main').innerHTML = '<p class="note">Select an order from the worklist.</p>'; return; }
     o.seen = true;
     var p = o.parsed;
     $('main').innerHTML =
-      '<div class="head"><h2>' + esc(p.patientName) + '</h2><span class="muted">' + esc(age(p.birthDate)) + ' ' + esc(p.sex) + ' · MRN ' + esc(p.mrn) + ' · ' + esc(acc) + '</span></div>' +
+      '<div class="head"><h2>' + esc(p.patientName) + '</h2><span class="muted">' + esc(age(p.birthDate)) + ' ' + esc(p.sex) + ' · MRN ' + esc(p.mrn) + ' · ' + esc(acc) + '</span>' +
+        '<span class="launch">Without FHIRcast: <a href="/launch?accession=' + encodeURIComponent(acc) + '" target="hxsnap">Open in HxSnap</a> (a PACS URL-launch button)</span></div>' +
       (o.newer ? '<div class="doc" style="background:#fff7e0" role="status"><p><b>A newer Clinical History arrived at ' + time(o.newer.at) + ', after this report opened.</b> Merge fields are filled when the template loads, so the text below has not changed.</p>' +
         '<p>' + esc(o.newer.parsed.history) + '</p><div class="row"><button type="button" class="btn" style="background:#fff;color:#1c1e21" data-ps="copy">Copy the new text</button><button type="button" class="btn" style="background:#fff;color:#1c1e21" data-ps="reload">Reload the template</button></div></div>' : '') +
       '<div class="doc" aria-label="Report">' +
@@ -85,6 +87,52 @@
         '<pre>' + esc(o.msg.replace(/\r/g, '\n')) + '</pre></details>';
     renderList();
   }
+
+  /* ---------- FHIRcast: this page is the driving application ----------
+     Opening a report publishes DiagnosticReport-open (report, patient and study, matched by
+     accession number) to the reading room's hub; leaving it publishes DiagnosticReport-close.
+     Subscribers such as HxSnap follow. Spec: FHIRcast 3.0, IHE Integrated Reporting Applications.
+     The topic would come from the session's sign-in; the demo uses one shared topic, or ?topic=. */
+  var TOPIC = new URLSearchParams(location.search).get('topic') || 'hxsnap-reading-room';
+  var casting = null, hubOk = null;
+  function castContext(acc) {
+    var p = orders[acc].parsed;
+    var mrn = { type: { coding: [{ system: 'http://terminology.hl7.org/CodeSystem/v2-0203', code: 'MR' }] }, value: p.mrn };
+    var accn = { type: { coding: [{ system: 'http://terminology.hl7.org/CodeSystem/v2-0203', code: 'ACSN' }] }, value: acc };
+    return [
+      { key: 'report', resource: { resourceType: 'DiagnosticReport', id: 'report-' + acc.toLowerCase(), status: 'preliminary',
+        subject: { identifier: mrn }, imagingStudy: [{ identifier: accn }] } },
+      { key: 'patient', resource: { resourceType: 'Patient', id: 'mrn-' + p.mrn.toLowerCase(), identifier: [mrn] } },
+      { key: 'study', resource: { resourceType: 'ImagingStudy', id: 'study-' + acc.toLowerCase(), identifier: [accn], subject: { identifier: mrn } } }
+    ];
+  }
+  function publish(name, acc) {
+    var ctx = castContext(acc);
+    return fetch('/api/hub', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ timestamp: new Date().toISOString(), id: 'ps-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+        event: { 'hub.topic': TOPIC, 'hub.event': name, context: ctx } }) })
+      .then(function (r) { hubOk = r.ok; showCast(); }, function () { hubOk = false; showCast(); });
+  }
+  function cast(acc) {
+    if (acc === casting) return;
+    var was = casting;
+    casting = acc;
+    (was && orders[was] ? publish('DiagnosticReport-close', was) : Promise.resolve()).then(function () { if (acc) publish('DiagnosticReport-open', acc); });
+  }
+  function showCast() {
+    var el = $('fc');
+    if (hubOk === null) return;
+    el.hidden = false;
+    el.title = 'FHIRcast topic ' + TOPIC;
+    el.innerHTML = '<span class="dot' + (hubOk ? '' : ' off') + '" aria-hidden="true"></span>' +
+      (hubOk ? 'FHIRcast: sharing the open report' + (casting ? ' (' + esc(casting) + ')' : '') : 'FHIRcast hub unreachable');
+  }
+  window.addEventListener('pagehide', function () {
+    if (casting && orders[casting] && navigator.sendBeacon) {
+      navigator.sendBeacon('/api/hub', new Blob([JSON.stringify({ timestamp: new Date().toISOString(), id: 'ps-' + Date.now(),
+        event: { 'hub.topic': TOPIC, 'hub.event': 'DiagnosticReport-close', context: castContext(casting) } })], { type: 'application/json' }));
+    }
+  });
 
   /* The pre-draft the interface engine also sent to (simulated) Dragon Copilot for this order. */
   function dragonPanel(acc) {

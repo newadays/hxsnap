@@ -19,6 +19,8 @@
  *   GET  /api/sources/:type/:id         one source record for the drawer (`?patient=` optional)
  *   GET  /api/interface/inbox           what the simulated PowerScribe and Dragon Copilot ends
  *                                       received from the interface engine (INTERFACE_URL only)
+ *   *    /api/hub...                    the FHIRcast hub (FHIRCAST_URL only), WebSockets included
+ *   GET  /launch?accession=            URL launch from a PACS: opens that study in HxSnap
  *
  * With FHIR_BASE_URL set (the simulated EHR, ehr/README.md), records and the day's orders come
  * from that FHIR server instead of R2 and the exported demo orders, and GET /data.js serves the
@@ -117,10 +119,12 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
 		env = { ...env, FHIR: server.asBucket() };
 		await syncOrders(server);
 		if (url.pathname === '/api/interface/inbox' && request.method === 'GET') return interfaceInbox(env);
+		if (url.pathname === '/api/hub' || url.pathname.startsWith('/api/hub/')) return fhircastHub(request, env, url);
 		if (url.pathname === '/data.js' && request.method === 'GET') {
 			return new Response(await pageData(server), { headers: { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' } });
 		}
 	}
+	if (url.pathname === '/launch' && request.method === 'GET') return launch(url);
 	for (const [pattern, methods] of ROUTES) {
 		const m = pattern.exec(url.pathname);
 		if (!m) continue;
@@ -142,4 +146,28 @@ async function interfaceInbox(env: Env): Promise<Response> {
 	} catch {
 		return json({ error: { code: 'unavailable', message: 'The interface engine is not running' } }, 503);
 	}
+}
+
+/** The simulated reading room's FHIRcast hub (ehr/fhircast/hub.mjs) on this machine. Requests and
+ * the subscriber WebSockets pass through, so the browser needs no other port. */
+async function fhircastHub(request: Request, env: Env, url: URL): Promise<Response> {
+	if (!env.FHIRCAST_URL) return json({ error: 'not_found', message: 'No FHIRcast hub is configured' }, 404);
+	const target = env.FHIRCAST_URL.replace(/\/$/, '') + url.pathname + url.search;
+	const headers = new Headers(request.headers);
+	if (!headers.has('X-Forwarded-Host')) headers.set('X-Forwarded-Host', url.host);
+	headers.set('X-Forwarded-Proto', request.headers.get('X-Forwarded-Proto') ?? url.protocol.replace(':', ''));
+	try {
+		return await fetch(target, { method: request.method, headers, body: ['GET', 'HEAD'].includes(request.method) ? undefined : request.body });
+	} catch {
+		return json({ error: 'unavailable', message: 'The FHIRcast hub is not running' }, 503);
+	}
+}
+
+/** URL launch, the fallback where a PACS has no FHIRcast: the PACS admin adds a button or menu
+ * item that opens /launch?accession={AccessionNumber}. An unknown accession opens the worklist. */
+function launch(url: URL): Response {
+	const acc = (url.searchParams.get('accession') ?? url.searchParams.get('acc') ?? '').trim().toUpperCase();
+	const known = /^[A-Z]{3}-\d{6}$/.test(acc) && getOrder(acc);
+	const to = known ? `/#reading-${acc}` : `/${acc ? `?notfound=${encodeURIComponent(acc)}` : ''}#reading`;
+	return new Response(null, { status: 302, headers: { Location: to, 'Cache-Control': 'no-store' } });
 }

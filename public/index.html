@@ -417,6 +417,14 @@ details.sec[open] > summary::after{transform:rotate(-135deg);margin-bottom:-2px}
 @media (max-width:640px){.arow{grid-template-columns:minmax(0,1fr);gap:4px}}
 /* Live mode */
 .acc-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.fcbar{display:flex;align-items:flex-start;gap:9px;width:100%;margin-top:10px;padding:8px 11px;border:1px solid var(--line-strong);border-radius:10px;background:var(--sunk);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.fcbar:hover{border-color:var(--blue-mid)}
+.fcbar i{flex:none;width:8px;height:8px;margin-top:5px;border-radius:50%;background:var(--faint)}
+.fcbar.on i{background:var(--ok);box-shadow:0 0 0 3px var(--ok-soft)}
+.fcbar.connecting i{background:var(--flag)}
+.fcbar.down i{background:var(--red)}
+.fcbar b{display:block;font-size:12.5px;font-weight:600}
+.fcbar small{display:block;margin-top:2px;color:var(--muted);font-size:11.5px;line-height:1.35}
 .modesw{display:inline-flex;gap:2px;padding:2px;border-radius:999px;border:1px solid var(--line-strong);background:var(--sunk)}
 .modesw button{border:0;background:none;color:var(--muted);font:inherit;font-size:12px;font-weight:600;padding:4px 11px;border-radius:999px;min-height:28px;cursor:pointer}
 .modesw button[aria-pressed="true"]{background:var(--blue-mid);color:var(--blue-strong)}

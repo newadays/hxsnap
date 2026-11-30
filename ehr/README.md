@@ -58,6 +58,15 @@ an exam profile. The page's `/data.js` is built by the API from the same orders,
 runs Live only (there is nothing recorded to replay) against the API on its own origin. The
 deployed prototype is unaffected: it has no `FHIR_BASE_URL`.
 
+## HxSnap follows the open study (FHIRcast)
+
+`fhircast/hub.mjs` (the `hxsnap-fhircast` service, 127.0.0.1:8792) is the reading room's
+FHIRcast hub; HxSnap's API passes `/api/hub` through to it, WebSockets included. Opening a
+report in the simulated dictation system (`/powerscribe.html`) publishes
+`DiagnosticReport-open`, and HxSnap's page, open in another window, switches to that study.
+`GET /api/hub/status` shows who is subscribed. Without FHIRcast a PACS can open
+`/launch?accession=...` instead. Details: docs/integration/pacs-integration.md.
+
 ## Histories into the report, automatically
 
 `interface/engine.mjs` (the `hxsnap-interface` service) runs HxSnap on each new order and sends

@@ -11,6 +11,7 @@ Each topic file is short and self-contained. Last full review: 2026-11-29.
 | [dragon-copilot.md](dragon-copilot.md) | building a Dragon Copilot (radiologists) extension | verified against microsoft/dragon-copilot-extension-samples @ af08c94 |
 | [rsna-hackathon-2026.md](rsna-hackathon-2026.md) | hackathon dates, rules, credits, FHIR/DICOMweb servers, fake EHR | toolkit read 2026-11-29 |
 | [questions-for-microsoft.md](questions-for-microsoft.md) | talking to Microsoft or Nuance | draft |
+| [pacs-integration.md](pacs-integration.md) | putting HxSnap's page beside a PACS: FHIRcast, URL launch, marketplaces | FHIRcast + launch built on the simulated EHR, 2026-11-30 |
 | [simulated-ehr.md](simulated-ehr.md) | building the fake EHR, the Proxmox VM, workflow and preference decisions | plan, 2026-11-30 |
 
 ## Rules for this knowledge base

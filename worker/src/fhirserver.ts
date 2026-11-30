@@ -24,6 +24,8 @@ declare global {
 		FHIR_BASE_URL?: string;
 		/** The interface engine's simulated ends (ehr/interface/engine.mjs), e.g. http://127.0.0.1:8790. */
 		INTERFACE_URL?: string;
+		/** The FHIRcast hub of the simulated reading room (ehr/fhircast/hub.mjs). */
+		FHIRCAST_URL?: string;
 	}
 }
 
