@@ -24,6 +24,7 @@ cd "$EHR"
 "$EHR/scripts/setup-env.sh"
 if [ "$RESET" = 1 ]; then docker compose down -v; fi
 docker compose up -d
+"$EHR/scripts/firewall.sh" --install
 
 port="$(grep -E '^HAPI_PORT=' .env | cut -d= -f2)"; base="http://127.0.0.1:${port:-8080}/fhir"
 printf 'waiting for HAPI'
