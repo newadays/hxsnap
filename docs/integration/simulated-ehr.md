@@ -23,7 +23,7 @@ HAPI FHIR + Postgres  <-- EHR front end later (WintEHR: chart, SMART launch, CDS
    |  order signed (CDS Hooks order-sign, or an HL7 ORM)
    v
 HxSnap API (the Worker, run next to HAPI) reads the chart over FHIR on localhost
-   |  history (approved, or labelled AI-drafted)
+   |  verified history, labelled AI-drafted (no approval step; interface engine, ehr/interface)
    v
 HL7 ORM^O01, OBX H^  -->  simulated dictation system (public/powerscribe.html), {History}
 ```

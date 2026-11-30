@@ -62,7 +62,9 @@ deployed prototype is unaffected: it has no `FHIR_BASE_URL`.
 
 `interface/engine.mjs` (the `hxsnap-interface` service) runs HxSnap on each new order and sends
 the verified history to PowerScribe's `{History}` merge field (HL7 ORM^O01 over MLLP) and to
-Dragon Copilot (a pre-draft), here to simulated ends on localhost. Open `/powerscribe.html` on
+Dragon Copilot (a pre-draft), here to simulated ends on localhost. There is no approval step:
+the radiologist steers in HxSnap if they want a different emphasis, and each new version is
+sent again. Open `/powerscribe.html` on
 HxSnap's URL to see the report templates fill. Method and hospital steps:
 [docs/integration/automatic-delivery.md](../docs/integration/automatic-delivery.md).
 
@@ -71,6 +73,8 @@ HxSnap's URL to see the report templates fill. Method and hospital steps:
 `scenarios.py` adds 16 hand-built patients with tricky histories, each with an order on the
 demo day (ACC-8331xx) and an answer key: `python3 ehr/scenarios.py load`, then
 `python3 ehr/scenarios.py eval --out eval/scenarios-<date>.md` (calls Claude, a few cents each).
+`python3 ehr/scenarios.py feedback` prints what radiologists marked wrong or missing in HxSnap
+as scenario stubs to finish by hand, so each mistake becomes a regression test.
 
 ## Files
 
@@ -105,7 +109,8 @@ demo day (ACC-8331xx) and an answer key: `python3 ehr/scenarios.py load`, then
 - Logs: `journalctl -u hxsnap-app -f` (HxSnap), `journalctl -u hxsnap-interface -f` (deliveries),
   `docker compose logs -f hapi` in `ehr/` (HAPI).
 - Restart HxSnap after pulling new code: `systemctl restart hxsnap-app`.
-- HxSnap's runs, drafts, approvals and the activity log are in `ehr/.cache/app-state`; delete it
+- HxSnap's runs, history versions, deliveries, preferences, feedback and the activity log are in
+  `ehr/.cache/app-state`; delete it
   (with the service stopped) to start the day fresh.
 
 ## Notes

@@ -46,7 +46,9 @@ A laptop, a cloud Claude project and a Proxmox VM all work on it. To keep them f
 - The model decides relevance; **code checks every fact** against its cited sources. Never let
   the model calculate or write an uncited fact.
 - Social history is never shown to the model.
-- The radiologist's own text is never overwritten.
+- The radiologist's own text is never overwritten: HxSnap never changes an open report. The
+  history goes to the dictation system on its own and the radiologist signs it there (no
+  approval step in HxSnap); steering changes emphasis, never the checks.
 
 ## Current work (keep this short and current)
 - Simulated EHR on a Proxmox VM: HAPI FHIR + Postgres, bigger Synthea cohort, order generator,

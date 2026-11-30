@@ -24,7 +24,7 @@ https://learn.microsoft.com/en-us/industry/healthcare/dragon-copilot/about/what-
 - One stored draft per order and tool; a newer submission replaces it.
 - Shown when the radiologist opens the order. Errors: 404 `OrderNotFound`,
   `ExtensionNotFound`, `ToolNotFound`; 409 `MultipleOrdersMatched`.
-- HxSnap mapping: approved history → one `clinical_history` section, `aiGenerated: true`,
+- HxSnap mapping: verified history → one `clinical_history` section, `aiGenerated: true`,
   accession from the order. *To confirm:* is a one-section draft allowed, and does it merge
   into the radiologist's AutoText or replace it?
 

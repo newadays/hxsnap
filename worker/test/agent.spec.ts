@@ -118,15 +118,15 @@ const section = (b: Briefing, key: string) => b.sections.find((s) => s.key === k
 describe('a full run for ACC-260418', () => {
 	const happy = { retrieve: () => RETRIEVE, facts: () => text(FACTS), history: (_b: Body, n: number) => text(n === 1 ? BAD_HISTORY : GOOD_HISTORY) };
 
-	it('emits the contract events in order and ends waiting for approval', async () => {
+	it('emits the contract events in order and ends ready to send', async () => {
 		const { events, summary } = await run(happy);
 		expect(summary.ok).toBe(true);
 		const kinds = events.map((e) => e.event);
-		expect(kinds.at(-1)).toBe('waiting_for_approval');
+		expect(kinds.at(-1)).toBe('done');
 		expect(kinds.indexOf('briefing')).toBeLessThan(kinds.indexOf('history_draft'));
 		expect(kinds).not.toContain('error');
 		const stages = events.filter((e) => e.event === 'stage').map((e) => `${e.data.stage}:${e.data.status}`);
-		expect(stages).toEqual(['1:running', '1:complete', '2:running', '2:complete', '3:running', '3:complete', '4:running', '4:complete', '5:running']);
+		expect(stages).toEqual(['1:running', '1:complete', '2:running', '2:complete', '3:running', '3:complete', '4:running', '4:complete', '5:complete']);
 		const stepStages = events.filter((e) => e.event === 'step').map((e) => e.data.stage);
 		expect(stepStages).toEqual([...stepStages].sort((a, b) => a - b));
 		expect(events.find((e) => e.event === 'step' && e.data.chip === 'Clinical question: Evaluate for acute infarct.')).toBeDefined();

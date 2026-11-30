@@ -15,6 +15,9 @@ imaging order for the demo day, and checks on what HxSnap must and must not prod
       results against the answer keys. Writes a Markdown report.
   python3 ehr/scenarios.py list
       Print the scenarios and what each tests.
+  python3 ehr/scenarios.py feedback [--api http://127.0.0.1:8787]
+      Print what radiologists said was wrong or missing in HxSnap, each as a scenario stub to
+      finish by hand: the timeline that tripped it up, and checks that would have caught it.
 
 Checks: "must" / "must_not" are regular expressions on the Clinical History; "sentences" says
 every sentence naming a word must also match a pattern; "safety", "missing", "conflict" must
@@ -396,9 +399,32 @@ def evaluate(api, only, out):
     return tally
 
 
+def feedback(api):
+    """Each piece of wrong/missing feedback as a SCENARIOS entry to finish by hand."""
+    rows = json.loads(urllib.request.urlopen(f"{api}/api/feedback", timeout=30).read())["feedback"]
+    rows = [r for r in rows if r["kind"] != "good"]
+    if not rows:
+        print("No feedback saying something was wrong or missing.")
+        return
+    for r in rows:
+        study = json.loads(urllib.request.urlopen(f"{api}/api/studies/{r['acc']}", timeout=30).read())
+        o, p = study["order"], study["patient"]
+        key = re.sub(r"[^a-z0-9]+", "-", r["note"].lower()).strip("-")[:40] or r["acc"].lower()
+        print(f"    # From feedback on {r['acc']} ({datetime.datetime.fromtimestamp(r['t'] / 1000):%Y-%m-%d %H:%M}), {r['kind']}: {r['note']}")
+        print(f"    # History then: {r['text']}")
+        print(f"    # Based on {p['age']}-year-old {p['sex']} {p['id']}: rebuild the parts of the timeline that matter.")
+        print(f"    dict(key={key!r}, about={r['note']!r},")
+        print(f"         name=(\"Given\", \"Family\"), sex={p['sex']!r}, born=\"YYYY-MM-DD\",")
+        code = next((c for c, e in EXAMS.items() if e["exam"] == o["exam"]), "CODE")
+        print(f"         order=({code!r}, {o['indication']!r}, {o['priority']!r}, {o['orderedBy']!r}),")
+        print("         items=[],  # C(...), P(...), L(...), M(...)")
+        print(f"         checks=[(\"{'must' if r['kind'] == 'missing' else 'must_not'}\", r\"...\")]),")
+        print()
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    ap.add_argument("command", choices=["load", "eval", "list"])
+    ap.add_argument("command", choices=["load", "eval", "list", "feedback"])
     ap.add_argument("--base", default="http://127.0.0.1:8080/fhir")
     ap.add_argument("--api", default="http://127.0.0.1:8787")
     ap.add_argument("--only", default="")
@@ -407,6 +433,8 @@ def main():
     if a.command == "list":
         for i, s in enumerate(SCENARIOS):
             print(f"{service_request(i, s)['identifier'][0]['value']}  {s['key']:32s} {s['about']}")
+    elif a.command == "feedback":
+        feedback(a.api.rstrip("/"))
     elif a.command == "load":
         load(a.base)
     else:

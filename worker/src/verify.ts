@@ -148,8 +148,12 @@ export interface LabTiming {
 }
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-/** Words that present a result as up to date. "No current eGFR" is fine. */
-const CURRENT = /(?<!\bno |\bnot )\b(current|currently|most recent|latest|recent|recently|now)\b/i;
+/** Words that present a result as up to date. "No current eGFR" and "get a current eGFR" are
+ * fine: they ask for one rather than call the old one current. */
+const CURRENT = /(?<!\bno |\bnot |\ba )\b(current|currently|recent|recently|now)\b/i;
+/** Words that only say a result is the last one: fine when the sentence also says it is old
+ * ("the latest eGFR, from 2020, is outdated"), wrong on their own ("most recent eGFR 5"). */
+const LATEST = /\b(most recent|latest)\b/i;
 /** Words that say a result is old. */
 const OUTDATED = /\boutdated\b|\bnot current\b|\bno (?:recent|current)\b|\byears? (?:ago|old|earlier|before)\b|\blast (?:available|measured|checked|recorded)\b/i;
 /** Words that place results before a treatment. */
@@ -178,8 +182,8 @@ export function timingProblem(text: string, labs: LabTiming[]): string | null {
 		if (!said.length) continue;
 		if (l.outdated) {
 			for (const s of said) {
-				if (CURRENT.test(s)) return `it calls the ${l.lab} result current or recent, but the last one is outdated`;
-				if (!OUTDATED.test(s)) return `it gives the ${l.lab} result without saying it is outdated`;
+				if (CURRENT.test(s.replace(/\bmost recent\b/gi, ''))) return `it calls the ${l.lab} result current or recent, but the last one is outdated`;
+				if (!OUTDATED.test(s)) return LATEST.test(s) ? `it calls the ${l.lab} result the latest without saying it is outdated` : `it gives the ${l.lab} result without saying it is outdated`;
 			}
 		}
 		if (l.before) {

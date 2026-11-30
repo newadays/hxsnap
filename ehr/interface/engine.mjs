@@ -6,15 +6,16 @@
  *   1. Watches the day's imaging orders (HxSnap's worklist, read from HAPI).
  *   2. Runs HxSnap on each new order as soon as it appears, so the history is ready before a
  *      radiologist opens the study.
- *   3. Delivers each verified history (DELIVER_ON=draft, the default) or only approved ones
- *      (DELIVER_ON=approval) to:
+ *   3. Delivers each verified history (the study's current version, automatic or steered by a
+ *      radiologist in HxSnap) to:
  *        - PowerScribe One: an HL7 ORM^O01 over MLLP whose OBX (CE, code H) fills the {History}
  *          merge field of the report template;
  *        - Dragon Copilot (radiologists): a partnerInitiated pre-draft with one
  *          clinical_history section, POSTed to draft-report-ai-results.
- *      It sends again when the text changes (the radiologist edited or approved a new version),
- *      and never sends a history that failed HxSnap's verification: the template then shows
- *      Reason For Study only.
+ *      It sends again when the text changes (a radiologist steered a new version), never sends a
+ *      history that failed HxSnap's verification (the template then shows Reason For Study
+ *      only), and reports each delivery to HxSnap, which shows it on the study.
+ *   The radiologist reviews the history in their report, where they sign it.
  *
  * With SIMULATE=1 (the default) it also plays the far ends: a PowerScribe-style HL7 listener
  * (MLLP, answers ACK) and a Dragon Copilot endpoint, on localhost. HxSnap's
@@ -24,8 +25,7 @@
  *
  * Settings (environment, or ehr/.env):
  *   HXSNAP_API        http://127.0.0.1:8787     HxSnap's API
- *   DELIVER_ON        draft | approval           what may leave HxSnap
- *   POLL_SECONDS      15
+ *   POLL_SECONDS      5
  *   PS_MLLP           127.0.0.1:2575             PowerScribe's HL7 listener (host:port)
  *   DRAGON_URL        http://127.0.0.1:8790/dragon   Dragon Copilot base URL; "off" disables
  *   DRAGON_TENANT / DRAGON_ENVIRONMENT / DRAGON_TOKEN   for a real tenant (token: Entra bearer)
@@ -34,6 +34,8 @@
  *
  *   node ehr/interface/engine.mjs            run (systemd: hxsnap-interface)
  *   node ehr/interface/engine.mjs --once     one pass, then exit (for testing)
+ *   node ehr/interface/engine.mjs --resend   send every current history again on the first pass
+ *                                            (stop the service first; for refilling a simulator)
  */
 import { createServer as tcpServer, connect } from 'node:net';
 import { createServer as httpServer } from 'node:http';
@@ -61,8 +63,7 @@ const fileEnv = dotenv(join(ROOT, 'ehr', '.env'));
 const setting = (k, d) => process.env[k] ?? fileEnv[k] ?? d;
 const CFG = {
 	api: setting('HXSNAP_API', `http://127.0.0.1:${setting('HXSNAP_PORT', '8787')}`).replace(/\/$/, ''),
-	deliverOn: setting('DELIVER_ON', 'draft'),
-	poll: Number(setting('POLL_SECONDS', '15')) * 1000,
+	poll: Number(setting('POLL_SECONDS', '5')) * 1000,
 	psMllp: setting('PS_MLLP', '127.0.0.1:2575'),
 	dragonUrl: setting('DRAGON_URL', `http://127.0.0.1:${setting('INTERFACE_PORT', '8790')}/dragon`).replace(/\/$/, ''),
 	dragonTenant: setting('DRAGON_TENANT', 'demo-tenant'),
@@ -71,7 +72,6 @@ const CFG = {
 	simulate: setting('SIMULATE', '1') === '1',
 	port: Number(setting('INTERFACE_PORT', '8790')),
 };
-if (!['draft', 'approval'].includes(CFG.deliverOn)) throw new Error('DELIVER_ON must be draft or approval');
 
 // The page's message builders, loaded as the browser loads them.
 vm.runInThisContext(readFileSync(join(ROOT, 'public', 'export.js'), 'utf8'), { filename: 'export.js' });
@@ -125,8 +125,26 @@ function keepLatest(list, item, max = 300) {
 	if (list.length > max) list.shift();
 }
 
+/** What the simulated ends received before this start, from their logs: a restart keeps them. */
+function reloadInbox() {
+	const read = (file, take) => {
+		if (!existsSync(join(STATE_DIR, file))) return;
+		for (const line of readFileSync(join(STATE_DIR, file), 'utf8').split('\n')) {
+			if (!line.trim()) continue;
+			try { take(JSON.parse(line)); } catch { /* skip a damaged line */ }
+		}
+	};
+	read('powerscribe-inbox.log', (e) => {
+		const parsed = X.parseOrm(e.msg);
+		keepLatest(inbox.hl7, { acc: parsed.acc, at: Date.parse(e.at), msg: e.msg, history: parsed.history });
+	});
+	read('dragon-inbox.log', (e) => keepLatest(inbox.dragon, { acc: e.acc, at: Date.parse(e.at), identifier: e.body.draftReport.identifier, body: e.body }));
+	log(`simulated ends: ${inbox.hl7.length} HL7 orders and ${inbox.dragon.length} Dragon Copilot drafts from earlier runs`);
+}
+
 function startSimulators() {
 	mkdirSync(STATE_DIR, { recursive: true });
+	reloadInbox();
 	const [host, port] = CFG.psMllp.split(':');
 	// PowerScribe's HL7 listener ("Bridge"): reads the ORM, stores it, answers ACK.
 	tcpServer((sock) => {
@@ -165,6 +183,7 @@ function startSimulators() {
 			if (!acc || !d?.identifier || !d?.imagingStudy?.studyUid || !Array.isArray(sections)) return send(400, { error: 'InvalidDraftReport' });
 			if (inbox.dragon.some((m) => m.identifier === d.identifier)) return send(409, { error: 'ResultAlreadyStored' });
 			keepLatest(inbox.dragon, { acc, at: Date.now(), identifier: d.identifier, body });
+			appendFileSync(join(STATE_DIR, 'dragon-inbox.log'), JSON.stringify({ at: new Date().toISOString(), acc, body }) + '\n');
 			return send(201, { status: 'Stored', identifier: d.identifier });
 		}
 		send(404, { error: 'NotFound' });
@@ -190,10 +209,12 @@ async function runHxSnap(acc) {
 	await r.text();
 }
 
-async function note(acc, action, detail) {
+/** Tells HxSnap what was sent, so the study shows it (and its activity log records it). */
+async function report(acc, body) {
 	try {
-		await fetch(`${CFG.api}/api/studies/${acc}/events`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, detail, stage: 5 }) });
-	} catch { /* the audit note is best effort */ }
+		const r = await fetch(`${CFG.api}/api/studies/${acc}/delivery`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+		if (!r.ok) log(`${acc} delivery not recorded in HxSnap: HTTP ${r.status}`);
+	} catch (e) { log(`${acc} delivery not recorded in HxSnap: ${e.message}`); }
 }
 
 function exportInput(study, patientRes, text) {
@@ -228,41 +249,50 @@ async function deliver(acc, study, text, why) {
 	if (ok) sent[acc] = result;
 	save();
 	log(`${acc} ${why}: PowerScribe ${result.powerscribe}, Dragon Copilot ${result.dragon ?? 'off'}`);
-	await note(acc, `Interface engine sent the ${why} Clinical History to the dictation system (HL7 ORM^O01, History merge field: ${result.powerscribe}) and Dragon Copilot (pre-draft: ${result.dragon ?? 'off'})`, { text });
+	await report(acc, { text, powerscribe: String(result.powerscribe), ...(result.dragon !== undefined ? { dragon: String(result.dragon) } : {}) });
 	return ok;
 }
 
 let busy = false;
 let sequence = 0;
+let resendAll = process.argv.includes('--resend');
 async function pass() {
 	if (busy) return;
 	busy = true;
 	try {
 		const { orders } = await getJson('/api/worklist');
 		for (const o of orders) {
+			// Sent: nothing to do. Running: wait. Not opened: run it, unless a run already
+			// failed (verification stopped it; nothing is sent and it is not retried).
+			if ((o.status === 'Sent' && !resendAll) || o.status === 'Agent running') continue;
 			let study = await getJson(`/api/studies/${o.acc}`);
 			if (!study.run && !study.history && !study.error) {
 				log(`${o.acc} new order: running HxSnap`);
 				await runHxSnap(o.acc);
 				study = await getJson(`/api/studies/${o.acc}`);
 			}
-			// What may leave HxSnap: the approved text, or (DELIVER_ON=draft) the current draft,
-			// which exists only when the history passed verification or the radiologist wrote it.
-			const approved = study.approval?.text;
-			const text = approved ?? (CFG.deliverOn === 'draft' ? study.draft?.text : undefined);
-			if (!text || !text.trim() || sent[o.acc]?.text === text) continue;
+			// The current version exists only when a history passed verification.
+			const text = study.draft?.text;
+			if (!text || !text.trim()) continue;
+			if (sent[o.acc]?.text === text && !resendAll) {
+				// Sent before HxSnap kept delivery records: record it without sending again.
+				if (study.delivery?.text !== text) await report(o.acc, { text, powerscribe: String(sent[o.acc].powerscribe), ...(sent[o.acc].dragon !== undefined ? { dragon: String(sent[o.acc].dragon) } : {}) });
+				continue;
+			}
 			study.patientResource = await fetch(`${CFG.api}/api/patients/${study.patient.id}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-			await deliver(o.acc, study, text, approved ? 'approved' : 'verified draft');
+			const version = (study.versions ?? []).find((v) => v.text === text);
+			await deliver(o.acc, study, text, version ? `version ${version.n}${version.origin === 'steered' ? ' (steered)' : ''}` : 'history');
 		}
 	} catch (e) {
 		log(`pass failed: ${e.message}`);
 	} finally {
 		busy = false;
+		resendAll = false;
 	}
 }
 
 if (CFG.simulate) startSimulators();
-log(`interface engine: ${CFG.api}, deliver on ${CFG.deliverOn}, PowerScribe ${CFG.psMllp}, Dragon Copilot ${CFG.dragonUrl}`);
+log(`interface engine: ${CFG.api}, PowerScribe ${CFG.psMllp}, Dragon Copilot ${CFG.dragonUrl}`);
 await new Promise((r) => setTimeout(r, 500));
 await pass();
 if (process.argv.includes('--once')) process.exit(0);

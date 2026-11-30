@@ -19,7 +19,7 @@
 import { addUsage, callClaude, type ClaudeConfig, ClaudeError, type ClaudeResponse, type ContentBlock, type Message, textOf, toolUses, type Usage } from './claude';
 import { getOrder, type Order, type Profile, PROFILES, TODAY } from './config';
 import { type CompactRecord, countSocialHistory, EhrError, getFhirResources, getPatientManifest, type Manifest } from './ehr';
-import { AGENT_SYSTEM, extractPrompt, FACTS_SCHEMA, HISTORY_SCHEMA, HISTORY_SYSTEM, historyPrompt, PROMPT_VERSION, retrievePrompt, TOOLS } from './prompts';
+import { AGENT_SYSTEM, ASK_SCHEMA, ASK_SYSTEM, askPrompt, extractPrompt, FACTS_SCHEMA, HISTORY_SCHEMA, HISTORY_SYSTEM, historyPrompt, PROMPT_VERSION, retrievePrompt, TOOLS } from './prompts';
 import { ageOn, type Chart, checks, type Checks, codeHistory, type Discrepancy, fmt, type Item, type LabItem, labNames, labSection, SECTION_TITLES, type SectionKey, sinceFor, technique } from './rules';
 import { type Evidence, evidenceFrom, evidenceIn, type LabTiming, mentionsDate, mergeEvidence, nameUnsupported, qualifierProblem, sentences, timingProblem, unsupported } from './verify';
 
@@ -79,7 +79,8 @@ export type AgentEvent =
 	| { event: 'stage'; data: { stage: number; status: 'running' | 'complete' | 'failed'; detail: string } }
 	| { event: 'briefing'; data: Briefing }
 	| { event: 'history_draft'; data: { text: string; fact_refs: string[] } }
-	| { event: 'waiting_for_approval'; data: Record<string, never> }
+	/** The history is verified and ready to send to the dictation system. */
+	| { event: 'done'; data: Record<string, never> }
 	| { event: 'error'; data: { stage: number; message: string; partial: boolean } };
 
 export interface RunSummary {
@@ -104,6 +105,8 @@ export interface RunOptions {
 	timeoutMs?: number;
 	/** The whole run; past it, the run stops with what is verified so far. Defaults to 90 s. */
 	budgetMs?: number;
+	/** Steering: the radiologist's focus and standing preferences, one line each. */
+	guidance?: string[];
 }
 
 export class AgentError extends Error {
@@ -116,8 +119,16 @@ export class AgentError extends Error {
 	}
 }
 
-export function cacheKey(acc: string, bundleSha256: string, model: string): string {
-	return `run:${acc}:${bundleSha256.slice(0, 16)}:${PROMPT_VERSION}:${model}`;
+export function cacheKey(acc: string, bundleSha256: string, model: string, guidance: string[] = []): string {
+	const steer = guidance.length ? `:g${hash(guidance.join('\n'))}` : '';
+	return `run:${acc}:${bundleSha256.slice(0, 16)}:${PROMPT_VERSION}:${model}${steer}`;
+}
+
+/** FNV-1a, 32 bits, as hex: a short cache-key part, not a security hash. */
+function hash(s: string): string {
+	let h = 0x811c9dc5;
+	for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193);
+	return (h >>> 0).toString(16).padStart(8, '0');
 }
 
 interface CachedRun {
@@ -130,7 +141,7 @@ export async function runAgent(env: AgentEnv, acc: string, emit: (e: AgentEvent)
 	const order = getOrder(acc);
 	if (!order) throw new EhrError('not_found', `unknown accession ${acc}`);
 	const manifest = await getPatientManifest(env.FHIR, order.patientId);
-	const key = cacheKey(acc, manifest.source.sha256, env.MODEL);
+	const key = cacheKey(acc, manifest.source.sha256, env.MODEL, opts.guidance);
 	if (!opts.fresh) {
 		const hit = await env.RUNS.get<CachedRun>(key, 'json');
 		if (hit) {
@@ -168,9 +179,11 @@ export async function loadChart(bucket: R2Bucket, patientId: string, profile: Pr
 	return { conditions, procedures, medications, encounters, labs, pathologyReports, allergies, devices, cea, smoking };
 }
 
-interface Fact {
+export interface Fact {
 	id: string;
 	text: string;
+	/** The records the fact came from. */
+	src: string[];
 	evidence: Evidence;
 	/** Lab facts: what the history must say about when the results were measured. */
 	timing?: LabTiming;
@@ -195,6 +208,7 @@ class Run {
 	private briefing?: Briefing;
 	private sensitiveHidden = 0;
 	private readonly deadline: number;
+	private readonly guidance: string[];
 
 	constructor(
 		private readonly env: AgentEnv,
@@ -207,6 +221,7 @@ class Run {
 		const effort = ['low', 'medium', 'high'].includes(env.EFFORT) ? (env.EFFORT as ClaudeConfig['effort']) : 'medium';
 		this.claudeCfg = { apiKey: env.ANTHROPIC_API_KEY, model: env.MODEL, effort, fetcher: opts.fetcher, timeoutMs: opts.timeoutMs };
 		this.deadline = Date.now() + (opts.budgetMs ?? 90_000);
+		this.guidance = opts.guidance ?? [];
 	}
 
 	private async send(e: AgentEvent): Promise<void> {
@@ -258,8 +273,8 @@ class Run {
 			await this.writeHistory(verified);
 			this.ms.history = Date.now() - t;
 			stage = 5;
-			await this.stage(5, 'running', 'Waiting for the radiologist to review and approve');
-			await this.send({ event: 'waiting_for_approval', data: {} });
+			await this.stage(5, 'complete', 'Ready to send to the report');
+			await this.send({ event: 'done', data: {} });
 		} catch (err) {
 			ok = false;
 			if (err instanceof AgentError) stage = err.stage;
@@ -343,7 +358,9 @@ class Run {
 			labPanel: labNames(profile),
 			counts,
 			maxCalls: MAX_TOOL_CALLS,
+			guidance: this.guidance,
 		});
+		if (this.guidance.length) await this.step('clinician', 'agent', 'Steering from the radiologist', { guidance: this.guidance }, 1);
 		await this.step('agent', 'model', 'Work out the clinical question and choose the records to fetch', {
 			task: 'plan_retrieval',
 			exam: order.exam,
@@ -580,26 +597,7 @@ class Run {
 
 	/** Verified facts with ids, for the history writer. */
 	private factList(b: Briefing): Fact[] {
-		const male = this.manifest.patient.gender === 'male';
-		const facts: Fact[] = [
-			{ id: 'P', text: `${ageOn(this.manifest.patient.birthDate)}-year-old ${male ? 'man' : 'woman'}`, evidence: { dates: [], numbers: [] } },
-			{ id: 'Q', text: b.question, evidence: { dates: [], numbers: [] } },
-		];
-		const prefix: Record<SectionKey, string> = { history: 'H', labs: 'L', pathology: 'C', procedures: 'R', medications: 'M', safety: 'S' };
-		for (const s of b.sections) {
-			s.items.forEach((item, i) => {
-				const text =
-					'lab' in item
-						? `${item.lab} ${item.last} ${item.unit} on ${fmt(item.date)}${item.trend.length > 1 ? `; trend ${item.trend.map((t) => t[1]).join(' → ')}` : ''}${item.flagCode ? ` (${item.flagCode === 'H' ? 'high' : 'low'})` : ''}${item.note ? `; ${item.note}` : ''}`
-						: item.text;
-				const timing = 'lab' in item ? { lab: item.lab, outdated: item.ageYears !== undefined, before: item.before?.display } : undefined;
-				facts.push({ id: `${prefix[s.key]}${i + 1}`, text, evidence: { dates: [], numbers: [] }, timing });
-			});
-		}
-		b.discrepancies.forEach((d, i) => facts.push({ id: `D${i + 1}`, text: d.text, evidence: { dates: [], numbers: [] } }));
-		b.missing.forEach((m, i) => facts.push({ id: `G${i + 1}`, text: m, evidence: { dates: [], numbers: [] } }));
-		for (const f of facts) f.evidence = evidenceIn(f.text);
-		return facts;
+		return briefingFacts(b, this.manifest.patient);
 	}
 
 	// ---------------------------------------------------------------- stage 4
@@ -611,7 +609,7 @@ class Run {
 			facts: facts.length,
 		}, 4);
 		const list = facts.map((f) => `${f.id}: ${f.text}`).join('\n');
-		const messages: Message[] = [{ role: 'user', content: historyPrompt(this.order.exam, this.order.indication, this.finalQuestion(), list) }];
+		const messages: Message[] = [{ role: 'user', content: historyPrompt(this.order.exam, this.order.indication, this.finalQuestion(), list, this.guidance) }];
 		let draft: { text: string; fact_refs: string[] } | null = null;
 		let lastReason = '';
 		for (let attempt = 0; attempt < 2 && !draft; attempt++) {
@@ -631,8 +629,7 @@ class Run {
 		await this.send({ event: 'history_draft', data: draft });
 		await this.step('agent', 'clinician', 'Briefing shown and Clinical History filled', {
 			report_field: 'CLINICAL HISTORY',
-			overwrite_existing: false,
-			status: 'awaiting radiologist review',
+			status: 'ready to send to the report',
 		}, 4);
 		await this.stage(4, 'complete', 'Briefing ready and Clinical History drafted');
 	}
@@ -652,6 +649,88 @@ class Run {
 			qualifierProblem(text, facts.map((f) => f.text))
 		);
 	}
+}
+
+// ------------------------------------------------------------------ facts from a briefing
+
+/** The briefing's verified facts with ids (P, Q, H1, L1, ...), for the history and for questions. */
+export function briefingFacts(b: Briefing, patient: { birthDate: string; gender: string }): Fact[] {
+	const male = patient.gender === 'male';
+	const facts: Fact[] = [
+		{ id: 'P', text: `${ageOn(patient.birthDate)}-year-old ${male ? 'man' : 'woman'}`, src: [], evidence: { dates: [], numbers: [] } },
+		{ id: 'Q', text: b.question, src: [], evidence: { dates: [], numbers: [] } },
+	];
+	const prefix: Record<SectionKey, string> = { history: 'H', labs: 'L', pathology: 'C', procedures: 'R', medications: 'M', safety: 'S' };
+	for (const s of b.sections) {
+		s.items.forEach((item, i) => {
+			const text =
+				'lab' in item
+					? `${item.lab} ${item.last} ${item.unit} on ${fmt(item.date)}${item.trend.length > 1 ? `; trend ${item.trend.map((t) => t[1]).join(' → ')}` : ''}${item.flagCode ? ` (${item.flagCode === 'H' ? 'high' : 'low'})` : ''}${item.note ? `; ${item.note}` : ''}`
+					: item.text;
+			const timing = 'lab' in item ? { lab: item.lab, outdated: item.ageYears !== undefined, before: item.before?.display } : undefined;
+			facts.push({ id: `${prefix[s.key]}${i + 1}`, text, src: item.src, evidence: { dates: [], numbers: [] }, timing });
+		});
+	}
+	b.discrepancies.forEach((d, i) => facts.push({ id: `D${i + 1}`, text: d.text, src: d.src, evidence: { dates: [], numbers: [] } }));
+	b.missing.forEach((m, i) => facts.push({ id: `G${i + 1}`, text: m, src: [], evidence: { dates: [], numbers: [] } }));
+	for (const f of facts) f.evidence = evidenceIn(f.text);
+	return facts;
+}
+
+// ------------------------------------------------------------------ asking the chart
+
+export interface Answer {
+	question: string;
+	answer: string;
+	found: boolean;
+	fact_refs: string[];
+	/** The cited facts, with their source records. */
+	facts: { id: string; text: string; src: string[] }[];
+}
+
+/**
+ * Answers a radiologist's question from a finished run's verified facts. The answer is checked
+ * like the history: every date and number must be in a cited fact, timing and qualifiers kept.
+ * Records outside those facts are not searched; steering a new run does that.
+ */
+export async function askChart(env: AgentEnv, acc: string, question: string, briefing: Briefing, opts: { fetcher?: typeof fetch; timeoutMs?: number } = {}): Promise<Answer> {
+	const order = getOrder(acc);
+	if (!order) throw new EhrError('not_found', `unknown accession ${acc}`);
+	if (!env.ANTHROPIC_API_KEY) throw new AgentError(4, 'ANTHROPIC_API_KEY is not set');
+	const manifest = await getPatientManifest(env.FHIR, order.patientId);
+	const facts = briefingFacts(briefing, manifest.patient);
+	const byId = new Map(facts.map((f) => [f.id, f]));
+	const effort = ['low', 'medium', 'high'].includes(env.EFFORT) ? (env.EFFORT as ClaudeConfig['effort']) : 'medium';
+	const cfg: ClaudeConfig = { apiKey: env.ANTHROPIC_API_KEY, model: env.MODEL, effort, fetcher: opts.fetcher, timeoutMs: opts.timeoutMs ?? 30_000 };
+	const messages: Message[] = [{ role: 'user', content: askPrompt(order.exam, question, facts.map((f) => `${f.id}: ${f.text}`).join('\n')) }];
+	let reason = '';
+	const rejected: string[] = [];
+	for (let attempt = 0; attempt < 2; attempt++) {
+		const res = await callClaude(cfg, { system: ASK_SYSTEM, messages, maxTokens: 800, schema: ASK_SCHEMA });
+		messages.push({ role: 'assistant', content: res.content });
+		let j: { answer?: unknown; fact_refs?: unknown; found?: unknown };
+		try {
+			j = JSON.parse(textOf(res));
+		} catch {
+			j = {};
+		}
+		if (typeof j.answer !== 'string' || !Array.isArray(j.fact_refs) || typeof j.found !== 'boolean') {
+			reason = 'the answer did not match the schema';
+		} else {
+			const cited = (j.fact_refs as unknown[]).map((r) => byId.get(String(r).trim())).filter((f): f is Fact => f !== undefined);
+			reason =
+				unsupported(j.answer, mergeEvidence(cited.map((f) => f.evidence))) ??
+				timingProblem(j.answer, facts.flatMap((f) => (f.timing ? [f.timing] : []))) ??
+				qualifierProblem(j.answer, facts.map((f) => f.text)) ??
+				'';
+			if (!reason) {
+				return { question, answer: j.answer.trim(), found: j.found, fact_refs: cited.map((f) => f.id), facts: cited.map((f) => ({ id: f.id, text: f.text, src: f.src })) };
+			}
+		}
+		if (typeof j.answer === 'string') rejected.push(j.answer);
+		messages.push({ role: 'user', content: `That answer was rejected: ${reason}. Answer again following the rules.` });
+	}
+	throw Object.assign(new AgentError(4, `The answer did not pass verification: ${reason}`), { rejected });
 }
 
 // ------------------------------------------------------------------ helpers

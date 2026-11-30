@@ -7,10 +7,13 @@
  *   GET  /api/patients/:id              the Patient-section record (data.js patients[] shape)
  *   POST /api/studies/:acc/run          run the agent and stream its events; `?fresh=1` skips
  *                                       the cache, on localhost only
- *   GET  /api/studies/:acc              latest briefing, drafted history, draft, approval, stages
- *   PUT  /api/studies/:acc/draft        {text, reason?} save the Clinical History field
- *   PUT  /api/studies/:acc/report       {findings?, impression?, reason?} save the dictated fields
- *   POST /api/studies/:acc/approve      {by, text} approve it
+ *   GET  /api/studies/:acc              latest briefing, history, versions, delivery, stages
+ *   POST /api/studies/:acc/steer        {focus} run again steered by the radiologist; streams like run
+ *   POST /api/studies/:acc/ask          {question} an answer from the run's verified facts
+ *   POST /api/studies/:acc/delivery     {text, powerscribe?, dragon?} from the interface engine (localhost)
+ *   POST /api/studies/:acc/feedback     {kind: wrong|missing|good, note, by?} about the current history
+ *   GET  /api/feedback                  all feedback, newest first
+ *   GET  /api/preferences               standing preferences; POST {scope, text, by?}; DELETE /:id
  *   GET  /api/studies/:acc/audit        the audit trail, newest first
  *   POST /api/studies/:acc/events       {action, detail?, stage?} a clinician event from the UI
  *   GET  /api/sources/:type/:id         one source record for the drawer (`?patient=` optional)
@@ -23,8 +26,25 @@
  *
  * Local dev: `npx wrangler dev < /dev/null` (http://localhost:8787). Tests: `npm test`.
  */
-import { approve, audit, clinicianEvent, HttpError, patient, runStream, saveDraft, saveReport, source, study, worklist } from './api';
-import { getOrder } from './config';
+import {
+	addPreferenceRoute,
+	ask,
+	audit,
+	clinicianEvent,
+	deletePreferenceRoute,
+	delivery,
+	feedback,
+	feedbackList,
+	HttpError,
+	patient,
+	preferences,
+	runStream,
+	source,
+	steer,
+	study,
+	worklist,
+} from './api';
+import { getOrder, PROFILES } from './config';
 import { EhrError } from './ehr';
 import { fhirServer, pageData, syncOrders } from './fhirserver';
 import { json, preflight, withCors } from './http';
@@ -60,19 +80,35 @@ const ROUTES: [RegExp, Record<string, Handler>][] = [
 		new RegExp(`^/api/studies/(${ACC})/run$`),
 		{
 			POST: (_r, env, ctx, [acc], url) => {
-				const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
-				return runStream(env, ctx, acc, local && url.searchParams.get('fresh') === '1');
+				return runStream(env, ctx, acc, isLocal(url) && url.searchParams.get('fresh') === '1');
 			},
 		},
 	],
 	[new RegExp(`^/api/studies/(${ACC})$`), { GET: (_r, env, _c, [acc]) => study(env, acc) }],
-	[new RegExp(`^/api/studies/(${ACC})/draft$`), { PUT: (r, env, _c, [acc]) => saveDraft(env, acc, r) }],
-	[new RegExp(`^/api/studies/(${ACC})/report$`), { PUT: (r, env, _c, [acc]) => saveReport(env, acc, r) }],
-	[new RegExp(`^/api/studies/(${ACC})/approve$`), { POST: (r, env, _c, [acc]) => approve(env, acc, r) }],
+	[new RegExp(`^/api/studies/(${ACC})/steer$`), { POST: (r, env, ctx, [acc], url) => (canSteer(env, url), steer(env, ctx, acc, r)) }],
+	[new RegExp(`^/api/studies/(${ACC})/ask$`), { POST: (r, env, _c, [acc], url) => (canSteer(env, url), ask(env, acc, r)) }],
+	[new RegExp(`^/api/studies/(${ACC})/delivery$`), { POST: (r, env, _c, [acc], url) => (localOnly(url), delivery(env, acc, r)) }],
+	[new RegExp(`^/api/studies/(${ACC})/feedback$`), { POST: (r, env, _c, [acc]) => feedback(env, acc, r) }],
+	[/^\/api\/feedback$/, { GET: (_r, env) => feedbackList(env) }],
+	[/^\/api\/preferences$/, { GET: (_r, env) => preferences(env), POST: (r, env) => addPreferenceRoute(env, r, Object.keys(PROFILES)) }],
+	[/^\/api\/preferences\/(\d+)$/, { DELETE: (_r, env, _c, [id]) => deletePreferenceRoute(env, id) }],
 	[new RegExp(`^/api/studies/(${ACC})/audit$`), { GET: (_r, env, _c, [acc]) => audit(env, acc) }],
 	[new RegExp(`^/api/studies/(${ACC})/events$`), { POST: (r, env, _c, [acc]) => clinicianEvent(env, acc, r) }],
 	[/^\/api\/sources\/([A-Za-z]+)\/([0-9a-f-]{36})$/, { GET: (_r, env, _c, [type, id], url) => source(env, type, id, url.searchParams.get('patient')) }],
 ];
+
+const isLocal = (url: URL) => url.hostname === 'localhost' || url.hostname === '127.0.0.1';
+
+/** Steering and questions call Claude with free text, so the public prototype API refuses them:
+ * they run locally, or on the simulated EHR behind its reverse proxy's login. */
+function canSteer(env: Env, url: URL): void {
+	if (!env.FHIR_BASE_URL && !isLocal(url)) throw new HttpError(403, 'forbidden', 'Steering and questions run on the simulated EHR or a local API only');
+}
+
+/** Delivery reports come from the interface engine on the same machine. */
+function localOnly(url: URL): void {
+	if (!isLocal(url)) throw new HttpError(403, 'forbidden', 'Only the interface engine on this machine reports deliveries');
+}
 
 async function route(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
 	const url = new URL(request.url);

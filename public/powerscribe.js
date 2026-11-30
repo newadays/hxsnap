@@ -5,8 +5,10 @@
      pasted by hand;
    - the report editor: opening an order loads a report template (AutoText) whose merge fields
      {History} and {Reason For Study} are filled from the order, as PowerScribe One does.
-   A newer message for the same accession replaces the older one. Whether a real PowerScribe
-   replaces or appends History is still to confirm (docs/integration/powerscribe-write-paths.md). */
+   A newer message for the same accession replaces the older one, except in a report that is
+   open: merge fields are filled when the template loads, so the open report keeps its text and
+   shows a notice with the new one. Whether a real PowerScribe replaces or appends History is
+   still to confirm (docs/integration/powerscribe-write-paths.md). */
 (function () {
   'use strict';
 
@@ -28,8 +30,14 @@
   }
 
   function receive(msg, at) {
-    var parsed = X.parseOrm(msg);
-    if (orders[parsed.acc] && orders[parsed.acc].msg === msg) return parsed; // already have it
+    var parsed = X.parseOrm(msg), had = orders[parsed.acc];
+    if (had && (had.msg === msg || (had.newer && had.newer.msg === msg))) return parsed; // already have it
+    if (had && current === parsed.acc) {
+      // The report is open: its merge fields were filled when it loaded. Offer the new text.
+      had.newer = { msg: msg, parsed: parsed, at: at || Date.now() };
+      open(parsed.acc);
+      return parsed;
+    }
     orders[parsed.acc] = { msg: msg, parsed: parsed, at: at || Date.now(), seen: parsed.acc === current };
     renderList();
     if (current === parsed.acc || !current) open(parsed.acc);
@@ -43,7 +51,7 @@
       return '<li><button type="button" data-acc="' + esc(acc) + '" aria-current="' + (acc === current) + '">' +
         '<span>' + esc(p.patientName) + ' · ' + esc(p.exam) + '</span>' +
         '<span class="acc">' + esc(acc) + ' · received ' + time(o.at) + (o.seen ? '' : ' <span class="new">NEW</span>') + '</span></button></li>';
-    }).join('') : '<li class="empty">No orders yet. Approve a Clinical History in HxSnap (open in another tab of this site), or paste an HL7 message below.</li>';
+    }).join('') : '<li class="empty">No orders yet. Open a study in HxSnap (in another tab of this site): its Clinical History arrives here when it is ready. Or paste an HL7 message below.</li>';
   }
 
   function mf(name, value) {
@@ -59,6 +67,8 @@
     var p = o.parsed;
     $('main').innerHTML =
       '<div class="head"><h2>' + esc(p.patientName) + '</h2><span class="muted">' + esc(age(p.birthDate)) + ' ' + esc(p.sex) + ' · MRN ' + esc(p.mrn) + ' · ' + esc(acc) + '</span></div>' +
+      (o.newer ? '<div class="doc" style="background:#fff7e0" role="status"><p><b>A newer Clinical History arrived at ' + time(o.newer.at) + ', after this report opened.</b> Merge fields are filled when the template loads, so the text below has not changed.</p>' +
+        '<p>' + esc(o.newer.parsed.history) + '</p><div class="row"><button type="button" class="btn" style="background:#fff;color:#1c1e21" data-ps="copy">Copy the new text</button><button type="button" class="btn" style="background:#fff;color:#1c1e21" data-ps="reload">Reload the template</button></div></div>' : '') +
       '<div class="doc" aria-label="Report">' +
         '<p><b>EXAM:</b> ' + mf('Procedure Description', p.exam) + '</p>' +
         '<p><b>INDICATION:</b> ' + mf('Reason For Study', p.reasonForStudy) + '</p>' +
@@ -90,6 +100,17 @@
   function showErr(msg) { var e = $('err'); e.textContent = msg || ''; e.hidden = !msg; }
 
   document.addEventListener('click', function (ev) {
+    var ps = ev.target.closest('[data-ps]'), o = current && orders[current];
+    if (ps && o && o.newer) {
+      if (ps.getAttribute('data-ps') === 'copy') {
+        var t = o.newer.parsed.history;
+        if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { ps.textContent = 'Copied'; }, function () { showErr('Could not copy: select the text and copy it.'); });
+      } else {
+        orders[current] = { msg: o.newer.msg, parsed: o.newer.parsed, at: o.newer.at, seen: true };
+        open(current);
+      }
+      return;
+    }
     var b = ev.target.closest('[data-acc]');
     if (b) open(b.getAttribute('data-acc'));
   });

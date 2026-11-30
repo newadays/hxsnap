@@ -14,7 +14,7 @@ export async function seedFhir(): Promise<void> {
 export const replay = JSON.parse(replayJs.slice(replayJs.indexOf('{'), replayJs.lastIndexOf('}') + 1));
 export const replayExam = (acc: string) => replay.exams.find((e: { acc: string }) => e.acc === acc);
 
-export type Kind = 'retrieve' | 'facts' | 'history';
+export type Kind = 'retrieve' | 'facts' | 'history' | 'ask';
 export type Reply = { content: ContentBlock[]; stop_reason?: string } | Response | Promise<Response>;
 
 /** A fetch that answers Claude API calls from a script, by kind of request. */
@@ -23,7 +23,8 @@ export function fakeClaude(script: Partial<Record<Kind, (call: number, init: Req
 	const fetcher = (async (_url: RequestInfo | URL, init?: RequestInit) => {
 		const body = JSON.parse(String(init!.body));
 		const format = body.output_config?.format;
-		const kind: Kind = !format ? 'retrieve' : 'fact_refs' in format.schema.properties ? 'history' : 'facts';
+		const props = format?.schema.properties ?? {};
+		const kind: Kind = !format ? 'retrieve' : 'found' in props ? 'ask' : 'fact_refs' in props ? 'history' : 'facts';
 		calls.push(kind);
 		const handler = script[kind];
 		if (!handler) throw new Error(`no scripted reply for ${kind}`);

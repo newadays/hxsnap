@@ -22,35 +22,40 @@ returns two things:
 
 - **A clinical briefing** for the reader: relevant history, labs, pathology and procedures,
   each linked to the source document it came from.
-- **A 1–3 sentence Clinical History** placed in the report template, without overwriting
-  anything already written there. It is final only after the radiologist approves it.
+- **A 1–3 sentence Clinical History**, sent to the report template's Clinical History field
+  (PowerScribe One's `{History}` merge field, and a Dragon Copilot pre-draft) before the
+  radiologist opens the study. The radiologist reviews it in the report and signs it there;
+  there is no separate approval in HxSnap.
 
 The agent works in five stages: retrieve patient records → extract relevant clinical facts →
-verify and reconcile → generate the clinical history → radiologist review and approval.
+verify and reconcile → generate the clinical history → send it to the report.
+
+In HxSnap itself the radiologist reads the history and its cited sources, and can **steer** it:
+a focus ("lead with the surgical history") reruns the agent and sends a new version; a question
+("when was the last PSA?") is answered from the same verified facts; standing preferences apply
+to every new run of an exam type; and "something is wrong or missing" feedback becomes test
+scenarios. Steering never relaxes the checks: every fact still has to come from the record.
 
 ## Try it
 
-- **Prototype:** https://hxsnap.pages.dev, the v4 dictation workspace: an accession list, a
-  PACS placeholder with the report template, and the clinical context panel (20 synthetic Synthea
-  patients, 30 imaging orders). HxSnap works in the background; its steps go to the Activity
+- **Prototype:** https://hxsnap.pages.dev: an accession list, the Clinical History card, and
+  the clinical context panel (20 synthetic Synthea patients, 30 imaging orders). HxSnap works in the background; its steps go to the Activity
   log. The switch above the accessions picks **Live**, which runs the agent on the API, or
   **Replay**, which uses recorded results. Live falls back to Replay, with a notice, whenever the
   API can't be reached.
-- **Voice dictation:** each of Clinical History, Findings and Impression has a **Dictate** button
-  (or press Alt+D, Option+D on a Mac). It uses the browser's own speech recognition, so it works
-  in Chrome, Edge and Safari, not Firefox; those browsers send the speech to their own speech
-  service, and HxSnap never receives or stores audio. Words go in at the cursor and never replace
-  what is already there. Spoken commands: "period", "comma", "question mark", "new line",
-  "new paragraph", "next field", "delete that" (the last dictated phrase) and "stop dictating".
-  Findings and Impression are saved with the study; the Activity log records each dictation's
-  field, length and word count. Dictating into an approved Clinical History withdraws the
-  approval, as typing does.
-- **Sending the history to the report:** approving a Clinical History sends it as an HL7
-  ORM^O01 (history in OBX, code H) to a simulated dictation system,
+- **Steering:** quick-focus chips, a box for a focus or a question (with a **Dictate** button,
+  Alt+D, using the browser's own speech recognition: Chrome, Edge and Safari; HxSnap never
+  receives audio), **Preferences** for standing guidance per exam type, and feedback buttons.
+  Steering and questions call the model, so they run on the simulated EHR (`ehr/`) or with a
+  local API; the public prototype shows them disabled.
+- **Sending the history to the report:** as soon as the history is ready it goes out as an HL7
+  ORM^O01 (history in OBX, code H). On the simulated EHR an interface engine sends it over MLLP
+  (`ehr/interface/`); on the public prototype the page sends it to a simulated dictation system,
   https://hxsnap.pages.dev/powerscribe.html, open in another tab of the same browser. Its report
-  template fills the {History} and {Reason For Study} merge fields from the order, as PowerScribe
-  One does. **Send to report** under the clinical context shows the HL7 message and the matching
-  Dragon Copilot pre-draft JSON. See [docs/integration](docs/integration/README.md).
+  template fills the {History} and {Reason For Study} merge fields when a report opens, as
+  PowerScribe One does; a version that arrives after that shows as a notice. **What was sent**
+  under the clinical context shows the HL7 message and the matching Dragon Copilot pre-draft
+  JSON. See [docs/integration/automatic-delivery.md](docs/integration/automatic-delivery.md).
 - **API health check:** https://hxsnap-api.workhelio.workers.dev/health
 
 ## Repository layout
@@ -121,12 +126,11 @@ until the radiology lead reviews them.
 ## Status
 
 Prototype. The demo has 20 synthetic patients and 30 imaging orders. The Worker runs the
-five-stage agent live with Claude (10 to 18 seconds per order) and serves the API routes, with the audit trail, drafts, approvals and the dictated
-report fields in D1. The frontend is the v4 dictation workspace in Live mode against it, with
-Replay as the fallback; both are deployed. Voice dictation works in all three report fields and
-has been checked with a real microphone in Safari on an iPhone; in Chrome and Edge it has been
-tested only with a scripted recogniser. Findings and Impression are saved but have no approval
-or sign-off step yet. The latest evaluation (`eval/results-2026-11-28.md`, all 30 orders run
+five-stage agent live with Claude (10 to 18 seconds per order) and serves the API routes, with
+the audit trail, history versions, deliveries, preferences and feedback in D1. The frontend
+runs Live against it, with Replay as the fallback. The approval step and the report fields
+(Findings, Impression) were removed on 2026-11-30: the history goes straight to the dictation
+system and the radiologist signs the report there. The latest evaluation (`eval/results-2026-11-28.md`, all 30 orders run
 fresh) has 0 hallucinated facts in 395 but one must_not_include hit, so it is marked FAIL: for
 ACC-260432 (brain MRI for weakness) the agent listed an emergency visit for a forearm fracture
 two years earlier, which the fixture leaves out but could be read as fall history. Next up:

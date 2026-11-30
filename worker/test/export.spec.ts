@@ -1,5 +1,5 @@
 /**
- * The export functions in public/export.js: the approved Clinical History as an HL7 ORM^O01
+ * The export functions in public/export.js: the Clinical History as an HL7 ORM^O01
  * (for PowerScribe One's History merge field) and as a Dragon Copilot pre-draft report, plus the
  * parser powerscribe.html uses to read the HL7 back. Synthetic patients only.
  */
@@ -67,7 +67,7 @@ describe('toOrm', () => {
 	});
 
 	it('refuses an empty history', () => {
-		expect(() => X.toOrm(input('   '))).toThrow(/No approved Clinical History/);
+		expect(() => X.toOrm(input('   '))).toThrow(/No Clinical History to send/);
 	});
 
 	it('splits a history longer than 400 characters over several OBX segments, at spaces', () => {

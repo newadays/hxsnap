@@ -49,7 +49,7 @@ export function withCors(response: Response, origin: string | null): Response {
 export function preflight(origin: string | null): Response {
 	const res = new Response(null, { status: 204 });
 	if (origin && isAllowedOrigin(origin)) {
-		res.headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, OPTIONS');
+		res.headers.set('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
 		res.headers.set('Access-Control-Allow-Headers', 'Content-Type');
 		res.headers.set('Access-Control-Max-Age', '86400');
 	}

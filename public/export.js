@@ -1,4 +1,4 @@
-/* HxSnap export: the approved Clinical History in the two shapes a dictation system can take it.
+/* HxSnap export: the Clinical History in the two shapes a dictation system can take it.
    Pure functions with no DOM, so they can be tested on their own; app.js calls them on approval
    and powerscribe.html parses what they produce.
 
@@ -71,7 +71,7 @@
   function toOrm(opts) {
     var o = opts.order, p = opts.patient, now = opts.now || new Date();
     var history = String(opts.history || '').trim();
-    if (!history) throw new Error('No approved Clinical History to send.');
+    if (!history) throw new Error('No Clinical History to send.');
     var code = procedureCode(o.exam), service = code + '^' + escapeHl7(o.exam);
     var sex = p.sex === 'female' ? 'F' : p.sex === 'male' ? 'M' : 'U';
     var obr = ['OBR', '1', '', escapeHl7(o.acc), service, '', '', ts(now)];
@@ -140,7 +140,7 @@
    */
   function toDragonDraft(opts) {
     var history = String(opts.history || '').trim();
-    if (!history) throw new Error('No approved Clinical History to send.');
+    if (!history) throw new Error('No Clinical History to send.');
     var now = opts.now || new Date(), version = opts.version || '0.1.0';
     return {
       manifestName: 'hxsnap',

@@ -104,9 +104,13 @@ describe('timingProblem', () => {
 	it('rejects the PE draft from the simulated EHR', () => {
 		const draft =
 			'55-year-old man with prior acute pulmonary embolism in December 2020. Most recent renal function (Dec 2020) showed eGFR 5 mL/min, low, relevant to iodinated contrast. Evaluate for acute pulmonary embolism.';
-		expect(timingProblem(draft, [{ lab: 'eGFR', outdated: true }])).toMatch(/current or recent/);
+		expect(timingProblem(draft, [{ lab: 'eGFR', outdated: true }])).toMatch(/the latest without saying it is outdated/);
 		expect(timingProblem('Renal function showed eGFR 5 in December 2020. Evaluate for PE.', [{ lab: 'eGFR', outdated: true }])).toMatch(/without saying it is outdated/);
 		expect(timingProblem('No current eGFR; the last, 5 in December 2020, is outdated. Evaluate for PE.', [{ lab: 'eGFR', outdated: true }])).toBeNull();
+		expect(timingProblem('The most recent eGFR, 5 in December 2020, is outdated.', [{ lab: 'eGFR', outdated: true }])).toBeNull();
+		expect(timingProblem('The last eGFR, 38 in December 2020, is outdated; a current eGFR is needed before contrast.', [{ lab: 'eGFR', outdated: true }])).toBeNull();
+		expect(timingProblem('The latest eGFR was 5 in December 2020.', [{ lab: 'eGFR', outdated: true }])).toMatch(/the latest without saying it is outdated/);
+		expect(timingProblem('His current eGFR, 5 in December 2020, is outdated.', [{ lab: 'eGFR', outdated: true }])).toMatch(/current or recent/);
 	});
 	it('ignores labs the history does not name, and treatments it does not mention', () => {
 		expect(timingProblem('65-year-old man with suspected prostate cancer. Evaluate for local spread.', [PSA])).toBeNull();

@@ -22,10 +22,9 @@ RIS/EHR order ──► interface engine ──► HxSnap run (retrieve, extract
    the study. That takes 10 to 20 s per study, while the patient is still waiting for the scan.
 3. **Gate.** Only text that passed HxSnap's checks leaves: every date and number traced to a
    cited record, lab timing kept, qualifiers kept. A run that verification stopped sends nothing,
-   and the template falls back to `{Reason For Study}`. `DELIVER_ON=draft` (the default) sends
-   the verified draft; `DELIVER_ON=approval` waits for a radiologist to approve it in HxSnap.
-4. **Deliver**, and deliver again whenever the text changes, for example after an edit or an
-   approval:
+   and the template falls back to `{Reason For Study}`. There is no approval step in HxSnap.
+4. **Deliver**, and deliver again whenever the text changes, that is when a radiologist steers
+   a new version:
    - **PowerScribe One**: the same ORM^O01 the page builds (`public/export.js` `toOrm`). The
      history goes in OBX value type CE, code `H` (400 characters per OBX, split if longer), and
      fills the AutoText's `{History}` merge field when the report opens. The indication goes in
@@ -34,13 +33,39 @@ RIS/EHR order ──► interface engine ──► HxSnap run (retrieve, extract
      one `clinical_history` section marked `aiGenerated`, matched to the order by accession.
      A newer submission replaces the stored draft. See dragon-copilot.md.
 
-Each delivery is logged in the study's activity log, with the text sent and both results.
+The engine reports each delivery to HxSnap (`POST /api/studies/:acc/delivery`, localhost only),
+which shows it on the study ("Sent 07:42 to PowerScribe {History} and Dragon Copilot") and logs
+it with the text sent and both results.
 
-**Why the draft and not only approved text.** The merge field is filled when the radiologist
-opens the report, which is before they would visit HxSnap. Waiting for approval in HxSnap
-brings back the extra click the merge field removes. The radiologist still reviews: the text
-sits in their report, highlighted as merged, and they edit and sign it like any other line.
-Sites that want sign-off first set `DELIVER_ON=approval`. A decision for each site's governance.
+**No approval in HxSnap (decided 2026-11-30).** The merge field is filled when the radiologist
+opens the report, which is before they would visit HxSnap, so an approval there would bring back
+the click the merge field removes. The radiologist reviews the text in their report, where it
+sits highlighted as merged, edits it like any other line and signs the report. That signature
+is the approval.
+
+## Steering
+
+HxSnap's page shows the history as sent, with its sources, and lets the radiologist steer it:
+
+- **Focus** (chips such as "Surgical history", or free text, typed or dictated): reruns the
+  agent with the focus added to the retrieval and history prompts (`POST /steer`). The result is
+  verified like any run, becomes a new version, and the engine sends it.
+- **Ask the chart** (`POST /ask`): an answer from the run's verified facts, checked the same way
+  (dates and numbers cited, timing and qualifiers kept), with its sources. "Add this to the
+  history" steers a new version with the question as the focus.
+- **Preferences** (`/api/preferences`): standing guidance for every new run of an exam type,
+  or all exams, for example "always give smoking status for chest CT".
+- **Feedback** ("something is wrong / missing"): stored with the history it was about;
+  `python3 ehr/scenarios.py feedback` turns it into scenario stubs for the test set.
+
+Steering can change which facts are chosen and what comes first. It cannot relax the checks.
+Steering and questions call the model, so the public prototype's API refuses them; they run
+locally and on the simulated EHR, which sits behind the reverse proxy's login.
+
+**A report that is already open.** PowerScribe fills merge fields when the template loads, so a
+version steered after that does not change the open report (the simulated dictation system
+shows a notice with the new text). The HxSnap card says so and offers **Copy**. Whether Dragon
+Copilot refreshes a draft already on screen is a question for Microsoft.
 
 ## On the simulated EHR
 
@@ -52,10 +77,11 @@ received, and `powerscribe.html` (the simulated dictation system, on the same UR
 polls it. Open it, pick an order, and the template opens with `{History}` filled. The
 Dragon Copilot draft for the same order is shown under the report.
 
-Settings, in `ehr/.env` or the environment: `DELIVER_ON`, `POLL_SECONDS`, `PS_MLLP` (host:port),
+Settings, in `ehr/.env` or the environment: `POLL_SECONDS` (default 5), `PS_MLLP` (host:port),
 `DRAGON_URL` (`off` to disable), `DRAGON_TENANT`, `DRAGON_ENVIRONMENT`, `DRAGON_TOKEN`,
-`SIMULATE`, `INTERFACE_PORT`. Sent state is in `ehr/.cache/interface/sent.json`; delete it to
-send everything again.
+`SIMULATE`, `INTERFACE_PORT`. Sent state is in `ehr/.cache/interface/sent.json`; the simulated
+ends keep what they received in `ehr/.cache/interface/*-inbox.log` and reload it on start. To
+send every history again, stop the service and run `node ehr/interface/engine.mjs --resend --once`.
 
 ## In a hospital
 

@@ -1,6 +1,6 @@
 /**
- * D1 storage (binding DB): the audit trail, the Clinical History field per study and its
- * approval. Schema in migrations/0001_init.sql.
+ * D1 storage (binding DB): the audit trail, the Clinical History per study and its versions,
+ * deliveries, preferences and feedback. Schema in migrations/.
  */
 
 export type Actor = 'agent' | 'model' | 'ehr' | 'clinician';
@@ -17,18 +17,15 @@ export interface AuditEvent {
 
 export interface Draft {
 	text: string;
-	origin: 'hxsnap' | 'user' | 'none';
+	/** 'user' only on rows written before histories stopped being edited in HxSnap. */
+	origin: 'hxsnap' | 'steered' | 'user' | 'none';
 	updatedAt: number;
-}
-
-export interface Approval {
-	by: string;
-	text: string;
-	approvedAt: number;
 }
 
 /** Agent actions that mark a run's start and end, used to tell whether a run is going. */
 export const RUN_STARTED = 'Run started';
+export const RUN_DONE = 'Clinical History ready to send';
+/** What RUN_DONE was called while histories were approved in HxSnap (older audit rows). */
 export const RUN_WAITING = 'Waiting for radiologist approval';
 export const RUN_FAILED = 'Run failed';
 
@@ -77,50 +74,14 @@ export async function putDraft(db: D1Database, acc: string, text: string, origin
 		.run();
 }
 
-export async function getApproval(db: D1Database, acc: string): Promise<Approval | null> {
-	const r = await db.prepare('SELECT by_name, text, approved_at FROM approvals WHERE acc = ?').bind(acc).first<{ by_name: string; text: string; approved_at: number }>();
-	return r ? { by: r.by_name, text: r.text, approvedAt: r.approved_at } : null;
-}
-
-export async function putApproval(db: D1Database, acc: string, by: string, text: string, t = Date.now()): Promise<void> {
-	await db
-		.prepare('INSERT INTO approvals (acc, by_name, text, approved_at) VALUES (?, ?, ?, ?) ON CONFLICT (acc) DO UPDATE SET by_name = excluded.by_name, text = excluded.text, approved_at = excluded.approved_at')
-		.bind(acc, by, text, t)
-		.run();
-}
-
-/** Removes the approval; returns whether there was one. */
-export async function deleteApproval(db: D1Database, acc: string): Promise<boolean> {
-	const r = await db.prepare('DELETE FROM approvals WHERE acc = ?').bind(acc).run();
-	return (r.meta.changes ?? 0) > 0;
-}
-
-export interface ReportFields {
-	findings: string;
-	impression: string;
-	updatedAt: number | null;
-}
-
-export async function getReport(db: D1Database, acc: string): Promise<ReportFields> {
-	const r = await db.prepare('SELECT findings, impression, updated_at FROM report_fields WHERE acc = ?').bind(acc).first<{ findings: string; impression: string; updated_at: number }>();
-	return r ? { findings: r.findings, impression: r.impression, updatedAt: r.updated_at } : { findings: '', impression: '', updatedAt: null };
-}
-
-export async function putReport(db: D1Database, acc: string, findings: string, impression: string, t = Date.now()): Promise<void> {
-	await db
-		.prepare('INSERT INTO report_fields (acc, findings, impression, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT (acc) DO UPDATE SET findings = excluded.findings, impression = excluded.impression, updated_at = excluded.updated_at')
-		.bind(acc, findings, impression, t)
-		.run();
-}
-
 /** The latest run-lifecycle event per accession. */
 export async function latestRunEvents(db: D1Database): Promise<Map<string, { action: string; t: number }>> {
 	const { results } = await db
 		.prepare(
 			`SELECT a.acc, a.action, a.t FROM audit a
-			 JOIN (SELECT acc, MAX(id) AS id FROM audit WHERE actor = 'agent' AND action IN (?, ?, ?) GROUP BY acc) last ON last.id = a.id`,
+			 JOIN (SELECT acc, MAX(id) AS id FROM audit WHERE actor = 'agent' AND action IN (?, ?, ?, ?) GROUP BY acc) last ON last.id = a.id`,
 		)
-		.bind(RUN_STARTED, RUN_WAITING, RUN_FAILED)
+		.bind(RUN_STARTED, RUN_DONE, RUN_WAITING, RUN_FAILED)
 		.all<{ acc: string; action: string; t: number }>();
 	return new Map(results.map((r) => [r.acc, { action: r.action, t: r.t }]));
 }
@@ -130,19 +91,113 @@ export async function allDrafts(db: D1Database): Promise<Map<string, Draft>> {
 	return new Map(results.map((r) => [r.acc, { text: r.text, origin: r.origin, updatedAt: r.updated_at }]));
 }
 
-export async function allApprovals(db: D1Database): Promise<Set<string>> {
-	const { results } = await db.prepare('SELECT acc FROM approvals').all<{ acc: string }>();
-	return new Set(results.map((r) => r.acc));
-}
-
-export type StudyStatus = 'Not opened' | 'Agent running' | 'Awaiting approval' | 'Approved';
+export type StudyStatus = 'Not opened' | 'Agent running' | 'History ready' | 'Sent';
 
 /** A run that started this long ago without finishing is treated as dead. */
 export const RUN_STALE_MS = 3 * 60_000;
 
-export function statusOf(run: { action: string; t: number } | undefined, draft: Draft | undefined | null, approved: boolean, now = Date.now()): StudyStatus {
+/** Sent: the current history is the one last delivered. */
+export function statusOf(run: { action: string; t: number } | undefined, draft: Draft | undefined | null, delivered: string | undefined, now = Date.now()): StudyStatus {
 	if (run?.action === RUN_STARTED && now - run.t < RUN_STALE_MS) return 'Agent running';
-	if (approved) return 'Approved';
-	if (run?.action === RUN_WAITING || (draft && draft.text.trim() !== '')) return 'Awaiting approval';
+	const text = draft?.text.trim() ? draft.text : '';
+	if (text && delivered === text) return 'Sent';
+	if (text) return 'History ready';
 	return 'Not opened';
+}
+
+// ------------------------------------------------------------------ versions
+
+export interface Version {
+	n: number;
+	text: string;
+	origin: 'hxsnap' | 'steered';
+	focus: string | null;
+	t: number;
+}
+
+export async function listVersions(db: D1Database, acc: string): Promise<Version[]> {
+	const { results } = await db.prepare('SELECT n, text, origin, focus, t FROM versions WHERE acc = ? ORDER BY n DESC').bind(acc).all<Version>();
+	return results;
+}
+
+/** Adds a version unless the text is the latest one; returns the latest version. */
+export async function addVersion(db: D1Database, acc: string, text: string, origin: Version['origin'], focus: string | null, t = Date.now()): Promise<Version> {
+	const last = await db.prepare('SELECT n, text, origin, focus, t FROM versions WHERE acc = ? ORDER BY n DESC LIMIT 1').bind(acc).first<Version>();
+	if (last && last.text === text) return last;
+	const v: Version = { n: (last?.n ?? 0) + 1, text, origin, focus, t };
+	await db.prepare('INSERT INTO versions (acc, n, text, origin, focus, t) VALUES (?, ?, ?, ?, ?, ?)').bind(acc, v.n, text, origin, focus, t).run();
+	return v;
+}
+
+// ------------------------------------------------------------------ deliveries
+
+export interface Delivery {
+	text: string;
+	powerscribe: string | null;
+	dragon: string | null;
+	t: number;
+}
+
+export async function addDelivery(db: D1Database, acc: string, d: Omit<Delivery, 't'>, t = Date.now()): Promise<void> {
+	await db.prepare('INSERT INTO deliveries (acc, text, powerscribe, dragon, t) VALUES (?, ?, ?, ?, ?)').bind(acc, d.text, d.powerscribe, d.dragon, t).run();
+}
+
+export async function latestDelivery(db: D1Database, acc: string): Promise<Delivery | null> {
+	return db.prepare('SELECT text, powerscribe, dragon, t FROM deliveries WHERE acc = ? ORDER BY id DESC LIMIT 1').bind(acc).first<Delivery>();
+}
+
+/** The text last delivered per study. */
+export async function deliveredTexts(db: D1Database): Promise<Map<string, string>> {
+	const { results } = await db
+		.prepare('SELECT d.acc, d.text FROM deliveries d JOIN (SELECT acc, MAX(id) AS id FROM deliveries GROUP BY acc) last ON last.id = d.id')
+		.all<{ acc: string; text: string }>();
+	return new Map(results.map((r) => [r.acc, r.text]));
+}
+
+// ------------------------------------------------------------------ preferences and feedback
+
+export interface Preference {
+	id: number;
+	scope: string;
+	text: string;
+	by: string | null;
+	t: number;
+}
+
+export async function listPreferences(db: D1Database): Promise<Preference[]> {
+	const { results } = await db.prepare('SELECT id, scope, text, by_name AS "by", t FROM preferences ORDER BY id').all<Preference>();
+	return results;
+}
+
+export async function addPreference(db: D1Database, scope: string, text: string, by: string | null, t = Date.now()): Promise<number> {
+	const r = await db.prepare('INSERT INTO preferences (scope, text, by_name, t) VALUES (?, ?, ?, ?) RETURNING id').bind(scope, text, by, t).first<{ id: number }>();
+	return r!.id;
+}
+
+export async function deletePreference(db: D1Database, id: number): Promise<boolean> {
+	const r = await db.prepare('DELETE FROM preferences WHERE id = ?').bind(id).run();
+	return (r.meta.changes ?? 0) > 0;
+}
+
+export interface Feedback {
+	id: number;
+	acc: string;
+	kind: string;
+	note: string;
+	text: string;
+	by: string | null;
+	t: number;
+}
+
+export async function addFeedback(db: D1Database, f: Omit<Feedback, 'id' | 't'>, t = Date.now()): Promise<number> {
+	const r = await db
+		.prepare('INSERT INTO feedback (acc, kind, note, text, by_name, t) VALUES (?, ?, ?, ?, ?, ?) RETURNING id')
+		.bind(f.acc, f.kind, f.note, f.text, f.by, t)
+		.first<{ id: number }>();
+	return r!.id;
+}
+
+export async function listFeedback(db: D1Database): Promise<Feedback[]> {
+	const { results } = await db.prepare('SELECT id, acc, kind, note, text, by_name AS "by", t FROM feedback ORDER BY id DESC').all<Feedback>();
+	return results;
 }
