@@ -1,8 +1,10 @@
 # Simulated EHR: plan and status
 
-Status: plan agreed 2026-11-30. HAPI FHIR + Postgres running on the Proxmox machine with a
-125-patient Synthea cohort (2026-11-30); rebuild with `ehr/rebuild.sh` (see ehr/README.md).
-Order generator, bigger cohort and HxSnap's FHIR source are next. Synthetic data only, always.
+Status (2026-11-30): running on the Proxmox machine. HAPI FHIR + Postgres with 1,000 Synthea
+patients (1,175 with the deceased) and 60 imaging orders for the demo day; HxSnap's page and API
+run on top of it and read it over FHIR. Rebuild all of it with `ehr/rebuild.sh` (ehr/README.md).
+Next: the Claude API key on the machine, a full run per exam type, then more exam profiles and
+custom Synthea modules. Synthetic data only, always.
 
 ## Goal
 Many more synthetic patients with much more varied clinical data, behind a production-style
@@ -17,7 +19,7 @@ Synthea (1,000+ patients, many conditions)
 HAPI FHIR + Postgres  <-- EHR front end later (WintEHR: chart, SMART launch, CDS Hooks)
    |  order signed (CDS Hooks order-sign, or an HL7 ORM)
    v
-HxSnap API (Cloudflare Worker) reads the chart over FHIR, via Cloudflare Tunnel
+HxSnap API (the Worker, run next to HAPI) reads the chart over FHIR on localhost
    |  history (approved, or labelled AI-drafted)
    v
 HL7 ORM^O01, OBX H^  -->  simulated dictation system (public/powerscribe.html), {History}
@@ -66,9 +68,11 @@ HL7 ORM^O01, OBX H^  -->  simulated dictation system (public/powerscribe.html), 
 - **What we actually have (2026-11-30):** an unprivileged LXC container (CT 104), not a VM:
   4 vCPU (i5-10400), 16 GB, 98 GB on NVMe, Ubuntu 26.04. Docker works in it without changing
   the container's features. Keep an eye on it; move to a VM if Docker or memory limits misbehave.
-- Network: a reverse proxy on the LAN fronts HAPI (`HAPI_BIND=0.0.0.0`, `HAPI_PUBLIC_URL` in
-  `ehr/.env`); Cloudflare Access or an API key on the proxy, since HAPI has no auth. Postgres
-  is never published. Own VLAN or bridge if possible.
+- Network (decided 2026-11-30): **HAPI is LAN-only.** Only the HxSnap page and API are
+  published, through the LAN reverse proxy and its login; HxSnap reads HAPI on localhost, so
+  HAPI needs no auth of its own and the deployed Worker never needs to reach it. Firewall rules
+  (`ehr/scripts/firewall.sh`): HAPI from the LAN only, HxSnap from the proxy only. Postgres is
+  never published. This replaces Cloudflare Tunnel for the demo.
 - Everything reproducible from the repo: Synthea settings, order generator and load scripts, so
   the EHR can be rebuilt with one command.
 
@@ -87,6 +91,28 @@ with 4 workers (about 900 resources/s, HAPI CPU-bound). Resources keep their Syn
   25 GB with WAL, 30-40 minutes to load. Fits the 98 GB disk. Excluding Claim and
   ExplanationOfBenefit (billing, not chart data) would cut stored bodies by about half.
 
+## Measured: 1,000 patients (2026-11-30)
+Same settings, `-p 1000 -s 2026`, without Claim and ExplanationOfBenefit: 1,175 patients, 2.3 GB
+of bundles, 1.25 million resources. Synthea took about 5 minutes; loading took 20 minutes
+(about 1,000 resources/s).
+- Postgres database: **12 GB, about 10 MB per patient** (search indexes 7+ GB); data directory
+  17 GB with WAL. Root filesystem 24 GB used of 98 GB: room for about 3,000 more patients.
+- Through HxSnap: page data 0.7 s; worklist 3.3 s the first time (patient counts for 60
+  patients), then cached; a full patient chart 0.7 s.
+- Conditions in the cohort, living adults (770): plenty of ischemic heart disease, kidney
+  disease, fractures, concussion, colon polyps; few cancers (breast 12, prostate 20, colon 9),
+  PE 6, DVT 5, stroke 5, appendicitis 10; **none** of lung cancer, kidney stones, cirrhosis,
+  pancreatitis or lymphoma. Those need keep modules or custom Synthea modules.
+
+## Orders (ehr/scripts/orders.py)
+One worklist day (2026-11-27, the demo's study date), 60 orders by default: three quarters
+from the patient's own conditions, one quarter non-specific (abdominal pain, headache, short of
+breath). Each is a `ServiceRequest` with an accession (`ACC-9<day><nn>`), a local orderable code
+(`worker/src/data/exams.json`, 11 CT and MR exams mapped to the 6 existing profiles), an ICD-10
+reason code, a messy free-text indication, priority and ordering department, and a
+`reasonReference` to the condition behind it. Growing to about 20 profiles (MSK, spine, cardiac,
+liver, ultrasound, X-ray) needs new profiles in `build.py` first.
+
 ## Demo-day fallbacks
 - Home power or internet can drop while the demo is at RSNA: Replay mode covers the HxSnap
   screens; keep a small HAPI copy (about 300 patients) on a laptop.
@@ -101,5 +127,4 @@ with 4 workers (about 900 resources/s, HAPI CPU-bound). Resources keep their Syn
 ## Open questions
 - Does a repeated ORM replace or append PowerScribe's History? (questions-for-microsoft.md)
 - CDS Hooks `order-sign` or an HL7 ORM feed as the trigger in the demo?
-- How many patients can HAPI on this VM load and search fast enough? (125: fast, see above;
-  try 1,000 next.)
+- How many patients can HAPI on this VM load and search fast enough? (1,175: fine, see above.)

@@ -4,7 +4,9 @@
    - Live (default): the agent runs on the HxSnap API (a Cloudflare Worker calling Claude); its events
      stream in, and drafts, approvals and the activity log are stored by the API.
    - Replay: results computed over the Synthea records ahead of time (data.js), kept in sessionStorage.
-   Replay is also the automatic fallback when the API cannot be reached, so the demo never breaks. */
+   Replay is also the automatic fallback when the API cannot be reached, so the demo never breaks.
+   Served by the simulated EHR (ehr/), data.js comes from the API (D.ehr is set): the day's orders
+   from its FHIR server, Live only (nothing is recorded to replay), and the API on this page's origin. */
 (function () {
 'use strict';
 
@@ -41,7 +43,7 @@ function useMode(m, remember) {
   S.mode = m; if (remember !== false) save('mode', m); // a fallback to Replay is not the user's choice
   var st = STORE[m]; S.done = st.done; S.drafts = st.drafts; S.appr = st.appr; S.audit = st.audit; S.report = st.report;
 }
-useMode(S.mode === 'replay' ? 'replay' : 'live');
+useMode(S.mode === 'replay' && !D.ehr ? 'replay' : 'live');
 function live() { return S.mode === 'live'; }
 function running(acc) { return live() ? !!(LR[acc] && !LR[acc].done) : !!RUNNING[acc]; }
 /* ---------- helpers ---------- */
@@ -61,8 +63,8 @@ function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
 function clinicianName() { return S.user ? S.user.name : 'Guest'; }
 
 /* ---------- the HxSnap API (Live mode) ---------- */
-var API_BASE = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8787' : 'https://hxsnap-api.workhelio.workers.dev';
-var LIVE_DOWN = 'The live HxSnap API could not be reached, so this session is replaying recorded results.';
+var API_BASE = D.ehr ? '' : /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8787' : 'https://hxsnap-api.workhelio.workers.dev';
+var LIVE_DOWN = D.ehr ? 'The HxSnap API could not be reached.' : 'The live HxSnap API could not be reached, so this session is replaying recorded results.';
 function api(method, path, body) {
   return fetch(API_BASE + path, { method: method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined })
     .then(function (r) {
@@ -72,7 +74,9 @@ function api(method, path, body) {
 }
 function fallBack(why) {
   if (!live()) return;
+  var shown = S.fallback;
   S.fallback = why;
+  if (D.ehr) { if (!shown) render(); return; } // nothing recorded to replay: say so once and stay Live
   useMode('replay', false);
   render();
 }
@@ -84,10 +88,11 @@ function checkLive() {
   }).catch(function () { fallBack(LIVE_DOWN); });
 }
 function notice() {
-  if (!S.fallback || live()) return '';
-  return '<div class="notice" role="status">' + IC.alert + '<span>' + esc(S.fallback) + '</span><button type="button" class="btn small" data-act="mode-live">Try Live again</button></div>';
+  if (!S.fallback || (live() && !D.ehr)) return '';
+  return '<div class="notice" role="status">' + IC.alert + '<span>' + esc(S.fallback) + '</span><button type="button" class="btn small" data-act="mode-live">' + (D.ehr ? 'Try again' : 'Try Live again') + '</button></div>';
 }
 function modeSwitch() {
+  if (D.ehr) return '<span class="note" title="Orders and records from the simulated EHR\u2019s FHIR server">Simulated EHR</span>';
   return '<div class="modesw" role="group" aria-label="How HxSnap runs">' +
     '<button type="button" data-act="mode-live" aria-pressed="' + live() + '" title="Run HxSnap live on the HxSnap API">Live</button>' +
     '<button type="button" data-act="mode-replay" aria-pressed="' + !live() + '" title="Replay recorded results; no model calls">Replay</button></div>';
@@ -128,7 +133,7 @@ function viewHome() {
       flowRow('#FDEFE2', sized(IC.ehr, 22), 'Agent searches the EHR', 'Conditions, labs, procedures, medications and notes, filtered for this exam.') +
       '<div class="flow-line"></div>' +
       flowRow('#E4F4EA', IC.check, 'Briefing and Clinical History', 'Every line cites its source. Gaps and conflicts are flagged.') +
-    '</div><div class="sample"><b>CLINICAL HISTORY · drafted by HxSnap</b>' + esc(exam('ACC-260415').macro) + '</div></div></section>' +
+    '</div>' + (exam('ACC-260415') ? '<div class="sample"><b>CLINICAL HISTORY · drafted by HxSnap</b>' + esc(exam('ACC-260415').macro) + '</div>' : '') + '</div></section>' +
     '<section class="section"><h2>What radiologists get</h2><p>Orders often say little more than “Abdominal pain” or “Malignancy”. HxSnap fills in the context that changes how you read the study.</p><div class="grid4">' +
       feat(IC.filter, 'Exam-specific context', 'A stroke MRI and a staging CT on the same patient get different histories, labs and safety checks.') +
       feat(IC.doc, 'History in your report', 'One to three sentences in the Clinical History field. Editable, and it never overwrites what you dictate.') +
@@ -479,7 +484,12 @@ var PROTOCOL = [
   [/^CT abdomen and pelvis with IV contrast/, 'CT abdomen and pelvis, routine', 'Iodinated IV contrast, portal venous phase; oral contrast per protocol'],
   [/^MRI brain with and without contrast/, 'MRI brain, metastasis protocol', 'Gadolinium, pre- and post-contrast 3D T1'],
   [/^MRI brain without contrast/, 'MRI brain, stroke protocol (DWI, FLAIR, SWI, TOF MRA)', 'No contrast'],
-  [/^MRI pelvis \(prostate\)/, 'MRI prostate, multiparametric (T2, DWI, DCE)', 'Gadolinium for dynamic contrast-enhanced series']
+  [/^MRI pelvis \(prostate\)/, 'MRI prostate, multiparametric (T2, DWI, DCE)', 'Gadolinium for dynamic contrast-enhanced series'],
+  [/^CT chest without contrast/, 'CT chest, routine', 'No contrast'],
+  [/^CT angiography chest/, 'CT pulmonary angiogram', 'Iodinated IV contrast, pulmonary arterial phase'],
+  [/^CT abdomen and pelvis without contrast/, 'CT abdomen and pelvis, renal stone protocol', 'No contrast'],
+  [/^CT head without contrast/, 'CT head, routine', 'No contrast'],
+  [/^CT angiography head and neck/, 'CT angiography head and neck, stroke protocol', 'Iodinated IV contrast, arterial phase']
 ];
 function protocolOf(e) { for (var i = 0; i < PROTOCOL.length; i++) if (PROTOCOL[i][0].test(e.exam)) return PROTOCOL[i]; return [null, e.exam, '']; }
 function protoFlags(e) {
@@ -678,10 +688,21 @@ function showSource(r, ref, refs, fact, warning) {
 }
 function openChart() {
   var e = exam(S.cur), p = patient(e.patient);
+  if (!p.problems) { loadChart(p); return; }
   var active = p.problems.filter(function (x) { return x.kind === 'major' && x.status === 'active'; });
   drawer(p.name + ', ' + p.age + ' ' + sexShort(p), 'Full chart · ' + p.mrn,
     '<section><h3 class="dh">Active problems</h3><div class="items">' + active.map(probRow).join('') + '</div></section>' +
     '<section><h3 class="dh">Lab trends</h3><div class="labgrid">' + labCards(p) + '</div></section>' + pTimeline(p), true);
+}
+/* Served by the simulated EHR, data.js holds demographics only: the full chart comes from the API. */
+function loadChart(p) {
+  drawer(p.name + ', ' + p.age + ' ' + sexShort(p), 'Full chart · ' + p.mrn, '<div class="skeleton" aria-label="Loading the chart"><span style="width:90%"></span><span style="width:70%"></span><span style="width:80%"></span></div>', true);
+  api('GET', '/api/patients/' + p.fhirId).then(function (rec) {
+    ['problems', 'procedures', 'labs', 'vitals', 'medications', 'encounters', 'notes', 'counts', 'total'].forEach(function (k) { p[k] = rec[k]; });
+    if ($('.drawer')) openChart();
+  }).catch(function (err) {
+    if ($('.drawer')) drawer('Full chart', p.mrn, '<div class="callout err" role="alert"><h3>' + IC.alert + ' Could not load the chart</h3><p>' + esc(err.message) + '</p><div class="row"><button type="button" class="btn small" data-act="chart">Try again</button></div></div>', true);
+  });
 }
 function openLog() {
   var acc = S.cur;

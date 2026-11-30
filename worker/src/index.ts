@@ -15,11 +15,16 @@
  *   POST /api/studies/:acc/events       {action, detail?, stage?} a clinician event from the UI
  *   GET  /api/sources/:type/:id         one source record for the drawer (`?patient=` optional)
  *
+ * With FHIR_BASE_URL set (the simulated EHR, ehr/README.md), records and the day's orders come
+ * from that FHIR server instead of R2 and the exported demo orders, and GET /data.js serves the
+ * page's data for those orders (the page itself is served alongside, as static assets).
+ *
  * Local dev: `npx wrangler dev < /dev/null` (http://localhost:8787). Tests: `npm test`.
  */
 import { approve, audit, clinicianEvent, HttpError, patient, runStream, saveDraft, saveReport, source, study, worklist } from './api';
 import { getOrder } from './config';
 import { EhrError } from './ehr';
+import { fhirServer, pageData, syncOrders } from './fhirserver';
 import { json, preflight, withCors } from './http';
 
 export default {
@@ -69,6 +74,14 @@ const ROUTES: [RegExp, Record<string, Handler>][] = [
 
 async function route(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
 	const url = new URL(request.url);
+	if (env.FHIR_BASE_URL) {
+		const server = fhirServer(env.FHIR_BASE_URL);
+		env = { ...env, FHIR: server.asBucket() };
+		await syncOrders(server);
+		if (url.pathname === '/data.js' && request.method === 'GET') {
+			return new Response(await pageData(server), { headers: { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' } });
+		}
+	}
 	for (const [pattern, methods] of ROUTES) {
 		const m = pattern.exec(url.pathname);
 		if (!m) continue;

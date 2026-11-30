@@ -27,6 +27,9 @@ A laptop, a cloud Claude project and a Proxmox VM all work on it. To keep them f
   agent, `src/ehr.ts` FHIR record tools (R2 today), `src/rules.ts` and `src/verify.ts` code-only
   checks, `src/prompts/` prompts (bump `PROMPT_VERSION` when they change).
 - `data-pipeline/`: Synthea bundles to `public/data.js` and per-patient FHIR files for R2.
+- `ehr/`: the simulated EHR on the Proxmox machine (HAPI FHIR + Postgres, Synthea cohort,
+  order generator, HxSnap served on top). `worker/src/fhirserver.ts` is HxSnap's FHIR-server
+  source, used when `FHIR_BASE_URL` is set; `worker/src/data/exams.json` the orderable exams.
 - `eval/`: evaluation results. `docs/integration/`: research and plans, one topic per file.
 
 ## Commands
@@ -35,6 +38,7 @@ A laptop, a cloud Claude project and a Proxmox VM all work on it. To keep them f
 - Worker (Node 22.12+): `cd worker && npm ci`, then `npm test` and `npm run typecheck`.
   Tests replace the Claude API with a fake: no key, no cost.
 - Live API locally, eval, deploy: see README.md.
+- Simulated EHR: `ehr/rebuild.sh` rebuilds all of it; see ehr/README.md.
 
 ## Design principles to keep
 - The model decides relevance; **code checks every fact** against its cited sources. Never let

@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+# Run the HxSnap page and API on this machine, reading the simulated EHR's FHIR server
+# (HAPI on localhost). The page and the API share one port, HXSNAP_PORT (default 8787):
+# point the reverse proxy there. Synthetic data only.
+#
+# Usage: scripts/app.sh             set up (Node, npm packages, local database), then
+#                                   install and (re)start the hxsnap-app systemd service
+#        scripts/app.sh --run       run in the foreground instead (what the service runs)
+#
+# Needs the Claude API key in worker/.dev.vars (gitignored); without it the page loads but
+# HxSnap cannot write histories.
+set -euo pipefail
+EHR="$(cd "$(dirname "$0")/.." && pwd)"
+REPO="$(cd "$EHR/.." && pwd)"
+W="$REPO/worker"
+set -a; [ -f "$EHR/.env" ] && . "$EHR/.env"; set +a
+PORT="${HXSNAP_PORT:-8787}"
+FHIR="http://127.0.0.1:${HAPI_PORT:-8080}/fhir"
+STATE="$EHR/.cache/app-state"   # the local D1 database, KV and R2 the API keeps runs and drafts in
+CONFIG="$W/.wrangler-ehr.json"  # generated below from wrangler.jsonc; gitignored
+
+# wrangler.jsonc plus the page as static assets and FHIR_BASE_URL. The Worker answers /data.js,
+# /health and /api/* itself; everything else is the page from public/.
+make_config() {
+  (cd "$W" && node -e '
+    const ts = require("typescript"), fs = require("fs");
+    const { config, error } = ts.parseConfigFileTextToJson("wrangler.jsonc", fs.readFileSync("wrangler.jsonc", "utf8"));
+    if (error) throw new Error("cannot read wrangler.jsonc");
+    delete config.$schema;
+    config.assets = { directory: "../public", run_worker_first: ["/data.js", "/health", "/api/*"] };
+    config.vars = { ...config.vars, FHIR_BASE_URL: process.argv[1] };
+    fs.writeFileSync(".wrangler-ehr.json", JSON.stringify(config, null, 1) + "\n");
+  ' "$FHIR")
+}
+
+if [ "${1:-}" = --run ]; then
+  make_config
+  cd "$W"
+  exec npx wrangler dev -c "$CONFIG" --ip 0.0.0.0 --port "$PORT" --persist-to "$STATE" \
+    --show-interactive-dev-session=false < /dev/null
+fi
+
+command -v node >/dev/null && command -v npm >/dev/null || {
+  apt-get update -q && env DEBIAN_FRONTEND=noninteractive apt-get install -y -q nodejs npm; }
+node -e 'const [a,b]=process.versions.node.split(".").map(Number); process.exit(a>22||(a===22&&b>=12)?0:1)' ||
+  { echo "Node.js 22.12 or later is needed (found $(node --version))" >&2; exit 1; }
+(cd "$W" && npm ci --no-audit --no-fund --silent)
+make_config
+(cd "$W" && npx wrangler d1 migrations apply hxsnap --local -c "$CONFIG" --persist-to "$STATE" < /dev/null | tail -n 2)
+grep -qE '^ANTHROPIC_API_KEY=.+' "$W/.dev.vars" 2>/dev/null ||
+  echo "note: no Claude API key in worker/.dev.vars yet: the page will load, but HxSnap cannot write histories"
+
+cat > /etc/systemd/system/hxsnap-app.service <<EOT
+[Unit]
+Description=HxSnap page and API on the simulated EHR (port $PORT)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+ExecStart=$EHR/scripts/app.sh --run
+Restart=on-failure
+RestartSec=5
+Environment=WRANGLER_SEND_METRICS=false
+StandardInput=null
+
+[Install]
+WantedBy=multi-user.target
+EOT
+systemctl daemon-reload
+systemctl enable -q hxsnap-app.service
+systemctl restart hxsnap-app.service
+printf 'waiting for HxSnap on port %s' "$PORT"
+for _ in $(seq 1 60); do curl -fs -o /dev/null "http://127.0.0.1:$PORT/health" && break; printf .; sleep 2; done
+curl -fs -o /dev/null "http://127.0.0.1:$PORT/health" || { echo " not up: journalctl -u hxsnap-app" >&2; exit 1; }
+echo " up at http://127.0.0.1:$PORT"
