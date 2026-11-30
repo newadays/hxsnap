@@ -234,7 +234,7 @@ async function preferencesFor(env: Env, acc: string): Promise<string[]> {
 
 /** POST /api/studies/:acc/run: stream the run's events; persist them to the audit trail as they happen.
  * `focus` (from POST /steer) steers this run; standing preferences steer every run. */
-export function runStream(env: Env, ctx: ExecutionContext, acc: string, fresh: boolean, budgetMs?: number, focus: string | null = null): Response {
+export function runStream(env: Env, ctx: ExecutionContext, acc: string, fresh: boolean, budgetMs?: number, focus: string | null = null, dry = false): Response {
 	const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
 	const writer = writable.getWriter();
 	const encoder = new TextEncoder();
@@ -251,30 +251,33 @@ export function runStream(env: Env, ctx: ExecutionContext, acc: string, fresh: b
 			const preferences = await preferencesFor(env, acc).catch(() => []);
 			const guidance = [...(focus ? [`For this study: ${focus}`] : []), ...preferences.map((p) => `Standing preference: ${p}`)];
 			try {
-				await addAudit(env.DB, acc, { actor: 'agent', action: RUN_STARTED, stage: 1, detail: { fresh, focus, preferences } });
+				if (!dry) await addAudit(env.DB, acc, { actor: 'agent', action: RUN_STARTED, stage: 1, detail: { fresh, focus, preferences } });
 				summary = await runAgent(
 					env,
 					acc,
 					async (e) => {
 						events.push(e);
 						write(e.event, e.data);
+						if (dry) return;
 						try {
 							await record(env, acc, e, focus);
 						} catch (err) {
 							console.error('could not record a run event', err);
 						}
 					},
-					{ fresh, budgetMs, guidance },
+					{ fresh, budgetMs, guidance, noCache: dry },
 				);
+				// Evaluation runs get the run's summary (timings, token usage) as a last event.
+				if (dry) write('summary', summary);
 			} catch (err) {
 				const message = err instanceof EhrError ? err.message : 'The run could not start';
 				if (!(err instanceof EhrError)) console.error('run failed before it started', err);
 				const e: AgentEvent = { event: 'error', data: { stage: 1, message, partial: false } };
 				events.push(e);
 				write(e.event, e.data);
-				await record(env, acc, e, focus).catch(() => {});
+				if (!dry) await record(env, acc, e, focus).catch(() => {});
 			} finally {
-				await env.RUNS.put(latestKey(acc), JSON.stringify({ events, summary, finishedAt: Date.now(), steering: { focus, preferences } } satisfies LatestRun)).catch(() => {});
+				if (!dry) await env.RUNS.put(latestKey(acc), JSON.stringify({ events, summary, finishedAt: Date.now(), steering: { focus, preferences } } satisfies LatestRun)).catch(() => {});
 				await writer.close().catch(() => {});
 			}
 		})(),

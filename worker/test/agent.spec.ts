@@ -100,7 +100,7 @@ const FACTS = {
 };
 
 const GOOD_HISTORY = {
-	text: '65-year-old man presenting with weakness. Prior cerebrovascular accident May 2022 treated with alteplase May 24, 2022; essential hypertension since November 2015 and a known seizure disorder. Evaluate for acute infarct.',
+	text: '65-year-old man presenting with weakness. Prior cerebrovascular accident May 2022 treated with alteplase in May 2022; essential hypertension since November 2015 and a known seizure disorder. Evaluate for acute infarct.',
 	fact_refs: ['P', 'H1', 'H2', 'H3', 'M4', 'Q'],
 };
 const BAD_HISTORY = { text: '65-year-old man with a stroke in May 2022 and hypertension since 2009. Evaluate for acute infarct.', fact_refs: ['P', 'H1', 'H2', 'Q'] };
@@ -177,11 +177,12 @@ describe('a full run for ACC-260418', () => {
 		expect(events.find((e) => e.event === 'history_draft')!.data).toEqual(GOOD_HISTORY);
 	});
 
-	it('gives the history writer verified facts only', async () => {
+	it('gives the history writer verified facts only, without kidney function or routine labs', async () => {
 		const { calls } = await run(happy);
 		const prompt = String(calls.find((c) => c.kind === 'history')!.body.messages[0].content);
 		expect(prompt).toContain('P: 65-year-old man');
-		expect(prompt).toContain('L3: eGFR 157 mL/min/1.73 m² on Dec 29, 2025; trend 139 → 108 → 78 → 157');
+		expect(prompt).toContain('H1: ');
+		expect(prompt).not.toContain('eGFR');
 		expect(prompt).not.toContain('Asthma');
 		expect(prompt).not.toContain('20 MG');
 	});

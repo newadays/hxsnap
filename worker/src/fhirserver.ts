@@ -183,6 +183,8 @@ interface Exam {
 	modality: Order['modality'];
 	anatomy: string;
 	profile: string;
+	/** A chest exam whose indication matches this pattern is oncologic (onc_chest). */
+	oncologyIf?: string;
 }
 const EXAMS = new Map((examsJson.exams as Exam[]).map((e) => [e.code, e]));
 const PRIORITY: Record<string, string> = { routine: 'Routine', urgent: 'Urgent', stat: 'STAT', asap: 'Urgent' };
@@ -194,18 +196,23 @@ export function toOrder(sr: FhirResource): Order | null {
 	const exam = code ? EXAMS.get(code) : undefined;
 	const patientId = /^Patient\/(.+)$/.exec(sr.subject?.reference ?? '')?.[1];
 	if (!acc || !exam || !patientId) return null;
+	const indication = sr.reasonCode?.[0]?.text ?? clean(sr.reasonCode?.[0]?.coding?.[0]?.display) ?? '';
 	return {
 		acc,
 		patientId,
 		exam: exam.exam,
 		modality: exam.modality,
 		anatomy: exam.anatomy,
-		indication: sr.reasonCode?.[0]?.text ?? clean(sr.reasonCode?.[0]?.coding?.[0]?.display) ?? '',
-		profile: exam.profile,
+		indication,
+		profile: profileFor(exam, indication),
 		priority: PRIORITY[sr.priority ?? 'routine'] ?? 'Routine',
 		orderedBy: (sr.extension ?? []).find((e: { url: string }) => e.url === DEPT_URL)?.valueString ?? sr.requester?.display ?? '',
 		time: typeof sr.authoredOn === 'string' ? sr.authoredOn.slice(11, 16) : '',
 	};
+}
+/** The exam's profile, or onc_chest when the indication is oncologic (a nodule, a known cancer). */
+export function profileFor(exam: Pick<Exam, 'profile' | 'oncologyIf'>, indication: string): string {
+	return exam.oncologyIf && new RegExp(exam.oncologyIf, 'i').test(indication) ? 'onc_chest' : exam.profile;
 }
 const clean = (s: string | undefined) => s?.trim() || undefined;
 

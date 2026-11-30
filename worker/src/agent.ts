@@ -1,5 +1,5 @@
 /**
- * The live HxSnap agent: a five-stage orchestrator over the synthetic EHR in R2.
+ * The live HxSnap agent: a five-stage orchestrator over the synthetic EHR (a FHIR server, or R2).
  *
  *   1. Retrieve patient records. Code looks up the order, profile and manifest and fetches the
  *      lab panel and safety records. The model states the clinical question and calls
@@ -9,16 +9,18 @@
  *   3. Verify and reconcile, in code only: drop facts whose sources the model was not shown or
  *      whose dates and numbers are not in those sources; run the conflict, missing-information
  *      and safety rules.
- *   4. Generate the clinical history from verified facts only (HISTORY_SCHEMA); reject a draft
- *      with a number or date not in the facts it cites, and retry once.
- *   5. Wait for the radiologist's approval. No model call.
+ *   4. Generate the clinical history from the verified facts that belong in it (historyspec.ts:
+ *      no kidney function, gaps or routine labs unless steering asks). A draft with a number or
+ *      date not in the facts it cites is rejected and rewritten; style problems get one rewrite.
+ *   5. Ready to send to the report. No model call: the interface engine delivers it.
  *
- * Events follow the server-sent events contract in AGENT_INSTRUCTIONS.md (step, stage,
- * briefing, history_draft, waiting_for_approval, error). Finished runs are cached in KV.
+ * Events, sent as server-sent events: step, stage, briefing, history_draft, done, error.
+ * Finished runs are cached in KV.
  */
 import { addUsage, callClaude, type ClaudeConfig, ClaudeError, type ClaudeResponse, type ContentBlock, type Message, textOf, toolUses, type Usage } from './claude';
 import { getOrder, type Order, type Profile, PROFILES, TODAY } from './config';
 import { type CompactRecord, countSocialHistory, EhrError, getFhirResources, getPatientManifest, type Manifest } from './ehr';
+import { historyFacts, MAX_WORDS, styleProblem } from './historyspec';
 import { AGENT_SYSTEM, ASK_SCHEMA, ASK_SYSTEM, askPrompt, extractPrompt, FACTS_SCHEMA, HISTORY_SCHEMA, HISTORY_SYSTEM, historyPrompt, PROMPT_VERSION, retrievePrompt, TOOLS } from './prompts';
 import { ageOn, type Chart, checks, type Checks, codeHistory, type Discrepancy, fmt, type Item, type LabItem, labNames, labSection, SECTION_TITLES, type SectionKey, sinceFor, technique } from './rules';
 import { type Evidence, evidenceFrom, evidenceIn, type LabTiming, mentionsDate, mergeEvidence, nameUnsupported, qualifierProblem, sentences, timingProblem, unsupported } from './verify';
@@ -36,6 +38,7 @@ const DEFAULT_QUESTION: Record<string, string> = {
 	onc_chest: 'Evaluate for thoracic metastatic disease.',
 	onc_abdomen: 'Evaluate the operative bed and for abdominal or pelvic metastatic disease.',
 	onc_brain: 'Evaluate for intracranial metastatic disease.',
+	chest: 'Evaluate for an acute cardiopulmonary process.',
 	neuro: 'Evaluate for acute infarct.',
 	abd_pain: 'Evaluate for an acute abdominal or pelvic process.',
 	onc_prostate: 'Evaluate for local recurrence.',
@@ -107,6 +110,8 @@ export interface RunOptions {
 	budgetMs?: number;
 	/** Steering: the radiologist's focus and standing preferences, one line each. */
 	guidance?: string[];
+	/** Do not cache the finished run (evaluation runs). */
+	noCache?: boolean;
 }
 
 export class AgentError extends Error {
@@ -151,7 +156,7 @@ export async function runAgent(env: AgentEnv, acc: string, emit: (e: AgentEvent)
 	}
 	const run = new Run(env, order, manifest, emit, opts);
 	const summary = await run.execute();
-	if (summary.ok) await env.RUNS.put(key, JSON.stringify({ events: run.events, summary } satisfies CachedRun), { expirationTtl: CACHE_TTL });
+	if (summary.ok && !opts.noCache) await env.RUNS.put(key, JSON.stringify({ events: run.events, summary } satisfies CachedRun), { expirationTtl: CACHE_TTL });
 	return summary;
 }
 
@@ -187,6 +192,10 @@ export interface Fact {
 	evidence: Evidence;
 	/** Lab facts: what the history must say about when the results were measured. */
 	timing?: LabTiming;
+	/** Lab facts: the last result is outside the reference range. */
+	abnormal?: boolean;
+	/** Flagged for the radiologist (for medications: listed for contrast safety). */
+	flag?: boolean;
 }
 
 class Run {
@@ -604,21 +613,29 @@ class Run {
 
 	private async writeHistory(facts: Fact[]): Promise<void> {
 		await this.stage(4, 'running', 'Drafting the Clinical History from verified facts');
-		await this.step('agent', 'model', 'Write the briefing and the clinical history', {
-			style: '1 to 3 sentences, report-ready',
-			facts: facts.length,
+		const scope = { profile: this.order.profile, guidance: this.guidance };
+		const usable = historyFacts(facts, scope);
+		await this.step('agent', 'model', 'Write the clinical history', {
+			style: `history and question in at most ${MAX_WORDS} words, report-ready`,
+			facts: usable.length,
+			left_out: facts.length - usable.length,
 		}, 4);
-		const list = facts.map((f) => `${f.id}: ${f.text}`).join('\n');
+		const list = usable.map((f) => `${f.id}: ${f.text}`).join('\n');
 		const messages: Message[] = [{ role: 'user', content: historyPrompt(this.order.exam, this.order.indication, this.finalQuestion(), list, this.guidance) }];
 		let draft: { text: string; fact_refs: string[] } | null = null;
 		let lastReason = '';
-		for (let attempt = 0; attempt < 2 && !draft; attempt++) {
+		// Fact problems (verify.ts) always reject a draft; style problems (historyspec.ts) get one
+		// rewrite each round and are accepted on the last attempt rather than block a history.
+		for (let attempt = 0; attempt < 3 && !draft; attempt++) {
 			const res = await this.claude(HISTORY_SYSTEM, messages, { schema: HISTORY_SCHEMA, maxTokens: 1500 });
 			messages.push({ role: 'assistant', content: res.content });
 			const candidate = parseHistory(textOf(res));
-			lastReason = typeof candidate === 'string' ? candidate : (this.historyProblem(candidate, facts) ?? '');
+			const factProblem = typeof candidate === 'string' ? candidate : this.historyProblem(candidate, usable);
+			const style = typeof candidate === 'string' || factProblem ? null : styleProblem(candidate.text, scope);
+			lastReason = factProblem ?? (attempt < 2 ? (style ?? '') : '');
 			if (!lastReason && typeof candidate !== 'string') {
 				draft = candidate;
+				if (style) await this.step('agent', 'agent', 'Draft accepted with a style note', { note: style }, 4);
 				break;
 			}
 			await this.step('agent', 'agent', 'Draft rejected; asking for a corrected one', { reason: lastReason }, 4);
@@ -668,7 +685,8 @@ export function briefingFacts(b: Briefing, patient: { birthDate: string; gender:
 					? `${item.lab} ${item.last} ${item.unit} on ${fmt(item.date)}${item.trend.length > 1 ? `; trend ${item.trend.map((t) => t[1]).join(' → ')}` : ''}${item.flagCode ? ` (${item.flagCode === 'H' ? 'high' : 'low'})` : ''}${item.note ? `; ${item.note}` : ''}`
 					: item.text;
 			const timing = 'lab' in item ? { lab: item.lab, outdated: item.ageYears !== undefined, before: item.before?.display } : undefined;
-			facts.push({ id: `${prefix[s.key]}${i + 1}`, text, src: item.src, evidence: { dates: [], numbers: [] }, timing });
+			const abnormal = 'lab' in item ? item.flagCode !== '' : undefined;
+			facts.push({ id: `${prefix[s.key]}${i + 1}`, text, src: item.src, evidence: { dates: [], numbers: [] }, timing, abnormal, flag: item.flag });
 		});
 	}
 	b.discrepancies.forEach((d, i) => facts.push({ id: `D${i + 1}`, text: d.text, src: d.src, evidence: { dates: [], numbers: [] } }));

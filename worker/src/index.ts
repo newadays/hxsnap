@@ -6,7 +6,8 @@
  *   GET  /api/worklist                  orders with a patient summary and status
  *   GET  /api/patients/:id              the Patient-section record (data.js patients[] shape)
  *   POST /api/studies/:acc/run          run the agent and stream its events; `?fresh=1` skips
- *                                       the cache, on localhost only
+ *                                       the cache, on localhost only; `?dry=1` (evaluation, also
+ *                                       localhost only) records nothing, `&focus=` steers it
  *   GET  /api/studies/:acc              latest briefing, history, versions, delivery, stages
  *   POST /api/studies/:acc/steer        {focus} run again steered by the radiologist; streams like run
  *   POST /api/studies/:acc/ask          {question} an answer from the run's verified facts
@@ -82,7 +83,12 @@ const ROUTES: [RegExp, Record<string, Handler>][] = [
 		new RegExp(`^/api/studies/(${ACC})/run$`),
 		{
 			POST: (_r, env, ctx, [acc], url) => {
-				return runStream(env, ctx, acc, isLocal(url) && url.searchParams.get('fresh') === '1');
+				// Local only: ?fresh=1 skips the cache; ?dry=1 (evaluation) also records nothing:
+				// no audit, no version, nothing for the interface engine to send. ?focus= steers it.
+				const local = isLocal(url);
+				const dry = local && url.searchParams.get('dry') === '1';
+				const focus = dry ? (url.searchParams.get('focus')?.slice(0, 300) ?? null) : null;
+				return runStream(env, ctx, acc, dry || (local && url.searchParams.get('fresh') === '1'), undefined, focus, dry);
 			},
 		},
 	],

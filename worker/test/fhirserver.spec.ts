@@ -120,7 +120,7 @@ describe('orders from the FHIR server', () => {
 			modality: 'CT',
 			anatomy: 'Chest',
 			indication: 'r/o PE',
-			profile: 'onc_chest',
+			profile: 'chest',
 			priority: 'STAT',
 			orderedBy: 'Emergency department',
 			time: '09:41',
@@ -139,7 +139,7 @@ describe('orders from the FHIR server', () => {
 		const data = JSON.parse(js.slice(js.indexOf('{'), js.lastIndexOf('}') + 1));
 		expect(data.ehr).toEqual({ host: 'ehr.test' });
 		expect(data.patients).toEqual([expect.objectContaining({ id: PID, name: 'Johnathon Cronin', mrn: 'SYN-8584191', sex: 'male', age: 65 })]);
-		expect(data.exams[0]).toMatchObject({ acc: 'ACC-933101', patient: PID, profileName: 'Oncology · chest', macro: '', steps: [] });
+		expect(data.exams[0]).toMatchObject({ acc: 'ACC-933101', patient: PID, profileName: 'Chest · PE, infection and dyspnea', macro: '', steps: [] });
 		expect(data.exams[0].sections.map((s: { key: string }) => s.key)).toEqual(['history', 'labs', 'pathology', 'procedures', 'medications', 'safety']);
 	});
 

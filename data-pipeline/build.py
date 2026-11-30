@@ -150,6 +150,13 @@ PROFILES = {
                       labs=["Hemoglobin [Mass", "Leukocytes [#", "Platelets [#", "Glomerular", "Creatinine [Mass/volume] in Blood", "Creatinine [Mass/volume] in Serum", "Prostate specific"],
                       proc=r"tomograph|resonance|X-ray of chest|chemo|radiation|resection|ectomy|biopsy|thoracent|bronchosc|Combined", meds=r"metformin|cisplatin|carboplatin|paclitaxel|pemetrexed|etoposide|chemo|nicotine",
                       contrast="iodinated", lookback=8),
+    # Non-oncologic chest: PE, infection, dyspnea, cough. Oncologic indications (nodule, mass,
+    # cancer, metastases, staging) use onc_chest instead (worker/src/data/exams.json "oncologyIf").
+    "chest": dict(name="Chest · PE, infection and dyspnea", cond=r"embol|thromb|DVT|pneumonia|COVID|bronch|asthma|COPD|emphysema|pleur|pulmonary|lung|heart failure|myocardial|ischemic heart|atrial|sepsis|neoplasm|cancer|carcinoma|metasta",
+                  labs=["Leukocytes [#", "Hemoglobin [Mass", "Glomerular", "Creatinine [Mass/volume] in Blood", "Creatinine [Mass/volume] in Serum"],
+                  proc=r"tomograph|X-ray of chest|thoracent|bronchosc|ectomy|transplant|bypass|resection",
+                  meds=r"apixaban|rivaroxaban|warfarin|heparin|enoxaparin|dabigatran|estradiol|contracept|Seasonique|metformin",
+                  contrast="iodinated", lookback=8),
     "onc_abdomen": dict(name="Oncology · abdomen and pelvis", cond=r"neoplasm|cancer|carcinoma|metasta|polyp|colon|rectal|liver|kidney|proteinuria|albuminuria|anemia",
                         labs=["Hemoglobin [Mass", "Leukocytes [#", "Platelets [#", "Glomerular", "Creatinine [Mass/volume] in Blood", "Creatinine [Mass/volume] in Serum", "Alkaline phosphatase", "Bilirubin.total [Mass/volume] in Serum", "Alanine aminotransferase"],
                         proc=r"tomograph|resonance|chemo|radiation|resection|ectomy|colonoscopy|polypectomy|biopsy|Combined", meds=r"metformin|fluorouracil|oxaliplatin|capecitabine|irinotecan|chemo",

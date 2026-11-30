@@ -15,6 +15,9 @@ imaging order for the demo day, and checks on what HxSnap must and must not prod
       results against the answer keys. Writes a Markdown report.
   python3 ehr/scenarios.py list
       Print the scenarios and what each tests.
+  python3 ehr/scenarios.py score FILE
+      Score runs made elsewhere (worker/scripts/battery.mjs): FILE maps each accession to its
+      run's events ({acc: {event: [data, ...]}}). Prints JSON, one verdict per scenario found.
   python3 ehr/scenarios.py demo-order KEY [--base ...]
       For a live demo: a new order (ACC-8332nn, timed now) for one scenario patient, so the
       audience sees it arrive, get read and land in the report template. demo-reset removes them.
@@ -480,9 +483,22 @@ def feedback(api):
         print()
 
 
+def score_file(path):
+    runs = json.load(open(path))
+    out = []
+    for i, s in enumerate(SCENARIOS):
+        acc = service_request(i, s)["identifier"][0]["value"]
+        if acc not in runs:
+            continue
+        verdict, _, results, _ = score(s, runs[acc])
+        failed = [f"{kind} {' / '.join(args)}" for kind, args, ok, _ in results if ok is False and kind != "soft"]
+        out.append({"acc": acc, "key": s["key"], "verdict": verdict, "failed": failed})
+    print(json.dumps(out))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    ap.add_argument("command", choices=["load", "eval", "list", "feedback", "demo-order", "demo-reset"])
+    ap.add_argument("command", choices=["load", "eval", "list", "score", "feedback", "demo-order", "demo-reset"])
     ap.add_argument("key", nargs="?", default="")
     ap.add_argument("--base", default="http://127.0.0.1:8080/fhir")
     ap.add_argument("--api", default="http://127.0.0.1:8787")
@@ -500,6 +516,8 @@ def main():
         feedback(a.api.rstrip("/"))
     elif a.command == "load":
         load(a.base)
+    elif a.command == "score":
+        score_file(a.key)
     else:
         evaluate(a.api.rstrip("/"), set(filter(None, a.only.split(","))), a.out)
 

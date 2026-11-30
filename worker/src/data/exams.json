@@ -1,10 +1,10 @@
 {
- "_about": "Orderable imaging exams for the simulated EHR. Synthetic data only. Codes are local orderable codes (system urn:hxsnap:orderable), as hospitals use; reason codes are ICD-10-CM. Each exam maps to one of the exam profiles in profiles.json. Read by ehr/scripts/orders.py (which writes ServiceRequests) and by the Worker (which reads them back). Triggers match the patient's condition names, most specific first.",
+ "_about": "Orderable imaging exams for the simulated EHR. Synthetic data only. Codes are local orderable codes (system urn:hxsnap:orderable), as hospitals use; reason codes are ICD-10-CM. Each exam maps to one of the exam profiles in profiles.json; a chest exam whose indication matches oncologyIf uses onc_chest instead. Read by ehr/scripts/orders.py (which writes ServiceRequests) and by the Worker (which reads them back). Triggers match the patient's condition names, most specific first.",
  "system": "urn:hxsnap:orderable",
  "exams": [
-  {"code": "CTCHESTC", "exam": "CT chest with IV contrast", "modality": "CT", "anatomy": "Chest", "profile": "onc_chest"},
-  {"code": "CTCHEST", "exam": "CT chest without contrast", "modality": "CT", "anatomy": "Chest", "profile": "onc_chest"},
-  {"code": "CTAPE", "exam": "CT angiography chest (PE protocol)", "modality": "CT", "anatomy": "Chest", "profile": "onc_chest"},
+  {"code": "CTCHESTC", "exam": "CT chest with IV contrast", "modality": "CT", "anatomy": "Chest", "profile": "chest", "oncologyIf": "nodule|mass|lesion|malig|cancer|\\bca\\b|carcinoma|metasta|\\bmets\\b|staging|restag|tumou?r|lymphoma|abnl|abnormal"},
+  {"code": "CTCHEST", "exam": "CT chest without contrast", "modality": "CT", "anatomy": "Chest", "profile": "chest", "oncologyIf": "nodule|mass|lesion|malig|cancer|\\bca\\b|carcinoma|metasta|\\bmets\\b|staging|restag|tumou?r|lymphoma|abnl|abnormal"},
+  {"code": "CTAPE", "exam": "CT angiography chest (PE protocol)", "modality": "CT", "anatomy": "Chest", "profile": "chest"},
   {"code": "CTAPC", "exam": "CT abdomen and pelvis with IV contrast", "modality": "CT", "anatomy": "Abdomen and pelvis", "profile": "abd_pain"},
   {"code": "CTAPCONC", "exam": "CT abdomen and pelvis with IV contrast", "modality": "CT", "anatomy": "Abdomen and pelvis", "profile": "onc_abdomen"},
   {"code": "CTAP", "exam": "CT abdomen and pelvis without contrast", "modality": "CT", "anatomy": "Abdomen and pelvis", "profile": "abd_pain"},

@@ -25,8 +25,6 @@ export interface Draft {
 /** Agent actions that mark a run's start and end, used to tell whether a run is going. */
 export const RUN_STARTED = 'Run started';
 export const RUN_DONE = 'Clinical History ready to send';
-/** What RUN_DONE was called while histories were approved in HxSnap (older audit rows). */
-export const RUN_WAITING = 'Waiting for radiologist approval';
 export const RUN_FAILED = 'Run failed';
 
 const MAX_DETAIL = 32_000;
@@ -79,9 +77,9 @@ export async function latestRunEvents(db: D1Database): Promise<Map<string, { act
 	const { results } = await db
 		.prepare(
 			`SELECT a.acc, a.action, a.t FROM audit a
-			 JOIN (SELECT acc, MAX(id) AS id FROM audit WHERE actor = 'agent' AND action IN (?, ?, ?, ?) GROUP BY acc) last ON last.id = a.id`,
+			 JOIN (SELECT acc, MAX(id) AS id FROM audit WHERE actor = 'agent' AND action IN (?, ?, ?) GROUP BY acc) last ON last.id = a.id`,
 		)
-		.bind(RUN_STARTED, RUN_DONE, RUN_WAITING, RUN_FAILED)
+		.bind(RUN_STARTED, RUN_DONE, RUN_FAILED)
 		.all<{ acc: string; action: string; t: number }>();
 	return new Map(results.map((r) => [r.acc, { action: r.action, t: r.t }]));
 }

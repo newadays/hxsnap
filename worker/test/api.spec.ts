@@ -154,6 +154,25 @@ describe('POST /api/studies/:acc/run', () => {
 	});
 });
 
+describe('evaluation runs', () => {
+	it('?dry=1 streams a full run but records nothing: no audit, no version, no latest run', async () => {
+		vi.stubGlobal('fetch', fakeClaude(SCRIPT).fetcher);
+		const events = await readSse(await local(`/api/studies/${ACC}/run?dry=1&focus=${encodeURIComponent('Include eGFR')}`, { method: 'POST' }));
+		expect(events.some((e) => e.event === 'history_draft')).toBe(true);
+		expect(events.at(-1)).toMatchObject({ event: 'summary', data: { ok: true, usage: expect.any(Object) } });
+		expect(await actions()).toEqual([]);
+		expect((await getJson(`/api/studies/${ACC}`)).versions).toEqual([]);
+		expect(await env.RUNS.get(`latest:${ACC}`)).toBeNull();
+		expect(await status()).toBe('Not opened');
+	});
+
+	it('is local only', async () => {
+		vi.stubGlobal('fetch', fakeClaude(SCRIPT).fetcher);
+		await readSse(await api(`/api/studies/${ACC}/run?dry=1`, { method: 'POST' }));
+		expect((await actions()).length).toBeGreaterThan(0);
+	});
+});
+
 describe('steering', () => {
 	const STEERED = { text: '65-year-old man with weakness and a prior cerebrovascular accident in May 2022. Evaluate for acute infarct.', fact_refs: ['P', 'H1', 'Q'] };
 	const steerStudy = async (focus: string, script: Parameters<typeof fakeClaude>[0] = { ...SCRIPT, history: () => text(STEERED) }) => {

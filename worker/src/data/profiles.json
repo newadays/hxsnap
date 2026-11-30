@@ -16,6 +16,21 @@
   "contrast": "iodinated",
   "lookback": 8
  },
+ "chest": {
+  "name": "Chest · PE, infection and dyspnea",
+  "cond": "embol|thromb|DVT|pneumonia|COVID|bronch|asthma|COPD|emphysema|pleur|pulmonary|lung|heart failure|myocardial|ischemic heart|atrial|sepsis|neoplasm|cancer|carcinoma|metasta",
+  "labs": [
+   "Leukocytes [#",
+   "Hemoglobin [Mass",
+   "Glomerular",
+   "Creatinine [Mass/volume] in Blood",
+   "Creatinine [Mass/volume] in Serum"
+  ],
+  "proc": "tomograph|X-ray of chest|thoracent|bronchosc|ectomy|transplant|bypass|resection",
+  "meds": "apixaban|rivaroxaban|warfarin|heparin|enoxaparin|dabigatran|estradiol|contracept|Seasonique|metformin",
+  "contrast": "iodinated",
+  "lookback": 8
+ },
  "onc_abdomen": {
   "name": "Oncology · abdomen and pelvis",
   "cond": "neoplasm|cancer|carcinoma|metasta|polyp|colon|rectal|liver|kidney|proteinuria|albuminuria|anemia",
