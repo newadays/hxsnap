@@ -526,12 +526,16 @@ def run_agent(p, R, byid, src, order):
         s2 = (f' Risk factors: {", ".join(rf)}.' if rf else "") + (" Known seizure disorder." if sz else "")
         macro = f"{s1}{s2} Evaluate for acute infarct."
     elif pr == "abd_pain":
-        ck = next((o for o in p["problems"] if re.search(r"Chronic kidney disease stage", o["name"])), None)
+        # Only kidney disease that is still active: a transplant ends the CKD stages (resolved), and
+        # naming one next to a normal eGFR would read as a contradiction.
+        ck = next((o for o in p["problems"] if re.search(r"Chronic kidney disease stage", o["name"]) and o["status"] == "active"), None)
+        ktx = next((o for o in p["problems"] if re.search(r"renal transplant|kidney transplant", o["name"], re.I) and o["status"] == "active"), None)
         dm = any(re.search(r"Diabetes mellitus type 2", o["name"]) for o in p["problems"])
         pci = next((g for g in p["procedures"] if re.search("coronary intervention", g["name"], re.I)), None)
         parts = []
         if dm: parts.append("type 2 diabetes")
         if ck: parts.append(ck["name"].replace("Chronic kidney disease", "chronic kidney disease"))
+        if ktx: parts.append(f'kidney transplant {fmt_my(ktx["onset"])}')
         if pci: parts.append(f'coronary stent placement {fmt_my(pci["last"])}')
         eg = next((x for x in lab_items if x["lab"] == "eGFR"), None)
         macro = f'{first} with abdominal pain.' + (f' History of {", ".join(parts)}.' if parts else "") + (f' Most recent eGFR {eg["last"]} {eg["unit"]}.' if eg else "") + " Evaluate for an acute abdominal or pelvic process."
