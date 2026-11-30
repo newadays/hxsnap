@@ -329,8 +329,9 @@ details.sec[open] > summary::after{transform:rotate(-135deg);margin-bottom:-2px}
 .acc:hover{border-color:var(--line-strong)}
 .acc[aria-pressed="true"]{border-color:var(--blue);background:#1B2430}
 .acc small{color:var(--muted);font-size:12px}
-.acc-exam{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.acc small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acc{overflow:hidden;align-items:stretch}
+.acc-exam,.acc small{display:block;max-width:100%;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acc-exam{font-weight:500}
 .prio.stat{color:var(--red);font-weight:600}.prio.urgent{color:var(--flag);font-weight:600}
 .ast{font-weight:600}.ast.ok{color:var(--ok)}.ast.ready{color:var(--blue)}.ast.run{color:var(--muted)}
 @media (max-width:760px){.acc-list{flex-direction:row;overflow-x:auto;scroll-snap-type:x proximity;margin:10px -16px 0;padding:0 16px 4px;scrollbar-width:none}.acc-list::-webkit-scrollbar{display:none}.acc{flex:0 0 78%;max-width:300px;scroll-snap-align:start}}
