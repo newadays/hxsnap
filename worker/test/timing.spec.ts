@@ -119,9 +119,11 @@ describe('timingProblem', () => {
 		expect(timingProblem('The latest eGFR was 5 in December 2020.', [{ lab: 'eGFR', outdated: true }])).toMatch(/the latest without saying it is outdated/);
 		expect(timingProblem('His current eGFR, 5 in December 2020, is outdated.', [{ lab: 'eGFR', outdated: true }])).toMatch(/current or recent/);
 	});
-	it('ignores labs the history does not name, and treatments it does not mention', () => {
+	it('ignores labs the history does not name', () => {
 		expect(timingProblem('65-year-old man with suspected prostate cancer. Evaluate for local spread.', [PSA])).toBeNull();
-		expect(timingProblem('65-year-old man whose PSA rose to 4.55 ng/mL, outdated. Evaluate for prostate cancer.', [{ ...PSA, outdated: true }])).toBeNull();
+	});
+	it('rejects pre-treatment results given without the treatment (battery round 3, ACC-933103)', () => {
+		expect(timingProblem('65-year-old man whose PSA rose to 4.55 ng/mL, outdated. Evaluate for prostate cancer.', [{ ...PSA, outdated: true }])).toMatch(/without mentioning/);
 	});
 });
 
@@ -160,5 +162,18 @@ describe('the clinical question', () => {
 		const text = '70-year-old man with prostate cancer, prostatectomy September 2021; PSA rose to 4.55 ng/mL before the prostatectomy and is outdated (August 2021). Evaluate for recurrence given the elevated PSA.';
 		expect(timingProblem(text, [psa])).toBeNull();
 		expect(timingProblem('70-year-old man after prostatectomy; PSA 4.55 ng/mL. Evaluate for recurrence.', [psa])).toMatch(/outdated/);
+	});
+});
+
+describe('results that predate a treatment', () => {
+	it('must come with the treatment they predate', () => {
+		const psa = { lab: 'PSA', outdated: false, before: 'Prostatectomy' };
+		expect(timingProblem('62-year-old man with prostate cancer; PSA rose from 1.81 to 6.57 ng/mL. Evaluate for metastases.', [psa])).toMatch(/without mentioning Prostatectomy/);
+		expect(timingProblem('62-year-old man; PSA rose from 1.81 to 6.57 ng/mL before the prostatectomy in June 2026. Evaluate.', [psa])).toBeNull();
+	});
+	it('allows "on" for a medication when the same phrase says it ended', () => {
+		const amox = 'Amoxicillin 250 MG / Clavulanate 125 MG Oral Tablet · last prescribed Feb 2, 2026 · completed';
+		expect(statusProblem('50-year-old man with sepsis, recently on amoxicillin-clavulanate, completed February 2026. Evaluate.', [amox])).toBeNull();
+		expect(statusProblem('50-year-old man with sepsis, on amoxicillin-clavulanate. Evaluate.', [amox])).toMatch(/completed/);
 	});
 });

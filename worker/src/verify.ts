@@ -192,7 +192,10 @@ export function timingProblem(text: string, labs: LabTiming[]): string | null {
 		if (l.before) {
 			const treatment = new RegExp(escapeRe(keyWord(l.before)), 'i');
 			const treated = every.some((s) => treatment.test(s) || AFTER_TREATMENT.test(s));
-			if (treated && said.some((s) => !BEFORE.test(s))) {
+			// Results that all predate a treatment mean little without it: a pre-operative PSA
+			// given alone reads as a rising PSA in an intact gland.
+			if (!treated) return `it gives ${l.lab} results that all predate ${l.before} without mentioning ${l.before}`;
+			if (said.some((s) => !BEFORE.test(s))) {
 				return `it gives ${l.lab} results next to ${l.before} without saying they are all from before it`;
 			}
 		}
@@ -234,7 +237,8 @@ export function statusProblem(text: string, facts: string[]): string | null {
 		const name = f.split(' · ')[0];
 		for (const w of (name.toLowerCase().match(/[a-z]{6,}/g) ?? []).filter((x) => !DOSE_FORM.test(x))) {
 			if (facts.some((g) => g !== f && !ENDED.test(g) && g.toLowerCase().includes(w))) continue;
-			if (new RegExp(`\\b(on|taking|takes|currently)\\b[^.;]{0,60}\\b${w}`, 'i').test(text)) {
+			const said = new RegExp(`\\b(on|taking|takes|currently)\\b[^.;]{0,60}\\b${w}[^.;]{0,40}`, 'i').exec(text);
+			if (said && !/\b(completed|prior|previous|past|finished|stopped|former|course ended)\b/i.test(said[0])) {
 				return `it says the patient is on ${name.split(' (')[0]}, which the record shows as ${ended[1].toLowerCase()}; say it was a past medication`;
 			}
 		}
