@@ -58,6 +58,20 @@ an exam profile. The page's `/data.js` is built by the API from the same orders,
 runs Live only (there is nothing recorded to replay) against the API on its own origin. The
 deployed prototype is unaffected: it has no `FHIR_BASE_URL`.
 
+## Histories into the report, automatically
+
+`interface/engine.mjs` (the `hxsnap-interface` service) runs HxSnap on each new order and sends
+the verified history to PowerScribe's `{History}` merge field (HL7 ORM^O01 over MLLP) and to
+Dragon Copilot (a pre-draft), here to simulated ends on localhost. Open `/powerscribe.html` on
+HxSnap's URL to see the report templates fill. Method and hospital steps:
+[docs/integration/automatic-delivery.md](../docs/integration/automatic-delivery.md).
+
+## Hard test patients
+
+`scenarios.py` adds 16 hand-built patients with tricky histories, each with an order on the
+demo day (ACC-8331xx) and an answer key: `python3 ehr/scenarios.py load`, then
+`python3 ehr/scenarios.py eval --out eval/scenarios-<date>.md` (calls Claude, a few cents each).
+
 ## Files
 
 - `compose.yaml`: Postgres 17.6 and `hapiproject/hapi:v8.12.0-2`, both pinned.
@@ -77,7 +91,10 @@ deployed prototype is unaffected: it has no `FHIR_BASE_URL`.
   patients' own conditions (`worker/src/data/exams.json`: exams, ICD-10 reason codes and messy
   indications such as "r/o mets"), plus non-specific ones. `--dry-run` prints the mix.
 - `scripts/app.sh [--run]`: installs Node and the Worker's packages, sets up its local
-  database and runs it as the `hxsnap-app` systemd service (`--run`: in the foreground).
+  database and runs it as the `hxsnap-app` systemd service (`--run`: in the foreground), then
+  starts the `hxsnap-interface` service.
+- `interface/engine.mjs`: the interface engine above.
+- `scenarios.py`: the hard test patients above.
 - `scripts/firewall.sh [--install]`: the source rules above; `--install` adds the boot unit.
 - `scripts/measure.sh [fhir folder]`: resource counts, database and table sizes, disk use.
 
@@ -85,7 +102,8 @@ deployed prototype is unaffected: it has no `FHIR_BASE_URL`.
 
 ## Operating it
 
-- Logs: `journalctl -u hxsnap-app -f` (HxSnap), `docker compose logs -f hapi` in `ehr/` (HAPI).
+- Logs: `journalctl -u hxsnap-app -f` (HxSnap), `journalctl -u hxsnap-interface -f` (deliveries),
+  `docker compose logs -f hapi` in `ehr/` (HAPI).
 - Restart HxSnap after pulling new code: `systemctl restart hxsnap-app`.
 - HxSnap's runs, drafts, approvals and the activity log are in `ehr/.cache/app-state`; delete it
   (with the service stopped) to start the day fresh.

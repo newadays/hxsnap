@@ -31,6 +31,8 @@ A laptop, a cloud Claude project and a Proxmox VM all work on it. To keep them f
   order generator, HxSnap served on top). `worker/src/fhirserver.ts` is HxSnap's FHIR-server
   source, used when `FHIR_BASE_URL` is set; `worker/src/data/exams.json` the orderable exams.
 - `eval/`: evaluation results. `docs/integration/`: research and plans, one topic per file.
+- `ehr/interface/engine.mjs`: sends verified histories to PowerScribe ({History}, HL7) and
+  Dragon Copilot automatically; `ehr/scenarios.py`: hard test patients with answer keys.
 
 ## Commands
 - Prototype: `python3 -m http.server 8788 --directory public`, then http://localhost:8788

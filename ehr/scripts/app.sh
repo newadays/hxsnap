@@ -28,9 +28,9 @@ make_config() {
     if (error) throw new Error("cannot read wrangler.jsonc");
     delete config.$schema;
     config.assets = { directory: "../public", run_worker_first: ["/data.js", "/health", "/api/*"] };
-    config.vars = { ...config.vars, FHIR_BASE_URL: process.argv[1] };
+    config.vars = { ...config.vars, FHIR_BASE_URL: process.argv[1], INTERFACE_URL: process.argv[2] };
     fs.writeFileSync(".wrangler-ehr.json", JSON.stringify(config, null, 1) + "\n");
-  ' "$FHIR")
+  ' "$FHIR" "http://127.0.0.1:${INTERFACE_PORT:-8790}")
 }
 
 if [ "${1:-}" = --run ]; then
@@ -73,3 +73,24 @@ printf 'waiting for HxSnap on port %s' "$PORT"
 for _ in $(seq 1 60); do curl -fs -o /dev/null "http://127.0.0.1:$PORT/health" && break; printf .; sleep 2; done
 curl -fs -o /dev/null "http://127.0.0.1:$PORT/health" || { echo " not up: journalctl -u hxsnap-app" >&2; exit 1; }
 echo " up at http://127.0.0.1:$PORT"
+
+# The interface engine: runs HxSnap on new orders and sends the histories to the (simulated)
+# PowerScribe {History} merge field and Dragon Copilot. See ehr/interface/engine.mjs.
+cat > /etc/systemd/system/hxsnap-interface.service <<EOT
+[Unit]
+Description=HxSnap interface engine (orders in, histories out to dictation)
+After=hxsnap-app.service
+Wants=hxsnap-app.service
+
+[Service]
+ExecStart=$(command -v node) $EHR/interface/engine.mjs
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+EOT
+systemctl daemon-reload
+systemctl enable -q hxsnap-interface.service
+systemctl restart hxsnap-interface.service
+echo "interface engine: journalctl -u hxsnap-interface -f"

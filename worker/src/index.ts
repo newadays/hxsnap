@@ -14,6 +14,8 @@
  *   GET  /api/studies/:acc/audit        the audit trail, newest first
  *   POST /api/studies/:acc/events       {action, detail?, stage?} a clinician event from the UI
  *   GET  /api/sources/:type/:id         one source record for the drawer (`?patient=` optional)
+ *   GET  /api/interface/inbox           what the simulated PowerScribe and Dragon Copilot ends
+ *                                       received from the interface engine (INTERFACE_URL only)
  *
  * With FHIR_BASE_URL set (the simulated EHR, ehr/README.md), records and the day's orders come
  * from that FHIR server instead of R2 and the exported demo orders, and GET /data.js serves the
@@ -78,6 +80,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
 		const server = fhirServer(env.FHIR_BASE_URL);
 		env = { ...env, FHIR: server.asBucket() };
 		await syncOrders(server);
+		if (url.pathname === '/api/interface/inbox' && request.method === 'GET') return interfaceInbox(env);
 		if (url.pathname === '/data.js' && request.method === 'GET') {
 			return new Response(await pageData(server), { headers: { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' } });
 		}
@@ -92,4 +95,15 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
 		return handler(request, env, ctx, params, url);
 	}
 	return json({ error: 'not_found' }, 404);
+}
+
+/** The simulated far ends of ehr/interface/engine.mjs, for the simulated dictation page. */
+async function interfaceInbox(env: Env): Promise<Response> {
+	if (!env.INTERFACE_URL) return json({ error: { code: 'not_found', message: 'No interface engine is configured' } }, 404);
+	try {
+		const r = await fetch(`${env.INTERFACE_URL.replace(/\/$/, '')}/inbox`);
+		return json(await r.json(), r.ok ? 200 : 502);
+	} catch {
+		return json({ error: { code: 'unavailable', message: 'The interface engine is not running' } }, 503);
+	}
 }

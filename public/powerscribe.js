@@ -14,6 +14,7 @@
   var OUTBOX = 'hxsnap.interface.outbox';
   var CHANNEL = 'hxsnap-interface';
   var orders = {};   // acc -> {msg, parsed, at, seen}
+  var drafts = {};   // acc -> Dragon Copilot pre-draft body, from the interface engine
   var current = null;
 
   function $(id) { return document.getElementById(id); }
@@ -28,6 +29,7 @@
 
   function receive(msg, at) {
     var parsed = X.parseOrm(msg);
+    if (orders[parsed.acc] && orders[parsed.acc].msg === msg) return parsed; // already have it
     orders[parsed.acc] = { msg: msg, parsed: parsed, at: at || Date.now(), seen: parsed.acc === current };
     renderList();
     if (current === parsed.acc || !current) open(parsed.acc);
@@ -66,11 +68,23 @@
         '<p><b>FINDINGS:</b> <span class="dictate">[dictate]</span></p>' +
         '<p><b>IMPRESSION:</b> <span class="dictate">[dictate]</span></p>' +
       '</div>' +
+      dragonPanel(acc) +
       '<p class="note">Highlighted text came in on the order and was placed by the template’s merge fields when the report opened. Nobody pasted it. The radiologist edits it like any other text and signs the report.</p>' +
       '<details><summary>HL7 message received ' + time(o.at) + '</summary>' +
         '<dl><dt>Message type</dt><dd>ORM^O01 · control ID ' + esc(p.controlId) + '</dd><dt>{History}</dt><dd>OBX, value type CE, code H</dd><dt>{Reason For Study}</dt><dd>OBR-31</dd></dl>' +
         '<pre>' + esc(o.msg.replace(/\r/g, '\n')) + '</pre></details>';
     renderList();
+  }
+
+  /* The pre-draft the interface engine also sent to (simulated) Dragon Copilot for this order. */
+  function dragonPanel(acc) {
+    var b = drafts[acc];
+    if (!b) return '';
+    var secs = ((b.draftReport || {}).reportContent || {}).structuredReport;
+    var hist = ((secs && secs.sections) || []).filter(function (s) { return s.name === 'clinical_history'; })[0];
+    return '<section class="doc" style="background:#eef3fb" aria-label="Dragon Copilot pre-draft">' +
+      '<p><b>Dragon Copilot · AI draft</b> <span class="muted" style="font-size:12px">' + esc(b.manifestName + ' / ' + b.toolName) + ' · AI-generated</span></p>' +
+      '<p><b>CLINICAL HISTORY:</b> ' + esc(hist ? hist.content : '') + '</p></section>';
   }
 
   function showErr(msg) { var e = $('err'); e.textContent = msg || ''; e.hidden = !msg; }
@@ -103,6 +117,21 @@
   } else {
     $('conn').textContent = 'Live interface unavailable in this browser: reload to see new orders';
   }
+  // On the simulated EHR, the interface engine delivers orders over HL7 (MLLP) with no browser
+  // involved; HxSnap's API shows what this "listener" received. Elsewhere the route is absent.
+  function poll() {
+    fetch('/api/interface/inbox', { cache: 'no-store' }).then(function (r) {
+      if (r.status === 404) return null;
+      return r.ok ? r.json() : Promise.reject(new Error('the interface engine is not running'));
+    }).then(function (box) {
+      if (!box) return;
+      $('conn').innerHTML = '<span class="dot" aria-hidden="true"></span>HL7 interface listening (MLLP, from the interface engine)';
+      (box.dragon || []).forEach(function (d) { drafts[d.acc] = d.body; });
+      (box.hl7 || []).forEach(function (m) { try { receive(m.msg, m.at); } catch (e) { /* skip */ } });
+      setTimeout(poll, 5000);
+    }).catch(function (e) { $('conn').textContent = 'HL7 interface: ' + e.message; setTimeout(poll, 15000); });
+  }
+  poll();
   renderList();
   if (!current) open(null);
 })();

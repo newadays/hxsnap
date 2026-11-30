@@ -3,8 +3,11 @@
 Status (2026-11-30): running on the Proxmox machine. HAPI FHIR + Postgres with 1,000 Synthea
 patients (1,175 with the deceased) and 60 imaging orders for the demo day; HxSnap's page and API
 run on top of it and read it over FHIR. Rebuild all of it with `ehr/rebuild.sh` (ehr/README.md).
-Next: the Claude API key on the machine, a full run per exam type, then more exam profiles and
-custom Synthea modules. Synthetic data only, always.
+Also on it: 16 hand-built hard patients with answer keys (`ehr/scenarios.py`, all passing:
+eval/scenarios-2026-11-30.md) and an interface engine that runs HxSnap on each new order and
+sends the verified history to a simulated PowerScribe `{History}` merge field and Dragon
+Copilot (automatic-delivery.md). Next: exam profiles for PE and pneumonia (they borrow
+onc_chest today), and more scenarios. Synthetic data only, always.
 
 ## Goal
 Many more synthetic patients with much more varied clinical data, behind a production-style

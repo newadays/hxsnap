@@ -22,6 +22,8 @@ declare global {
 	interface Env {
 		/** Base URL of a FHIR R4 server to read instead of R2, e.g. http://127.0.0.1:8080/fhir. */
 		FHIR_BASE_URL?: string;
+		/** The interface engine's simulated ends (ehr/interface/engine.mjs), e.g. http://127.0.0.1:8790. */
+		INTERFACE_URL?: string;
 	}
 }
 
