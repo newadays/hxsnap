@@ -45,6 +45,12 @@ verify and reconcile → generate the clinical history → radiologist review an
   Findings and Impression are saved with the study; the Activity log records each dictation's
   field, length and word count. Dictating into an approved Clinical History withdraws the
   approval, as typing does.
+- **Sending the history to the report:** approving a Clinical History sends it as an HL7
+  ORM^O01 (history in OBX, code H) to a simulated dictation system,
+  https://hxsnap.pages.dev/powerscribe.html, open in another tab of the same browser. Its report
+  template fills the {History} and {Reason For Study} merge fields from the order, as PowerScribe
+  One does. **Send to report** under the clinical context shows the HL7 message and the matching
+  Dragon Copilot pre-draft JSON. See [docs/integration](docs/integration/README.md).
 - **API health check:** https://hxsnap-api.workhelio.workers.dev/health
 
 ## Repository layout

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A simulated dictation system for the HxSnap demo: it receives HL7 orders and fills report-template merge fields. Synthetic data only.">
+<meta name="theme-color" content="#16181b">
+<title>Simulated Dictation System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* A deliberately plain, grey "other vendor" look, so it reads as a separate system from HxSnap. */
+:root{
+  color-scheme: dark;
+  --bg:#16181b; --surface:#1f2226; --sunk:#111315; --line:#2e3338; --line-strong:#454c53;
+  --text:#e8e9ea; --muted:#9aa0a6; --faint:#7a8188;
+  --merge:#f0c36a; --merge-soft:#2b2414; --blue:#9cc7ff; --ok:#8fd6a8; --ok-soft:#14261b; --red:#ff9a8f;
+  --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5}
+button,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:#24282c;border-bottom:1px solid var(--line)}
+.top h1{font-size:15px;font-weight:600}
+.tag{padding:2px 8px;border-radius:4px;background:var(--sunk);border:1px solid var(--line);color:var(--muted);font-size:12px}
+.tag.syn{color:var(--merge);border-color:#5a4a2a}
+.spacer{flex:1}
+.conn{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:calc(100vh - 50px)}
+@media (max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}}
+aside{border-right:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column}
+@media (max-width:820px){aside{border-right:0;border-bottom:1px solid var(--line)}}
+.sect{padding:12px 14px;border-bottom:1px solid var(--line)}
+.label{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.list{list-style:none;margin:0;padding:6px;display:flex;flex-direction:column;gap:4px;overflow:auto;max-height:50vh}
+.list button{width:100%;text-align:left;padding:8px 10px;border-radius:6px;border:1px solid transparent;background:none;display:flex;flex-direction:column;gap:2px}
+.list button:hover{background:var(--sunk)}
+.list button[aria-current="true"]{background:var(--sunk);border-color:var(--line-strong)}
+.list .acc{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.list .new{color:var(--ok);font-size:11px;font-weight:600}
+.empty{padding:14px;color:var(--muted)}
+textarea.raw{width:100%;min-height:110px;resize:vertical;background:var(--sunk);border:1px solid var(--line);border-radius:6px;padding:8px;font-family:var(--mono);font-size:12px}
+.btn{min-height:34px;padding:0 12px;border-radius:6px;border:1px solid var(--line-strong);background:var(--surface);font-weight:600;font-size:13px}
+.btn:hover{border-color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.err{color:var(--red);font-size:13px}
+main{padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.head{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:baseline}
+.head h2{font-size:17px;font-weight:600}
+.doc{background:#fbfbf9;color:#1c1e21;border-radius:6px;padding:22px 26px;font-family:var(--sans);font-size:15px;line-height:1.6;max-width:860px;box-shadow:0 1px 0 var(--line)}
+.doc p{margin:0 0 12px}
+.doc b{letter-spacing:.02em}
+.mf{background:#fff1c9;border-bottom:2px solid #d9a521;padding:0 3px;border-radius:2px}
+.mf.blank{background:#f1f1ee;border-bottom-color:#b8b8b2;color:#6b6e72;font-style:italic}
+.dictate{color:#8a8d91}
+.note{color:var(--muted);font-size:13px;max-width:860px}
+details{max-width:860px}
+summary{cursor:pointer;color:var(--muted)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--sunk);border:1px solid var(--line);border-radius:6px;padding:10px;font-family:var(--mono);font-size:12px;margin:8px 0 0}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:8px 0 0;font-size:13px}
+dt{color:var(--muted)}
+dd{margin:0;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Dictation system <span class="tag">simulated</span></h1>
+  <span class="tag syn">Synthetic data only</span>
+  <span class="spacer"></span>
+  <span class="conn" id="conn"><span class="dot" aria-hidden="true"></span>HL7 interface listening</span>
+</header>
+<div class="layout">
+  <aside>
+    <div class="sect"><p class="label">Worklist · orders received</p></div>
+    <ul class="list" id="list" aria-label="Orders received"></ul>
+    <div class="sect">
+      <label class="label" for="raw">Paste an HL7 message</label>
+      <textarea class="raw" id="raw" spellcheck="false" placeholder="MSH|^~\&amp;|…"></textarea>
+      <div class="row"><button type="button" class="btn" id="receive">Receive</button><button type="button" class="btn" id="clearAll">Clear worklist</button></div>
+      <p class="err" id="err" role="alert" hidden></p>
+    </div>
+  </aside>
+  <main id="main" aria-live="polite"></main>
+</div>
+<script src="export.js"></script>
+<script src="powerscribe.js"></script>
+</body>
+</html>
