@@ -1,0 +1,49 @@
+# HxSnap: notes for Claude
+
+HxSnap pulls exam-relevant patient history from the EHR when a radiology study is ordered or
+opened, and writes a 1-3 sentence Clinical History for the report. Research prototype.
+Start with README.md, then docs/integration/README.md (integration research and plans).
+
+## Hard rules
+- **Synthetic data only.** Never put real patient data (PHI) anywhere: code, fixtures, issues,
+  PRs, the EHR server, logs.
+- **No secrets in git.** The Claude API key lives in `worker/.dev.vars` (gitignored) or
+  `wrangler secret`. Same for Cloudflare and GitHub tokens.
+- **This repo is public.** No personal details about team members, and no vendor-confidential
+  material in tracked files.
+- **Pushing to `main` deploys** the prototype (Cloudflare Pages). Work on a branch and open a PR.
+
+## Several places edit this repo
+A laptop, a cloud Claude project and a Proxmox VM all work on it. To keep them from diverging:
+- `git pull` before starting work; tell the user if the branch is behind.
+- Give each machine its own branch (for example `nick/<topic>`), never shared.
+- After every commit, remind the user to push, and to have the other sessions pull.
+
+## Layout
+- `public/`: the static prototype (no build step). `app.js` workspace, `dictation.js` voice
+  dictation, `export.js` HL7 and Dragon Copilot output, `powerscribe.html` the simulated
+  dictation system. `data.js` is generated: don't edit by hand.
+- `worker/`: the API and live agent (Cloudflare Worker, TypeScript). `src/agent.ts` five-stage
+  agent, `src/ehr.ts` FHIR record tools (R2 today), `src/rules.ts` and `src/verify.ts` code-only
+  checks, `src/prompts/` prompts (bump `PROMPT_VERSION` when they change).
+- `data-pipeline/`: Synthea bundles to `public/data.js` and per-patient FHIR files for R2.
+- `eval/`: evaluation results. `docs/integration/`: research and plans, one topic per file.
+
+## Commands
+- Prototype: `python3 -m http.server 8788 --directory public`, then http://localhost:8788
+  (falls back to Replay when no local API is running).
+- Worker (Node 22.12+): `cd worker && npm ci`, then `npm test` and `npm run typecheck`.
+  Tests replace the Claude API with a fake: no key, no cost.
+- Live API locally, eval, deploy: see README.md.
+
+## Design principles to keep
+- The model decides relevance; **code checks every fact** against its cited sources. Never let
+  the model calculate or write an uncited fact.
+- Social history is never shown to the model.
+- The radiologist's own text is never overwritten.
+
+## Current work (keep this short and current)
+- Simulated EHR on a Proxmox VM: HAPI FHIR + Postgres, bigger Synthea cohort, order generator,
+  HxSnap reading over FHIR. Plan: docs/integration/simulated-ehr.md.
+- HL7 out to the simulated dictation system: PR #2 (branch `nick/powerscribe-export`).
+- Hackathon project page due Dec 2, 12:00 PM CT.
