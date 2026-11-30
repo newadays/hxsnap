@@ -1,0 +1,7 @@
+# Generated files: collapsed in GitHub diffs and left out of the language statistics.
+public/data.js linguist-generated=true
+worker/worker-configuration.d.ts linguist-generated=true
+worker/test/fixtures/** linguist-generated=true
+worker/src/data/orders.json linguist-generated=true
+worker/src/data/profiles.json linguist-generated=true
+worker/src/data/rules.json linguist-generated=true

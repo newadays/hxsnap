@@ -8,7 +8,9 @@ Each topic file is short and self-contained. Last full review: 2026-11-29.
 | [recommendation.md](recommendation.md) | deciding which integration route to build or demo | current |
 | [powerscribe-merge-fields.md](powerscribe-merge-fields.md) | putting text into a PowerScribe report through AutoText | verified against Microsoft Learn |
 | [powerscribe-write-paths.md](powerscribe-write-paths.md) | getting HxSnap's history *into* PowerScribe (HL7, custom fields, RAS) | verified, untested |
+| [automatic-delivery.md](automatic-delivery.md) | how a verified history reaches PowerScribe and Dragon Copilot with no click (the interface engine) | built on the simulated EHR, 2026-11-30 |
 | [dragon-copilot.md](dragon-copilot.md) | building a Dragon Copilot (radiologists) extension | verified against microsoft/dragon-copilot-extension-samples @ af08c94 |
+| [dragon-manifest.yaml](dragon-manifest.yaml) | registering HxSnap as a Dragon Copilot partner extension | draft manifest, schema-checked |
 | [rsna-hackathon-2026.md](rsna-hackathon-2026.md) | hackathon dates, rules, credits, FHIR/DICOMweb servers, fake EHR | toolkit read 2026-11-29 |
 | [questions-for-microsoft.md](questions-for-microsoft.md) | talking to Microsoft or Nuance | draft |
 | [pacs-integration.md](pacs-integration.md) | putting HxSnap's page beside a PACS: FHIRcast, URL launch, marketplaces | FHIRcast + launch built on the simulated EHR, 2026-11-30 |

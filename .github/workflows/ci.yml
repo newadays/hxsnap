@@ -1,0 +1,31 @@
+# Tests on every push and pull request. No secrets: the worker tests replace the Claude API
+# with a fake, so nothing here calls a model or needs a key.
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: worker/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Worker tests
+        working-directory: worker
+        run: |
+          npm ci
+          npm run typecheck
+          npx vitest run
+      - name: Page scripts parse
+        run: for f in public/*.js ehr/interface/*.mjs ehr/fhircast/*.mjs worker/scripts/*.mjs; do node --check "$f"; done
+      - name: Python scripts compile
+        run: python -m py_compile ehr/scenarios.py ehr/scripts/*.py data-pipeline/*.py
