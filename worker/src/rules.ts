@@ -151,12 +151,13 @@ export function yearsBetween(from: string, to: string): number {
 	return ageOn(from, to);
 }
 
-/** The first treatment of this lab's kind that started after its last result, if any. */
+/** The first treatment of this lab's kind that started after its last result, if any. A
+ * result from the day of the treatment counts as before it: same-day labs are drawn pre-op. */
 function treatmentAfter(name: string, lastDate: string, procedures: CompactRecord[]): LabItem['before'] {
 	const kind = TREATMENT_FOR[name];
 	if (!kind) return undefined;
 	const after = procedures
-		.filter((p) => kind.test(p.display) && (p.first ?? p.date) > lastDate)
+		.filter((p) => kind.test(p.display) && (p.first ?? p.date).slice(0, 10) >= lastDate.slice(0, 10))
 		.sort((a, b) => ((a.first ?? a.date) < (b.first ?? b.date) ? -1 : 1))[0];
 	if (!after) return undefined;
 	const first = after.first ?? after.date;

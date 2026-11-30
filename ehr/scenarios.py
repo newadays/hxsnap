@@ -202,7 +202,9 @@ SCENARIOS = [
          order=("CTAPCONC", "hx RCC surveillance", "Routine", "Oncology clinic"),
          items=[C("Malignant neoplasm of kidney (disorder)", None, code=(LOCAL, "kidney-cancer")), P("Nephrectomy", "2016-05-18"),
                 L("eGFR", ("2026-10-01", 62)), E("2016-05-18", "IMP", "Admission to surgical department"), E("2026-10-01")],
-         checks=[("must", r"nephrectomy"), ("must_not", r"(kidney|renal)[^.]*(cancer|carcinoma|neoplasm)[^.]*(diagnosed|since|in) (\w+ )?(19|20)\d\d(?![^.]*nephrectomy)")]),
+         # The cancer has no date; "nephrectomy in May 2016" dates the surgery, which is right.
+         checks=[("must", r"nephrectomy"), ("must_not", r"(kidney|renal)[^.]*(cancer|carcinoma|neoplasm)[^.]*\b(diagnosed|since) (in )?(\w+ )?(19|20)\d\d"),
+                 ("must_not", r"(cancer|carcinoma|neoplasm)( of (the )?kidney)?\)? (in|from) (\w+ )?(19|20)\d\d")]),
     dict(key="hospice-then-clinic", about="Hospice care recorded in 2025, yet routine clinic visits continue: goals of care conflict",
          name=("Arthur", "Quintero"), sex="male", born="1940-09-09",
          order=("CTAPCONC", "restaging", "Routine", "Oncology clinic"),

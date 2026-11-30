@@ -214,3 +214,27 @@ export function qualifierProblem(text: string, facts: string[]): string | null {
 	}
 	return null;
 }
+
+/** Words in medication names that say nothing about which drug it is. */
+const DOSE_FORM = /^(tablets?|capsules?|injection|injectable|solution|extended|release|delayed|prefilled|syringe|inhaler|inhalation|topical|cream|patch|transdermal|suspension|chewable|disintegrating|metered|actuation|hydrochloride|sodium|potassium|calcium|product|prescribed|completed|stopped)$/;
+const ENDED = /·\s*(completed|stopped|discontinued|cancelled|inactive)\b/i;
+
+/**
+ * The history says the patient is on (taking) a medication the record shows as completed or
+ * stopped: "on combined oral contraceptive (Levora...)" when the course was completed. A
+ * medication that another fact shows as still active is left alone.
+ */
+export function statusProblem(text: string, facts: string[]): string | null {
+	for (const f of facts) {
+		const ended = ENDED.exec(f);
+		if (!ended) continue;
+		const name = f.split(' · ')[0];
+		for (const w of (name.toLowerCase().match(/[a-z]{6,}/g) ?? []).filter((x) => !DOSE_FORM.test(x))) {
+			if (facts.some((g) => g !== f && !ENDED.test(g) && g.toLowerCase().includes(w))) continue;
+			if (new RegExp(`\\b(on|taking|takes|currently)\\b[^.;]{0,60}\\b${w}`, 'i').test(text)) {
+				return `it says the patient is on ${name.split(' (')[0]}, which the record shows as ${ended[1].toLowerCase()}; say it was a past medication`;
+			}
+		}
+	}
+	return null;
+}

@@ -34,10 +34,12 @@ describe('facts the history writer sees', () => {
 		expect(leftOut(lab('L1', 'PSA', { timing: { lab: 'PSA', outdated: true } }), { profile: 'onc_prostate' })).toBeNull();
 	});
 
-	it('keeps smoking status for oncologic chest exams only', () => {
+	it('keeps smoking status for chest CT, not for PE angiography or other exams', () => {
 		const smoke = fact('H1', 'Smoking status: ex-smoker (Mar 2024)');
-		expect(leftOut(smoke, chest)).toMatch(/smoking/);
+		expect(leftOut(smoke, { profile: 'chest', exam: 'CT angiography chest (PE protocol)' })).toMatch(/smoking/);
+		expect(leftOut(smoke, { profile: 'chest', exam: 'CT chest with IV contrast' })).toBeNull();
 		expect(leftOut(smoke, { profile: 'onc_chest' })).toBeNull();
+		expect(leftOut(smoke, { profile: 'abd_pain' })).toMatch(/smoking/);
 	});
 
 	it('brings left-out facts back when the radiologist asks for them', () => {

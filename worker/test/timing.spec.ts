@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { getOrder, PROFILES } from '../src/config';
 import type { CompactRecord } from '../src/ehr';
 import { type Chart, checks, labSection, OUTDATED_EGFR } from '../src/rules';
-import { qualifierProblem, timingProblem } from '../src/verify';
+import { qualifierProblem, statusProblem, timingProblem } from '../src/verify';
 
 let n = 0;
 const rec = (type: string, display: string, date: string, extra: Partial<CompactRecord> = {}): CompactRecord => ({
@@ -46,6 +46,13 @@ describe('lab timing', () => {
 		expect(item.before).toEqual({ display: 'Prostatectomy', date: '2021-09-05', ref: prostatectomy.ref });
 		expect(item.ageYears).toBe(5);
 		expect(item.note).toBe('all PSA results shown are from before Prostatectomy on Sep 5, 2021; none since; outdated: the last result is 5 years old');
+	});
+
+	it('counts a result from the day of the treatment as before it (drawn pre-op)', () => {
+		const sameDay = [lab('PSA', '2026-05-01', 1.81), lab('PSA', '2026-06-11', 6.57)];
+		const surgery = rec('Procedure', 'Radical prostatectomy', '2026-06-11');
+		const [item] = labSection(PROFILES.onc_prostate, chart({ labs: { PSA: sameDay }, procedures: [surgery] })).items;
+		expect(item.before).toMatchObject({ display: 'Radical prostatectomy', date: '2026-06-11' });
 	});
 
 	it('leaves results alone when one follows the treatment, or the treatment does not apply', () => {
@@ -133,5 +140,16 @@ describe('numbers inside names', () => {
 		const { evidenceIn } = await import('../src/verify');
 		expect(evidenceIn('Pneumonia due to COVID-19 in March 2020; eGFR 19').numbers).toEqual([19]);
 		expect(evidenceIn('History of COVID-19').numbers).toEqual([]);
+	});
+});
+
+describe('medication status', () => {
+	const ocp = 'Ethinyl estradiol / levonorgestrel (Seasonique) · last prescribed Jan 16, 2025 · completed';
+	it('rejects "on" a medication the record shows as completed', () => {
+		expect(statusProblem('32-year-old woman with dyspnea, on combined oral contraceptive (Seasonique, levonorgestrel). Evaluate.', [ocp])).toMatch(/Ethinyl estradiol.*completed/);
+	});
+	it('allows it as a past medication, or when another fact shows it active', () => {
+		expect(statusProblem('32-year-old woman with prior oral contraceptive use (levonorgestrel, completed January 2025). Evaluate.', [ocp])).toBeNull();
+		expect(statusProblem('Patient on levonorgestrel. Evaluate.', [ocp, 'Levonorgestrel 1.5 MG Oral Tablet · active since Feb 2026'])).toBeNull();
 	});
 });

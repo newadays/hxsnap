@@ -23,7 +23,7 @@ import { type CompactRecord, countSocialHistory, EhrError, getFhirResources, get
 import { historyFacts, MAX_WORDS, styleProblem } from './historyspec';
 import { AGENT_SYSTEM, ASK_SCHEMA, ASK_SYSTEM, askPrompt, extractPrompt, FACTS_SCHEMA, HISTORY_SCHEMA, HISTORY_SYSTEM, historyPrompt, PROMPT_VERSION, retrievePrompt, TOOLS } from './prompts';
 import { ageOn, type Chart, checks, type Checks, codeHistory, type Discrepancy, fmt, type Item, type LabItem, labNames, labSection, SECTION_TITLES, type SectionKey, sinceFor, technique } from './rules';
-import { type Evidence, evidenceFrom, evidenceIn, type LabTiming, mentionsDate, mergeEvidence, nameUnsupported, qualifierProblem, sentences, timingProblem, unsupported } from './verify';
+import { type Evidence, evidenceFrom, evidenceIn, type LabTiming, mentionsDate, mergeEvidence, nameUnsupported, qualifierProblem, sentences, statusProblem, timingProblem, unsupported } from './verify';
 
 export const MAX_TOOL_CALLS = 12;
 const RECORDS_PER_RESULT = 150;
@@ -613,7 +613,7 @@ class Run {
 
 	private async writeHistory(facts: Fact[]): Promise<void> {
 		await this.stage(4, 'running', 'Drafting the Clinical History from verified facts');
-		const scope = { profile: this.order.profile, guidance: this.guidance };
+		const scope = { profile: this.order.profile, exam: this.order.exam, guidance: this.guidance };
 		const usable = historyFacts(facts, scope);
 		await this.step('agent', 'model', 'Write the clinical history', {
 			style: `history and question in at most ${MAX_WORDS} words, report-ready`,
@@ -663,7 +663,8 @@ class Run {
 		return (
 			unsupported(text, mergeEvidence(cited.map((f) => f.evidence))) ??
 			timingProblem(text, facts.flatMap((f) => (f.timing ? [f.timing] : []))) ??
-			qualifierProblem(text, facts.map((f) => f.text))
+			qualifierProblem(text, facts.map((f) => f.text)) ??
+			statusProblem(text, facts.map((f) => f.text))
 		);
 	}
 }

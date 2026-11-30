@@ -85,7 +85,7 @@ async function runRaw(acc, focus) {
 }
 
 /** What the history spec leaves out, found in a history (each a short label). */
-function noise(text, profile) {
+function noise(text, profile, exam = '') {
 	const found = [];
 	const add = (label, re) => re.test(text) && found.push(label);
 	add('kidney function', /\b(eGFR|creatinine|kidney function|renal function)\b/i);
@@ -93,7 +93,7 @@ function noise(text, profile) {
 	add('routine lab', /\b(platelets?|WBC|white (blood )?cells?|hemoglobin|glucose|A1c|LDL)\b/i);
 	add('day-level date', /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.? \d{1,2}, \d{4}\b/);
 	add('current visit', /\b(presenting|presents|admitted|seen) (to|in|at|through|via) the (emergency|ER\b|ED\b)|\bin the emergency (room|department)\b/i);
-	if (profile !== 'onc_chest') add('smoking (non-oncologic)', /\bsmok/i);
+	if (profile !== 'onc_chest' && !(profile === 'chest' && !/angiograph/i.test(exam))) add('smoking (not a chest CT)', /\bsmok/i);
 	if (text.split(/\s+/).length > MAX_WORDS) found.push(`over ${MAX_WORDS} words`);
 	return found;
 }
@@ -127,8 +127,8 @@ function score(acc, order, run, focus) {
 		error: ev.error?.at(-1)?.message ?? null,
 		words: history ? history.split(/\s+/).length : 0,
 		sentences: history ? history.split(/(?<=[.?!])\s+/).length : 0,
-		noise: history ? noise(history, order.profile) : [],
-		style: history ? styleProblem(history, { profile: order.profile, guidance: focus ? [focus] : [] }) : null,
+		noise: history ? noise(history, order.profile, order.exam) : [],
+		style: history ? styleProblem(history, { profile: order.profile, exam: order.exam, guidance: focus ? [focus] : [] }) : null,
 		rejections: steps.filter((s) => s.chip?.startsWith('Draft rejected')).map((s) => s.payload?.reason),
 		styleNotes: steps.filter((s) => s.chip?.startsWith('Draft accepted with a style note')).map((s) => s.payload?.note),
 		dropped: summary?.dropped?.length ?? 0,

@@ -7,7 +7,7 @@
  *   - kidney function and other contrast-safety lines (they belong to protocoling: Safety box),
  *   - gaps in the record ("no prior imaging", "no eGFR available"),
  *   - routine labs (blood counts, glucose, lipids) unless abnormal and current,
- *   - smoking status, except for oncologic chest exams (a nodule, a known cancer),
+ *   - smoking status, except for chest CT (a mass is in the differential), not for PE angiography,
  *   - day-level dates (month and year read faster).
  * The radiologist's steering or standing preferences can ask for any of them back.
  *
@@ -40,12 +40,19 @@ type Ask = keyof typeof ASKS;
 export interface HistoryScope {
 	/** The exam profile key, such as "onc_chest". */
 	profile: string;
+	/** The exam name, such as "CT angiography chest (PE protocol)". */
+	exam?: string;
 	/** The radiologist's steering and standing preferences, if any. */
 	guidance?: string[];
 }
 
 function asked(scope: HistoryScope, what: Ask): boolean {
 	return (scope.guidance ?? []).some((g) => ASKS[what].test(g));
+}
+
+/** Smoking bears on a chest CT (a nodule, a mass behind a cough or a pneumonia), not on a PE study. */
+function smokingMatters(scope: HistoryScope): boolean {
+	return scope.profile === 'onc_chest' || (scope.profile === 'chest' && !/angiograph|PE protocol/i.test(scope.exam ?? ''));
 }
 
 /** Why a verified fact stays out of the history (null: the writer may use it). */
@@ -62,7 +69,7 @@ export function leftOut(f: Fact, scope: HistoryScope): string | null {
 		case 'M':
 			return f.flag && !asked(scope, 'kidney') ? 'listed for contrast safety only' : null;
 		case 'H':
-			return SMOKING.test(f.text) && scope.profile !== 'onc_chest' && !asked(scope, 'smoking') ? 'smoking status: oncologic chest exams only' : null;
+			return SMOKING.test(f.text) && !smokingMatters(scope) && !asked(scope, 'smoking') ? 'smoking status: chest CT only, not PE angiography' : null;
 		case 'L':
 			if (KIDNEY_LAB.test(lab)) return asked(scope, 'kidney') ? null : 'kidney function: shown in the briefing';
 			if (ROUTINE_LAB.test(lab) && (!f.abnormal || f.timing?.outdated) && !asked(scope, 'labs')) return 'routine lab, normal or outdated';
