@@ -175,7 +175,10 @@ function keyWord(display: string): string {
  * after it, the sentence naming the lab must place the results before it.
  */
 export function timingProblem(text: string, labs: LabTiming[]): string | null {
-	const all = sentences(text);
+	// The clinical question ("Evaluate ... given rising PSA") is fixed text: it names the lab
+	// without giving a result, so the timing rules apply to the history's own sentences.
+	const every = sentences(text);
+	const all = every.filter((s) => !/^evaluate\b/i.test(s.trim()));
 	for (const l of labs) {
 		const names = new RegExp(`\\b${escapeRe(l.lab)}\\b`, 'i');
 		const said = all.filter((s) => names.test(s));
@@ -188,7 +191,7 @@ export function timingProblem(text: string, labs: LabTiming[]): string | null {
 		}
 		if (l.before) {
 			const treatment = new RegExp(escapeRe(keyWord(l.before)), 'i');
-			const treated = all.some((s) => treatment.test(s) || AFTER_TREATMENT.test(s));
+			const treated = every.some((s) => treatment.test(s) || AFTER_TREATMENT.test(s));
 			if (treated && said.some((s) => !BEFORE.test(s))) {
 				return `it gives ${l.lab} results next to ${l.before} without saying they are all from before it`;
 			}

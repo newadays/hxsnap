@@ -153,3 +153,12 @@ describe('medication status', () => {
 		expect(statusProblem('Patient on levonorgestrel. Evaluate.', [ocp, 'Levonorgestrel 1.5 MG Oral Tablet · active since Feb 2026'])).toBeNull();
 	});
 });
+
+describe('the clinical question', () => {
+	it('is not held to the lab timing rules: it names the lab without a result', () => {
+		const psa = { lab: 'PSA', outdated: true, before: 'Prostatectomy' };
+		const text = '70-year-old man with prostate cancer, prostatectomy September 2021; PSA rose to 4.55 ng/mL before the prostatectomy and is outdated (August 2021). Evaluate for recurrence given the elevated PSA.';
+		expect(timingProblem(text, [psa])).toBeNull();
+		expect(timingProblem('70-year-old man after prostatectomy; PSA 4.55 ng/mL. Evaluate for recurrence.', [psa])).toMatch(/outdated/);
+	});
+});
