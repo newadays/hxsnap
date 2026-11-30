@@ -27,3 +27,8 @@ cohort/
 
 # The cohort zip handed to the team (the bundles stay out of git)
 /synthea-cohort*.zip
+
+# Simulated EHR: Synthea jar and generated cohorts (hundreds of MB), never committed.
+# ehr/.env (Postgres password) is covered by .env above.
+/ehr/.cache/
+__pycache__/

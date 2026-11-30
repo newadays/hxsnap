@@ -1,6 +1,8 @@
 # Simulated EHR: plan and status
 
-Status: plan agreed 2026-11-30; nothing built yet. Synthetic data only, always.
+Status: plan agreed 2026-11-30. HAPI FHIR + Postgres running on the Proxmox machine with a
+125-patient Synthea cohort (2026-11-30); rebuild with `ehr/rebuild.sh` (see ehr/README.md).
+Order generator, bigger cohort and HxSnap's FHIR source are next. Synthetic data only, always.
 
 ## Goal
 Many more synthetic patients with much more varied clinical data, behind a production-style
@@ -61,10 +63,29 @@ HL7 ORM^O01, OBX H^  -->  simulated dictation system (public/powerscribe.html), 
 - Postgres is most of the disk: estimate 15-40 GB for 1,000 patients like ours (about 8 MB of
   FHIR each, plus indexes). Load 100 first and measure.
 - Snapshot the VM after each successful data load.
-- Network: **Cloudflare Tunnel** from the VM, no open ports; Cloudflare Access or an API key in
-  front of FHIR. Own VLAN or bridge if possible.
+- **What we actually have (2026-11-30):** an unprivileged LXC container (CT 104), not a VM:
+  4 vCPU (i5-10400), 16 GB, 98 GB on NVMe, Ubuntu 26.04. Docker works in it without changing
+  the container's features. Keep an eye on it; move to a VM if Docker or memory limits misbehave.
+- Network: a reverse proxy on the LAN fronts HAPI (`HAPI_BIND=0.0.0.0`, `HAPI_PUBLIC_URL` in
+  `ehr/.env`); Cloudflare Access or an API key on the proxy, since HAPI has no auth. Postgres
+  is never published. Own VLAN or bridge if possible.
 - Everything reproducible from the repo: Synthea settings, order generator and load scripts, so
   the EHR can be rebuilt with one command.
+
+## Measured: first load (2026-11-30)
+Synthea v4.0.0, `-p 100 -s 2026 -r 20261127`, Massachusetts, last 10 years of history: 125
+patients (100 alive + 25 deceased), 598 MB of bundles, 214,837 resources (45% Observation;
+Claim and ExplanationOfBenefit 16%). Synthea took 50 s; loading into HAPI 8.12 took 3 min 55 s
+with 4 workers (about 900 resources/s, HAPI CPU-bound). Resources keep their Synthea ids.
+- Postgres database: **2.06 GB, about 16 MB per patient.** Search indexes are most of it
+  (token 573 MB, links 412 MB, strings 314 MB); resource bodies 320 MB.
+- Postgres data directory 5.4 GB including WAL (bounded by `max_wal_size=4GB`). Docker images
+  1.7 GB. Root filesystem 9.7 GB used of 98 GB.
+- Search from the LAN: Condition, lab Observation or DiagnosticReport for one patient
+  0.09-0.13 s; `Patient/$everything` 0.5 s.
+- Projection for 1,000 alive patients (about 1,250 with the deceased): about 20 GB database,
+  25 GB with WAL, 30-40 minutes to load. Fits the 98 GB disk. Excluding Claim and
+  ExplanationOfBenefit (billing, not chart data) would cut stored bodies by about half.
 
 ## Demo-day fallbacks
 - Home power or internet can drop while the demo is at RSNA: Replay mode covers the HxSnap
@@ -80,4 +101,5 @@ HL7 ORM^O01, OBX H^  -->  simulated dictation system (public/powerscribe.html), 
 ## Open questions
 - Does a repeated ORM replace or append PowerScribe's History? (questions-for-microsoft.md)
 - CDS Hooks `order-sign` or an HL7 ORM feed as the trigger in the demo?
-- How many patients can HAPI on this VM load and search fast enough?
+- How many patients can HAPI on this VM load and search fast enough? (125: fast, see above;
+  try 1,000 next.)
