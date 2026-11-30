@@ -434,7 +434,7 @@ function approveLive(acc, btn) {
   btn.disabled = true; btn.textContent = 'Approving…';
   flushDraft(acc).then(function () { return api('POST', '/api/studies/' + acc + '/approve', { by: clinicianName(), text: text }); }).then(function (j) {
     S.appr[acc] = { by: j.approval.by, at: j.approval.approvedAt }; S.liveStatus[acc] = 'Approved';
-    btn.textContent = 'Approve'; saveError(''); refreshHx(acc);
+    btn.textContent = 'Approve'; saveError(''); refreshHx(acc); sendToDictation(acc, j.approval.text || text);
   }).catch(function (err) { btn.disabled = false; btn.textContent = 'Approve'; saveError('Not approved: ' + err.message + '. Try again.'); });
 }
 function accState(acc) {
@@ -541,7 +541,43 @@ function ctxHtml(acc) {
   }
   return '<div class="ctx-head"><h2>Clinical context</h2><span class="ctxstat ok">' + IC.check + e.kept + ' facts, all cited</span></div>' + ident + ctxFacts(e) + ctxFoot();
 }
-function ctxFoot() { return '<div class="ctx-foot"><button type="button" class="linkbtn" data-act="chart">Full chart</button><button type="button" class="linkbtn" data-act="log">Activity log</button></div>'; }
+function ctxFoot() { return '<div class="ctx-foot"><button type="button" class="linkbtn" data-act="chart">Full chart</button><button type="button" class="linkbtn" data-act="log">Activity log</button><button type="button" class="linkbtn" data-act="export">Send to report</button></div>'; }
+
+/* ---------- Sending the approved history to the dictation system (export.js, powerscribe.html) ----------
+   On approval the history goes out as an HL7 ORM^O01, the way an interface engine would carry it
+   into PowerScribe One's History merge field. In the demo the "interface" is a BroadcastChannel to
+   powerscribe.html in another tab, plus a localStorage outbox for when that tab is closed. */
+var HX_CHANNEL = 'hxsnap-interface', HX_OUTBOX = 'hxsnap.interface.outbox';
+function exportInput(acc, text) {
+  var e = exam(acc), p = patient(e.patient);
+  return { order: { acc: e.acc, exam: e.exam, indication: e.indication }, patient: { mrn: p.mrn, given: p.given, family: p.family, birthDate: p.birthDate, sex: p.sex }, history: text };
+}
+function sendToDictation(acc, text) {
+  if (!window.HxExport || !String(text || '').trim()) return;
+  var at = Date.now(), msg;
+  try { msg = window.HxExport.toOrm(exportInput(acc, text)); } catch (err) { saveError('Approved, but not sent to the report: ' + err.message); return; }
+  try {
+    var box = JSON.parse(localStorage.getItem(HX_OUTBOX) || '[]') || [];
+    box = box.filter(function (m) { return m.acc !== acc; }).concat([{ acc: acc, at: at, msg: msg }]).slice(-100);
+    localStorage.setItem(HX_OUTBOX, JSON.stringify(box));
+  } catch (err) { /* storage unavailable: an open dictation tab still gets it below */ }
+  try { if (window.BroadcastChannel) { var ch = new BroadcastChannel(HX_CHANNEL); ch.postMessage({ acc: acc, at: at, msg: msg }); ch.close(); } } catch (err) { /* no channel */ }
+  audit(acc, 'clinician', 'Sent the approved Clinical History to the dictation system (HL7 ORM^O01, History field)', { message: msg.split('\r') }, null, 5);
+}
+function openExport() {
+  var acc = S.cur, d = S.drafts[acc] || { text: '' }, approved = !!S.appr[acc], X = window.HxExport;
+  var head = '<p class="muted" style="font-size:13px">' + (approved
+    ? 'Approved, so this was sent to the dictation system when you approved it. Open it to see the history placed in the report template.'
+    : 'Not approved yet. HxSnap sends the history to the report only after you approve it; this is a preview.') + '</p>' +
+    '<div class="row"><a class="btn small primary" href="powerscribe.html" target="hxsnap-dictation">Open the dictation system</a>' +
+    (approved ? '<button type="button" class="btn small" data-act="resend">Send again</button>' : '') + '</div>';
+  if (!X || !d.text.trim()) { drawer('Send to report', acc, head + '<p class="none">There is no Clinical History yet.</p>', true); return; }
+  var input = exportInput(acc, d.text), hl7 = X.toOrm(input), dc = X.toDragonDraft(input);
+  drawer('Send to report', acc + ' · synthetic data',
+    head +
+    '<section><h3 class="dh">PowerScribe One · HL7 ORM^O01</h3><p class="muted" style="font-size:13px">The history goes in OBX (value type CE, code H), which fills the template’s {History} merge field; the indication goes in OBR-31, {Reason For Study}.</p><pre class="raw">' + esc(hl7.replace(/\r/g, '\n')) + '</pre></section>' +
+    '<section><h3 class="dh">Dragon Copilot · pre-draft report</h3><p class="muted" style="font-size:13px">The body HxSnap would POST as a partnerInitiated tool, matched by accession number. Shape from Microsoft’s public samples; not yet validated in their sandbox.</p><pre class="raw">' + esc(JSON.stringify(dc, null, 2)) + '</pre></section>', true);
+}
 /* The question, conflicts, gaps, cited facts and what was left out. */
 function ctxFacts(e) {
   var q = (e.question || e.macro.split('. ').pop()).replace(/\.$/, '');
@@ -848,6 +884,8 @@ document.addEventListener('click', function (ev) {
   if (a === 'closeDrawer') { closeDrawer(); return; }
   if (a === 'chart') { openChart(); return; }
   if (a === 'log') { openLog(); return; }
+  if (a === 'export') { openExport(); return; }
+  if (a === 'resend') { if (S.appr[S.cur] && S.drafts[S.cur]) { sendToDictation(S.cur, S.drafts[S.cur].text); closeDrawer(); } return; }
   if (a === 'mode-live' || a === 'mode-replay') {
     var want = a === 'mode-live' ? 'live' : 'replay';
     S.fallback = null;
@@ -861,7 +899,7 @@ document.addEventListener('click', function (ev) {
   var d = S.drafts[acc] || (S.drafts[acc] = { text: '', origin: 'none', kept: false });
   if (a === 'approve') {
     if (live()) { approveLive(acc, t); return; }
-    S.appr[acc] = { by: clinicianName(), at: Date.now() }; save('appr', S.appr); audit(acc, 'clinician', 'Approved the Clinical History', { text: d.text }, null, 5); refreshHx(acc);
+    S.appr[acc] = { by: clinicianName(), at: Date.now() }; save('appr', S.appr); audit(acc, 'clinician', 'Approved the Clinical History', { text: d.text }, null, 5); refreshHx(acc); sendToDictation(acc, d.text);
   }
   else if (a === 'clear') {
     S.drafts[acc] = { text: '', origin: 'none', kept: false };
