@@ -179,8 +179,8 @@ function startSimulators() {
 			let body;
 			try { body = JSON.parse(raw); } catch { return send(400, { error: 'InvalidJson' }); }
 			const d = body?.draftReport, acc = d?.imagingStudy?.accessionNumber;
-			const sections = d?.reportContent?.structuredReport?.sections;
-			if (!acc || !d?.identifier || !d?.imagingStudy?.studyUid || !Array.isArray(sections)) return send(400, { error: 'InvalidDraftReport' });
+			const problems = draftProblems(body);
+			if (problems.length) return send(400, { error: 'InvalidDraftReport', details: problems });
 			if (inbox.dragon.some((m) => m.identifier === d.identifier)) return send(409, { error: 'ResultAlreadyStored' });
 			keepLatest(inbox.dragon, { acc, at: Date.now(), identifier: d.identifier, body });
 			appendFileSync(join(STATE_DIR, 'dragon-inbox.log'), JSON.stringify({ at: new Date().toISOString(), acc, body }) + '\n');
@@ -188,6 +188,32 @@ function startSimulators() {
 		}
 		send(404, { error: 'NotFound' });
 	}).listen(CFG.port, '127.0.0.1', () => log(`simulated Dragon Copilot endpoint and inbox on http://127.0.0.1:${CFG.port}`));
+}
+
+/** The required fields and patterns of Microsoft's draft-report-ingest-request-schema.json
+ * (dragon-copilot-extension-samples, radiologists/partner-initiated), without a JSON Schema
+ * library. A sketch of the real endpoint's checks, not a copy of them. */
+function draftProblems(b) {
+	const out = [], name = /^[a-z][a-zA-Z0-9]*$/, text = (v) => typeof v === 'string' && /\S/.test(v);
+	if (!name.test(b?.manifestName ?? '')) out.push('manifestName must be camelCase');
+	if (!name.test(b?.toolName ?? '')) out.push('toolName must be camelCase');
+	if (b?.version !== undefined && !/^\d+\.\d+\.\d+$/.test(b.version)) out.push('version must be major.minor.patch');
+	const d = b?.draftReport;
+	if (!text(d?.identifier)) out.push('draftReport.identifier is required');
+	if (!text(d?.aiSystemInfo?.version)) out.push('aiSystemInfo.version is required');
+	if (!text(d?.imagingStudy?.studyUid) || !text(d?.imagingStudy?.accessionNumber)) out.push('imagingStudy needs studyUid and accessionNumber');
+	const rc = d?.reportContent, sr = rc?.structuredReport;
+	if (rc?.format !== 'structured_report') out.push('reportContent.format must be structured_report');
+	if (!['plain_text', 'markdown'].includes(sr?.format)) out.push('structuredReport.format must be plain_text or markdown');
+	if (!Array.isArray(sr?.sections) || !sr.sections.length) out.push('structuredReport.sections is required');
+	for (const [i, s] of (sr?.sections ?? []).entries()) {
+		if (!/^[a-z][a-z_]*$/.test(s?.name ?? '')) out.push(`sections[${i}].name must be lower snake_case`);
+		if (!text(s?.content)) out.push(`sections[${i}].content is required`);
+		if (typeof s?.aiGenerated !== 'boolean') out.push(`sections[${i}].aiGenerated is required`);
+		if (typeof s?.aiConfidence !== 'number' || s.aiConfidence < 0 || s.aiConfidence > 1) out.push(`sections[${i}].aiConfidence must be 0 to 1`);
+		if (!Number.isInteger(s?.sectionOrder) || s.sectionOrder < 1) out.push(`sections[${i}].sectionOrder must be 1 or more`);
+	}
+	return out;
 }
 
 // ------------------------------------------------------------------ the engine

@@ -73,6 +73,11 @@ HxSnap's URL to see the report templates fill. Method and hospital steps:
 `scenarios.py` adds 16 hand-built patients with tricky histories, each with an order on the
 demo day (ACC-8331xx) and an answer key: `python3 ehr/scenarios.py load`, then
 `python3 ehr/scenarios.py eval --out eval/scenarios-<date>.md` (calls Claude, a few cents each).
+For a live demo, `python3 ehr/scenarios.py demo-order prostate-preop-psa` places a new order
+(ACC-8332nn) for a scenario patient; it reaches the dictation system in about 15-30 s.
+`demo-reset` removes the demo orders and what the simulated ends received for them. The
+recorded demo video: demo-video/README.md.
+
 `python3 ehr/scenarios.py feedback` prints what radiologists marked wrong or missing in HxSnap
 as scenario stubs to finish by hand, so each mistake becomes a regression test.
 

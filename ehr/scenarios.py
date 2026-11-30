@@ -15,6 +15,9 @@ imaging order for the demo day, and checks on what HxSnap must and must not prod
       results against the answer keys. Writes a Markdown report.
   python3 ehr/scenarios.py list
       Print the scenarios and what each tests.
+  python3 ehr/scenarios.py demo-order KEY [--base ...]
+      For a live demo: a new order (ACC-8332nn, timed now) for one scenario patient, so the
+      audience sees it arrive, get read and land in the report template. demo-reset removes them.
   python3 ehr/scenarios.py feedback [--api http://127.0.0.1:8787]
       Print what radiologists said was wrong or missing in HxSnap, each as a scenario stub to
       finish by hand: the timeline that tripped it up, and checks that would have caught it.
@@ -27,7 +30,7 @@ reported but do not fail the scenario. A run that HxSnap's own verification stop
 
 Standard library only.
 """
-import argparse, base64, datetime, json, re, sys, time, urllib.error, urllib.request, uuid
+import argparse, base64, datetime, json, os, re, sys, time, urllib.error, urllib.request, uuid
 
 TODAY = "2026-11-27"  # the demo's study date
 NS = uuid.UUID("6b1f2f9e-5c1e-4f1e-9a51-2f6f3e0c0a11")  # namespace for the scenario ids
@@ -299,7 +302,7 @@ def service_request(i, s):
 # ------------------------------------------------------------------ load
 
 def http(method, url, body=None, timeout=600):
-    req = urllib.request.Request(url, data=body, method=method, headers={"Content-Type": "application/fhir+json", "Accept": "application/fhir+json"})
+    req = urllib.request.Request(url, data=body, method=method, headers={"Content-Type": "application/fhir+json", "Accept": "application/fhir+json", "Cache-Control": "no-cache"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return r.read()
@@ -399,6 +402,61 @@ def evaluate(api, only, out):
     return tally
 
 
+DEMO_PREFIX = "acc-8332"  # demo orders: ACC-833201 .. ACC-833299
+
+
+def demo_ids(base):
+    found = json.loads(http("GET", f"{base}/ServiceRequest?authored={TODAY}&identifier={ACC_SYSTEM}|&_elements=id&_count=500"))
+    return sorted(e["resource"]["id"] for e in found.get("entry", []) if e["resource"]["id"].startswith(DEMO_PREFIX))
+
+
+def demo_order(base, key):
+    picks = [(i, s) for i, s in enumerate(SCENARIOS) if s["key"] == key]
+    if not picks:
+        raise SystemExit(f"unknown scenario {key!r}; see: python3 ehr/scenarios.py list")
+    i, s = picks[0]
+    taken = set(demo_ids(base))
+    try:  # numbers the interface engine already sent keep their history in HxSnap: never reuse them
+        sent = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".cache", "interface", "sent.json")))
+        taken |= {k.lower() for k in sent}
+    except (OSError, ValueError):
+        pass
+    n = next(k for k in range(1, 100) if f"{DEMO_PREFIX}{k:02d}" not in taken)
+    sr = service_request(i, s)
+    acc = f"ACC-8332{n:02d}"
+    now = datetime.datetime.now()
+    sr["id"] = acc.lower()
+    sr["identifier"][0]["value"] = acc
+    sr["authoredOn"] = f"{TODAY}T{now:%H:%M}:00-05:00"
+    sr["note"] = [{"text": f"HxSnap demo order: {key}"}]
+    http("PUT", f"{base}/ServiceRequest/{sr['id']}", json.dumps(sr).encode())
+    print(f"ordered {acc}: {sr['code']['text']}, “{sr['reasonCode'][0]['text']}” ({s['about']})")
+    print("HxSnap picks it up within about 10 s, reads the chart, and the history reaches the dictation system.")
+
+
+def demo_reset(base):
+    ids = demo_ids(base)
+    for i in ids:
+        http("DELETE", f"{base}/ServiceRequest/{i}")
+    # The simulated PowerScribe and Dragon Copilot keep what they received; drop the demo orders
+    # there too, so the next demo's worklist shows only the new one. sent.json keeps them, so their
+    # accession numbers are not reused (HxSnap still has their histories).
+    box = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".cache", "interface")
+    dropped = 0
+    for name in ("powerscribe-inbox.log", "dragon-inbox.log"):
+        f = os.path.join(box, name)
+        if not os.path.exists(f):
+            continue
+        lines = open(f).read().splitlines(True)
+        keep = [l for l in lines if 'ACC-8332' not in l]
+        dropped += len(lines) - len(keep)
+        open(f, "w").writelines(keep)
+    print(f"removed {len(ids)} demo orders and {dropped} simulated deliveries")
+    if dropped and os.path.exists("/etc/systemd/system/hxsnap-interface.service"):
+        os.system("systemctl restart hxsnap-interface")
+        print("restarted hxsnap-interface; reload the dictation page")
+
+
 def feedback(api):
     """Each piece of wrong/missing feedback as a SCENARIOS entry to finish by hand."""
     rows = json.loads(urllib.request.urlopen(f"{api}/api/feedback", timeout=30).read())["feedback"]
@@ -424,7 +482,8 @@ def feedback(api):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    ap.add_argument("command", choices=["load", "eval", "list", "feedback"])
+    ap.add_argument("command", choices=["load", "eval", "list", "feedback", "demo-order", "demo-reset"])
+    ap.add_argument("key", nargs="?", default="")
     ap.add_argument("--base", default="http://127.0.0.1:8080/fhir")
     ap.add_argument("--api", default="http://127.0.0.1:8787")
     ap.add_argument("--only", default="")
@@ -433,6 +492,10 @@ def main():
     if a.command == "list":
         for i, s in enumerate(SCENARIOS):
             print(f"{service_request(i, s)['identifier'][0]['value']}  {s['key']:32s} {s['about']}")
+    elif a.command == "demo-order":
+        demo_order(a.base.rstrip("/"), a.key)
+    elif a.command == "demo-reset":
+        demo_reset(a.base.rstrip("/"))
     elif a.command == "feedback":
         feedback(a.api.rstrip("/"))
     elif a.command == "load":

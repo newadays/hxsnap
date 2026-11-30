@@ -141,13 +141,16 @@ describe('toDragonDraft', () => {
 		const dc = X.toDragonDraft({ ...input('History text.'), studyUid: '2.25.1' });
 		expect(dc).toEqual({
 			manifestName: 'hxsnap',
-			toolName: 'hxsnap-clinical-history',
+			toolName: 'hxsnapClinicalHistory',
 			version: '0.1.0',
 			draftReport: {
 				identifier: 'ACC-260432-20261130090507',
 				imagingStudy: { accessionNumber: 'ACC-260432', studyUid: '2.25.1' },
 				aiSystemInfo: { version: '0.1.0' },
-				reportContent: { structuredReport: { sections: [{ name: 'clinical_history', content: 'History text.', aiGenerated: true, sectionOrder: 1 }] } },
+				reportContent: {
+					format: 'structured_report',
+					structuredReport: { format: 'plain_text', sections: [{ name: 'clinical_history', content: 'History text.', aiGenerated: true, aiConfidence: 1, sectionOrder: 1 }] },
+				},
 			},
 		});
 	});

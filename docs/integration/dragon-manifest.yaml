@@ -1,0 +1,19 @@
+# HxSnap's Dragon Copilot (radiologists) extension manifest, modelled on Microsoft's
+# partner-initiated sample (dragon-copilot-extension-samples, radiologists/src/samples/
+# PartnerInitiated/extension.yaml). Not registered anywhere yet: the tenant is a placeholder.
+name: hxsnap
+description: Verified 1-3 sentence Clinical History from the patient's chart, as a pre-draft section
+version: 0.1.0
+radiologistsExtensibilityApiVersion: 1.0.0
+auth:
+  tenantId: 00000000-0000-0000-0000-000000000000
+tools:
+  - name: hxsnapClinicalHistory
+    toolType: partnerInitiated
+    capability: preDraftReportGeneration
+    description: Clinical History section, sent when the order arrives and again when the radiologist steers it
+    outputs:
+      - name: preDraftReportResult
+        description: Pre-draft report with one clinical_history section
+        content-type: application/vnd.ms-dragon.rad.draft-report+json
+        schemaVersion: "1.0"

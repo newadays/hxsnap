@@ -84,12 +84,14 @@ export class FhirServerBucket {
 		return (await res.json()) as FhirResource;
 	}
 
-	/** Every resource a search matches, following the server's paging links. */
+	/** Every resource a search matches, following the server's paging links. `Cache-Control:
+	 * no-cache` stops HAPI reusing a cached result for up to 60 s, which hid a new order from the
+	 * worklist (HxSnap caches records itself, above). */
 	async search(query: string): Promise<FhirResource[]> {
 		const out: FhirResource[] = [];
 		let next: string | null = `${this.base}/${query}`;
 		for (let page = 0; next && page < 200; page++) {
-			const res = await this.fetcher(next, { headers: { Accept: 'application/fhir+json' } });
+			const res = await this.fetcher(next, { headers: { Accept: 'application/fhir+json', 'Cache-Control': 'no-cache' } });
 			if (!res.ok) throw new Error(`FHIR server: search ${query.split('?')[0]} answered HTTP ${res.status}`);
 			const bundle = (await res.json()) as FhirResource;
 			for (const e of bundle.entry ?? []) if (e.resource && e.search?.mode !== 'include') out.push(e.resource);
@@ -206,9 +208,9 @@ export function toOrder(sr: FhirResource): Order | null {
 const clean = (s: string | undefined) => s?.trim() || undefined;
 
 let synced = { base: '', at: 0 };
-const ORDERS_TTL_MS = 30_000;
+const ORDERS_TTL_MS = 10_000;
 
-/** Replace ORDERS with the day's active imaging orders from the FHIR server (cached 30 s). */
+/** Replace ORDERS with the day's active imaging orders from the FHIR server (cached 10 s). */
 export async function syncOrders(server: FhirServerBucket): Promise<void> {
 	if (synced.base === server.base && Date.now() - synced.at < ORDERS_TTL_MS) return;
 	const srs = await server.search(`ServiceRequest?authored=${TODAY}&identifier=${encodeURIComponent(ACC_SYSTEM + '|')}&status=active&_count=500`);

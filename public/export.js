@@ -136,7 +136,11 @@
 
   /**
    * opts: { order: {acc}, history, studyUid?, identifier?, now?: Date, version? }
-   * The body of POST .../draft-report-ai-results for a partnerInitiated tool.
+   * The body of POST .../draft-report-ai-results for a partnerInitiated tool. Checked against
+   * Microsoft's draft-report-ingest-request-schema.json (dragon-copilot-extension-samples,
+   * radiologists/partner-initiated). Names are camelCase; aiConfidence is required. HxSnap has
+   * no probability to give, so it sends 1: the text is only sent after every date and number
+   * in it was checked against its cited record.
    */
   function toDragonDraft(opts) {
     var history = String(opts.history || '').trim();
@@ -144,15 +148,17 @@
     var now = opts.now || new Date(), version = opts.version || '0.1.0';
     return {
       manifestName: 'hxsnap',
-      toolName: 'hxsnap-clinical-history',
+      toolName: 'hxsnapClinicalHistory',
       version: version,
       draftReport: {
         identifier: opts.identifier || opts.order.acc + '-' + ts(now),
         imagingStudy: { accessionNumber: opts.order.acc, studyUid: opts.studyUid || demoStudyUid(opts.order.acc) },
         aiSystemInfo: { version: version },
         reportContent: {
+          format: 'structured_report',
           structuredReport: {
-            sections: [{ name: 'clinical_history', content: history, aiGenerated: true, sectionOrder: 1 }]
+            format: 'plain_text',
+            sections: [{ name: 'clinical_history', content: history, aiGenerated: true, aiConfidence: 1, sectionOrder: 1 }]
           }
         }
       }

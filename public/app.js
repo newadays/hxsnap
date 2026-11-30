@@ -393,6 +393,19 @@ function onLiveEvent(acc, r, kind, data) {
     paint(acc); refreshStatuses();
   }
 }
+/* On the simulated EHR, new orders arrive during the day and the interface engine sends their
+   histories: pick up both without a reload. */
+function pollOrders() {
+  if (!D.ehr) return;
+  setTimeout(pollOrders, 5000);
+  fetch('/data.js', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : Promise.reject(); }).then(function (t) {
+    var fresh = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)), added = 0;
+    fresh.patients.forEach(function (p) { if (!patient(p.id)) D.patients.push(p); });
+    fresh.exams.forEach(function (e) { if (!recorded(e.acc)) { D.exams.push(e); added++; } });
+    refreshStatuses();
+  }).catch(function () { /* try again next time */ });
+}
+setTimeout(pollOrders, 5000);
 function refreshStatuses() {
   api('GET', '/api/worklist').then(function (w) { w.orders.forEach(function (o) { S.liveStatus[o.acc] = o.status; }); refreshList(); }).catch(function () {});
 }
@@ -581,7 +594,7 @@ function openExport() {
   drawer('What was sent', acc + ' · synthetic data',
     head +
     '<section><h3 class="dh">PowerScribe One · HL7 ORM^O01</h3><p class="muted" style="font-size:13px">The history goes in OBX (value type CE, code H), which fills the template’s {History} merge field when the report opens; the indication goes in OBR-31, {Reason For Study}. Times and control IDs differ in the message actually sent.</p><pre class="raw">' + esc(hl7.replace(/\r/g, '\n')) + '</pre></section>' +
-    '<section><h3 class="dh">Dragon Copilot · pre-draft report</h3><p class="muted" style="font-size:13px">The body POSTed as a partnerInitiated tool, matched by accession number. Shape from Microsoft’s public samples; not yet validated in their sandbox.</p><pre class="raw">' + esc(JSON.stringify(dc, null, 2)) + '</pre></section>', true);
+    '<section><h3 class="dh">Dragon Copilot · pre-draft report</h3><p class="muted" style="font-size:13px">The body POSTed as a partnerInitiated tool, matched by accession number. Valid against Microsoft’s published draft-report schema; not yet sent to a real Dragon Copilot tenant.</p><pre class="raw">' + esc(JSON.stringify(dc, null, 2)) + '</pre></section>', true);
 }
 /* Standing preferences: guidance every new run of an exam type gets (or every exam). */
 function profilesOnList() {
