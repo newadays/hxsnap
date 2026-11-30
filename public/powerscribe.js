@@ -44,48 +44,100 @@
     return parsed;
   }
 
+  var STATUS = { signed: 'Signed', prelim: 'Prelim', draft: 'Draft' };
   function renderList() {
     var accs = Object.keys(orders).sort(function (a, b) { return orders[b].at - orders[a].at; });
+    $('listN').textContent = '(' + accs.length + ')';
     $('list').innerHTML = accs.length ? accs.map(function (acc) {
       var o = orders[acc], p = o.parsed;
+      var st = o.status ? '<span class="st' + (o.status === 'signed' ? ' signed' : '') + '">' + STATUS[o.status] + '</span>' : (o.seen ? '' : '<span class="st new">NEW</span>');
       return '<li><button type="button" data-acc="' + esc(acc) + '" aria-current="' + (acc === current) + '">' +
-        '<span>' + esc(p.patientName) + ' · ' + esc(p.exam) + '</span>' +
-        '<span class="acc">' + esc(acc) + ' · received ' + time(o.at) + (o.seen ? '' : ' <span class="new">NEW</span>') + '</span></button></li>';
-    }).join('') : '<li class="empty">No orders yet. Open a study in HxSnap (in another tab of this site): its Clinical History arrives here when it is ready. Or paste an HL7 message below.</li>';
+        '<span class="who">' + esc(p.patientName) + ' · ' + esc(p.exam) + '</span>' +
+        '<span class="meta">' + esc(acc) + ' · ' + time(o.at) + st + '</span></button></li>';
+    }).join('') : '<li class="empty">No orders yet. When HxSnap has a Clinical History for an order, the order arrives here over HL7. You can also paste a message under HL7 interface.</li>';
+    var d = accs.filter(function (a) { return orders[a].status === 'draft'; }).length;
+    $('drafts').textContent = 'Drafts (' + d + ')';
   }
 
+  function fld(name) { return '<span class="fld empty" data-field="' + esc(name) + '" title="Field: ' + esc(name) + '"></span>'; }
+  var FIELDS = [['Procedure Description', 'EXAM'], ['Reason For Study', 'INDICATION'], ['History', 'CLINICAL HISTORY'],
+    ['Comparison', 'COMPARISON'], ['Technique', 'TECHNIQUE'], ['Findings', 'FINDINGS'], ['Impression', 'IMPRESSION']];
+
   function mf(name, value) {
-    return value ? '<span class="mf" title="Merge field {' + esc(name) + '}">' + esc(value) + '</span>'
-      : '<span class="mf blank" title="Merge field {' + esc(name) + '} is empty">{' + esc(name) + '}</span>';
+    return value ? '<span class="mf" data-field="' + esc(name) + '" title="Merge field {' + esc(name) + '}">' + esc(value) + '</span>'
+      : '<span class="mf blank" data-field="' + esc(name) + '" title="Merge field {' + esc(name) + '} is empty"></span>';
   }
 
   function open(acc) {
     var o = orders[acc];
     current = acc;
     cast(o ? acc : null);
-    if (!o) { $('main').innerHTML = '<p class="note">Select an order from the worklist.</p>'; return; }
+    ribbon();
+    if (!o) {
+      $('main').innerHTML = '<div class="blankpage"><b>No report open.</b><br>Open an order from the worklist on the left. ' +
+        'Its report template loads with the merge fields filled from the order, including the Clinical History HxSnap sent.' +
+        (closedMsg ? '<br><br>' + esc(closedMsg) : '') + '</div>';
+      $('fields').innerHTML = '<li class="plain">Open a report to list its fields.</li>';
+      $('custom').textContent = 'None';
+      $('launch').hidden = true;
+      renderList();
+      return;
+    }
+    closedMsg = '';
     o.seen = true;
-    var p = o.parsed;
+    var p = o.parsed, status = o.status ? STATUS[o.status] : 'New';
+    var values = { 'Procedure Description': p.exam, 'Reason For Study': p.reasonForStudy, 'History': p.history };
     $('main').innerHTML =
-      '<div class="head"><h2>' + esc(p.patientName) + '</h2><span class="muted">' + esc(age(p.birthDate)) + ' ' + esc(p.sex) + ' · MRN ' + esc(p.mrn) + ' · ' + esc(acc) + '</span>' +
-        '<span class="launch">Without FHIRcast: <a href="/launch?accession=' + encodeURIComponent(acc) + '" target="hxsnap">Open in HxSnap</a> (a PACS URL-launch button)</span></div>' +
-      (o.newer ? '<div class="doc" style="background:#fff7e0" role="status"><p><b>A newer Clinical History arrived at ' + time(o.newer.at) + ', after this report opened.</b> Merge fields are filled when the template loads, so the text below has not changed.</p>' +
-        '<p>' + esc(o.newer.parsed.history) + '</p><div class="row"><button type="button" class="btn" style="background:#fff;color:#1c1e21" data-ps="copy">Copy the new text</button><button type="button" class="btn" style="background:#fff;color:#1c1e21" data-ps="reload">Reload the template</button></div></div>' : '') +
+      '<div class="edhead"><span class="pill' + (o.status === 'signed' ? ' signed' : '') + '">(' + status + ')</span>' +
+        '<span class="title">' + esc(p.patientName) + ' · ' + esc(age(p.birthDate)) + ' ' + esc(p.sex) + ' · MRN ' + esc(p.mrn) + ' · ' + esc(acc) + ' · ' + esc(p.exam) + '</span></div>' +
+      '<div class="page">' +
+      (o.newer ? '<div class="doc infobar" role="status"><p><b>A newer Clinical History arrived at ' + time(o.newer.at) + ', after this report opened.</b> Merge fields are filled when the template loads, so the report below has not changed.</p>' +
+        '<p class="new">' + esc(o.newer.parsed.history) + '</p><div class="btnrow"><button type="button" class="rb" data-ps="copy">Copy the new text</button><button type="button" class="rb primary" data-ps="reload">Reload the template</button></div></div>' : '') +
       '<div class="doc" aria-label="Report">' +
-        '<p><b>EXAM:</b> ' + mf('Procedure Description', p.exam) + '</p>' +
-        '<p><b>INDICATION:</b> ' + mf('Reason For Study', p.reasonForStudy) + '</p>' +
-        '<p><b>CLINICAL HISTORY:</b> ' + mf('History', p.history) + '</p>' +
-        '<p><b>COMPARISON:</b> <span class="dictate">[dictate]</span></p>' +
-        '<p><b>TECHNIQUE:</b> <span class="dictate">[dictate]</span></p>' +
-        '<p><b>FINDINGS:</b> <span class="dictate">[dictate]</span></p>' +
-        '<p><b>IMPRESSION:</b> <span class="dictate">[dictate]</span></p>' +
+        FIELDS.map(function (f) { return '<p><b>' + f[1] + ':</b> ' + (f[0] in values ? mf(f[0], values[f[0]]) : fld(f[0])) + '</p>'; }).join('') +
       '</div>' +
       dragonPanel(acc) +
-      '<p class="note">Highlighted text came in on the order and was placed by the template’s merge fields when the report opened. Nobody pasted it. The radiologist edits it like any other text and signs the report.</p>' +
-      '<details><summary>HL7 message received ' + time(o.at) + '</summary>' +
+      '<p class="note">Green text in brackets came in on the order and was placed by the template’s merge fields when the report opened. Nobody pasted it. The radiologist edits it like any other text and signs the report.</p>' +
+      '<details class="raw-hl7"><summary>HL7 message received ' + time(o.at) + '</summary>' +
         '<dl><dt>Message type</dt><dd>ORM^O01 · control ID ' + esc(p.controlId) + '</dd><dt>{History}</dt><dd>OBX, value type CE, code H</dd><dt>{Reason For Study}</dt><dd>OBR-31</dd></dl>' +
-        '<pre>' + esc(o.msg.replace(/\r/g, '\n')) + '</pre></details>';
+        '<pre>' + esc(o.msg.replace(/\r/g, '\n')) + '</pre></details>' +
+      '</div>';
+    $('fields').innerHTML = FIELDS.map(function (f) { return '<li><button type="button" data-goto="' + esc(f[0]) + '">' + esc(f[0]) + '</button></li>'; }).join('');
+    $('custom').innerHTML = p.history ? 'HxSnap Clinical History <span style="color:var(--faint)">(fills {History})</span>' : 'None';
+    $('launch').hidden = false;
+    $('launch').innerHTML = '<svg width="16" height="16" aria-hidden="true"><use href="#i-hx"/></svg>Without FHIRcast:&nbsp;<a href="/launch?accession=' + encodeURIComponent(acc) + '" target="hxsnap">Open in HxSnap</a>&nbsp;(a PACS URL-launch button)';
     renderList();
+  }
+
+  /* ---------- the ribbon: report actions (Home), tools, review ---------- */
+  var tab = 'home', closedMsg = '';
+  function ribbon() {
+    var o = current && orders[current], off = o ? '' : ' disabled';
+    var html = {
+      home: '<button type="button" class="rb primary" data-action="signed"' + off + '>Sign</button>' +
+        '<button type="button" class="rb" data-action="draft"' + off + '>Draft</button>' +
+        '<button type="button" class="rb" disabled title="Correct opens a signed report for an addendum (not simulated)">Correct</button>' +
+        '<button type="button" class="rb" data-action="prelim"' + off + '>Prelim</button>' +
+        '<button type="button" class="rb" data-action="close"' + off + '>Close</button>' +
+        '<button type="button" class="rb" data-action="discard"' + off + '>Discard</button>' +
+        '<span class="rsep"></span><span class="pacs" title="PACS sync is not simulated">PACS <svg width="12" height="12"><use href="#i-down"/></svg></span>',
+      tools: '<button type="button" class="rb flat" disabled><svg width="16" height="16"><use href="#i-guide"/></svg>Clinical Guidance</button>' +
+        '<button type="button" class="rb flat" disabled>AI Findings</button><button type="button" class="rb flat" disabled>Follow-up</button>' +
+        '<button type="button" class="rb flat" disabled>Ambient Mode</button><span class="rsep"></span>' +
+        '<button type="button" class="rb flat" data-action="hxsnap"' + off + ' title="Open this study in HxSnap (URL launch)"><svg width="16" height="16"><use href="#i-hx"/></svg>HxSnap context ↗</button>',
+      review: ['Spelling', 'Find/Replace', 'Set Overreader', 'Change Attending', 'Report Comparison'].map(function (t) { return '<button type="button" class="rb" disabled>' + t + '</button>'; }).join('')
+    }[tab];
+    $('ribbon').innerHTML = html;
+    [].forEach.call(document.querySelectorAll('.tab[data-tab]'), function (t) { t.setAttribute('aria-selected', String(t.getAttribute('data-tab') === tab)); });
+  }
+  function act(a) {
+    var o = current && orders[current];
+    if (!o) return;
+    if (a === 'hxsnap') { window.open('/launch?accession=' + encodeURIComponent(current), 'hxsnap'); return; }
+    var acc = current;
+    if (a === 'signed' || a === 'draft' || a === 'prelim') o.status = a;
+    closedMsg = { signed: acc + ' signed. In this simulation nothing is sent on.', draft: acc + ' saved as a draft.', prelim: acc + ' saved as preliminary.', close: acc + ' closed.', discard: 'Changes to ' + acc + ' discarded.' }[a];
+    open(null); // closing the report ends its FHIRcast context: HxSnap shows it as closed
   }
 
   /* ---------- FHIRcast: this page is the driving application ----------
@@ -125,7 +177,7 @@
     el.hidden = false;
     el.title = 'FHIRcast topic ' + TOPIC;
     el.innerHTML = '<span class="dot' + (hubOk ? '' : ' off') + '" aria-hidden="true"></span>' +
-      (hubOk ? 'FHIRcast: sharing the open report' + (casting ? ' (' + esc(casting) + ')' : '') : 'FHIRcast hub unreachable');
+      (hubOk ? 'FHIRcast: ' + (casting ? 'sharing ' + esc(casting) : 'no report open') : 'FHIRcast hub unreachable');
   }
   window.addEventListener('pagehide', function () {
     if (casting && orders[casting] && navigator.sendBeacon) {
@@ -140,8 +192,8 @@
     if (!b) return '';
     var secs = ((b.draftReport || {}).reportContent || {}).structuredReport;
     var hist = ((secs && secs.sections) || []).filter(function (s) { return s.name === 'clinical_history'; })[0];
-    return '<section class="doc" style="background:#eef3fb" aria-label="Dragon Copilot pre-draft">' +
-      '<p><b>Dragon Copilot · AI draft</b> <span class="muted" style="font-size:12px">' + esc(b.manifestName + ' / ' + b.toolName) + ' · AI-generated</span></p>' +
+    return '<section class="aidraft" aria-label="Dragon Copilot pre-draft">' +
+      '<h3><svg width="16" height="16" aria-hidden="true"><use href="#i-spark"/></svg>AI draft · Dragon Copilot (simulated) <small>' + esc(b.manifestName + ' / ' + b.toolName) + ' · AI-generated</small></h3>' +
       '<p><b>CLINICAL HISTORY:</b> ' + esc(hist ? hist.content : '') + '</p></section>';
   }
 
@@ -157,6 +209,16 @@
         orders[current] = { msg: o.newer.msg, parsed: o.newer.parsed, at: o.newer.at, seen: true };
         open(current);
       }
+      return;
+    }
+    var t = ev.target.closest('.tab[data-tab]');
+    if (t) { tab = t.getAttribute('data-tab'); ribbon(); return; }
+    var a = ev.target.closest('[data-action]');
+    if (a && !a.disabled) { act(a.getAttribute('data-action')); return; }
+    var g = ev.target.closest('[data-goto]');
+    if (g) {
+      var el = document.querySelector('#main [data-field="' + g.getAttribute('data-goto') + '"]');
+      if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
       return;
     }
     var b = ev.target.closest('[data-acc]');
@@ -194,7 +256,7 @@
       return r.ok ? r.json() : Promise.reject(new Error('the interface engine is not running'));
     }).then(function (box) {
       if (!box) return;
-      $('conn').innerHTML = '<span class="dot" aria-hidden="true"></span>HL7 interface listening (MLLP, from the interface engine)';
+      $('conn').innerHTML = '<span class="dot" aria-hidden="true"></span>HL7 interface listening (MLLP)';
       (box.dragon || []).forEach(function (d) { drafts[d.acc] = d.body; });
       (box.hl7 || []).forEach(function (m) { try { receive(m.msg, m.at); } catch (e) { /* skip */ } });
       setTimeout(poll, 5000);
