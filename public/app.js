@@ -597,7 +597,7 @@ function ctxFacts(e) {
     var body;
     if (s.key === 'labs') {
       body = s.items.length ? s.items.map(function (it) {
-        return '<div class="lab"><span>' + esc(it.lab) + ' <small>' + esc(fdate(it.date)) + '</small></span>' +
+        return '<div class="lab"><span>' + esc(it.lab) + ' <small>' + esc(fdate(it.date)) + (it.note ? ' · ' + esc(it.note) : '') + '</small></span>' +
           '<span class="v' + (it.flag ? ' flag' : '') + '">' + esc(it.last) + (it.flagCode ? ' ' + it.flagCode : '') + ' <small>' + esc(it.unit) + '</small></span>' +
           '<span class="lab-r">' + spark(it.trend, it.ref, 70, 22) + srcChips(it.src, it.lab + ' ' + it.unit + ' ' + it.trend.map(function (t) { return t[1] + ' on ' + fdate(t[0]); }).join(', ')) + '</span></div>';
       }).join('') : '<p class="none">No results for this exam’s lab panel.</p>';

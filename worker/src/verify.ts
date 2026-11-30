@@ -55,6 +55,8 @@ export function evidenceIn(text: string): Evidence {
 			return ' ';
 		});
 	}
+	// A number joined to a word by a hyphen is part of a name, not a value: "COVID-19".
+	rest = rest.replace(/\b[A-Za-z]{2,}-\d+\b/g, ' ');
 	const numbers: number[] = [];
 	for (const n of rest.match(NUMBER) ?? []) {
 		const v = Number(n);
@@ -132,4 +134,79 @@ export function nameUnsupported(text: string, sources: CompactRecord[]): string 
 	if (!words.length) return null;
 	const said = sources.map((r) => [r.display, r.valueText, r.reason].filter(Boolean).join(' ')).join(' ').toLowerCase();
 	return words.some((w) => said.includes(w.slice(0, 5))) ? null : `names "${name}", which its sources do not mention`;
+}
+
+// ------------------------------------------------------------------ timing and qualifiers
+
+/** What the history must respect about one lab: how old its last result is, and whether
+ * every result predates a treatment (a PSA before a prostatectomy). */
+export interface LabTiming {
+	lab: string;
+	outdated: boolean;
+	/** Display name of the treatment every result predates. */
+	before?: string;
+}
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** Words that present a result as up to date. "No current eGFR" is fine. */
+const CURRENT = /(?<!\bno |\bnot )\b(current|currently|most recent|latest|recent|recently|now)\b/i;
+/** Words that say a result is old. */
+const OUTDATED = /\boutdated\b|\bnot current\b|\bno (?:recent|current)\b|\byears? (?:ago|old|earlier|before)\b|\blast (?:available|measured|checked|recorded)\b/i;
+/** Words that place results before a treatment. */
+const BEFORE = /\bbefore\b|\bprior to\b|\bpre-?(?:operative|operatively|treatment|surgical)\b|\bpre-[a-z]+/i;
+/** Words that place the patient after a treatment. */
+const AFTER_TREATMENT = /\bstatus post\b|\bs\/p\b|\bpost-?(?:operative|operatively|[a-z]*ectomy)\b|\bafter\b|\bfollowing\b/i;
+
+/** The first specific word of a procedure name, less its ending, to spot it in prose:
+ * "Prostatectomy" matches "prostatectomy" and "prostatectomies" but not "prostate". */
+function keyWord(display: string): string {
+	const w = (display.match(/[A-Za-z]{5,}/g) ?? [display])[0];
+	return w.length > 7 ? w.slice(0, -2) : w;
+}
+
+/**
+ * Why the history misstates when a lab was measured, or null. Every sentence that names an
+ * outdated lab must say it is old and must not call it current or recent. When every result of
+ * a lab predates a treatment, and the history mentions that treatment or the patient's state
+ * after it, the sentence naming the lab must place the results before it.
+ */
+export function timingProblem(text: string, labs: LabTiming[]): string | null {
+	const all = sentences(text);
+	for (const l of labs) {
+		const names = new RegExp(`\\b${escapeRe(l.lab)}\\b`, 'i');
+		const said = all.filter((s) => names.test(s));
+		if (!said.length) continue;
+		if (l.outdated) {
+			for (const s of said) {
+				if (CURRENT.test(s)) return `it calls the ${l.lab} result current or recent, but the last one is outdated`;
+				if (!OUTDATED.test(s)) return `it gives the ${l.lab} result without saying it is outdated`;
+			}
+		}
+		if (l.before) {
+			const treatment = new RegExp(escapeRe(keyWord(l.before)), 'i');
+			const treated = all.some((s) => treatment.test(s) || AFTER_TREATMENT.test(s));
+			if (treated && said.some((s) => !BEFORE.test(s))) {
+				return `it gives ${l.lab} results next to ${l.before} without saying they are all from before it`;
+			}
+		}
+	}
+	return null;
+}
+
+/**
+ * Why the history drops a "suspected" from a condition, or null: "Suspected prostate cancer"
+ * must not become "prostate cancer", unless another fact names the condition unqualified.
+ */
+export function qualifierProblem(text: string, facts: string[]): string | null {
+	const lower = text.toLowerCase();
+	if (/\bsuspect/.test(lower)) return null;
+	for (const f of facts) {
+		const m = /\bsuspected\s+([^·;,.()]+)/i.exec(f);
+		if (!m) continue;
+		const condition = m[1].trim().toLowerCase();
+		if (condition.length < 4 || !lower.includes(condition)) continue;
+		const confirmed = facts.some((g) => g.toLowerCase().includes(condition) && !/\bsuspected\b/i.test(g));
+		if (!confirmed) return `it states "${condition}" as fact, but the record only says it was suspected`;
+	}
+	return null;
 }

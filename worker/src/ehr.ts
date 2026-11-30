@@ -542,7 +542,8 @@ export async function getFhirResources(
 	}
 	const out: CompactRecord[] = [];
 	for (const { rec, full } of shaped) {
-		if (q.since && !(rec.date >= q.since)) continue;
+		// Undated records stay: a date filter cannot rule them out.
+		if (q.since && rec.date && rec.date < q.since) continue;
 		if (q.codes && !q.codes.has(rec.code)) continue;
 		if (q.status && rec.status !== q.status) continue;
 		if (q.match && !q.match.test(full) && !q.match.test(rec.display)) continue;

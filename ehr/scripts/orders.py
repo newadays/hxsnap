@@ -156,7 +156,8 @@ def main():
     base = a.base.rstrip("/")
     keep = {o["id"] for o in orders}
     old = http("GET", f"{base}/ServiceRequest?authored={a.date}&identifier={ACC_SYSTEM}|&_elements=id&_count=500")
-    stale = [e["resource"]["id"] for e in old.get("entry", []) if e["resource"]["id"] not in keep]
+    # acc-8… are the test scenarios' orders (ehr/scenarios.py): leave them.
+    stale = [e["resource"]["id"] for e in old.get("entry", []) if e["resource"]["id"] not in keep and not e["resource"]["id"].startswith("acc-8")]
     bundle = {"resourceType": "Bundle", "type": "transaction", "entry":
               [{"resource": o, "request": {"method": "PUT", "url": f"ServiceRequest/{o['id']}"}} for o in orders] +
               [{"request": {"method": "DELETE", "url": f"ServiceRequest/{i}"}} for i in stale]}

@@ -3,10 +3,12 @@
  * scripts/export-charts.mjs into test/fixtures/charts) against what the replay in data.js shows.
  * One test per rule uses a case where that rule fires. Two rules never fire in this cohort
  * (eGFR 30 to 44, and no eGFR before contrast); rules.spec.ts covers them on hand-built charts.
+ * The outdated-eGFR safety line was added after the replay was recorded, so it is compared
+ * separately: it must appear exactly where the last eGFR is at least CONTRAST_EGFR_DAYS old.
  */
 import { describe, expect, it } from 'vitest';
-import { getOrder, ORDERS, PROFILES } from '../src/config';
-import { type Chart, checks, codeHistory, labSection } from '../src/rules';
+import { getOrder, ORDERS, PROFILES, TODAY } from '../src/config';
+import { type Chart, CONTRAST_EGFR_DAYS, checks, codeHistory, daysBetween, labSection, OUTDATED_EGFR } from '../src/rules';
 import { replayExam } from './helpers';
 
 const charts = import.meta.glob('./fixtures/charts/*.json', { import: 'default', eager: true }) as Record<string, Chart>;
@@ -30,7 +32,12 @@ describe('the rules match the replay on every order', () => {
 		const safety = want.sections.find((s: { key: string }) => s.key === 'safety').items as { text: string; src: string[] }[];
 		// Lines that cite nothing moved from Safety to "Searched for, not found".
 		expect(got.missing).toEqual([...want.missing, ...safety.filter((s) => ABSENCE.includes(s.text)).map((s) => s.text)]);
-		expect(got.safety.map((s) => [s.text, s.src])).toEqual(safety.filter((s) => !ABSENCE.includes(s.text)).map((s) => [s.text, s.src]));
+		const outdated = got.safety.filter((s) => s.text.startsWith(OUTDATED_EGFR));
+		const kidney = got.safety.find((s) => s.text.startsWith('Kidney function'));
+		const old = !!kidney && daysBetween(kidney.text.match(/on (\w+ \d+, \d{4})/) ? new Date(`${kidney.text.match(/on (\w+ \d+, \d{4})/)![1]} UTC`).toISOString().slice(0, 10) : TODAY, TODAY) >= CONTRAST_EGFR_DAYS;
+		expect(outdated.length).toBe(old ? 1 : 0);
+		if (old) expect(outdated[0].src).toEqual(kidney!.src);
+		expect(got.safety.filter((s) => !s.text.startsWith(OUTDATED_EGFR)).map((s) => [s.text, s.src])).toEqual(safety.filter((s) => !ABSENCE.includes(s.text)).map((s) => [s.text, s.src]));
 		expect(got.discrepancies.map((d) => d.text)).toEqual(want.discrepancies.map((d: { text: string }) => d.text));
 		const labs = want.sections.find((s: { key: string }) => s.key === 'labs').items;
 		expect(got.labs.map((l) => [l.lab, l.last, l.date, l.flagCode, l.trend, l.src])).toEqual(

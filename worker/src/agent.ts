@@ -21,7 +21,7 @@ import { getOrder, type Order, type Profile, PROFILES, TODAY } from './config';
 import { type CompactRecord, countSocialHistory, EhrError, getFhirResources, getPatientManifest, type Manifest } from './ehr';
 import { AGENT_SYSTEM, extractPrompt, FACTS_SCHEMA, HISTORY_SCHEMA, HISTORY_SYSTEM, historyPrompt, PROMPT_VERSION, retrievePrompt, TOOLS } from './prompts';
 import { ageOn, type Chart, checks, type Checks, codeHistory, type Discrepancy, fmt, type Item, type LabItem, labNames, labSection, SECTION_TITLES, type SectionKey, sinceFor, technique } from './rules';
-import { type Evidence, evidenceFrom, evidenceIn, mentionsDate, mergeEvidence, nameUnsupported, sentences, unsupported } from './verify';
+import { type Evidence, evidenceFrom, evidenceIn, type LabTiming, mentionsDate, mergeEvidence, nameUnsupported, qualifierProblem, sentences, timingProblem, unsupported } from './verify';
 
 export const MAX_TOOL_CALLS = 12;
 const RECORDS_PER_RESULT = 150;
@@ -172,6 +172,8 @@ interface Fact {
 	id: string;
 	text: string;
 	evidence: Evidence;
+	/** Lab facts: what the history must say about when the results were measured. */
+	timing?: LabTiming;
 }
 
 class Run {
@@ -588,9 +590,10 @@ class Run {
 			s.items.forEach((item, i) => {
 				const text =
 					'lab' in item
-						? `${item.lab} ${item.last} ${item.unit} on ${fmt(item.date)}${item.trend.length > 1 ? `; trend ${item.trend.map((t) => t[1]).join(' → ')}` : ''}${item.flagCode ? ` (${item.flagCode === 'H' ? 'high' : 'low'})` : ''}`
+						? `${item.lab} ${item.last} ${item.unit} on ${fmt(item.date)}${item.trend.length > 1 ? `; trend ${item.trend.map((t) => t[1]).join(' → ')}` : ''}${item.flagCode ? ` (${item.flagCode === 'H' ? 'high' : 'low'})` : ''}${item.note ? `; ${item.note}` : ''}`
 						: item.text;
-				facts.push({ id: `${prefix[s.key]}${i + 1}`, text, evidence: { dates: [], numbers: [] } });
+				const timing = 'lab' in item ? { lab: item.lab, outdated: item.ageYears !== undefined, before: item.before?.display } : undefined;
+				facts.push({ id: `${prefix[s.key]}${i + 1}`, text, evidence: { dates: [], numbers: [] }, timing });
 			});
 		}
 		b.discrepancies.forEach((d, i) => facts.push({ id: `D${i + 1}`, text: d.text, evidence: { dates: [], numbers: [] } }));
@@ -643,7 +646,11 @@ class Run {
 		const byId = new Map(facts.map((f) => [f.id, f]));
 		const cited = draft.fact_refs.map((r) => byId.get(r.trim())).filter((f): f is Fact => f !== undefined);
 		if (!cited.length) return 'fact_refs lists no known fact ids';
-		return unsupported(text, mergeEvidence(cited.map((f) => f.evidence)));
+		return (
+			unsupported(text, mergeEvidence(cited.map((f) => f.evidence))) ??
+			timingProblem(text, facts.flatMap((f) => (f.timing ? [f.timing] : []))) ??
+			qualifierProblem(text, facts.map((f) => f.text))
+		);
 	}
 }
 
