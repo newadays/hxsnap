@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HxSnap widget</title>
+<meta name="description" content="HxSnap's compact panel: the Clinical History and safety lines for the study open in the PACS or dictation system.">
+<style>
+/* HxSnap's widget: a small panel for the reading room, in one of two places.
+   1. A background web page (its own small window) that follows the study open in the PACS or the
+      dictation system through FHIRcast, as HxSnap's main page does.
+   2. A web PACS plugin: the PACS shows it in an iframe or side panel and puts the study in the
+      URL, widget.html?acc=ACC-833141 (no FHIRcast needed).
+   ?theme=light|dark (default: the system's), ?topic= a FHIRcast topic. Synthetic data only. */
+:root{
+  --bg:#F7F6F3;--card:#FFFFFF;--line:#E4E7EC;--text:#1D2530;--muted:#5B6675;
+  --blue:#1F4E8C;--blue-soft:#EEF3F9;--flag:#8A4B12;--flag-soft:#FBF1E4;--ok:#1E7A4A;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#15181c;--card:#1d2126;--line:#2e343b;--text:#e7eaee;--muted:#9aa3ad;
+  --blue:#8fc6f5;--blue-soft:#1b2a3a;--flag:#f0b46a;--flag-soft:#2e2418;--ok:#6fd39b;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#15181c;--card:#1d2126;--line:#2e343b;--text:#e7eaee;--muted:#9aa3ad;
+  --blue:#8fc6f5;--blue-soft:#1b2a3a;--flag:#f0b46a;--flag-soft:#2e2418;--ok:#6fd39b;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg)}
+.mark{width:20px;height:20px;border-radius:5px;background:var(--blue);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:12px}
+header b{font-size:13px}
+.mode{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--muted);font-size:11.5px;white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.dot.on{background:var(--ok)}
+main{padding:12px;display:flex;flex-direction:column;gap:10px}
+.who{font-weight:600}
+.sub{color:var(--muted);font-size:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.card h2{margin:0 0 6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px}
+.hx{font-size:14px;line-height:1.5}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+button,.btn{font:inherit;font-size:12px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;text-decoration:none}
+button.primary{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+ul{margin:0;padding-left:16px}
+li{margin:3px 0}
+.safety li.flag{color:var(--flag)}
+.warn{background:var(--flag-soft);border-color:transparent}
+.empty{color:var(--muted);text-align:center;padding:28px 12px}
+.status{font-size:11px;padding:1px 7px;border-radius:999px;background:var(--blue-soft);color:var(--blue);text-transform:none;letter-spacing:0}
+details summary{cursor:pointer;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header><span class="mark" aria-hidden="true">H</span><b>HxSnap</b><span class="mode" id="mode"><span class="dot"></span>Starting…</span></header>
+<main id="main" aria-live="polite"><p class="empty">Loading…</p></main>
+<script>
+(function () {
+  'use strict';
+  var q = new URLSearchParams(location.search);
+  var theme = q.get('theme'); if (theme === 'dark' || theme === 'light') document.documentElement.setAttribute('data-theme', theme);
+  var fixed = q.get('acc');              // PACS plugin mode: the PACS names the study
+  var plugin = q.has('acc');             // acc= with no study yet is still plugin mode (no FHIRcast)
+  var topic = q.get('topic') || 'hxsnap-reading-room';
+  var cur = fixed, data = null, ws = null, retry = 0, poller = null;
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function mode(on, text) { $('mode').innerHTML = '<span class="dot' + (on ? ' on' : '') + '"></span>' + esc(text); }
+
+  function render() {
+    var m = $('main');
+    if (!cur) { m.innerHTML = '<p class="empty">Open a study in the PACS or the dictation system: HxSnap shows its history here.</p>'; return; }
+    if (!data) { m.innerHTML = '<p class="empty">Loading ' + esc(cur) + '…</p>'; return; }
+    if (data.error === 'not_found') { m.innerHTML = '<p class="empty">' + esc(cur) + ' is not on HxSnap’s worklist.</p>'; return; }
+    var o = data.order || {}, p = data.patient || {}, b = data.briefing, text = (data.draft && data.draft.text) || (data.history && data.history.text) || '';
+    var sex = p.sex === 'female' ? 'F' : p.sex === 'male' ? 'M' : '';
+    var html = '<div><div class="who">' + esc(p.name) + (p.age != null ? ', ' + esc(p.age) + ' ' + sex : '') + '</div>' +
+      '<div class="sub">' + esc(o.exam) + ' · ' + esc(o.acc) + (o.indication ? ' · “' + esc(o.indication) + '”' : '') + '</div></div>';
+    html += '<section class="card"><h2>Clinical history <span class="status">' + esc(data.status || '') + '</span></h2>' +
+      (text ? '<div class="hx" id="hx">' + esc(text) + '</div><div class="row"><button type="button" class="primary" id="copy">Copy</button>' +
+        '<a class="btn" href="index.html#reading-' + encodeURIComponent(o.acc) + '" target="hxsnap" rel="noopener">Open in HxSnap ↗</a></div>'
+        : '<p class="sub">Not written yet.' + (data.error ? ' ' + esc(data.error.message || '') : '') + '</p><div class="row"><button type="button" id="run">Read the chart</button>' +
+          '<a class="btn" href="index.html#reading-' + encodeURIComponent(o.acc) + '" target="hxsnap" rel="noopener">Open in HxSnap ↗</a></div>') + '</section>';
+    if (b) {
+      var safety = (b.sections || []).filter(function (s) { return s.key === 'safety'; }).map(function (s) { return s.items; })[0] || [];
+      if (safety.length) {
+        html += '<section class="card"><h2>Safety</h2><ul class="safety">' + safety.slice(0, 6).map(function (it) {
+          return '<li' + (it.flag ? ' class="flag"' : '') + '>' + esc(it.text) + '</li>'; }).join('') + '</ul>' +
+          (safety.length > 6 ? '<p class="sub">' + (safety.length - 6) + ' more in HxSnap.</p>' : '') + '</section>';
+      }
+      var conf = b.discrepancies || [];
+      if (conf.length) html += '<section class="card warn"><h2>Conflicting information</h2><ul>' + conf.map(function (d) { return '<li>' + esc(d.text) + '</li>'; }).join('') + '</ul></section>';
+      if ((b.missing || []).length) html += '<details class="card"><summary>' + b.missing.length + ' gap' + (b.missing.length === 1 ? '' : 's') + ' in the record</summary><ul>' + b.missing.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul></details>';
+    }
+    m.innerHTML = html;
+  }
+
+  function load() {
+    if (!cur) { data = null; render(); return; }
+    var acc = cur;
+    fetch('api/studies/' + encodeURIComponent(acc), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      if (acc !== cur) return;
+      data = j; render();
+      // While HxSnap is still reading the chart, check again.
+      clearTimeout(poller);
+      if (!j.error && !((j.draft && j.draft.text) || (j.history && j.history.text))) poller = setTimeout(load, 4000);
+    }).catch(function () { if (acc === cur) { data = { error: { message: 'HxSnap’s API is not reachable.' } }; render(); } });
+  }
+
+  function show(acc) { if (acc === cur) return; cur = acc; data = null; render(); load(); }
+
+  document.addEventListener('click', function (ev) {
+    if (ev.target.id === 'copy') {
+      var t = $('hx').textContent;
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { ev.target.textContent = 'Copied'; }, function () { ev.target.textContent = 'Select and copy'; });
+    }
+    if (ev.target.id === 'run') {
+      ev.target.disabled = true; ev.target.textContent = 'Reading the chart…';
+      fetch('api/studies/' + encodeURIComponent(cur) + '/run', { method: 'POST' }).catch(function () {});
+      setTimeout(load, 3000);
+    }
+  });
+
+  /* Background-page mode: follow the study the PACS or dictation system opens (FHIRcast). */
+  function connect() {
+    mode(false, 'Connecting to the reading room…');
+    var form = new URLSearchParams({ 'hub.mode': 'subscribe', 'hub.channel.type': 'websocket', 'hub.topic': topic,
+      'hub.events': 'DiagnosticReport-open,DiagnosticReport-close,ImagingStudy-open,ImagingStudy-close', 'hub.lease_seconds': '28800', 'subscriber.name': 'HxSnap widget' });
+    fetch('api/hub', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form.toString() })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+      .then(function (j) {
+        var path = new URL(j['hub.channel.endpoint']).pathname;
+        ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + path);
+        ws.onmessage = function (m) {
+          var d; try { d = JSON.parse(m.data); } catch (e) { return; }
+          if (d['hub.mode'] === 'subscribe') { retry = 0; mode(true, 'Following the open study'); return; }
+          if (!d.event) return;
+          ws.send(JSON.stringify({ id: d.id, status: '200' }));
+          var name = d.event['hub.event'] || '', acc = null;
+          (d.event.context || []).forEach(function (c) {
+            ((c.resource || {}).identifier || []).forEach(function (i) {
+              if ((i.type && (i.type.coding || []).some(function (x) { return x.code === 'ACSN'; })) || /^ACC-/.test(i.value || '')) acc = acc || i.value;
+            });
+          });
+          if (/-open$/.test(name) && acc) show(acc);
+          if (/-close$/.test(name) && acc === cur) show(null);
+        };
+        ws.onclose = function () { mode(false, 'Reconnecting…'); setTimeout(connect, Math.min(30000, 2000 * Math.pow(2, retry++))); };
+      })
+      .catch(function () { mode(false, 'No reading-room connection'); setTimeout(connect, Math.min(30000, 2000 * Math.pow(2, retry++))); });
+  }
+
+  if (plugin) { mode(true, 'PACS plugin'); render(); load(); }
+  else {
+    render();
+    // The hub knows which study is open now, so a widget opened mid-session starts on it.
+    fetch('api/hub/status', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (s) {
+      var t = s && s.topics && s.topics[topic];
+      if (t && /^ACC-/.test(t.current || '') && /-open$/.test(t.event || '')) show(t.current);
+    }).catch(function () {});
+    if (window.WebSocket) connect(); else mode(false, 'This browser cannot follow the reading room');
+  }
+})();
+</script>
+</body>
+</html>
