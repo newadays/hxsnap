@@ -248,10 +248,11 @@
     $('conn').textContent = 'Live interface unavailable in this browser: reload to see new orders';
   }
   // On the simulated EHR, the interface engine delivers orders over HL7 (MLLP) with no browser
-  // involved; HxSnap's API shows what this "listener" received. Elsewhere the route is absent.
+  // involved; HxSnap's API shows what this "listener" received. Elsewhere the route is absent:
+  // the public API answers 404, and a static host (hxsnap.pages.dev) may answer with its home page.
   function poll() {
-    fetch('/api/interface/inbox', { cache: 'no-store' }).then(function (r) {
-      if (r.status === 404) return null;
+    fetch(HxRoom.api + '/api/interface/inbox', { cache: 'no-store' }).then(function (r) {
+      if (r.status === 404 || !/json/.test(r.headers.get('Content-Type') || '')) return null;
       return r.ok ? r.json() : Promise.reject(new Error('the interface engine is not running'));
     }).then(function (box) {
       if (!box) return;
