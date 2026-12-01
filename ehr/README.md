@@ -3,6 +3,7 @@
 HAPI FHIR R4 on Postgres in Docker, loaded with a Synthea cohort and a day of imaging orders,
 with the HxSnap page and API running on top of it. **Synthetic data only.**
 Plan and status: [docs/integration/simulated-ehr.md](../docs/integration/simulated-ehr.md).
+Handing it to another AI agent: [HANDOFF.md](HANDOFF.md).
 
 ```
 browser → reverse proxy (login) → :8787 HxSnap page + API (wrangler dev) → :8080 HAPI FHIR → Postgres
