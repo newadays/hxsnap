@@ -245,3 +245,26 @@ export function statusProblem(text: string, facts: string[]): string | null {
 	}
 	return null;
 }
+
+/**
+ * A trend the history cuts short: "trending down from 5.2 to 5" when code's trend for that lab
+ * is 5.2 → 5 → 3.5. A "from A to B" for a lab must end at its last value.
+ */
+export function trendProblem(text: string, facts: string[]): string | null {
+	for (const f of facts) {
+		const m = /^(.+?) [\d.]+ .*?\btrend ([\d.]+(?: → [\d.]+)+)/.exec(f);
+		if (!m) continue;
+		const lab = m[1].trim();
+		const values = m[2].split(' → ');
+		const last = values[values.length - 1];
+		for (const s of sentences(text).filter((x) => new RegExp(`\\b${escapeRe(lab)}\\b`, 'i').test(x))) {
+			const n = '(\\d+(?:\\.\\d+)?)';
+			for (const t of s.matchAll(new RegExp(`\\bfrom ${n}(?:\\s*(?:to|→)\\s*\\d+(?:\\.\\d+)?)*\\s*(?:to|→)\\s*${n}`, 'gi'))) {
+				if (values.includes(t[1]) && values.includes(t[2]) && t[2] !== last) {
+					return `it gives the ${lab} trend as ending at ${t[2]}, but the last value is ${last}; give the trend in order, ending with ${last}`;
+				}
+			}
+		}
+	}
+	return null;
+}

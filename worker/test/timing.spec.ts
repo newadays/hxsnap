@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { getOrder, PROFILES } from '../src/config';
 import type { CompactRecord } from '../src/ehr';
 import { type Chart, checks, labSection, OUTDATED_EGFR } from '../src/rules';
-import { qualifierProblem, statusProblem, timingProblem } from '../src/verify';
+import { qualifierProblem, statusProblem, timingProblem, trendProblem } from '../src/verify';
 
 let n = 0;
 const rec = (type: string, display: string, date: string, extra: Partial<CompactRecord> = {}): CompactRecord => ({
@@ -175,5 +175,17 @@ describe('results that predate a treatment', () => {
 		const amox = 'Amoxicillin 250 MG / Clavulanate 125 MG Oral Tablet · last prescribed Feb 2, 2026 · completed';
 		expect(statusProblem('50-year-old man with sepsis, recently on amoxicillin-clavulanate, completed February 2026. Evaluate.', [amox])).toBeNull();
 		expect(statusProblem('50-year-old man with sepsis, on amoxicillin-clavulanate. Evaluate.', [amox])).toMatch(/completed/);
+	});
+});
+
+describe('trendProblem (battery rounds 7, 9, 10: ACC-933109)', () => {
+	const wbc = 'WBC 3.5 ×10³/µL on 2026-04-02; trend 5.2 → 5 → 3.5 (low)';
+	it('rejects a trend that stops before the last value', () => {
+		expect(trendProblem('50-year-old man with a low WBC of 3.5 ×10³/µL in April 2026, trending down from 5.2 to 5. Evaluate.', [wbc])).toMatch(/last value is 3.5/);
+	});
+	it('accepts the whole trend, or a single value', () => {
+		expect(trendProblem('50-year-old man; WBC fell from 5.2 to 5 to 3.5 ×10³/µL by April 2026. Evaluate.', [wbc])).toBeNull();
+		expect(trendProblem('50-year-old man; WBC fell from 5.2 to 3.5 ×10³/µL. Evaluate.', [wbc])).toBeNull();
+		expect(trendProblem('50-year-old man; low WBC 3.5 ×10³/µL in April 2026. Evaluate.', [wbc])).toBeNull();
 	});
 });

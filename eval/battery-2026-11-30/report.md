@@ -18,10 +18,10 @@ the battery restarted on the new version. Rounds 7 to 10 ran unchanged on the fi
 | .11 | round 4 | An abdomen and pelvis CT ordered for PSA uses the prostate profile, so code computes the PSA's timing. |
 | .12 | round 5 | A crash in verify fixed (one blocked run). Risk-factor labs (A1c, glucose, LDL) stay out: the condition is the history. |
 | .13 | round 6 | Conflicts in the record (hospice beside ongoing visits) stay in the briefing; no prior imaging without a finding. |
+| .14 | after round 10 | Code rejects a trend cut short ("from 5.2 to 5" when the series ends at 3.5), the most frequent misstatement on .13. Checked by unit tests and two live runs, not by a battery round. |
 
-Still open on .13: trend wording ("trending down from 5.2 to 5" when the series ends at 3.5),
-a completed medication's order date read as its stop date, and run-to-run variation on the
-richest charts (stability below).
+Still open: a completed medication's order date read as its stop date, and run-to-run
+variation on the richest charts (stability below).
 
 ## By round
 
