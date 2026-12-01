@@ -141,9 +141,10 @@ describe('a full run for ACC-260418', () => {
 		const reasons = summary.dropped.map((d) => d.reason);
 		expect(reasons).toEqual([
 			`cites ${asthmaRef}, which the model was not shown in this run`,
-			'date 2011 is not in its sources',
 			'no source',
 			'labs come from code, not the model',
+			// Repairable rejections are recorded after the repair round, which this fake skips.
+			'date 2011 is not in its sources',
 			'number 20 is not in its sources',
 		]);
 	});
@@ -393,10 +394,13 @@ describe('facts from notes', () => {
 			expect(String(last.content)).toMatch(new RegExp(`Hypertension · since ${year}": date ${year} is not in its sources`));
 			return text({ clinical_question: 'Evaluate for acute infarct.', sections: [{ key: 'history', items: [{ text: 'Hypertension', sources: [note.ref], quotes: [said] }] }] });
 		};
-		const { briefing, summary, calls } = await run({ retrieve: () => retrieve, facts, history: () => text(history) });
+		const { briefing, summary, calls, events } = await run({ retrieve: () => retrieve, facts, history: () => text(history) });
 		expect(calls.filter((c) => c.kind === 'facts')).toHaveLength(2);
 		expect((section(briefing!, 'history') as Item[]).map((i) => i.text)).toContain('Hypertension');
-		expect(summary.dropped.map((d) => d.text)).toEqual([expect.stringMatching(/since \d{4}/)]); // the rejected version stays on record
+		// Repaired and kept, so not dropped; the rejected version is in the repair step's sent_back.
+		expect(summary.dropped).toEqual([]);
+		const step = events.find((e) => e.event === 'step' && /sent back: 1 repaired/.test((e.data as { chip: string }).chip));
+		expect((step!.data as { payload: { sent_back: { text: string }[] } }).payload.sent_back[0].text).toMatch(/since \d{4}/);
 	});
 
 	it('accepts the cited note’s own date, and no date the note does not give', async () => {

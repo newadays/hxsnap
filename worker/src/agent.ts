@@ -536,12 +536,13 @@ class Run {
 		const kept = emptySections();
 		const texts = new Set<string>();
 		let checked = 0;
-		const check = (answer: Pick<FactsAnswer, 'sections' | 'conflicts'>) => {
+		// checked counts the facts the model gave once: a repaired fact is the same fact again.
+		const check = (answer: Pick<FactsAnswer, 'sections' | 'conflicts'>, count: boolean) => {
 			const rejected: { section: string; text: string; reason: string }[] = [];
 			const all = [...answer.sections, { key: 'conflicts', items: answer.conflicts ?? [] }];
 			for (const section of all) {
 				for (const item of section.items) {
-					checked++;
+					if (count) checked++;
 					const reason = this.keep(section.key, item, kept, texts);
 					if (reason) rejected.push({ section: section.key, text: item.text.replace(/\s+/g, ' ').trim().slice(0, 240), reason });
 				}
@@ -551,20 +552,26 @@ class Run {
 		const record = (rejected: { section: string; text: string; reason: string }[]) => {
 			for (const r of rejected) if (!this.dropped.some((d) => d.text === r.text.slice(0, 200) && d.reason === r.reason)) this.dropped.push({ ...r, text: r.text.slice(0, 200) });
 		};
-		const first = check(facts);
-		record(first);
+		const first = check(facts, true);
 		this.gaps = this.checkGaps(facts.gaps ?? []);
 		// The model gets one chance to repair what the checks rejected: quote the words that give a
 		// date, say when something was noted, or drop a detail. The repaired facts face the same checks.
+		// Dropped: what could not be repaired, and what is still rejected after the repair (a fact
+		// the model withdrew shows in the repair step's sent_back list).
 		const fixable = first.filter((r) => REPAIRABLE.test(r.reason));
+		record(first.filter((r) => !fixable.includes(r)));
+		let repairedRun = false;
 		if (fixable.length && this.deadline - Date.now() > 20_000) {
 			const repaired = await this.repair(messages, fixable);
 			if (repaired) {
-				const again = check(repaired);
+				repairedRun = true;
+				const again = check(repaired, false);
 				record(again);
-				await this.step('model', 'agent', `${plural(fixable.length, 'rejected fact')} sent back: ${fixable.length - again.length} repaired`, { sent_back: fixable, still_rejected: again }, 3);
+				const resent = [...repaired.sections, { items: repaired.conflicts ?? [] }].reduce((n, sec) => n + sec.items.length, 0);
+				await this.step('model', 'agent', `${plural(fixable.length, 'rejected fact')} sent back: ${resent - again.length} repaired`, { sent_back: fixable, still_rejected: again }, 3);
 			}
 		}
+		if (!repairedRun) record(fixable);
 		const briefing = this.buildBriefing(kept);
 		const { missing, discrepancies } = briefing;
 		const keptCount = MODEL_SECTIONS.reduce((n, k) => n + kept[k].length, 0);
