@@ -791,34 +791,16 @@ function citesOf(ref) {
   (e.discrepancies || []).forEach(function (d) { add(d, d.text); });
   return out;
 }
-/* A quote found as code checks it: the same words, whatever the case, punctuation or line breaks. */
-function quoteRe(q) {
-  var w = String(q || '').match(/[A-Za-z0-9]+/g);
-  if (!w || w.join('').length < 4) return null;
-  return new RegExp(w.map(function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('[^A-Za-z0-9]+'), 'gi');
-}
-/* Note text with every cited passage marked; the line opened from is marked "cur". A line with
-   no quote falls back to its name (its text before " · "). Returns which lines were found. */
+/* Note text with every cited passage marked (public/cites.js finds them); the line opened from
+   is marked "cur". A mark lists every line that cites its words. Returns which lines were found. */
 function markNote(text, cites, current) {
-  var spans = [], found = cites.map(function () { return false; });
-  cites.forEach(function (c, i) {
-    // A quote of several pieces joins them with "…"; each piece is found on its own.
-    var parts = c.quote ? c.quote.split(/\s*(?:…|\.\.\.)\s*/) : [c.text.split(' · ')[0].trim()];
-    parts.forEach(function (q) {
-      var re = quoteRe(q), m;
-      if (!re) return;
-      while ((m = re.exec(text))) { spans.push({ a: m.index, b: m.index + m[0].length, i: i }); found[i] = true; }
-    });
+  var r = HxCites.marks(text, cites), html = '', at = 0;
+  r.marks.forEach(function (mk) {
+    var cur = mk.lines.some(function (i) { return cites[i].text === current; });
+    html += esc(text.slice(at, mk.a)) + '<mark class="cite' + (cur ? ' cur' : '') + '" data-n="' + mk.lines.join(' ') + '" title="' + esc('Cited for: ' + mk.lines.map(function (i) { return cites[i].text; }).join('; ')) + '">' + esc(text.slice(mk.a, mk.b)) + '</mark>';
+    at = mk.b;
   });
-  spans.sort(function (x, y) { return x.a - y.a || y.b - x.b; });
-  var html = '', at = 0;
-  spans.forEach(function (sp) {
-    if (sp.a < at) return;
-    var c = cites[sp.i];
-    html += esc(text.slice(at, sp.a)) + '<mark class="cite' + (c.text === current ? ' cur' : '') + '" data-n="' + sp.i + '" title="' + esc('Cited for: ' + c.text) + '">' + esc(text.slice(sp.a, sp.b)) + '</mark>';
-    at = sp.b;
-  });
-  return { html: html + esc(text.slice(at)), found: found };
+  return { html: html + esc(text.slice(at)), found: r.found };
 }
 /* What this note was cited for, each line a button that jumps to its highlighted words. */
 function citeList(cites, found, current) {
@@ -831,7 +813,7 @@ function citeList(cites, found, current) {
 }
 function jumpTo(n) {
   var all = document.querySelectorAll('.drawer mark.cite'), first = null;
-  Array.prototype.forEach.call(all, function (m) { var on = m.getAttribute('data-n') === String(n); m.classList.toggle('cur', on); if (on && !first) first = m; });
+  Array.prototype.forEach.call(all, function (m) { var on = m.getAttribute('data-n').split(' ').indexOf(String(n)) > -1; m.classList.toggle('cur', on); if (on && !first) first = m; });
   Array.prototype.forEach.call(document.querySelectorAll('.drawer .citeline'), function (b) { b.classList.toggle('cur', b.getAttribute('data-n') === String(n)); });
   if (first) { first.scrollIntoView({ block: 'center', behavior: 'smooth' }); first.classList.remove('flash'); void first.offsetWidth; first.classList.add('flash'); }
 }
