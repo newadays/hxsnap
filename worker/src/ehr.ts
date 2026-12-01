@@ -11,7 +11,7 @@
  *   - conditions drop only care reminders ("Medication review due"), then collapse to one
  *     record per name (latest onset); build.py also dropped findings and minor conditions;
  *   - procedures drop administrative entries, then collapse per name (latest);
- *     imaging studies drop dental X-rays and are named by procedure, modality and body site;
+ *     imaging studies (dental X-rays included) are named by procedure, modality and body site;
  *   - medications collapse per name (latest request and its status);
  *   - labs get short names ("eGFR") and the same rounding as the briefing, and exact
  *     same-day duplicates collapse while disagreeing same-day values are kept.
