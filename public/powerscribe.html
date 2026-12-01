@@ -68,8 +68,7 @@ body:not(.explain) .teach{display:none}
 .tb.txt{width:auto;padding:0 8px;font-weight:700;font-size:14px}
 
 /* navigator (left pane) and the report */
-.body{display:grid;grid-template-columns:262px minmax(0,1fr) var(--dcw,372px);min-height:0;border-top:1px solid #000}
-.body.dc-min{--dcw:46px}
+.body{display:grid;grid-template-columns:262px minmax(0,1fr);min-height:0;border-top:1px solid #000}
 .nav{display:flex;flex-direction:column;min-height:0;background:var(--panel);border:1px solid var(--line);border-top:0}
 .navscroll{flex:1;overflow-y:auto;min-height:0}
 .mic{padding:10px 12px 12px;border-bottom:1px solid var(--line)}
@@ -152,90 +151,10 @@ details.raw-hl7 pre{margin:0;padding:10px;background:#0b0b0b;border:1px solid va
 .dot{width:7px;height:7px;border-radius:50%;background:#7cc35a}
 .dot.off{background:#6b6b6b}
 
-/* Dragon Copilot (simulated), docked on the right as its narrow view docks it. Its structure
-   follows Microsoft's public help for radiologists (support.microsoft.com/dragon-copilot/
-   radiologists): tabs Chat, Summary, AI draft and Optimization, Chat first; the Summary's three
-   headings and citation status; three-face feedback; "Functionality is not supported" on a tab
-   that is not enabled. No logos; colors are generic. */
-.dc{--dc-bg:#1b1d21;--dc-head:#15171a;--dc-card:#24272c;--dc-line:#33373e;--dc-text:#e8eaed;--dc-muted:#a3a8b1;--dc-blue:#4f9cf9;--dc-blue-soft:#1e3350;
-  display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--dc-bg);color:var(--dc-text);border-left:1px solid #000;font-size:13px}
-.dc-head{display:flex;align-items:center;gap:8px;padding:9px 10px 9px 14px;background:var(--dc-head);border-bottom:1px solid var(--dc-line)}
-.dc-head h2{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;min-width:0}
-.dc-mark{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;background:linear-gradient(135deg,#3b82f6,#7c5cf0);color:#fff}
-.dc-chip{font-size:10.5px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:#c9b8ff;border:1px solid #4b3f7a;border-radius:999px;padding:1px 7px}
-.dc-ib{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:6px;background:none;color:var(--dc-muted)}
-.dc-ib:hover{background:#2a2e34;color:var(--dc-text)}
-.dc-menu{position:absolute;right:8px;top:40px;z-index:5;min-width:170px;padding:4px;background:#2a2d33;border:1px solid var(--dc-line);border-radius:8px;box-shadow:0 8px 24px #0008}
-.dc-menu button{display:block;width:100%;text-align:left;padding:7px 10px;border:0;border-radius:5px;background:none}
-.dc-menu button:hover{background:#363a41}
-.dc-ctx{padding:8px 14px;border-bottom:1px solid var(--dc-line);color:var(--dc-muted);font-size:12px;display:flex;gap:6px;align-items:center;min-width:0}
-.dc-ctx span{white-space:nowrap}
-.dc-ctx b{color:var(--dc-text);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-a.dc-cite{text-decoration:none}
-.dc-sync{width:7px;height:7px;border-radius:50%;background:#56c271;flex:none}
-.dc-sync.off{background:#6b6f76}
-.dc-tabs{display:flex;gap:2px;padding:0 8px;border-bottom:1px solid var(--dc-line)}
-.dc-tab{position:relative;border:0;background:none;padding:10px 8px 9px;color:var(--dc-muted);font-weight:500;font-size:13px;white-space:nowrap}
-.dc-tab[aria-selected=true]{color:var(--dc-text);font-weight:600}
-.dc-tab[aria-selected=true]::after{content:"";position:absolute;left:8px;right:8px;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--dc-blue)}
-.dc-tab[aria-disabled=true]{color:#5f646c;cursor:not-allowed}
-.dc-tab .new{position:absolute;top:7px;right:1px;width:7px;height:7px;border-radius:50%;background:var(--dc-blue)}
-.dc-tab[aria-disabled=true]:hover::before{content:attr(data-tip);position:absolute;top:100%;right:0;z-index:5;margin-top:4px;padding:5px 8px;border-radius:6px;background:#2a2d33;border:1px solid var(--dc-line);color:var(--dc-text);font-weight:400;font-size:12px;white-space:nowrap}
-.dc-body{flex:1;overflow-y:auto;min-height:0;padding:14px}
-.dc-empty{color:var(--dc-muted);text-align:center;padding:28px 10px;line-height:1.5}
-.dc-card{background:var(--dc-card);border:1px solid var(--dc-line);border-radius:10px;padding:12px 14px;margin-bottom:12px}
-.dc-card h3{font-size:13px;font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:8px}
-.dc-card h4{font-size:12px;font-weight:600;color:var(--dc-text);margin:12px 0 4px}
-.dc-card h4:first-of-type{margin-top:4px}
-.dc-card ul{margin:0;padding-left:18px}
-.dc-card li{margin:3px 0;line-height:1.45}
-.dc-sub{color:var(--dc-muted);font-size:12px;line-height:1.45}
-.dc-cite{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 4px;margin-left:3px;border-radius:5px;background:var(--dc-blue-soft);color:#a9cdfc;font-size:10.5px;font-weight:600;vertical-align:1px;border:0;cursor:pointer}
-.dc-status{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--dc-muted);margin-bottom:10px}
-.dc-btn{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border:1px solid var(--dc-line);border-radius:6px;background:#2c3036;font-weight:500}
-.dc-btn:hover{background:#353a41}
-.dc-btn.primary{background:var(--dc-blue);border-color:var(--dc-blue);color:#0b1220}
-.dc-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
-.dc-faces{display:flex;align-items:center;gap:4px;margin-top:4px}
-.dc-faces button{border:1px solid transparent;background:none;border-radius:6px;font-size:17px;line-height:1;padding:4px 6px}
-.dc-faces button[aria-pressed=true]{border-color:var(--dc-blue);background:var(--dc-blue-soft)}
-.dc-draft p{margin:2px 0 0;line-height:1.55;font-size:13.5px}
-.dc-draft b{font-size:11.5px;letter-spacing:.04em;color:#a9cdfc}
-.dc-msg{margin-bottom:12px}
-.dc-msg.user{display:flex;justify-content:flex-end}
-.dc-msg.user span{max-width:85%;padding:8px 12px;border-radius:12px 12px 3px 12px;background:var(--dc-blue-soft);border:1px solid #2c4a73}
-.dc-steps{font-size:12px;color:var(--dc-muted);margin-bottom:6px}
-.dc-steps summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px}
-.dc-steps summary::before{content:"›";font-size:15px;transition:transform .15s}
-.dc-steps[open] summary::before{transform:rotate(90deg)}
-.dc-steps ol{margin:6px 0 0;padding-left:20px}
-.dc-dot{width:9px;height:9px;border-radius:50%;background:var(--dc-blue);animation:dcblink 1s ease-in-out infinite}
-@keyframes dcblink{50%{opacity:.25}}
-.dc-src{margin-top:8px;padding-top:8px;border-top:1px solid var(--dc-line);font-size:12px}
-.dc-src ol{margin:4px 0 0;padding-left:20px;color:var(--dc-muted)}
-.dc-src a{color:#a9cdfc}
-.dc-compose{padding:10px 12px 12px;border-top:1px solid var(--dc-line);background:var(--dc-head)}
-.dc-prompts{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
-.dc-prompts button{padding:5px 10px;border:1px solid var(--dc-line);border-radius:999px;background:#22262b;color:var(--dc-text);font-size:12px}
-.dc-prompts button:hover{border-color:var(--dc-blue)}
-.dc-box{display:flex;align-items:flex-end;gap:6px;padding:6px 6px 6px 12px;border:1px solid var(--dc-line);border-radius:10px;background:#111316}
-.dc-box:focus-within{border-color:var(--dc-blue)}
-.dc-box textarea{flex:1;min-height:22px;max-height:120px;resize:none;border:0;background:none;outline:none;color:var(--dc-text);font:inherit;padding:4px 0}
-.dc-send{display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:8px;background:var(--dc-blue);color:#0b1220}
-.dc-send:disabled{background:#2c3036;color:#6b6f76}
-.dc-tools{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:11.5px;color:#7d828a}
-.dc-tools button{border:0;background:none;color:var(--dc-muted);font-size:11.5px;padding:2px 4px}
-.dc-tools button:hover{color:var(--dc-text)}
-.dc-rail{display:none}
-.body.dc-min .dc>*:not(.dc-rail){display:none}
-.body.dc-min .dc-rail{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 0}
-.dc-rail span{writing-mode:vertical-rl;color:var(--dc-muted);font-size:12px;letter-spacing:.04em}
-
 @media (max-width:820px){
   body{overflow:auto}
   .app{height:auto;min-height:100vh}
   .body{grid-template-columns:minmax(0,1fr)}
-  .dc{min-height:70vh;border-left:0;border-top:1px solid #000}
   .nav{border-right:0}
   .navscroll{max-height:42vh}
   .sim{display:none}
@@ -274,6 +193,7 @@ a.dc-cite{text-decoration:none}
     <span class="sim">Simulated PowerScribe One · synthetic data only</span>
     <span class="spacer"></span>
     <button type="button" class="back explainbtn" id="explain" aria-pressed="false" title="Show what each part of this simulation is for">Explain</button>
+    <a class="back" href="/widget.html" target="hxsnap-widget" onclick="window.open(this.href, 'hxsnap-widget', 'popup,width=400,height=760'); return false;" title="HxSnap's compact panel in a small window; it follows the study open here (FHIRcast)">HxSnap widget ↗</a>
     <a class="back" href="/#reading" target="hxsnap" title="HxSnap's clinical context, sources and steering, in its own window">Open HxSnap ↗</a>
   </header>
   <nav class="tabs" role="tablist" aria-label="Ribbon">
@@ -334,29 +254,6 @@ a.dc-cite{text-decoration:none}
       <div class="aistrip"><span class="rb" aria-hidden="true"><svg width="15" height="15"><use href="#i-spark"/></svg>Impression (M)<svg width="14" height="14"><use href="#i-down"/></svg></span>
         <span>AI generated content must be reviewed for accuracy.</span></div>
     </section>
-    <aside class="dc" id="dc" aria-label="Dragon Copilot (simulated)">
-      <div class="dc-rail"><button type="button" class="dc-ib" data-dc="expand" title="Show Dragon Copilot" aria-label="Show Dragon Copilot"><svg width="16" height="16"><use href="#i-left"/></svg></button><span>Dragon Copilot (simulated)</span></div>
-      <div class="dc-head" style="position:relative">
-        <h2><span class="dc-mark" aria-hidden="true"><svg width="14" height="14"><use href="#i-spark"/></svg></span>Dragon Copilot <span class="dc-chip">Simulated</span></h2>
-        <span class="spacer"></span>
-        <button type="button" class="dc-ib" data-dc="menu" aria-haspopup="true" aria-expanded="false" title="More options" aria-label="More options">&#8943;</button>
-        <button type="button" class="dc-ib" data-dc="collapse" title="Dock to the edge" aria-label="Dock Dragon Copilot to the edge"><svg width="16" height="16" style="transform:scaleX(-1)"><use href="#i-left"/></svg></button>
-        <div class="dc-menu" id="dcMenu" role="menu" hidden>
-          <button type="button" role="menuitem" data-dc="clear">Clear history</button>
-          <button type="button" role="menuitem" data-dc="collapse">Dock to the edge</button>
-          <button type="button" role="menuitem" data-dc="about">About this simulation</button>
-        </div>
-      </div>
-      <div class="dc-ctx" id="dcCtx"></div>
-      <div class="dc-tabs" role="tablist" aria-label="Dragon Copilot">
-        <button type="button" class="dc-tab" role="tab" data-dct="chat" aria-selected="true">Chat</button>
-        <button type="button" class="dc-tab" role="tab" data-dct="summary" aria-selected="false">Summary</button>
-        <button type="button" class="dc-tab" role="tab" data-dct="draft" aria-selected="false">AI draft</button>
-        <button type="button" class="dc-tab" role="tab" data-dct="optimization" aria-selected="false" aria-disabled="true" data-tip="Functionality is not supported">Optimization</button>
-      </div>
-      <div class="dc-body" id="dcBody" aria-live="polite"></div>
-      <div class="dc-compose" id="dcCompose"></div>
-    </aside>
   </div>
   <div class="bottombar">
     <span class="bb"><svg width="16" height="16" aria-hidden="true"><use href="#i-doc"/></svg>AutoText</span>
@@ -376,6 +273,5 @@ a.dc-cite{text-decoration:none}
 </div>
 <script src="export.js"></script>
 <script src="powerscribe.js"></script>
-<script src="dragon.js"></script>
 </body>
 </html>

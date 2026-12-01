@@ -25,8 +25,11 @@ sends a short Clinical History to the dictation system:
 
 - **In the report, no click:** PowerScribe One's `{History}` merge field (HL7 ORM^O01) and a
   Dragon Copilot pre-draft, before the radiologist opens the study. They review and sign it
-  there; HxSnap never changes an open report. The simulated dictation system has a simulated
-  Dragon Copilot panel docked on the right (Chat, Summary, AI draft), fed by HxSnap.
+  there; HxSnap never changes an open report.
+- **A widget beside the images:** `widget.html` is HxSnap's compact panel (the history, safety
+  lines, conflicts and gaps). Opened as a small background window it follows the study open in
+  the PACS or dictation system over FHIRcast; inside a web PACS it is a plugin the PACS points at
+  the open study (`widget.html?acc=...`), as `pacs.html`, a simulated web PACS, shows.
 - **Every fact cited:** beside the PACS, HxSnap's page shows the briefing (history, labs,
   pathology, procedures, medications, safety, gaps and conflicts), each line linked to its
   record. It follows the study open in the dictation system over FHIRcast.
@@ -59,9 +62,10 @@ worker/          hxsnap-api, a Cloudflare Worker (TypeScript): the agent and its
   src/prompts/       prompts: clinical judgement, the history rules, the review pass
   src/fhirserver.ts  orders and records from HAPI   src/index.ts     API routes
   scripts/battery.mjs  the long-running evaluation
-public/          the page (no build step): app.js workspace, powerscribe.html simulated
-                 dictation system, dragon.js its simulated Dragon Copilot panel,
-                 export.js HL7 and Dragon Copilot formats
+public/          the page (no build step): app.js workspace, widget.html the compact panel
+                 (background window or PACS plugin), pacs.html a simulated web PACS,
+                 powerscribe.html simulated dictation system, export.js HL7 and Dragon
+                 Copilot formats
 ehr/             the simulated EHR: HAPI + Postgres, Synthea cohort, order generator,
                  interface/ engine, fhircast/ hub, scenarios.py test patients, demo-video/
 data-pipeline/   Synthea bundles to the prototype's data.js and the Worker's R2 records
