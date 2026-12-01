@@ -1,5 +1,5 @@
 # HxSnap
-Designed and developed by: @Gbenga Awodokun, @Shritik Devkota, @Nickolas Goranov
+Designed and developed by: @Gbenga Awodokun, @Shritik Devkota, @Nickolas Goranov, @Mahnoor Baig
 
 **The right history for the right exam, in the report before the radiologist opens the study.**
 
