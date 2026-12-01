@@ -49,6 +49,9 @@ describe('facts the history writer sees', () => {
 		expect(leftOut(egfr, { profile: 'abd_pain', guidance: ['Always include eGFR'] })).toBeNull();
 		expect(leftOut(fact('G1', 'No prior imaging'), { profile: 'chest', guidance: ['mention comparison availability'] })).toBeNull();
 		expect(leftOut(fact('H1', 'Smoking status: current'), { profile: 'chest', guidance: ['add smoking history'] })).toBeNull();
+		const hospice = fact('D1', 'Hospice care was recorded in August 2025, but routine outpatient visits continue. Confirm current goals of care.');
+		expect(leftOut(hospice, { profile: 'onc_abdomen' })).toMatch(/conflict/);
+		expect(leftOut(hospice, { profile: 'onc_abdomen', guidance: ['mention the goals of care'] })).toBeNull();
 	});
 });
 

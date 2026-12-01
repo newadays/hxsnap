@@ -6,7 +6,9 @@
  * else. By default the history leaves out:
  *   - kidney function and other contrast-safety lines (they belong to protocoling: Safety box),
  *   - gaps in the record ("no prior imaging", "no eGFR available"),
- *   - routine labs (blood counts, glucose, lipids) unless abnormal and current,
+ *   - conflicts in the record (two eGFRs the same day, hospice beside ongoing visits),
+ *   - risk-factor labs (A1c, glucose, LDL: the condition is the history), and blood counts
+ *     unless abnormal and current,
  *   - smoking status, except for chest CT (a mass is in the differential), not for PE angiography,
  *   - day-level dates (month and year read faster).
  * The radiologist's steering or standing preferences can ask for any of them back.
@@ -36,6 +38,7 @@ const ASKS = {
 	labs: /\b(labs?|wbc|hemoglobin|platelets?|counts?|glucose)\b/i,
 	smoking: /\b(smok\w*|tobacco|pack[- ]years?)\b/i,
 	dates: /\b(exact|full|day)[- ]?(dates?|level)\b/i,
+	conflicts: /\b(conflicts?|discrepan\w*|disagree\w*|goals of care|hospice)\b/i,
 };
 type Ask = keyof typeof ASKS;
 
@@ -67,7 +70,10 @@ export function leftOut(f: Fact, scope: HistoryScope): string | null {
 		case 'G':
 			return asked(scope, 'gaps') ? null : 'gap in the record: shown in the briefing';
 		case 'D':
-			return KIDNEY_TEXT.test(f.text) && !asked(scope, 'kidney') ? 'kidney-function conflict: shown in the briefing' : null;
+			// Conflicts are for the radiologist to resolve in the chart (a hospice entry beside
+			// ongoing clinic visits), not facts about the patient to read the images by.
+			if (KIDNEY_TEXT.test(f.text)) return asked(scope, 'kidney') ? null : 'kidney-function conflict: shown in the briefing';
+			return asked(scope, 'conflicts') ? null : 'conflict in the record: shown in the briefing';
 		case 'M':
 			return f.flag && !asked(scope, 'kidney') ? 'listed for contrast safety only' : null;
 		case 'H':
