@@ -60,6 +60,10 @@ details summary{cursor:pointer;color:var(--muted);font-size:12px}
   var fixed = q.get('acc');              // PACS plugin mode: the PACS names the study
   var plugin = q.has('acc');             // acc= with no study yet is still plugin mode (no FHIRcast)
   var topic = q.get('topic') || 'hxsnap-reading-room';
+  // HxSnap's API, as the main page finds it: same origin on the simulated EHR; the local API beside
+  // a static page; the public API from the public site. The FHIRcast hub is on the simulated EHR only.
+  var API = /pages\.dev$/.test(location.hostname) ? 'https://hxsnap-api.workhelio.workers.dev'
+    : /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && location.port !== '8787' ? 'http://localhost:8787' : '';
   var cur = fixed, data = null, ws = null, retry = 0, poller = null;
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -96,7 +100,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:12px}
   function load() {
     if (!cur) { data = null; render(); return; }
     var acc = cur;
-    fetch('api/studies/' + encodeURIComponent(acc), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+    fetch(API + '/api/studies/' + encodeURIComponent(acc), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
       if (acc !== cur) return;
       data = j; render();
       // While HxSnap is still reading the chart, check again.
@@ -114,7 +118,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:12px}
     }
     if (ev.target.id === 'run') {
       ev.target.disabled = true; ev.target.textContent = 'Reading the chart…';
-      fetch('api/studies/' + encodeURIComponent(cur) + '/run', { method: 'POST' }).catch(function () {});
+      fetch(API + '/api/studies/' + encodeURIComponent(cur) + '/run', { method: 'POST' }).catch(function () {});
       setTimeout(load, 3000);
     }
   });

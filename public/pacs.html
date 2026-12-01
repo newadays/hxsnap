@@ -47,6 +47,9 @@ header label{margin-left:auto;color:var(--muted);font-size:12px;display:flex;gap
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  // HxSnap's API, as the main page finds it (the FHIRcast hub is on the simulated EHR only).
+  var API = /pages\.dev$/.test(location.hostname) ? 'https://hxsnap-api.workhelio.workers.dev'
+    : /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && location.port !== '8787' ? 'http://localhost:8787' : '';
   var orders = [], open = null;
 
   function viewer(o) {
@@ -77,7 +80,7 @@ header label{margin-left:auto;color:var(--muted);font-size:12px;display:flex;gap
   document.addEventListener('click', function (ev) { var b = ev.target.closest('[data-acc]'); if (b) select(b.getAttribute('data-acc')); });
 
   viewer(null);
-  fetch('api/worklist', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (j) {
+  fetch(API + '/api/worklist', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (j) {
     orders = j.orders || [];
     $('list').innerHTML = orders.map(function (o) {
       return '<button type="button" data-acc="' + esc(o.acc) + '">' + esc(o.patient && o.patient.name) + '<small>' + esc(o.exam) + '</small><small>' + esc(o.acc) + ' · ' + esc(o.priority) + '</small></button>';
