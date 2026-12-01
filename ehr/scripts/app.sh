@@ -15,6 +15,10 @@ REPO="$(cd "$EHR/.." && pwd)"
 W="$REPO/worker"
 set -a; [ -f "$EHR/.env" ] && . "$EHR/.env"; set +a
 PORT="${HXSNAP_PORT:-8787}"
+# Who can reach the page and API, whose runs spend the Claude key. With HXSNAP_ALLOW_FROM set
+# (the reverse proxy; scripts/firewall.sh admits only it), listen on every interface; without
+# it, on this machine only. HXSNAP_BIND overrides either.
+BIND="${HXSNAP_BIND:-$([ -n "${HXSNAP_ALLOW_FROM:-}" ] && echo 0.0.0.0 || echo 127.0.0.1)}"
 FHIR="http://127.0.0.1:${HAPI_PORT:-8080}/fhir"
 STATE="$EHR/.cache/app-state"   # the local D1 database, KV and R2 the API keeps runs and drafts in
 CONFIG="$W/.wrangler-ehr.json"  # generated below from wrangler.jsonc; gitignored
@@ -36,7 +40,7 @@ make_config() {
 if [ "${1:-}" = --run ]; then
   make_config
   cd "$W"
-  exec npx wrangler dev -c "$CONFIG" --ip 0.0.0.0 --port "$PORT" --persist-to "$STATE" \
+  exec npx wrangler dev -c "$CONFIG" --ip "$BIND" --port "$PORT" --persist-to "$STATE" \
     --show-interactive-dev-session=false < /dev/null
 fi
 

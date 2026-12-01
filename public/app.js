@@ -337,6 +337,13 @@ function hydrate(acc, s) {
   if (s.briefing) applyBriefing(acc, s.briefing);
   if (s.history) L[acc].macro = s.history.text;
   if (!r.error) S.done[acc] = true;
+  // Without the simulated EHR there is no interface engine: the page sends a stored history to
+  // the simulated dictation system itself, as it does for a run that finishes here.
+  if (s.history && !D.ehr) {
+    var text = s.history.text, d = S.drafts[acc], sent = S.sent[acc];
+    if (!d || d.text !== text) { S.drafts[acc] = { text: text, origin: 'hxsnap' }; save('drafts', S.drafts); }
+    if (!sent || sent.text !== text) sendToDictation(acc, text);
+  }
   paint(acc);
 }
 /* focus: steer this run (POST /steer); otherwise a plain run. */
@@ -388,7 +395,9 @@ function onLiveEvent(acc, r, kind, data) {
   else if (kind === 'stage') { if (data.stage <= 4) r.stages[data.stage - 1] = { status: data.status, detail: data.detail }; }
   else if (kind === 'briefing') applyBriefing(acc, data);
   else if (kind === 'history_draft') L[acc].macro = data.text;
-  else if (kind === 'done') { r.done = true; finishRun(acc); refreshStatuses(); }
+  // An API from before automatic delivery ends a run with waiting_for_approval instead of done
+  // (the public prototype runs on it until its next deploy).
+  else if (kind === 'done' || kind === 'waiting_for_approval') { r.done = true; finishRun(acc); refreshStatuses(); }
   else if (kind === 'error') {
     r.error = data; r.done = true;
     if (data.stage <= 4) r.stages[data.stage - 1] = { status: 'failed', detail: data.message };

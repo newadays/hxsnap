@@ -15,7 +15,8 @@ HAPI_BIND=127.0.0.1
 HAPI_PUBLIC_URL=http://localhost:8080/fhir
 # With HAPI_BIND=0.0.0.0: the only sources allowed in (comma-separated), e.g. the proxy's IP
 HAPI_ALLOW_FROM=
-# The HxSnap page and API (scripts/app.sh): its port, and who may reach it (the reverse proxy)
+# The HxSnap page and API (scripts/app.sh): its port, and who may reach it (the reverse proxy's
+# IP). Empty = this machine only; set it to serve the proxy (scripts/firewall.sh admits only it)
 HXSNAP_PORT=8787
 HXSNAP_ALLOW_FROM=
 HAPI_HEAP=4g

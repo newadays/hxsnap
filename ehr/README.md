@@ -38,7 +38,9 @@ it, run `docker compose up -d` in `ehr/` (HAPI) and `scripts/firewall.sh` (rules
 
 - **HxSnap, port 8787** (`HXSNAP_PORT`): the page and its API, served by `wrangler dev` from
   `worker/` with the page from `public/` as static assets. Point the reverse proxy here and put
-  its login in front. `HXSNAP_ALLOW_FROM` (the proxy's IP) and localhost only.
+  its login in front. With `HXSNAP_ALLOW_FROM` (the proxy's IP) set it listens on every
+  interface and the firewall admits only the proxy and localhost; left empty, it listens on
+  localhost only, so a fresh setup never exposes the API (its runs spend the Claude key).
 - **HAPI, port 8080** (`HAPI_PORT`): LAN only. `HAPI_BIND=0.0.0.0` publishes it beyond
   localhost, `HAPI_ALLOW_FROM` (the LAN's CIDR) limits who gets in, and `HAPI_PUBLIC_URL` is the
   address HAPI writes into paging links. HAPI has no authentication of its own, so it is never
