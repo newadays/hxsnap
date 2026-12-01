@@ -151,7 +151,8 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
           : e.status === 409 ? 'HxSnap has not read this chart yet.'
           : e.status ? 'No answer: ' + e.message : 'HxSnap’s API is not reachable.';
       })
-      .then(function () { x.pending = false; asking = false; if (acc === cur) render(); });
+      // Render even when another study is open now: its ask controls were disabled while this ran.
+      .then(function () { x.pending = false; asking = false; render(); });
   }
 
   function load() {
