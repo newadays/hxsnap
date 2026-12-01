@@ -93,7 +93,7 @@ Three layers, all on synthetic data:
 
 1. **Tests** (`worker/test/`, in CI): every check, the API and the history rules, against a
    scripted fake model.
-2. **Scenario patients** (`python3 ehr/scenarios.py eval`): 32 hand-built patients, each a trap
+2. **Scenario patients** (`python3 ehr/scenarios.py eval`): 39 hand-built patients, each a trap
    (results from before surgery, outdated kidney function, a suspected diagnosis, two primaries,
    conflicting labs), with answer keys for the history and the briefing.
 3. **The battery** (`ehr/scripts/battery.sh --rounds 10 --budget 40`): every order on the
