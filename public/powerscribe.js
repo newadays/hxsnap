@@ -56,7 +56,7 @@
     o.seen = true;
     var p = o.parsed;
     $('main').innerHTML =
-      '<div class="head"><h2>' + p.patientName + '</h2><span class="muted">' + esc(age(p.birthDate)) + ' ' + esc(p.sex) + ' · MRN ' + esc(p.mrn) + ' · ' + esc(acc) + '</span></div>' +
+      '<div class="head"><h2>' + esc(p.patientName) + '</h2><span class="muted">' + esc(age(p.birthDate)) + ' ' + esc(p.sex) + ' · MRN ' + esc(p.mrn) + ' · ' + esc(acc) + '</span></div>' +
       '<div class="doc" aria-label="Report">' +
         '<p><b>EXAM:</b> ' + mf('Procedure Description', p.exam) + '</p>' +
         '<p><b>INDICATION:</b> ' + mf('Reason For Study', p.reasonForStudy) + '</p>' +
