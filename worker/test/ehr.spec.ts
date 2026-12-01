@@ -8,6 +8,7 @@ import { env } from 'cloudflare:workers';
 import { beforeAll, describe, expect, it } from 'vitest';
 import replayJs from '../../public/data.js?raw';
 import { PROFILES, SOCIAL, getOrder } from '../src/config';
+import { replayListed } from './helpers';
 import {
 	CLINICAL_TYPES,
 	type CompactRecord,
@@ -76,8 +77,8 @@ describe('getFhirResources returns what the replay shows for ACC-260418', () => 
 	});
 
 	it('every listed condition is either in the history or on the left-out list', async () => {
-		// The replay withheld social history; the tools list it now (compared separately below).
-		const got = (await fhir('Condition')).filter((r) => !SOCIAL.test(r.display));
+		// The replay withheld findings, minor conditions and social history; the tools list them now.
+		const got = (await fhir('Condition', { limit: 500 })).filter((r) => replayListed(r.display));
 		const history = items('history').filter((i) => i.src[0]?.startsWith('Condition/'));
 		const leftOut = exam.leftOut.map((s: string) => s.replace(/ \(\d{4}\)$/, ''));
 		expect(got.map((r) => r.display).sort()).toEqual([...history.map((i) => i.text!.split(' · ')[0]), ...leftOut].sort());
@@ -152,21 +153,25 @@ describe('social history is part of the record', () => {
 	});
 });
 
-describe('build.py display filters', () => {
-	it('drops dental and administrative procedures', async () => {
-		expect(raw('Procedure').some((r) => /dental|assessment|screening for/i.test(rawDisplay(r)))).toBe(true);
+describe('what the lists leave out', () => {
+	it('drops administrative procedures (screens, assessments, referrals), not operations', async () => {
+		expect(raw('Procedure').some((r) => /assessment|screening for/i.test(rawDisplay(r)))).toBe(true);
 		const got = await fhir('Procedure', { limit: 500 });
-		expect(got.some((r) => /dental|assessment|screening for/i.test(r.display))).toBe(false);
+		expect(got.some((r) => /assessment|screening for|reconciliation/i.test(r.display))).toBe(false);
+		expect(got.length).toBeGreaterThan(0);
 	});
 
-	it('drops dental X-rays from imaging studies', async () => {
+	it('lists prior imaging of every kind, dental X-rays included, one per name', async () => {
 		expect(raw('ImagingStudy').length).toBeGreaterThan(0); // Johnathon's are all dental bitewings
-		expect(await fhir('ImagingStudy')).toEqual([]);
+		const got = await fhir('ImagingStudy', { limit: 500 });
+		expect(got.length).toBe(raw('ImagingStudy').length);
 	});
 
-	it('drops findings and minor conditions, and collapses repeats to the latest', async () => {
+	it('lists findings and "minor" conditions, drops care reminders, and collapses repeats', async () => {
 		const got = await fhir('Condition', { limit: 500 });
-		expect(got.some((r) => /gingiv|sinusitis|bronchitis|laceration/i.test(r.display))).toBe(false);
+		// Whether a sinusitis or a bronchitis matters depends on the exam: the model decides.
+		expect(got.some((r) => /gingiv|sinusitis|bronchitis/i.test(r.display))).toBe(true);
+		expect(got.some((r) => /medication review/i.test(r.display))).toBe(false);
 		expect(new Set(got.map((r) => r.display)).size).toBe(got.length);
 	});
 });

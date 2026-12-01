@@ -61,6 +61,20 @@ describe('lab timing', () => {
 		expect(egfr.before).toBeUndefined();
 	});
 
+	it('counts a drug treatment from its first prescription (hormone therapy, chemotherapy)', () => {
+		const lupron = rec('MedicationRequest', 'leuprolide acetate 22.5 MG Injection', '2026-06-01', { first: '2021-11-01', count: 9, firstRef: 'MedicationRequest/00000000-0000-0000-0000-888888888888' });
+		const [item] = labSection(PROFILES.onc_prostate, chart({ labs: { PSA: psa }, medications: [lupron] })).items;
+		expect(item.before).toEqual({ display: lupron.display, date: '2021-11-01', ref: 'MedicationRequest/00000000-0000-0000-0000-888888888888' });
+	});
+
+	it('counts only a kidney transplant for kidney function, not a cornea or a marrow', () => {
+		const egfr = [lab('eGFR', '2020-01-01', 12)];
+		for (const [display, applies] of [['Transplantation of cornea', false], ['Bone marrow transplant', false], ['Transplantation of kidney', true]] as const) {
+			const [item] = labSection(PROFILES.abd_pain, chart({ labs: { eGFR: egfr }, procedures: [rec('Procedure', display, '2021-01-01')] })).items;
+			expect(!!item.before, display).toBe(applies);
+		}
+	});
+
 	it('times a repeated treatment from its first session', () => {
 		const radiation = rec('Procedure', 'Teleradiotherapy procedure', '2022-03-01', { first: '2021-10-01', count: 20, firstRef: 'Procedure/00000000-0000-0000-0000-999999999999' });
 		const [item] = labSection(PROFILES.onc_prostate, chart({ labs: { PSA: psa }, procedures: [radiation] })).items;

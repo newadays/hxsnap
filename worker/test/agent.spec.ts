@@ -10,7 +10,7 @@ import { API_VERSION, type ContentBlock } from '../src/claude';
 import { PROFILES, SOCIAL, getOrder } from '../src/config';
 import { type FhirResource, getDocument } from '../src/ehr';
 import { type Item, type LabItem, NO_ALLERGIES, NO_DEVICES } from '../src/rules';
-import { hang, fakeClaude as scripted } from './helpers';
+import { hang, replayListed, fakeClaude as scripted } from './helpers';
 
 const fixtures = import.meta.glob('./fixtures/fhir/*/*', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 const ACC = 'ACC-260418';
@@ -159,9 +159,11 @@ describe('a full run for ACC-260418', () => {
 		// build.py's coded gap rules are the model's now (FACTS gives none); code keeps its safety absences.
 		expect(briefing!.missing).toEqual([NO_ALLERGIES, NO_DEVICES]);
 		expect(briefing!.discrepancies).toEqual([]);
-		// The replay withheld social history; the live left-out list names it too.
-		expect(briefing!.leftOut.filter((x) => !SOCIAL.test(x))).toEqual(exam.leftOut);
-		expect(briefing!.leftOut).toContain('Victim of intimate partner abuse (2017)');
+		// The replay withheld findings, minor conditions and social history; the live list names them too.
+		// The live list (newest first, 12 shown) now has more to choose from, so the replay's own
+		// left-out conditions are counted, not shown: every one is still left out.
+		expect(briefing!.leftOut).toHaveLength(12);
+		expect(briefing!.leftOutCount).toBeGreaterThan(exam.leftOut.length);
 		expect(briefing!.question).toBe('Evaluate for acute infarct.');
 		expect(briefing!.technique).toBe(exam.technique);
 	});

@@ -109,18 +109,40 @@ describe('safety', () => {
 		expect(run(ABD, chart({ medications: [{ ...metformin, status: 'stopped' }] })).safety.some((s) => /metformin/.test(s.text))).toBe(false);
 	});
 
-	it('checks implanted devices for MRI and cites them', () => {
-		const pacer = rec('Device', 'Cardiac pacemaker', '2020-01-01');
+	it('flags every device before MRI except known outside equipment, and names it', () => {
+		const pacer = rec('Device', 'Cardiac pacemaker', '2020-01-01', { status: 'active' });
+		const vad = rec('Device', 'Ventricular assist device', '2021-01-01', { status: 'active' });
 		const dental = rec('Device', 'Dental x-ray system', '2020-01-01');
-		expect(run(NEURO, chart({ devices: [pacer, dental] })).safety).toEqual([{ text: 'Implanted device recorded; check MRI safety', src: [pacer.ref], flag: true }]);
-		expect(run(NEURO, chart({ devices: [dental] })).missing).toContain(NO_DEVICES);
-		expect(run(ABD, chart({ devices: [dental] })).missing).not.toContain(NO_DEVICES);
+		const cpap = rec('Device', 'Home continuous positive airway pressure unit', '2020-01-01');
+		const removed = rec('Device', 'Implantable loop recorder', '2018-01-01', { status: 'inactive' });
+		expect(run(NEURO, chart({ devices: [pacer, vad, dental, cpap, removed] })).safety).toEqual([
+			{ text: 'Device on the coded device list: Cardiac pacemaker, Ventricular assist device; check MRI safety', src: [pacer.ref, vad.ref], flag: true },
+		]);
+		// A device code has not heard of is flagged: a missed implant can injure, a wrong flag costs a glance.
+		const clip = rec('Device', 'Intracranial aneurysm clip', '2015-01-01');
+		expect(run(NEURO, chart({ devices: [clip] })).safety[0].text).toMatch(/aneurysm clip/);
+		expect(run(NEURO, chart({ devices: [dental, cpap] })).missing).toContain(NO_DEVICES);
+		expect(run(ABD, chart({ devices: [pacer] })).safety.some((s) => /MRI/.test(s.text))).toBe(false);
 	});
 
-	it('cites recorded allergies, and lists their absence as a gap', () => {
-		const allergy = rec('AllergyIntolerance', 'Iodinated contrast media', '2019-01-01');
-		expect(run(ABD, chart({ allergies: [allergy] })).safety).toContainEqual({ text: 'Allergies recorded; review before contrast', src: [allergy.ref], flag: true });
+	it('names a coded contrast allergy on its own line, whatever its place in the list', () => {
+		const others = ['Mold', 'Animal dander', 'House dust mite', 'Tree pollen'].map((n, i) => rec('AllergyIntolerance', n, `201${i}-01-01`, { status: 'active' }));
+		const iohexol = rec('AllergyIntolerance', 'Iohexol', '2019-01-01', { status: 'active' });
+		const safety = run(ABD, chart({ allergies: [...others, iohexol] })).safety;
+		expect(safety).toContainEqual({ text: 'Contrast allergy on the coded allergy list: Iohexol', src: [iohexol.ref], flag: true });
+		expect(safety).toContainEqual({ text: 'Allergies recorded: Mold, Animal dander, House dust mite, Tree pollen; review before contrast', src: others.map((o) => o.ref), flag: true });
 		expect(run(ABD, chart()).missing).toContain(NO_ALLERGIES);
+		const resolved = { ...iohexol, status: 'resolved' };
+		expect(run(ABD, chart({ allergies: [resolved] })).missing).toContain(NO_ALLERGIES);
+	});
+
+	it('shows a creatinine, flagged, when no eGFR is on record before contrast', () => {
+		const cr = rec('Observation', 'Creatinine', '2026-10-01', { value: 1.9, unit: 'mg/dL' });
+		const got = run(ABD, chart({ labs: { Creatinine: [cr] } }));
+		expect(got.safety[0]).toEqual({ text: 'Kidney function for iodinated contrast: no eGFR on record; creatinine 1.9 mg/dL on Oct 1, 2026', src: [cr.ref], flag: true });
+		expect(got.missing).not.toContain('No kidney function result (eGFR) found before contrast');
+		const old = { ...cr, date: '2020-03-01' };
+		expect(run(ABD, chart({ labs: { Creatinine: [old] } })).safety.map((s) => s.text)).toContainEqual(expect.stringMatching(/^eGFR is not current: the last creatinine is from Mar 1, 2020/));
 	});
 });
 

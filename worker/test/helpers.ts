@@ -3,6 +3,8 @@ import { env } from 'cloudflare:workers';
 import replayJs from '../../public/data.js?raw';
 import type { AgentEvent } from '../src/agent';
 import type { ContentBlock } from '../src/claude';
+import { SOCIAL } from '../src/config';
+import { MINOR_CONDITION } from '../src/ehr';
 
 const fixtures = import.meta.glob('./fixtures/fhir/*/*', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 
@@ -53,3 +55,17 @@ export async function readSse(res: Response): Promise<AgentEvent[]> {
 	}
 	return out;
 }
+
+/**
+ * Whether build.py would have listed a condition: it dropped findings (except prediabetes and
+ * "history of"), minor conditions (the chart view kept these, labelled; pass minor) and social
+ * history. The live tools list all of them now, so comparisons with the replay leave them out.
+ */
+export function replayListed(display: string, { minor = false } = {}): boolean {
+	const finding = /\((finding|situation)\)$/i.test(display) || /^(Stress|Full-time employment|Part-time employment|Social isolation|Limited social contact|Received higher education|Not in labor force|Has a criminal record|Victim of intimate partner abuse|Body mass index|Chronic pain|Leaking dental filling|Medication review due)/i.test(display);
+	return !(finding && !/prediabetes|history of/i.test(display)) && (minor || !MINOR_CONDITION.test(display)) && !SOCIAL.test(display);
+}
+
+/** build.py's procedure filter, which also dropped dental operations and extractions. */
+export const REPLAY_ADMIN_PROCEDURE =
+	/dental|gingiv|teeth|tooth|plaque|fluoride|oral health|screening for|assessment|depression|anxiety|certification|notifications|reconciliation|care needs|individualized plan|initial patient|fall scale|impression|denture|restoration/i;

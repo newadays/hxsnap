@@ -10,6 +10,10 @@
  * atrial fibrillation workup) moved there, because they matched coded names only and were
  * wrong whenever the answer was in a note. The replay still shows build.py's output.
  *
+ * The safety checks fail safe on names code has not seen: before MRI every active device that
+ * is not known outside equipment is flagged, and a contrast allergy is named first however long
+ * the allergy list. When no eGFR is on record, the latest creatinine is shown and flagged.
+ *
  * Absence statements such as "No allergies on the coded allergy list" have no source record to
  * cite, so they go under "Searched for, not found" (missing) instead of the Safety section,
  * where every line must cite a source.
@@ -138,13 +142,17 @@ function ascending(records: CompactRecord[]): CompactRecord[] {
 export const STALE_DAYS = 365;
 /** An eGFR older than this does not clear a patient for contrast. */
 export const CONTRAST_EGFR_DAYS = 180;
-/** Treatments that change what a lab means, so results from before one describe the patient
- * before it: a PSA before a prostatectomy says nothing about recurrence after it. */
+/** Treatments, operations or drugs, that change what a lab means, so results from before one
+ * describe the patient before it: a PSA before a prostatectomy or before androgen deprivation
+ * says nothing about recurrence after it. Drugs count from their first prescription; hormone
+ * therapy and chemotherapy are usually recorded only as medications. Kidney function counts
+ * only a kidney transplant (build.py's "transplant" also matched a cornea or a marrow). */
+const KIDNEY = /(kidney|renal) transplant|transplantation of kidney|nephrectomy|dialysis/i;
 export const TREATMENT_FOR: Record<string, RegExp> = {
-	PSA: /prostatectomy|radiotherapy|radiation therapy|brachytherapy|androgen|orchiectomy|hormone/i,
-	CEA: /colectomy|resection of (colon|rectum)|proctectomy|chemotherapy/i,
-	eGFR: /transplant|nephrectomy|dialysis/i,
-	Creatinine: /transplant|nephrectomy|dialysis/i,
+	PSA: /prostatectomy|transurethral resection of prostate|prostate (ablation|cryo)|radiotherapy|radiation therapy|brachytherapy|androgen|orchiectomy|hormone therapy|leuprolide|goserelin|triptorelin|degarelix|relugolix|bicalutamide|enzalutamide|apalutamide|darolutamide|abiraterone/i,
+	CEA: /colectomy|resection of (colon|rectum)|anterior resection|abdominoperineal|proctectomy|chemotherapy|fluorouracil|capecitabine|oxaliplatin|irinotecan/i,
+	eGFR: KIDNEY,
+	Creatinine: KIDNEY,
 };
 
 /** Days from one ISO date to another. */
@@ -159,10 +167,10 @@ export function yearsBetween(from: string, to: string): number {
 
 /** The first treatment of this lab's kind that started after its last result, if any. A
  * result from the day of the treatment counts as before it: same-day labs are drawn pre-op. */
-function treatmentAfter(name: string, lastDate: string, procedures: CompactRecord[]): LabItem['before'] {
+function treatmentAfter(name: string, lastDate: string, treatments: CompactRecord[]): LabItem['before'] {
 	const kind = TREATMENT_FOR[name];
 	if (!kind) return undefined;
-	const after = procedures
+	const after = treatments
 		.filter((p) => kind.test(p.display) && (p.first ?? p.date).slice(0, 10) >= lastDate.slice(0, 10))
 		.sort((a, b) => ((a.first ?? a.date) < (b.first ?? b.date) ? -1 : 1))[0];
 	if (!after) return undefined;
@@ -171,9 +179,9 @@ function treatmentAfter(name: string, lastDate: string, procedures: CompactRecor
 }
 
 /** Adds ageYears, before and note to a lab item. */
-function timeLab(item: LabItem, procedures: CompactRecord[]): LabItem {
+function timeLab(item: LabItem, treatments: CompactRecord[]): LabItem {
 	const notes: string[] = [];
-	const before = treatmentAfter(item.lab, item.date, procedures);
+	const before = treatmentAfter(item.lab, item.date, treatments);
 	if (before) {
 		item.before = before;
 		notes.push(`all ${item.lab} results shown are from before ${before.display} on ${fmt(before.date)}; none since`);
@@ -217,7 +225,7 @@ export function labSection(profile: Profile, chart: Chart): { items: LabItem[]; 
 			src: trend.map((p) => p.ref),
 			flag: flagCode !== '',
 		};
-		items.push(timeLab(item, chart.procedures));
+		items.push(timeLab(item, [...chart.procedures, ...chart.medications]));
 		const cutoff = daysBefore(TODAY, 200);
 		for (const day of [...byDay.keys()].reverse()) {
 			if (day < cutoff) break;
@@ -244,11 +252,31 @@ export function labSection(profile: Profile, chart: Chart): { items: LabItem[]; 
 /** Start of the safety line flagging an outdated eGFR before contrast. */
 export const OUTDATED_EGFR = 'eGFR is not current:';
 
-const IMPLANT = /pacemaker|defibrillator|stent|implant|neurostimulator|cochlear|pump/i;
+/**
+ * Equipment that stays outside the body or comes off before a scan. Before MRI every other
+ * active device on the coded list is flagged, whatever it is called: build.py flagged only names
+ * matching pacemaker|defibrillator|stent|implant|neurostimulator|cochlear|pump, which missed a
+ * ventricular assist device, a heart valve, an aneurysm clip, a shunt, a tissue expander, a
+ * loop recorder. A wrong flag costs a glance; a missed device can injure the patient.
+ */
+const EXTERNAL_DEVICE =
+	/glucose meter|wheelchair|nebuli[sz]er|positive airway pressure|cpap|humidifier|hospital bed|walker|crutch|cane\b|commode|lifting|oxygen|apnea monitor|polysomnograph|analy[sz]er|appliance for sleep apnea|x-ray system|operating room|laryngoscope|mechanical ventilator|hearing aid|denture|spectacles|glasses|thermometer|blood pressure cuff|sphygmomanometer/i;
+/** Contrast agents in an allergy list's names. A coded contrast allergy is named first and on a
+ * line of its own; any other allergy still gets the general line below. */
+const CONTRAST_ALLERGEN = /contrast|iod(ine|inated|ixanol)|ioh?exol|iopamidol|ioversol|iopromide|gado|radiopaque/i;
+/** How many allergies or devices a safety line names and cites. */
+const NAMED = 6;
 /** The absence lines for the coded safety lists. They say "coded" because a note can still
  * record an allergy or device; the model reads the notes for those (safety facts). */
 export const NO_ALLERGIES = 'No allergies on the coded allergy list, including contrast';
 export const NO_DEVICES = 'No implanted devices on the coded device list';
+
+const names = (recs: CompactRecord[]) => recs.slice(0, NAMED).map((r) => r.display).join(', ') + (recs.length > NAMED ? ` and ${recs.length - NAMED} more` : '');
+
+/** Devices that may be in or on the patient during an MRI: active, and not known equipment. */
+export function mriDevices(chart: Chart): CompactRecord[] {
+	return chart.devices.filter((d) => d.status !== 'inactive' && d.status !== 'entered-in-error' && !EXTERNAL_DEVICE.test(d.display));
+}
 
 export interface Checks {
 	safety: Item[];
@@ -268,7 +296,20 @@ export function checks(order: Order, profile: Profile, chart: Chart, labs: LabIt
 			: series.length
 				? { value: series.at(-1)!.value!, date: series.at(-1)!.date, ref: series.at(-1)!.ref }
 				: null;
-		if (latest) {
+		// Many charts carry a creatinine with no eGFR beside it (outside labs, older systems). Code
+		// does not estimate an eGFR from it (that needs age, sex and the lab's method): it shows the
+		// value and flags it for the radiologist.
+		const creatinine = ascending((chart.labs.Creatinine ?? []).filter((r) => typeof r.value === 'number')).at(-1);
+		if (!latest && creatinine) {
+			safety.push({
+				text: `Kidney function for ${profile.contrast} contrast: no eGFR on record; creatinine ${creatinine.value}${creatinine.unit ? ` ${creatinine.unit}` : ''} on ${fmt(creatinine.date)}`,
+				src: [creatinine.ref],
+				flag: true,
+			});
+			if (daysBetween(creatinine.date, TODAY) >= CONTRAST_EGFR_DAYS) {
+				safety.push({ text: `${OUTDATED_EGFR} the last creatinine is from ${fmt(creatinine.date)}. Get a current value before ${profile.contrast} contrast`, src: [creatinine.ref], flag: true });
+			}
+		} else if (latest) {
 			const level = latest.value < 30 ? 'low' : latest.value < 45 ? 'borderline' : '';
 			safety.push({
 				text: `Kidney function for ${profile.contrast} contrast: eGFR ${latest.value} on ${fmt(latest.date)}${level ? ` (${level})` : ''}`,
@@ -298,18 +339,22 @@ export function checks(order: Order, profile: Profile, chart: Chart, labs: LabIt
 		}
 	}
 
-	if (chart.allergies.length) {
-		safety.push({ text: 'Allergies recorded; review before contrast', src: chart.allergies.slice(0, 3).map((a) => a.ref), flag: true });
+	const allergies = chart.allergies.filter((a) => a.status !== 'inactive' && a.status !== 'resolved');
+	const contrast = allergies.filter((a) => CONTRAST_ALLERGEN.test(a.display));
+	if (contrast.length) {
+		safety.push({ text: `Contrast allergy on the coded allergy list: ${names(contrast)}`, src: contrast.slice(0, NAMED).map((a) => a.ref), flag: true });
 	}
-	if (order.modality === 'MR') {
-		const implants = chart.devices.filter((d) => IMPLANT.test(d.display));
-		if (implants.length) {
-			safety.push({ text: 'Implanted device recorded; check MRI safety', src: implants.slice(0, 2).map((d) => d.ref), flag: true });
-		}
+	const others = allergies.filter((a) => !contrast.includes(a));
+	if (others.length) {
+		safety.push({ text: `Allergies recorded: ${names(others)}; review before contrast`, src: others.slice(0, NAMED).map((a) => a.ref), flag: true });
+	}
+	const devices = order.modality === 'MR' ? mriDevices(chart) : [];
+	if (devices.length) {
+		safety.push({ text: `Device on the coded device list: ${names(devices)}; check MRI safety`, src: devices.slice(0, NAMED).map((d) => d.ref), flag: true });
 	}
 
-	if (!chart.allergies.length) missing.push(NO_ALLERGIES);
-	if (order.modality === 'MR' && !chart.devices.some((d) => IMPLANT.test(d.display))) missing.push(NO_DEVICES);
+	if (!allergies.length) missing.push(NO_ALLERGIES);
+	if (order.modality === 'MR' && !devices.length) missing.push(NO_DEVICES);
 	return { safety, missing };
 }
 

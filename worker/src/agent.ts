@@ -173,7 +173,7 @@ const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export async function loadChart(bucket: R2Bucket, patientId: string, profile: Profile): Promise<Chart> {
 	const get = (type: string, query = {}) => getFhirResources(bucket, patientId, type, { limit: 500, ...query });
 	const labsSince = String(Number(TODAY.slice(0, 4)) - 12);
-	const names = [...new Set([...labNames(profile), 'eGFR', 'PSA', 'Hemoglobin A1c'])];
+	const names = [...new Set([...labNames(profile), 'eGFR', 'Creatinine', 'PSA', 'Hemoglobin A1c'])];
 	const [conditions, procedures, medications, encounters, allergies, devices, ...series] = await Promise.all([
 		get('Condition'),
 		get('Procedure'),
