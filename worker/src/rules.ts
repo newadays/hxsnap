@@ -1,11 +1,18 @@
 /**
- * The clinical rules that run in code, never in the model: lab trends and flags, conflicts,
- * missing information, exam safety, ages and the technique line. Ported from
- * data-pipeline/build.py (run_agent), so the live briefing matches the replay.
+ * What runs in code, never in the model: calculations (lab trends, flags, ages, how old a
+ * result is) and the hard safety checks on coded records (kidney function before contrast,
+ * metformin, the allergy list, implanted devices before MRI), plus the technique line. Ported
+ * from data-pipeline/build.py (run_agent).
  *
- * One deliberate change from build.py: absence statements such as "No allergies recorded"
- * have no source record to cite, so they go under "Searched for, not found" (missing) instead
- * of the Safety section, where every line must cite a source.
+ * Clinical judgement is the model's (prompts/index.ts): which history matters, conflicts
+ * between records, and what the exam needs that the record lacks. build.py's coded gap and
+ * hospice rules (no stage, no pathology report, no prior imaging, no CEA, an old PSA, no
+ * atrial fibrillation workup) moved there, because they matched coded names only and were
+ * wrong whenever the answer was in a note. The replay still shows build.py's output.
+ *
+ * Absence statements such as "No allergies on the coded allergy list" have no source record to
+ * cite, so they go under "Searched for, not found" (missing) instead of the Safety section,
+ * where every line must cite a source.
  */
 import { type Order, type Profile, REF_RANGES, SHORT_LAB, TODAY } from './config';
 import type { CompactRecord } from './ehr';
@@ -22,13 +29,8 @@ export interface Chart {
 	encounters: CompactRecord[];
 	/** Lab results per short name ("eGFR"), from the last 12 years. */
 	labs: Record<string, CompactRecord[]>;
-	pathologyReports: CompactRecord[];
 	allergies: CompactRecord[];
 	devices: CompactRecord[];
-	/** Carcinoembryonic antigen results, for the colon cancer rule. */
-	cea: CompactRecord[];
-	/** The latest tobacco smoking status. */
-	smoking: CompactRecord[];
 }
 
 export interface Item {
@@ -61,6 +63,8 @@ export interface LabItem {
 export interface Discrepancy {
 	text: string;
 	src: string[];
+	/** The words of cited notes, when the conflict comes from the model. */
+	quote?: string;
 }
 
 export const SECTION_TITLES = {
@@ -240,30 +244,21 @@ export function labSection(profile: Profile, chart: Chart): { items: LabItem[]; 
 /** Start of the safety line flagging an outdated eGFR before contrast. */
 export const OUTDATED_EGFR = 'eGFR is not current:';
 
-const ONCOLOGIC = /neoplasm|cancer|carcinoma|metasta|polyp/i;
 const IMPLANT = /pacemaker|defibrillator|stent|implant|neurostimulator|cochlear|pump/i;
-const PRIOR_IMAGING = /tomograph|resonance|X-ray of chest/i;
+/** The absence lines for the coded safety lists. They say "coded" because a note can still
+ * record an allergy or device; the model reads the notes for those (safety facts). */
+export const NO_ALLERGIES = 'No allergies on the coded allergy list, including contrast';
+export const NO_DEVICES = 'No implanted devices on the coded device list';
 
 export interface Checks {
 	safety: Item[];
 	missing: string[];
-	discrepancies: Discrepancy[];
 }
 
-/** build.py safety, missing-information and hospice rules. `labs` is this exam's lab section. */
+/** build.py's safety rules on coded records. `labs` is this exam's lab section. */
 export function checks(order: Order, profile: Profile, chart: Chart, labs: LabItem[]): Checks {
 	const safety: Item[] = [];
 	const missing: string[] = [];
-	const discrepancies: Discrepancy[] = [];
-	const isOnc = order.profile.startsWith('onc');
-	const onc = chart.conditions.filter((c) => ONCOLOGIC.test(c.display));
-
-	if (isOnc) {
-		if (!onc.some((c) => c.display.includes('TNM stage'))) missing.push('Cancer stage is not documented in the record');
-		if (!chart.pathologyReports.length) {
-			missing.push('No surgical pathology report found; only the biopsy or resection procedure is recorded');
-		}
-	}
 
 	if (profile.contrast) {
 		const fromExam = labs.find((l) => l.lab === 'eGFR');
@@ -313,43 +308,9 @@ export function checks(order: Order, profile: Profile, chart: Chart, labs: LabIt
 		}
 	}
 
-	if (!chart.procedures.some((p) => PRIOR_IMAGING.test(p.display) && !/retina|dental/i.test(p.display))) {
-		missing.push('No prior cross-sectional imaging of this region in the record, so there is nothing to compare against');
-	}
-	if (order.profile === 'onc_prostate') {
-		const psa = ascending(chart.labs.PSA ?? []).at(-1);
-		if (psa && psa.date < String(TODAY_YEAR - 2)) {
-			missing.push(`No PSA since ${fmt(psa.date)}; a current value matters for recurrence assessment`);
-		}
-	}
-	if ((order.profile === 'onc_abdomen' || order.profile === 'onc_chest') && onc.some((c) => /colon/i.test(c.display)) && !chart.cea.length) {
-		missing.push('No CEA tumor marker in the record');
-	}
-	const hospice = chart.procedures.find((p) => p.display.startsWith('Hospice'));
-	if (hospice) {
-		const later = chart.encounters.find((e) => e.date > hospice.date && e.class === 'AMB');
-		if (later) {
-			discrepancies.push({
-				text: `Hospice care was recorded in ${fmtMonthYear(hospice.date)}, but routine outpatient visits continue through ${fmt(later.date)}. Confirm current goals of care.`,
-				src: [hospice.ref, later.ref],
-			});
-		}
-	}
-	if (order.profile === 'neuro') {
-		if (!chart.conditions.some((c) => /atrial/i.test(c.display))) missing.push('No atrial fibrillation or cardiac rhythm monitoring documented');
-		if (!(chart.labs['Hemoglobin A1c'] ?? []).length) missing.push('No hemoglobin A1c in the record');
-	}
-
-	if (!chart.allergies.length) missing.push('No allergies recorded, including contrast');
-	if (order.modality === 'MR' && !chart.devices.some((d) => IMPLANT.test(d.display))) missing.push('No implanted devices recorded');
-	return { safety, missing, discrepancies };
-}
-
-/** History lines that come from code, as in build.py: smoking status for chest exams. */
-export function codeHistory(order: Order, chart: Chart): Item[] {
-	const smoke = chart.smoking[0];
-	if (order.anatomy !== 'Chest' || !smoke?.valueText) return [];
-	return [{ text: `Smoking status: ${smoke.valueText.toLowerCase()} (${fmt(smoke.date)})`, src: [smoke.ref], flag: false }];
+	if (!chart.allergies.length) missing.push(NO_ALLERGIES);
+	if (order.modality === 'MR' && !chart.devices.some((d) => IMPLANT.test(d.display))) missing.push(NO_DEVICES);
+	return { safety, missing };
 }
 
 /** build.py technique text for the report template. */

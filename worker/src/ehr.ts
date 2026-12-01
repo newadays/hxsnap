@@ -8,17 +8,17 @@
  * The record shaping is a port of data-pipeline/build.py, so the live agent sees the same
  * records the replay was computed from:
  *   - display names go through clean() (SNOMED semantic tags removed);
- *   - social history (SOCIAL) is never returned by any tool, only counted;
- *   - conditions drop findings (except prediabetes and "history of") and minor conditions
+ *   - conditions drop findings (except prediabetes, "history of" and social history such as
+ *     tobacco, alcohol, drug use, employment and housing) and minor conditions
  *     such as dental problems, then collapse to one record per name (latest onset);
  *   - procedures drop dental and administrative entries, then collapse per name (latest);
  *     imaging studies drop dental X-rays and are named by procedure, modality and body site;
  *   - medications collapse per name (latest request and its status);
  *   - labs get short names ("eGFR") and the same rounding as the briefing, and exact
  *     same-day duplicates collapse while disagreeing same-day values are kept.
- * One addition to build.py: survey observations (PRAPARE, PHQ, HARK, DAST and similar
- * questionnaires) are withheld like social history, and note text is returned with
- * social-history items removed.
+ * One change from build.py: social history is part of the record the tools return. build.py
+ * withheld it; tobacco, alcohol and drug use, occupation and exposures, and living situation
+ * bear on how many exams are read, and the model decides when they do.
  */
 import { SHORT_LAB, SOCIAL } from './config';
 
@@ -108,10 +108,8 @@ export interface DocumentResult {
 	record: CompactRecord;
 	/** The FHIR resource. Base64 attachments are removed; their decoded text is in `text`. */
 	resource: FhirResource;
-	/** Decoded note text, with social-history items removed. */
+	/** Decoded note text. */
 	text?: string;
-	/** How many social-history items were removed from `text`. */
-	withheld?: number;
 }
 
 export class EhrError extends Error {
@@ -146,6 +144,12 @@ export const ADMIN_PROCEDURE =
 	/dental|gingiv|teeth|tooth|plaque|fluoride|oral health|screening for|assessment|depression|anxiety|certification|notifications|reconciliation|care needs|individualized plan|initial patient|fall scale|impression|denture|restoration/i;
 /** build.py: findings are dropped from conditions unless they are one of these. */
 export const KEPT_FINDING = /prediabetes|history of/i;
+
+/** A social-history finding ("Unhealthy alcohol drinking behavior", "Full-time employment"):
+ * listed like a condition. "Medication review due" matches SOCIAL but is a care reminder. */
+export function isSocialFinding(display: string): boolean {
+	return SOCIAL.test(display) && !/medication review/i.test(display);
+}
 
 /** build.py: decimal places per lab short name (default 1). */
 export const LAB_DECIMALS: Record<string, number> = {
@@ -315,25 +319,12 @@ function c(r: FhirResource): string {
 	return mainCoding(r).display ?? '';
 }
 
-/**
- * Social history and sensitive questionnaires: never returned by any tool, including
- * getDocument. Conditions are counted (countSocialHistory) so the briefing can say how many.
- */
-export function isWithheld(r: FhirResource): boolean {
-	if (SOCIAL.test(c(r))) return true;
-	if (r.resourceType === 'Observation') {
-		if (r.category?.[0]?.coding?.[0]?.code === 'survey') return true;
-		if (SOCIAL.test(r.valueCodeableConcept?.coding?.[0]?.display ?? '')) return true;
-	}
-	if (r.resourceType === 'Encounter' && SOCIAL.test(r.reasonCode?.[0]?.coding?.[0]?.display ?? '')) return true;
-	return false;
-}
-
 /** Records left off lists (still retrievable with getDocument): build.py's display filters. */
 function isListed(r: FhirResource): boolean {
 	const disp = c(r);
 	if (r.resourceType === 'Condition') {
-		if (disp.includes('(finding)') && !KEPT_FINDING.test(disp)) return false;
+		if (disp.includes('(finding)') && !KEPT_FINDING.test(disp) && !isSocialFinding(disp)) return false;
+		if (/medication review/i.test(disp)) return false;
 		if (MINOR_CONDITION.test(disp)) return false;
 	}
 	if ((r.resourceType === 'Procedure' || r.resourceType === 'ImagingStudy') && ADMIN_PROCEDURE.test(clean(disp))) return false;
@@ -404,7 +395,7 @@ function dropSameDayDuplicates(resources: FhirResource[]): Shaped[] {
 }
 
 function shape(resources: FhirResource[], type: string): Shaped[] {
-	const listed = resources.filter((r) => !isWithheld(r) && isListed(r));
+	const listed = resources.filter((r) => isListed(r));
 	const shaped =
 		type === 'Condition' || type === 'Procedure' || type === 'MedicationRequest'
 			? collapseByName(listed, type)
@@ -560,14 +551,6 @@ export async function loadResources(bucket: R2Bucket, patientId: string, type: s
 	return text === null ? [] : parseNdjson(text);
 }
 
-/** How many social-history conditions the record holds (build.py: "never shown, just counted"). */
-export async function countSocialHistory(bucket: R2Bucket, patientId: string): Promise<number> {
-	checkPatientId(patientId);
-	const text = await getText(bucket, key(patientId, 'Condition.ndjson'));
-	if (text === null) return 0;
-	return parseNdjson(text).filter((r) => SOCIAL.test(c(r))).length;
-}
-
 export function parseRef(ref: unknown): { type: ClinicalType; id: string } {
 	const m = typeof ref === 'string' ? /^([A-Za-z]+)\/([0-9a-f-]{36})$/.exec(ref) : null;
 	if (!m || !UUID.test(m[2])) throw new EhrError('invalid_argument', 'ref must look like Condition/<uuid>');
@@ -577,8 +560,7 @@ export function parseRef(ref: unknown): { type: ClinicalType; id: string } {
 
 /**
  * One full source record, for the source drawer and for checking a fact. Note text is
- * decoded from base64 and has social-history items removed. Returns null when the record
- * does not exist or is withheld.
+ * decoded from base64. Returns null when the record does not exist.
  */
 export async function getDocument(bucket: R2Bucket, patientId: string, ref: string): Promise<DocumentResult | null> {
 	checkPatientId(patientId);
@@ -593,7 +575,7 @@ export async function getDocument(bucket: R2Bucket, patientId: string, ref: stri
 		const candidate = JSON.parse(text.slice(start, end === -1 ? undefined : end)) as FhirResource;
 		if (candidate.id === id) resource = candidate;
 	}
-	if (!resource || isWithheld(resource)) return null;
+	if (!resource) return null;
 
 	const result: DocumentResult = { ref, record: compactOf(resource), resource: structuredClone(resource) };
 	const attachments = [
@@ -603,9 +585,7 @@ export async function getDocument(bucket: R2Bucket, patientId: string, ref: stri
 	if (attachments.length) {
 		const decoded = attachments.map((a) => decodeBase64(a.data)).join('\n\n');
 		for (const a of attachments) delete a.data;
-		const red = redactSocial(decoded);
-		result.text = red.text;
-		result.withheld = red.withheld;
+		result.text = decoded;
 	}
 	return result;
 }
@@ -625,15 +605,13 @@ function unescapeHl7(text: string): string {
 		.replace(/\\E\\/g, '\\');
 }
 
-/** A note's or report's text: decoded, HL7 escapes undone, social history removed. Null when
- * the resource has no text or is withheld. */
-export function noteText(r: FhirResource): { text: string; withheld: number } | null {
-	if (isWithheld(r)) return null;
+/** A note's or report's text: decoded, HL7 escapes undone. Null when the resource has no text. */
+export function noteText(r: FhirResource): string | null {
 	const parts = [...(r.content ?? []).map((x: { attachment?: FhirResource }) => x.attachment), ...(r.presentedForm ?? [])]
 		.filter((a) => a && typeof a.data === 'string' && /^text\//.test(a.contentType ?? 'text/plain'))
 		.map((a) => decodeBase64(a.data));
 	if (!parts.length) return null;
-	return redactSocial(unescapeHl7(parts.join('\n\n')));
+	return unescapeHl7(parts.join('\n\n'));
 }
 
 /** One note or report for the model: whole, or the passages that match a search. */
@@ -691,10 +669,10 @@ export async function readNotes(
 	for (const type of NOTE_TYPES) {
 		for (const r of await loadResources(bucket, patientId, type)) {
 			const t = noteText(r);
-			if (!t || !t.text.trim()) continue;
+			if (!t?.trim()) continue;
 			const rec = compactOf(r);
 			if (!rec.display) rec.display = type === 'DocumentReference' ? 'Clinical note' : 'Report';
-			docs.push({ rec, text: t.text.trim() });
+			docs.push({ rec, text: t.trim() });
 		}
 	}
 	docs.sort((a, b) => (b.rec.date || '').localeCompare(a.rec.date || ''));
@@ -731,68 +709,4 @@ export async function readNotes(
 		full.set(d.rec.ref, d);
 	}
 	return { hits, matched, full };
-}
-
-const LIST_INTRO = /^(.*?\b(?:history of|presenting with|diagnosed with|the following:?))\s+(.+?)(\.?)$/i;
-
-/** A heading that opens a social-history section: "Social History", "# Social History",
- * "SOCIAL HISTORY:", "SH:", "SHx -", "Soc hx:". */
-const SOCIAL_HEADING = /^\s*(?:#+\s*)?(?:social(?:\s+(?:history|hx))?|soc\.?\s*hx|s\.?hx?)\b\s*(?:[:\-–]|$)/i;
-/** A heading that starts the next section: "# Allergies", "MEDS:", "PE:", "FAMILY HISTORY". */
-const ANY_HEADING = /^\s*(?:#+\s+\S|[A-Z][A-Za-z0-9 /&().'-]{0,40}\s*[:\-–](?:\s|$)|[A-Z0-9 /&().'-]{4,}:?\s*$)/;
-/** Lines that are part of a social history even when they look like a heading ("Tobacco:"). */
-const SOCIAL_LINE = /^\s*[-•*]?\s*(?:tobacco|smok|etoh|alcohol|drink|drugs?|illicit|substance|ivdu|occupation|work|employ|job|housing|home|lives|living|marital|married|sexual|exercise|diet|caffeine|travel|firearms?|guns?|education|religio|insurance|update)\b/i;
-
-/**
- * Remove social-history items from note text. Synthea notes list conditions as
- * "Patient has a history of A (disorder), B (finding)." Items matching SOCIAL are dropped
- * from such lists; any other sentence matching SOCIAL is dropped whole. Free-text notes'
- * social-history sections are dropped whole (SOCIAL_HEADING).
- */
-export function redactSocial(text: string): { text: string; withheld: number } {
-	let withheld = 0;
-	const lines: string[] = [];
-	// A social-history section of a free-text note goes whole. "SH: never smoker, ..." (text
-	// after the heading) ends at a blank line or the next heading; a heading on its own line
-	// ends at the next heading only.
-	let inSocial: 'inline' | 'block' | null = null;
-	for (const line of text.split('\n')) {
-		const head = SOCIAL_HEADING.exec(line);
-		if (head) {
-			inSocial = line.slice(head[0].length).trim() ? 'inline' : 'block';
-			withheld += 1;
-			continue;
-		}
-		if (inSocial) {
-			const blank = !line.trim();
-			const next = !blank && ANY_HEADING.test(line) && !SOCIAL_LINE.test(line);
-			if (next || (blank && inSocial === 'inline')) inSocial = null;
-			else {
-				if (!blank) withheld += 1;
-				continue;
-			}
-		}
-		if (!SOCIAL.test(line)) {
-			lines.push(line);
-			continue;
-		}
-		const kept: string[] = [];
-		for (const sentence of line.trim().split(/(?<=\.)\s+/)) {
-			if (!SOCIAL.test(sentence)) {
-				kept.push(sentence);
-				continue;
-			}
-			const m = LIST_INTRO.exec(sentence);
-			if (!m) {
-				withheld += 1;
-				continue;
-			}
-			const items = m[2].split(/,\s*/);
-			const keep = items.filter((item) => !SOCIAL.test(item));
-			withheld += items.length - keep.length;
-			if (keep.length) kept.push(`${m[1]} ${keep.join(', ')}${m[3]}`);
-		}
-		if (kept.length) lines.push(kept.join(' '));
-	}
-	return { text: lines.join('\n'), withheld };
 }

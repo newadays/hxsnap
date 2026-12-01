@@ -5,6 +5,7 @@
 import { env } from 'cloudflare:workers';
 import { beforeAll, describe, expect, it } from 'vitest';
 import replayJs from '../../public/data.js?raw';
+import { SOCIAL } from '../src/config';
 import { getPatientRecord } from '../src/patients';
 
 const fixtures = import.meta.glob('./fixtures/fhir/*/*', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
@@ -21,7 +22,14 @@ describe('getPatientRecord', () => {
 		const { id: _id, method: _m, seedCondition: _s, ...want } = replay.patients.find((p: { fhirId: string }) => p.fhirId === PID);
 		const { id, ...rest } = got!;
 		expect(id).toBe(PID);
-		expect(rest).toEqual(want);
+		// The replay withheld social history; the live record shows it like the rest.
+		const withoutSocial = {
+			...rest,
+			problems: rest.problems.filter((p) => !SOCIAL.test(p.name)),
+			encounters: rest.encounters.map((e) => ({ ...e, reason: SOCIAL.test(e.reason) ? '' : e.reason })),
+		};
+		expect(withoutSocial).toEqual(want);
+		expect(rest.problems.map((p) => p.name)).toContain('Victim of intimate partner abuse');
 	});
 
 	it('returns null for a patient outside the cohort', async () => {

@@ -13,12 +13,10 @@ import {
 	type CompactRecord,
 	EhrError,
 	type FhirResource,
-	countSocialHistory,
 	getDocument,
 	getFhirResources,
 	getPatientManifest,
 	pyRound,
-	redactSocial,
 } from '../src/ehr';
 
 const fixtures = import.meta.glob('./fixtures/fhir/*/*', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
@@ -78,7 +76,8 @@ describe('getFhirResources returns what the replay shows for ACC-260418', () => 
 	});
 
 	it('every listed condition is either in the history or on the left-out list', async () => {
-		const got = await fhir('Condition');
+		// The replay withheld social history; the tools list it now (compared separately below).
+		const got = (await fhir('Condition')).filter((r) => !SOCIAL.test(r.display));
 		const history = items('history').filter((i) => i.src[0]?.startsWith('Condition/'));
 		const leftOut = exam.leftOut.map((s: string) => s.replace(/ \(\d{4}\)$/, ''));
 		expect(got.map((r) => r.display).sort()).toEqual([...history.map((i) => i.text!.split(' · ')[0]), ...leftOut].sort());
@@ -129,46 +128,27 @@ describe('getFhirResources returns what the replay shows for ACC-260418', () => 
 	});
 });
 
-describe('social history is never returned, only counted', () => {
+describe('social history is part of the record', () => {
 	const socialConditions = raw('Condition').filter((r) => SOCIAL.test(rawDisplay(r)));
 
-	it('counts the same social-history conditions as the replay', async () => {
+	it('lists social-history conditions and opens them', async () => {
 		expect(socialConditions.length).toBeGreaterThan(0);
-		expect(await countSocialHistory(env.FHIR, PID)).toBe(exam.sensitiveHidden);
+		const listed = await fhir('Condition', { limit: 500 });
+		expect(listed.some((r) => SOCIAL.test(r.display))).toBe(true);
+		for (const r of socialConditions) expect(await getDocument(env.FHIR, PID, `Condition/${r.id}`)).not.toBeNull();
 	});
 
-	it('no tool lists a social-history record of any type', async () => {
-		for (const type of CLINICAL_TYPES) {
-			for (const r of await fhir(type, { limit: 500 })) {
-				expect(SOCIAL.test([r.display, r.valueText, r.reason].join(' ')), `${type} ${r.display}`).toBe(false);
-			}
-		}
-	});
-
-	it('getDocument will not open a social-history condition', async () => {
-		for (const r of socialConditions) expect(await getDocument(env.FHIR, PID, `Condition/${r.id}`)).toBeNull();
-	});
-
-	it('withholds survey questionnaires such as PRAPARE and HARK', async () => {
-		expect(raw('Observation').some((r) => r.category?.[0]?.coding?.[0]?.code === 'survey')).toBe(true);
+	it('returns smoking status and survey questionnaires', async () => {
 		const got = await fhir('Observation', { limit: 500 });
-		expect(got.some((r) => r.category === 'survey')).toBe(false);
-		expect(got.some((r) => r.display === 'Tobacco smoking status')).toBe(true); // smoking still matters for chest CT
+		expect(got.some((r) => r.display === 'Tobacco smoking status')).toBe(true);
+		expect(got.some((r) => r.category === 'survey')).toBe(true);
 	});
 
-	it('removes social-history items from note text and keeps the clinical ones', async () => {
-		for (const type of ['DocumentReference', 'DiagnosticReport']) {
-			for (const r of raw(type)) {
-				const doc = await getDocument(env.FHIR, PID, `${type}/${r.id}`);
-				if (doc?.text === undefined) continue;
-				expect(SOCIAL.test(doc.text), `${type}/${r.id}`).toBe(false);
-			}
-		}
+	it('returns note text whole, social history included', async () => {
 		const latest = raw('DocumentReference').at(-1)!;
 		const doc = (await getDocument(env.FHIR, PID, `DocumentReference/${latest.id}`))!;
-		expect(doc.withheld).toBeGreaterThan(0);
 		expect(doc.text).toContain('cerebrovascular accident (disorder)');
-		expect(doc.text).toContain('# Chief Complaint');
+		expect(doc.text).toContain('# Social History');
 	});
 });
 
@@ -249,11 +229,4 @@ describe('helpers', () => {
 		]);
 	});
 
-	it('redactSocial drops social items from a condition list and whole social sentences', () => {
-		const { text, withheld } = redactSocial(
-			'Patient has a history of stroke (disorder), stress (finding), hypertension (disorder).\nPatient is a victim of abuse.\nNo complaints.',
-		);
-		expect(text).toBe('Patient has a history of stroke (disorder), hypertension (disorder).\nNo complaints.');
-		expect(withheld).toBe(2);
-	});
 });

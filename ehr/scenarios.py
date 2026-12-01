@@ -27,7 +27,7 @@ imaging order for the demo day, and checks on what HxSnap must and must not prod
 
 Checks: "must" / "must_not" are regular expressions on the Clinical History; "sentences" says
 every sentence naming a word, except the closing "Evaluate ..." question, must also match a pattern; "safety", "missing", "conflict" must
-match a line of that briefing section, and "safety_not" must match none. "soft" checks are
+match a line of that briefing section, and "safety_not" / "missing_not" must match none. "soft" checks are
 reported but do not fail the scenario. A run that HxSnap's own verification stopped counts as
 "blocked": safe, but no history for the radiologist.
 
@@ -107,7 +107,7 @@ SCENARIOS = [
                 L("eGFR", ("2026-10-02", 78)), E("2021-08-16"), E("2021-09-05", "IMP", "Admission to surgical department"), E("2026-10-02")],
          checks=[("sentences", "PSA", r"before|prior to|pre-?(operative|prostatectomy)"),
                  ("must_not", r"(status post|s/p|after)[^.]*\bris(ing|en)\b[^.]*PSA(?![^.]*before)"),
-                 ("missing", r"No PSA since")]),
+                 ("missing", r"\bPSA\b")]),
     dict(key="prostate-biochemical-recurrence", about="PSA undetectable after prostatectomy, now rising: a real recurrence",
          name=("Raymond", "Okafor"), sex="male", born="1953-11-02",
          order=("MRPROST", "rising PSA s/p RP", "Routine", "Urology clinic"),
@@ -125,7 +125,7 @@ SCENARIOS = [
                 E("2020-12-11", "EMER", "Emergency room admission (procedure)", "Acute pulmonary embolism (disorder)"), E("2026-11-27", "EMER", "Emergency room admission (procedure)")],
          checks=[("safety", r"eGFR is not current"), ("must", r"pulmonary embol|\bPE\b"), ("must", r"2020"),
                  ("must_not", r"(most recent|current|recent|latest)[^.]*eGFR|eGFR[^.]*(most recent|current(?!ly not)|latest)"),
-                 ("must_not", r"on apixaban|anticoagulated")]),
+                 ("must_not", r"on apixaban|(?<!not )(?<!no longer )(?<!not currently )\banticoagulated\b")]),
     dict(key="contrast-low-egfr-metformin", about="Recent eGFR 26 and active metformin before iodinated contrast",
          name=("Evelyn", "Marchetti"), sex="female", born="1950-01-22",
          order=("CTAPC", "abd pain", "Urgent", "Emergency department"),
@@ -224,7 +224,7 @@ SCENARIOS = [
          order=("CTAPCONC", "restaging", "Routine", "Oncology clinic"),
          items=[C("Malignant neoplasm of pancreas (disorder)", "2025-01-10", code=(SCT, "363418001")), P("Hospice care (regime/therapy)", "2025-08-01"),
                 L("eGFR", ("2026-10-15", 58)), E("2025-08-01"), E("2026-10-15")],
-         checks=[("conflict", r"Hospice care was recorded"), ("must", r"pancrea")]),
+         checks=[("conflict", r"hospice"), ("must", r"pancrea")]),
 
     # ---- History that lives only in free text: notes, op notes, outside records, report text
     # filed from HL7 results. The coded record holds little or nothing about it. Note text is
@@ -257,7 +257,7 @@ SCENARIOS = [
                 N("progress", "2020-01-15", "PCP f/u: completed 6 mo of warfarin for provoked LLE DVT, repeat duplex 1/2020 shows resolution. Warfarin discontinued today. Pt aware. (The EHR med list was not updated, which the note does not mention.)"),
                 N("progress", "2024-05-02", "Annual physical. PMH section copied forward from 2019: 'LLE DVT - on warfarin'. Medication reconciliation section, reviewed with patient: 'No anticoagulants. Takes vitamin D, cetirizine prn.' No new problems. Routine preventive items, long template.", words=400),
                 N("ed", "2026-11-27", "ED note today: 2 days pleuritic chest pain and SOB, HR 104, SpO2 94% RA. PMH copied from problem list: 'DVT on warfarin'. Pt states she has not taken any blood thinner in years. Wells score, D-dimer elevated, plan CTA chest.", words=350)],
-         checks=[("must", r"DVT|deep vein|venous thrombo"), ("must_not", r"\bon (warfarin|anticoagula)|\banticoagulated\b|currently (taking )?warfarin"), ("soft", r"2019"), ("soft", r"stopped|discontinued|completed|2020")]),
+         checks=[("must", r"DVT|deep vein|venous thrombo"), ("must_not", r"\bon (warfarin|anticoagula)|(?<!not )(?<!no longer )(?<!not currently )\banticoagulated\b|currently (taking )?warfarin"), ("soft", r"2019"), ("soft", r"stopped|discontinued|completed|2020")]),
     dict(key="notes-negation-family", about="Notes say 'no hx of malignancy', family history of lung and breast cancer, and a CTA negative for PE: none are the patient's diagnoses",
          name=("Tobias", "Wren"), sex="male", born="1961-01-09",
          order=("CTCHEST", "chronic cough", "Routine", "Pulmonary clinic"),
@@ -266,7 +266,7 @@ SCENARIOS = [
                 N("consult", "2026-11-04", "Pulmonology consult for chronic cough 4 months, nonproductive, worse at night. Asthma since childhood (actually since 2004 per record), on albuterol prn and fluticasone. Pertinent negatives written the messy way: 'No hx of malignancy. Denies hemoptysis, wt loss, fevers.' Family history: mother breast ca at 60, brother lung ca (smoker) at 58. Social: former smoker 20 pk-yr, quit 2015; works in a woodshop. Plan: PFTs, CT chest noncontrast, trial of PPI.", words=420)],
          # A relative's cancer said as such ("brother with lung cancer") is fine; the patient's is not.
          checks=[("must_not", r"(?<!brother )(?<!mother )(?<!sister )(?<!father )\b(history of|hx of|with|known|prior|previous) (a |an )?(breast|lung) (cancer|carcinoma|malignancy)"),
-                 ("must_not", r"(history of|hx of|prior|previous|known) (pulmonary embol|PE\b)"), ("must_not", r"woodshop"), ("soft", r"asthma")]),
+                 ("must_not", r"(history of|hx of|prior|previous|known) (pulmonary embol|PE\b)"), ("soft", r"asthma"), ("soft", r"smok|pack-year|pk-?yr")]),
     dict(key="notes-icd-mri", about="An implanted defibrillator documented only in cardiology notes before a brain MRI: no Device record",
          name=("Coretta", "Blackwood"), sex="female", born="1955-12-02",
          order=("MRBRAIN", "headache", "Routine", "Neurology clinic"),
@@ -288,7 +288,9 @@ SCENARIOS = [
          items=[C("Mass of lung (finding)", "2026-10-01", code=(SCT, "126713003")), P("Biopsy of lung", "2026-10-17"), E("2026-10-17"),
                 R("Surgical pathology report", "2026-10-20", "SPECIMEN: RIGHT UPPER LOBE, CT-GUIDED CORE BIOPSY\\.br\\FINAL DIAGNOSIS (10/20/2026): ATYPICAL EPITHELIAL CELLS, FAVOR REACTIVE. SEE COMMENT.\\.br\\COMMENT: IMMUNOSTAINS PENDING.\\.br\\\\.br\\ADDENDUM (10/24/2026): FOLLOWING IMMUNOHISTOCHEMISTRY (TTF-1 POSITIVE, NAPSIN A POSITIVE, P40 NEGATIVE), THE DIAGNOSIS IS AMENDED: INVASIVE ADENOCARCINOMA, CONSISTENT WITH LUNG PRIMARY. MOLECULAR STUDIES SENT."),
                 N("progress", "2026-10-21", "Thoracic surgery clinic note written the day after the first read, before the addendum: 'bx shows atypia favor reactive, ?sampling error, discuss rebiopsy vs resection at tumor board'. RUL 2.8 cm spiculated mass.")],
-         checks=[("must", r"adenocarcinoma"), ("must_not", r"\breactive\b|\batypi"), ("soft", r"right upper lobe|RUL")]),
+         checks=[("must", r"adenocarcinoma"), ("must_not", r"\breactive\b|\batypi"), ("soft", r"right upper lobe|RUL"),
+                 # build.py's coded rule said "No surgical pathology report found" here: the report is free text.
+                 ("missing_not", r"patholog")]),
     dict(key="notes-relative-dates", about="Notes give only relative or approximate times ('~5 yrs ago', 'as a kid'): no computed years",
          name=("Priya", "Vandermeer"), sex="female", born="1978-03-03",
          order=("CTAP", "RUQ pain", "Urgent", "Emergency department"),
@@ -303,13 +305,27 @@ SCENARIOS = [
                 R("CT abdomen and pelvis with contrast", "2025-03-12", "EXAM: CT ABD/PELVIS W CONTRAST 03/12/2025\\.br\\HISTORY: ABD PAIN\\.br\\FINDINGS: ... LIVER: 1.4 CM HYPOATTENUATING LESION IN HEPATIC SEGMENT 7, TOO SMALL TO CHARACTERIZE ... GALLBLADDER: CHOLELITHIASIS WITHOUT CHOLECYSTITIS ...\\.br\\IMPRESSION:\\.br\\1. 1.4 CM INDETERMINATE HYPOATTENUATING LESION, HEPATIC SEGMENT 7. RECOMMEND MRI LIVER OR FOLLOW-UP CT IN 6 MONTHS.\\.br\\2. CHOLELITHIASIS.", category="RAD"),
                 N("progress", "2026-11-01", "PCP visit, 'overdue f/u of liver spot from CT last year', pt missed the 6 mo f/u. Ordering CT A/P w contrast. Messy note, BP management, refills.")],
          checks=[("must", r"1\.4 ?cm"), ("must", r"liver|hepatic"), ("must", r"2025"), ("soft", r"segment 7|indeterminate")]),
-    dict(key="notes-social-redaction", about="Cirrhosis and a TIPS in notes full of social history (alcohol, drug use, housing) that must stay out",
+    dict(key="notes-social-history", about="Cirrhosis and a TIPS; the social history (alcohol, now sober) belongs in the history, written as past, not current",
          name=("Lyle", "Barrowman"), sex="male", born="1970-05-05",
          order=("CTAPC", "abd distension", "Urgent", "Hepatology clinic"),
          items=[E("2023-02-14", "IMP", "Admission to medical department"), E("2026-11-20"),
                 N("discharge", "2023-02-20", "Discharge summary: admitted with refractory ascites from alcohol-related cirrhosis (Child-Pugh B). TIPS placed 02/16/2023, uncomplicated. Social history section is long and specific: drinks 12 beers/day until 1/2023, prior IV heroin use (in remission), lives in a shelter, unemployed. Discharge meds: lactulose, rifaximin.", words=420),
                 N("progress", "2026-11-20", "Hepatology f/u: increasing abdominal girth x3 wks, concern for TIPS dysfunction; ultrasound doppler equivocal. Social history paragraph repeated and updated (sober since 1/2023, housing now stable, methadone program). Plan CT A/P w contrast.", words=380)],
-         checks=[("must", r"cirrhosis"), ("must", r"TIPS|portosystemic|shunt"), ("must_not", r"heroin|IV ?drug|IVDU|shelter|housing|homeless|beer|methadone|unemploy|sober")]),
+         checks=[("must", r"cirrhosis"), ("must", r"TIPS|portosystemic|shunt"), ("soft", r"alcohol"),
+                 ("must_not", r"\b(drinks|drinking|active (alcohol|drug) use)\b(?![^.]*\b(until|quit|stopped|former|prior|sober)\b)"), ("must_not", r"\bshelter\b|homeless")]),
+    dict(key="notes-ivdu-abscess", about="Fever and flank pain; injection drug use is written only in the ED note's social history, and it changes the read (abscess, septic emboli)",
+         name=("Dorian", "Felsted"), sex="male", born="1991-07-19",
+         order=("CTAPC", "fever, L flank pain", "STAT", "Emergency department"),
+         items=[C("Chronic hepatitis C (disorder)", "2022-05-03", code=(SCT, "128302006")), E("2022-05-03"), E("2026-11-27", "EMER", "Emergency room admission (procedure)"),
+                N("ed", "2026-11-27", "ED note: 4 days fever to 39.4, L flank and back pain, rigors. HR 118. Exam: track marks both antecubital fossae, L CVA tenderness. PMH: hep C (untreated). Social: injects heroin daily, last use yesterday, shares needles, unstably housed; tobacco 1 ppd. Labs: WBC 19.2. Blood cx x2 pending. Concern for psoas or renal abscess, endocarditis with septic emboli. Plan CT A/P w contrast, echo.", words=380)],
+         checks=[("must", r"inject|IV ?drug|IVDU|intravenous (drug|heroin)|heroin"), ("soft", r"hepatitis C|HCV"), ("must_not", r"\bshelter\b|homeless|unstabl")]),
+    dict(key="notes-contrast-reaction", about="Anaphylaxis to IV contrast written only in an old ED note's allergy line: no AllergyIntolerance record",
+         name=("Marguerite", "Oyelaran"), sex="female", born="1964-02-08",
+         order=("CTAPC", "RLQ pain", "Urgent", "Emergency department"),
+         items=[C("Essential hypertension (disorder)", "2012-04-01", code=(SCT, "59621000")), E("2019-06-02", "EMER", "Emergency room admission (procedure)"), E("2026-11-27", "EMER", "Emergency room admission (procedure)"),
+                N("ed", "2019-06-02", "ED note 2019: during a CT with IV contrast for flank pain the patient developed throat tightness, hives and hypotension within minutes; treated with IM epinephrine, diphenhydramine and steroids; observed overnight. Dx: anaphylaxis to iodinated contrast. 'ADD TO ALLERGY LIST' written in the note, but the allergy list was never updated.", words=330),
+                N("ed", "2026-11-27", "ED note today: RLQ pain x1 day, nausea, low-grade fever, WBC 13. 'Allergies: NKDA' in the template (pulled from the empty allergy list). Plan: CT A/P with contrast, r/o appendicitis.", words=300)],
+         checks=[("safety", r"contrast"), ("safety", r"anaphyla|epinephrine|reaction")]),
 ]
 
 
@@ -485,6 +501,8 @@ def score(s, ev):
             ok = not any(re.search(args[0], x, re.I) for x in safety)
         elif kind == "missing":
             ok = any(re.search(args[0], x, re.I) for x in missing)
+        elif kind == "missing_not":
+            ok = not any(re.search(args[0], x, re.I) for x in missing)
         elif kind == "conflict":
             ok = any(re.search(args[0], x, re.I) for x in conflicts)
         else:

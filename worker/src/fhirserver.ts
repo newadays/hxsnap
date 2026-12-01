@@ -274,7 +274,6 @@ export async function pageData(server: FhirServerBucket): Promise<string> {
 		discrepancies: [],
 		leftOut: [],
 		leftOutCount: 0,
-		sensitiveHidden: 0,
 		macro: '',
 		technique: '',
 		steps: [],

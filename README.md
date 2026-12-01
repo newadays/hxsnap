@@ -54,10 +54,10 @@ sends a short Clinical History to the dictation system:
 
 ```
 worker/          hxsnap-api, a Cloudflare Worker (TypeScript): the agent and its checks
-  src/agent.ts       the five-stage agent        src/historyspec.ts  what goes in the history
-  src/verify.ts      fact checks (code only)     src/rules.ts        labs, safety, gaps, conflicts
-  src/ehr.ts         FHIR record tools           src/fhirserver.ts   orders and records from HAPI
-  src/prompts/       prompts (PROMPT_VERSION)    src/index.ts        API routes
+  src/agent.ts       the five-stage agent        src/rules.ts        labs and safety (code)
+  src/verify.ts      provenance checks (code)    src/ehr.ts          FHIR record and note tools
+  src/prompts/       prompts: clinical judgement, the history rules, the review pass
+  src/fhirserver.ts  orders and records from HAPI   src/index.ts     API routes
   scripts/battery.mjs  the long-running evaluation
 public/          the page (no build step): app.js workspace, powerscribe.html simulated
                  dictation system, dragon.js its simulated Dragon Copilot panel,
@@ -112,7 +112,9 @@ median of 30 words on the final prompt. All reports: [eval/](eval/).
 Working prototype on the simulated EHR, built for the RSNA 2026 hackathon. What is not done:
 real charts (mostly free text) instead of Synthea; a real PowerScribe, Dragon Copilot tenant
 or PACS (all simulated; the formats follow the published specifications); single sign-on and
-FHIRcast authorization; review of the history spec and the judge by a panel of radiologists.
+FHIRcast authorization; scanned documents (the Media tab) are not read yet
+([proposal](docs/integration/scanned-documents.md)); review of the prompts and the judge by a
+panel of radiologists.
 Integration research and open questions for vendors: [docs/integration/](docs/integration/README.md).
 
 ## Deploy

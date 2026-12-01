@@ -3,15 +3,16 @@
  * entry in public/data.js, built from the R2 records by a port of build.py's build_patient().
  *
  * Differences from data.js: `id` is the FHIR Patient id (data.js numbers them p1 to p5), the
- * cohort-screen fields `method` and `seedCondition` are left out, and encounter reasons that
- * are social history are blanked, as everywhere else in the Worker.
+ * cohort-screen fields `method` and `seedCondition` are left out. Social history is shown like
+ * any other part of the record.
  */
-import { ORDERS, REF_RANGES, SOCIAL, TODAY } from './config';
+import { ORDERS, REF_RANGES, TODAY } from './config';
 import {
 	ADMIN_PROCEDURE,
 	clean,
 	type FhirResource,
 	getPatientManifest,
+	isSocialFinding,
 	KEPT_FINDING,
 	LAB_DECIMALS,
 	loadResources,
@@ -96,7 +97,7 @@ export async function getPatientRecord(bucket: R2Bucket, patientId: string): Pro
 			.reverse()
 			.map((r) => {
 				const reason = clean(r.reasonCode?.[0]?.coding?.[0]?.display ?? '');
-				return { date: resourceDate(r), type: clean(r.type[0].coding[0].display), class: r.class.code, reason: SOCIAL.test(reason) ? '' : reason, ref: ref(r) };
+				return { date: resourceDate(r), type: clean(r.type[0].coding[0].display), class: r.class.code, reason, ref: ref(r) };
 			}),
 		notes: byDate(docs)
 			.slice(-10)
@@ -113,8 +114,7 @@ function problems(conds: FhirResource[]): PatientRecord['problems'] {
 	const byName = new Map<string, PatientRecord['problems'][number]>();
 	for (const r of conds) {
 		const d = disp(r);
-		if (d.includes('(finding)') && !KEPT_FINDING.test(d)) continue;
-		if (SOCIAL.test(d)) continue;
+		if ((d.includes('(finding)') && !KEPT_FINDING.test(d) && !isSocialFinding(d)) || /medication review/i.test(d)) continue;
 		const name = clean(d);
 		const prev = byName.get(name);
 		if (!prev || resourceDate(r) > prev.onset) {

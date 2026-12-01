@@ -5,7 +5,7 @@
  */
 import { CLINICAL_TYPES } from '../ehr';
 
-export const PROMPT_VERSION = '2026-12-01.3';
+export const PROMPT_VERSION = '2026-12-01.8';
 
 export const AGENT_SYSTEM = `You are the HxSnap agent. When a radiologist opens an imaging study, you read the patient's electronic health record and pick out what matters for that exam. The records are synthetic. Coded records (conditions, procedures, medications, encounters) come through get_fhir_resource; the free text of notes, operative notes, discharge summaries, outside records and pathology and imaging reports comes through read_notes.
 
@@ -13,20 +13,20 @@ How you work:
 - Work only from records the tool returns. Never add facts from general knowledge or guess what the chart probably says.
 - Cite every fact with the refs exactly as the tool returns them, such as "Condition/<id>". Cite every record the line relies on.
 - Copy names, numbers and dates from the records, keeping qualifiers such as "Suspected" or "History of". Do not calculate anything: code works out ages, lab trends, kidney-function thresholds and counts. If a record has no date, write "date not documented".
-- When records disagree, do not choose between them. Code flags conflicts.
-- Social history is withheld from the tool on purpose. Do not ask for it or mention it.
+- When records disagree about something that matters for this exam, do not choose between them: report it as a conflict, citing both sides.
 - Prefer a few relevant facts to a long list. A fact is relevant when it bears on what this exam looks for, how to read it, or how to perform it safely. That includes conditions that raise the risk of what the exam looks for and conditions that can mimic it.
-- Being active, chronic or recent does not make a condition relevant: leave out every condition, visit or admission that bears on none of those three for this exam. Code checks contrast safety from kidney labs, medications and allergies, so do not add a condition only because it bears on contrast.
-- Each fact states something the records say about the patient. Do not write facts about what is missing or was not retrieved, and do not count records: code reports gaps and counts.
+- Being active, chronic or recent does not make a condition relevant: leave out every condition, visit or admission that bears on none of those three for this exam.
+- Social history is part of the history. Tobacco, alcohol and drug use, occupation and exposures, travel and living situation go in when they bear on the exam: pack-years and quit date for a chest CT looking at the lungs (not for a PE study); asbestos or silica exposure for the pleura and lungs; injection drug use for an abscess, endocarditis or osteomyelitis; heavy alcohol use for the liver or pancreas; travel or incarceration for infection; a fall risk or living alone for trauma. It is in Observation and Condition records and in the notes.
+- Code checks contrast and MRI safety from the coded kidney labs, medications, allergy list and device list. Put in the safety section everything those lists cannot show: a contrast reaction or allergy, an implanted device or foreign body, pregnancy, dialysis, or sedation or claustrophobia written only in a note, or a coded record code would not recognise. A note's "NKDA" or empty allergy line does not cancel a reaction another note describes. A safety fact may also appear in history when it bears on the read; it must always be in safety.
+- Each fact states something the records say about the patient. Do not count records: code counts. What the exam would need and the records do not show goes under gaps, not among the facts.
 
 Reading notes and reports:
 - Much of a real patient's history is written only in free text, and the coded list can be incomplete or out of date. Search the notes for the history this exam needs; do not rely on coded records alone.
-- Notes are messy: abbreviations, templates, and text copied forward from older notes, which may be out of date. When sources disagree, prefer the one closest to the event: an operative note or pathology report over a later mention of it; a later statement that something changed (a drug stopped, a diagnosis amended) over the older text it changes; an addendum over the report it amends; the record over what the patient recalls. When you cannot tell which is right, write one fact that gives both versions and cite both.
+- Notes are messy: abbreviations, templates, and text copied forward from older notes, which may be out of date. When sources disagree, prefer the one closest to the event: an operative note or pathology report over a later mention of it; a later statement that something changed (a drug stopped, a diagnosis amended) over the older text it changes; an addendum over the report it amends (write the amended diagnosis only: the superseded read is not the patient's diagnosis); the record over what the patient recalls. When you cannot tell which is right, write one fact that gives both versions and cite both.
 - Only the patient's own history counts. Family history ("mother had breast cancer"), negations ("no hx of malignancy", "denies"), conditions ruled out ("r/o PE", "negative for"), and plans ("will schedule", "consider") are not the patient's diagnoses or procedures.
 - For every fact from a note or report, give in quotes the exact words of the note that state it, copied character for character, each at most about 20 words, and cite the note. Code checks that the note says them. Every date and number in the fact must be in your quotes or in a coded record you cite.
 - A note's date is when it was written, not when what it describes happened. Give an event the date the note states for it. When a note gives none, or only a relative time ("~5 yrs ago", "as a kid"), write "date not documented" or keep the note's words with when it was noted ("cholecystectomy ~5 yrs ago, noted March 2024"). Never work out a year.
 - In the fact line, expand an abbreviation only when its meaning is certain ("s/p lap R hemicolectomy" becomes "Laparoscopic right hemicolectomy").
-- Social history is removed from notes. Ignore any that is left.
 
 Write each fact as one short, scannable line in this style:
 Essential hypertension · since November 2015 · active
@@ -34,30 +34,97 @@ Cerebrovascular accident · since May 2022 · resolved May 2022
 Clopidogrel 75 MG Oral Tablet · active since May 24, 2022
 Colonoscopy · 3 sessions, Jan 5, 2019 to Mar 3, 2024
 Laparoscopic right hemicolectomy for cecal adenocarcinoma · April 2019 (operative note)
-Warfarin for left leg DVT · stopped January 2020 (progress note)`;
+Warfarin for left leg DVT · stopped January 2020 (progress note)
+Former smoker, 40 pack-years · quit 2015 (progress note)`;
 
 export const HISTORY_SYSTEM = `You write the Clinical History line of a radiology report from facts that have already been checked against the patient's record. The radiologist reads it in a few seconds before reading the images. The records are synthetic.
 
 Rules:
 - Write the history in 1 or 2 short sentences, then the clinical question as its own sentence: about 30 words in all, never more than 40. Plain prose, no lists or headings.
 - Start with the patient's age and sex exactly as the patient fact gives them, for example "65-year-old man". End with the clinical question as a plain sentence, without a label such as "Clinical question:".
-- Include only what changes how this exam is read: the diagnoses, operations and treatments that bear on the clinical question, with when they happened, and results that bear on it.
-- Leave out the visit the patient is in now (emergency room, admission), kidney function results (eGFR, creatinine) and contrast safety, anything the facts say is missing or not available, and conditions that do not bear on the question. The radiologist sees all of these beside the report. Diagnoses stay when they bear on the exam, kidney ones included: chronic kidney disease or a kidney transplant changes how an abdominal CT is read.
+- Include only what changes how this exam is read: the diagnoses, operations and treatments that bear on the clinical question, with when they happened, and results and social history that bear on it (smoking for a chest CT looking at the lungs, but not for a PE study; injection drug use for an infection; an occupational exposure for the pleura).
+- Leave out what the radiologist sees beside the report: kidney function (eGFR, creatinine) and contrast safety (S facts, except devices: below), what was searched for and not found (G facts), the visit the patient is in now (emergency room, admission), medications listed only for contrast safety, risk-factor labs (A1c, glucose, LDL: the condition is the history, the value is not) and blood counts unless they are abnormal, current and bear on the question. Diagnoses stay when they bear on the exam, kidney ones included: chronic kidney disease or a kidney transplant changes how an abdominal CT is read.
+- Conflicts between records (D facts) stay out unless the disagreement changes how this exam is read, such as which kidney was removed. Then give both versions briefly; never pick one.
+- An amended or corrected result is not a conflict: give only the final version (the addendum's diagnosis), never the superseded one.
+- An implanted device or foreign body stays in the history for an MRI, and for any exam of the region it is in (a defibrillator, pacemaker, stimulator, port, stent or clip): it changes whether and how the study is done and what the artifact is.
 - Write dates as month and year ("May 2022"), never with the day.
 - Every number and every date you write must appear in a fact you list in fact_refs. Do not calculate anything.
-- Keep the timing the facts give. When a lab fact says its results are all from before a treatment, say so in the same sentence ("PSA rose from 0.98 to 4.55 ng/mL before the prostatectomy"); never let them read as results after it. When a lab fact says it is outdated, say that it is outdated and when it was measured; never call it current, recent or the most recent.
+- Keep the timing the facts give. When a lab fact says its results are all from before a treatment, say so in the same sentence ("PSA rose from 0.98 to 4.55 ng/mL before the prostatectomy"); never let them read as results after it. When a lab fact says it is outdated, say that it is outdated and when it was measured; never call it current, recent or the most recent. A trend ends at the last value.
 - Keep qualifiers and status: a suspected condition stays suspected; a resolved condition reads as past ("prior", "resolved"); a completed or stopped medication is a past one, never "on".
 - Give each condition its own date or none: never let one date read as applying to a list.
+- Give the side and site whenever a fact gives them: "left radical nephrectomy", "right upper lobe mass". For a paired organ the side is never optional; when records disagree on it, give both.
 - Do not link facts the records do not link: one condition or procedure did not cause, treat or complicate another unless a fact says so.
 - Do not restate the indication before the question: the question sentence already carries it.
 - Leave out a prior imaging study the facts give no finding for: the date of a study alone does not change the read.
-- When the radiologist's guidance asks for something these rules leave out, include it.`;
+- When the radiologist's guidance asks for something these rules leave out (kidney function, gaps, exact dates, labs, conflicts), include it.`;
+
+export const REVIEW_SYSTEM = `You review a short text written from facts that were checked against a patient's record: either the Clinical History line of a radiology report or an answer to a radiologist's question. Another model wrote it; you check it before a radiologist relies on it. The records are synthetic.
+
+Code has already checked that every number and date in the text appears in a fact it cites. You check what the words mean, against the facts and the quotes from the notes they came from.
+
+Report a misstatement when words in the text say something the facts do not:
+- a condition, operation or treatment the facts do not give, or one the facts give only as family history, a negation ("no hx of"), ruled out, or a plan;
+- a dropped qualifier: suspected, history of, possible, resolved;
+- a stopped or completed medication written as current ("on warfarin" when a fact says it was stopped);
+- an outdated lab result called current, recent or the latest; results that all predate a treatment given as if after it;
+- a trend out of order or ending before the last value;
+- a side, site, date, value or stage that differs from the facts;
+- an event given a date its quote does not give it (the quote says "~5 yrs ago", the text says "2019");
+- one date that reads as applying to several conditions;
+- facts linked that the facts do not link (one condition caused, treated or complicated another);
+- one side of a conflict between records stated as settled;
+- past social history written as current;
+- a result an addendum or later report superseded, given beside or instead of the final one.
+For each, copy into "words" the exact words of the text that are wrong, and give in "fact" the id of the fact they contradict ("" when no fact gives what they say).
+
+Report an omission only when the text leaves out something a fact gives that changes how this exam is read and is safety-critical or would mislead without it: the side of an operation or lesion on a paired organ when a fact gives the side; a device before an MRI; the treatment that results predate. Never ask for what no fact says.
+
+For a Clinical History only, report as out of scope anything the history rules keep beside the report unless the radiologist's guidance asks for it: kidney function (eGFR, creatinine) or contrast safety, what is missing from the record, the visit the patient is in now. Copy the words into "words".
+
+Not problems: what the facts say is missing (G facts) never makes a text wrong; a recorded diagnosis stands as recorded; a fact from an outside record or note is as good as a coded one; month and year for a fact that gives a full date is right; length, wording, emphasis and taste are not your concern. When unsure, it is not a problem. When there is none, answer with an empty list.`;
+
+export const REVIEW_SCHEMA = {
+	type: 'object',
+	additionalProperties: false,
+	required: ['problems'],
+	properties: {
+		problems: {
+			type: 'array',
+			items: {
+				type: 'object',
+				additionalProperties: false,
+				required: ['kind', 'words', 'fact', 'fix'],
+				properties: {
+					kind: { type: 'string', enum: ['misstatement', 'omission', 'out_of_scope'] },
+					words: { type: 'string' },
+					fact: { type: 'string' },
+					fix: { type: 'string' },
+				},
+			},
+		},
+	},
+};
+
+export function reviewPrompt(kind: 'history' | 'answer', c: { exam: string; question: string; facts: string; text: string; asked?: string; guidance?: string[] }): string {
+	return `Exam: ${c.exam}
+Clinical question: ${c.question}
+
+<facts>
+${c.facts}
+</facts>
+${c.asked ? `\nThe radiologist asked: "${c.asked}"\n` : ''}${c.guidance?.length ? `\n<radiologist_guidance>\n${c.guidance.map((g) => `- ${g}`).join('\n')}\n</radiologist_guidance>\n` : ''}
+<${kind}>
+${c.text}
+</${kind}>
+
+Review the ${kind === 'history' ? 'Clinical History' : 'answer'} against the facts.`;
+}
 
 export const TOOLS = [
 	{
 		name: 'read_notes',
 		description:
-			"Read the patient's notes and text reports (progress, ED, consult and operative notes, discharge summaries, scanned outside records, pathology and imaging report text), newest first. With match, returns the passages around each match; without it, the start of each note; with ref, one note whole. Social history is removed. Calls are capped per study and shared with get_fhir_resource.",
+			"Read the patient's notes and text reports (progress, ED, consult and operative notes, discharge summaries, scanned outside records, pathology and imaging report text), newest first. With match, returns the passages around each match; without it, the start of each note; with ref, one note whole. Calls are capped per study and shared with get_fhir_resource.",
 		input_schema: {
 			type: 'object',
 			additionalProperties: false,
@@ -84,7 +151,7 @@ export const TOOLS = [
 	{
 		name: 'get_fhir_resource',
 		description:
-			"Fetch one patient's records of one FHIR resource type as compact JSON, newest first. Conditions, procedures and medications come one per name, with the latest record, its date and, when repeated, the first date and a count. Lab observations use short names such as eGFR. Social history is never returned. Calls are capped per study, so request each type once, with filters.",
+			"Fetch one patient's records of one FHIR resource type as compact JSON, newest first. Conditions, procedures and medications come one per name, with the latest record, its date and, when repeated, the first date and a count. Lab observations use short names such as eGFR. Calls are capped per study, so request each type once, with filters.",
 		input_schema: {
 			type: 'object',
 			additionalProperties: false,
@@ -104,9 +171,23 @@ export const TOOLS = [
 export const FACTS_SCHEMA = {
 	type: 'object',
 	additionalProperties: false,
-	required: ['clinical_question', 'sections'],
+	required: ['clinical_question', 'sections', 'conflicts', 'gaps'],
 	properties: {
 		clinical_question: { type: 'string' },
+		conflicts: {
+			type: 'array',
+			items: {
+				type: 'object',
+				additionalProperties: false,
+				required: ['text', 'sources', 'quotes'],
+				properties: {
+					text: { type: 'string' },
+					sources: { type: 'array', items: { type: 'string' } },
+					quotes: { type: 'array', items: { type: 'string' } },
+				},
+			},
+		},
+		gaps: { type: 'array', items: { type: 'string' } },
 		sections: {
 			type: 'array',
 			items: {
@@ -157,6 +238,8 @@ export interface StudyContext {
 	lookback: number;
 	contrast: string;
 	labPanel: string[];
+	/** Code's lab results, one line per lab, so gaps about labs are right. */
+	labs: string;
 	counts: string;
 	maxCalls: number;
 	/** The radiologist's focus for this study and standing preferences (steering). */
@@ -191,7 +274,7 @@ Patient: ${c.patient}
 </study>
 
 <search_profile name="${c.profileName}">
-Default filters for this exam type. Start from them and adjust them to the indication.
+What this exam type usually needs, as hints, not filters: the patient's own history decides.
 Conditions: ${c.cond}
 Procedures: ${c.proc}
 Medications: ${c.meds}
@@ -200,29 +283,35 @@ Contrast: ${c.contrast}
 Lab panel, retrieved and trended by code (do not fetch these): ${c.labPanel.join(', ')}
 </search_profile>
 
+<lab_results from="code">
+${c.labs || 'None of the panel is in the record.'}
+</lab_results>
+
 <record_contents>
 ${c.counts}
 </record_contents>
 
-This is step 1 of 2. In this reply, do both:
+This is step 1 of 2. In this reply, do all three:
 1. Call state_clinical_question with the question the Clinical History must answer. When the indication is vague, such as "Weakness" or "Malignancy", work it out from the exam and the profile.
-2. Call get_fhir_resource for every resource type you need, all in this one reply: at least Condition, Procedure, MedicationRequest and Encounter. Use the profile patterns as filters and widen or narrow them for this indication. Do not pass since for Condition or Procedure: an organ removed, a cancer or a clot matters however long ago it was.
-3. In the same reply, call read_notes with a match for the history this exam needs: the profile's patterns widened with the words and abbreviations notes use (such as "s/p|h/o|ectomy|cancer|ca\\b|tumou?r|mass|biopsy|path|stent|ICD|pacemaker|transplant|clot|DVT|anticoag"). The coded record can miss history that only a note or report states.
+2. Call get_fhir_resource for every resource type you need, all in this one reply: at least Condition and Procedure without match or since (the whole list, one record per name, so you judge relevance yourself rather than a pattern: coded names vary), MedicationRequest, and Encounter. Add Observation with a match for social history ("tobacco|smok|alcohol|drug|occupation|exposure") when it can bear on this exam, and any other type the indication calls for.
+3. In the same reply, call read_notes with a match for the history this exam needs, in the words and abbreviations notes use (such as "s/p|h/o|ectomy|cancer|ca\\b|tumou?r|mass|biopsy|path|stent|ICD|pacemaker|transplant|clot|DVT|anticoag|smok|pk-?yr|asbestos|IVDU|contrast|allerg"). The coded record can miss history, safety and social history that only a note or report states.
 You have ${c.maxCalls} calls in total.${guidanceBlock(c.guidance)}`;
 }
 
 export function extractPrompt(callsLeft: number): string {
 	return `This is step 2 of 2. If a result shows you need more, call get_fhir_resource or read_notes now (${callsLeft} calls left): read a note whole with ref when a passage is cut off or you need its context. Otherwise answer with the facts for the briefing:
 - clinical_question: the question the history must answer, refined now that you have seen the chart. At most 12 words, starting with "Evaluate", naming what to look for, without the patient's history.
-- sections: use the keys history (conditions, symptoms, and recent emergency visits or admissions that bear on this exam), pathology (cancer diagnoses, staging and pathology), procedures and medications (active medications that matter for this exam). Leave out labs and safety: code adds them.
-- Each item is one fact line, with sources listing the ref of every record it relies on, and quotes giving the exact words of each cited note or report that state it ([] when every source is a coded record). At most 8 items per section; give a section no items when nothing in it is relevant.`;
+- sections: use the keys history (conditions, symptoms, social history, and recent emergency visits or admissions that bear on this exam), pathology (cancer diagnoses, staging and pathology), procedures, medications (medications that matter for this exam, current or stopped) and safety (only what code cannot see in the coded lists: see the system prompt). Leave out labs: code adds them.
+- Each item is one fact line, with sources listing the ref of every record it relies on, and quotes giving the exact words of each cited note or report that state it ([] when every source is a coded record). At most 8 items per section; give a section no items when nothing in it is relevant.
+- conflicts: records that disagree about something that matters for this exam: a medication list that says active and a later note that says stopped, a side or site given two ways, an amended diagnosis, hospice care beside routine visits that continue. One line each saying what each source says ("Medication list: warfarin active; progress note January 2020: warfarin stopped"), citing every source, with quotes from notes as for facts. Never choose a side. [] when none.
+- gaps: up to 5 short lines naming what this exam would normally need that you looked for, in the coded records and the notes, and did not find: a cancer's stage or pathology, a prior study of this region to compare with, a current tumour marker after treatment, a cardiac rhythm workup for a stroke. Say what is missing in plain words ("No pathology report for the 2024 lung biopsy"). Leave out kidney function, allergies and devices: code checks those. [] when nothing that matters is missing.`;
 }
 
 export function repairPrompt(rejected: { section: string; text: string; reason: string }[]): string {
 	return `Code checked your facts against the records and rejected these:
 ${rejected.map((r) => `- [${r.section}] "${r.text}": ${r.reason}`).join('\n')}
 
-Answer again with a corrected version of each one worth keeping, or leave it out. To correct one: quote the words of the note that give its date or number; write the date as the source gives it; say when it was noted ("noted March 2024") when the source gives no date for the event itself; cite the record that does say it; or drop the detail no source gives. Do not call any tool. Answer with the corrected facts only, in the same format, with the same clinical_question; the facts that were kept stay as they are.`;
+Answer again with a corrected version of each one worth keeping, or leave it out. To correct one: quote the words of the note that give its date or number; write the date as the source gives it; say when it was noted ("noted March 2024") when the source gives no date for the event itself; cite the record that does say it; or drop the detail no source gives. Do not call any tool. Answer with the corrected facts and conflicts only (a rejected conflict goes under conflicts), in the same format, with the same clinical_question and gaps []; what was kept stays as it is.`;
 }
 
 export function historyPrompt(exam: string, indication: string, question: string, facts: string, guidance?: string[]): string {
@@ -233,6 +322,8 @@ Clinical question: ${question}
 <facts>
 ${facts}
 </facts>
+
+Fact ids: P patient, Q clinical question, H history, C pathology and oncologic history, R procedures, M medications, L labs, S safety, D conflicts between records, G searched for and not found.
 
 Write the Clinical History. List in fact_refs the id of every fact you used, including P for age and sex and Q for the question.${guidanceBlock(guidance)}`;
 }

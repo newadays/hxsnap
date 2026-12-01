@@ -10,7 +10,8 @@
  *
  * Every fact in each briefing is scored:
  *   hallucinated  a cited source does not resolve, or a date or number is not in its sources
- *   incorrect     it matches a must_not_include item (social history, left-out conditions, ...)
+ *   incorrect     it matches a must_not_include item (left-out conditions, ...). The fixtures'
+ *                 social-history items are skipped: social history is part of the record now.
  *   correct       it matches a must_include item
  *   extra         none of the above: shown, sourced, but not in the fixture
  * and each must_include item no fact matches is missed. The history is checked for
@@ -90,6 +91,9 @@ function matchesMustNot(fact, m) {
 	return m.names.some((n) => l === n.toLowerCase() || l.startsWith(`${n.toLowerCase()} (`));
 }
 
+/** The must_not_include items that still apply: social history is no longer withheld. */
+const mustNot = (fixture) => fixture.must_not_include.filter((m) => m.kind !== 'social');
+
 function historyHits(text, mustNot) {
 	return mustNot.filter((m) =>
 		m.kind === 'pattern' ? new RegExp(m.pattern, 'i').test(text) : m.names.some((n) => new RegExp(`\\b${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(text)),
@@ -150,7 +154,7 @@ async function evaluate(order) {
 			if (why) [verdict, reason] = ['hallucinated', why];
 		}
 		if (!verdict) {
-			const hit = fixture.must_not_include.find((m) => matchesMustNot(f, m));
+			const hit = mustNot(fixture).find((m) => matchesMustNot(f, m));
 			if (hit) [verdict, reason] = ['incorrect', hit.label];
 		}
 		if (!verdict) {
@@ -164,7 +168,7 @@ async function evaluate(order) {
 	}
 	result.missed = fixture.must_include.filter((m) => !facts.some((f) => matchesMust(f, m))).map((m) => m.label);
 	if (history) {
-		result.historyHits = historyHits(history.text, fixture.must_not_include).map((m) => m.label);
+		result.historyHits = historyHits(history.text, mustNot(fixture)).map((m) => m.label);
 		const support = [...facts.map((f) => (f.lab ? `${f.text} ${f.trend.map((t) => `${t[1]} ${t[0]}`).join(' ')}` : f.text)), ...briefing.discrepancies.map((d) => d.text), ...briefing.missing, `${study.patient.age}-year-old`].join('\n');
 		result.historyProblem = unsupported(history.text, evidenceIn(support));
 	}

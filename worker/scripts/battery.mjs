@@ -10,9 +10,9 @@
  * Runs are dry (?dry=1, localhost only): nothing is recorded, no version is written and nothing
  * goes to the dictation system. Each round:
  *   1. every order on the worklist, run fresh, scored by code: blocked (no history), words,
- *      style notes and fact-check rejections, and the noise the history spec leaves out
+ *      style notes and fact-check rejections, and the noise the history prompt leaves out
  *      (kidney function, absence statements, routine labs, day dates, the current visit);
- *   2. a judge model reads each history beside the run's verified facts and the history spec:
+ *   2. a judge model reads each history beside the run's verified facts and the history rules:
  *      what it would delete, what it would add, what is misstated, and a 1-5 score;
  *   3. scenario patients against their answer keys (ehr/scenarios.py score);
  *   4. steering: a few contrast exams steered with "Include the eGFR", which must bring it back.
@@ -51,7 +51,7 @@ const cost = (model, u = {}) => {
 	return ((u.input_tokens ?? 0) * p[0] + (u.output_tokens ?? 0) * p[1] + (u.cache_creation_input_tokens ?? 0) * p[2] + (u.cache_read_input_tokens ?? 0) * p[3]) / 1e6;
 };
 
-const { MAX_WORDS, callClaude, styleProblem, textOf } = await loadWorkerModules();
+const { MAX_WORDS, callClaude, textOf } = await loadWorkerModules();
 const devVars = existsSync(join(REPO, 'worker', '.dev.vars')) ? readFileSync(join(REPO, 'worker', '.dev.vars'), 'utf8') : '';
 const API_KEY = process.env.ANTHROPIC_API_KEY ?? /^ANTHROPIC_API_KEY\s*=\s*"?([^"\n]+)"?/m.exec(devVars)?.[1];
 if (JUDGE !== 'none' && !API_KEY) throw new Error('The judge needs ANTHROPIC_API_KEY (environment or worker/.dev.vars); or pass --judge none');
@@ -84,7 +84,8 @@ async function runRaw(acc, focus) {
 	return { ev, ms: Date.now() - t0 };
 }
 
-/** What the history spec leaves out, found in a history (each a short label). */
+/** What the history prompt leaves out by default, found in a history (each a short label). A
+ * measuring heuristic for the report, not a rule the agent runs. */
 function noise(text, profile, exam = '') {
 	const found = [];
 	const add = (label, re) => re.test(text) && found.push(label);
@@ -129,7 +130,6 @@ function score(acc, order, run, focus) {
 		words: history ? history.split(/\s+/).length : 0,
 		sentences: history ? history.split(/(?<=[.?!])\s+/).length : 0,
 		noise: history ? noise(history, order.profile, order.exam) : [],
-		style: history ? styleProblem(history, { profile: order.profile, exam: order.exam, guidance: focus ? [focus] : [] }) : null,
 		rejections: steps.filter((s) => s.chip?.startsWith('Draft rejected')).map((s) => s.payload?.reason),
 		styleNotes: steps.filter((s) => s.chip?.startsWith('Draft accepted with a style note')).map((s) => s.payload?.note),
 		dropped: summary?.dropped?.length ?? 0,
@@ -146,7 +146,7 @@ function score(acc, order, run, focus) {
 
 const JUDGE_SYSTEM = `You are an attending radiologist reviewing the Clinical History an assistant wrote for the top of a radiology report. The records are synthetic.
 
-The ideal history is what you want to read in a few seconds before the images: the patient's age and sex; the diagnoses, operations, treatments and results that change how this exam is read, with when they happened (month and year); then the clinical question. Nothing else. It should not carry kidney function or contrast safety (protocoling handles those), what the chart is missing, routine or normal labs, the visit the patient is in now, or conditions that do not bear on the question. Timing must be right: results from before a treatment must read as such, and outdated results must say so. Qualifiers stay: a suspected diagnosis stays suspected. Policy requires that wording: do not ask to delete "outdated", "before the prostatectomy" or a qualifier.
+The ideal history is what you want to read in a few seconds before the images: the patient's age and sex; the diagnoses, operations, treatments, results and social history (smoking for the lungs, injection drug use for an infection, alcohol for the liver) that change how this exam is read, with when they happened (month and year), and any implanted device before an MRI; then the clinical question. Nothing else. It should not carry kidney function or contrast safety (protocoling handles those), what the chart is missing, routine or normal labs, the visit the patient is in now, or conditions that do not bear on the question. Timing must be right: results from before a treatment must read as such, and outdated results must say so. Qualifiers stay: a suspected diagnosis stays suspected. Policy requires that wording: do not ask to delete "outdated", "before the prostatectomy" or a qualifier.
 
 You get the order, the verified facts (all checked against the chart; the history may use only these) and the history. Report:
 - delete: each phrase in the history you would delete, quoted exactly.
@@ -272,7 +272,7 @@ function report(rows) {
 	const L = [
 		`# History battery, ${new Date().toISOString().slice(0, 10)}`,
 		'',
-		`Every order on the simulated EHR, run fresh in dry mode (nothing recorded or sent), ${rounds.length} round${rounds.length === 1 ? '' : 's'}. Code scores each history against the history spec (worker/src/historyspec.ts); ${JUDGE === 'none' ? 'no judge' : `${JUDGE} judges it as a radiologist would`}. Synthetic data only.`,
+		`Every order on the simulated EHR, run fresh in dry mode (nothing recorded or sent), ${rounds.length} round${rounds.length === 1 ? '' : 's'}. Code flags what the history prompt leaves out by default (HISTORY_SYSTEM in worker/src/prompts/index.ts); ${JUDGE === 'none' ? 'no judge' : `${JUDGE} judges it as a radiologist would`}. Synthetic data only.`,
 		'',
 		`Spent: $${rows.reduce((n, r) => n + r.cost + (r.judgeCost ?? 0), 0).toFixed(2)} (${rows.length} runs).`,
 		'',

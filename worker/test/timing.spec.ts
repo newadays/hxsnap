@@ -1,6 +1,7 @@
 /**
- * When labs were measured, and qualifiers: the rules and checks added after two drafts on the
- * simulated EHR (2026-11-30) read wrong to a radiologist:
+ * When labs were measured: code works out how old a result is and whether every result
+ * predates a treatment, after two drafts on the simulated EHR (2026-11-30) read wrong to a
+ * radiologist (whether a history keeps that timing is the review pass's job, REVIEW_SYSTEM):
  *   - "status post prostatectomy in September 2021, with a rising PSA (0.98 to 4.55 ng/mL, last
  *     measured August 2021)": every PSA predates the surgery, and the record says "suspected".
  *   - "Most recent renal function (Dec 2020) showed eGFR 5": six years old, called most recent.
@@ -9,7 +10,6 @@ import { describe, expect, it } from 'vitest';
 import { getOrder, PROFILES } from '../src/config';
 import type { CompactRecord } from '../src/ehr';
 import { type Chart, checks, labSection, OUTDATED_EGFR } from '../src/rules';
-import { qualifierProblem, statusProblem, timingProblem, trendProblem } from '../src/verify';
 
 let n = 0;
 const rec = (type: string, display: string, date: string, extra: Partial<CompactRecord> = {}): CompactRecord => ({
@@ -27,11 +27,8 @@ const chart = (over: Partial<Chart> = {}): Chart => ({
 	medications: [],
 	encounters: [],
 	labs: {},
-	pathologyReports: [],
 	allergies: [],
 	devices: [],
-	cea: [],
-	smoking: [],
 	...over,
 });
 const PROSTATE = getOrder('ACC-260422')!; // MRI pelvis (prostate), gadolinium
@@ -96,47 +93,6 @@ describe('contrast safety with an outdated eGFR', () => {
 	});
 });
 
-describe('timingProblem', () => {
-	const PSA = { lab: 'PSA', outdated: true, before: 'Prostatectomy' };
-	it('rejects the prostate draft from the simulated EHR', () => {
-		const draft =
-			'70-year-old man with prostate cancer status post prostatectomy in September 2021, with a rising PSA (0.98 to 4.55 ng/mL, last measured August 2021). Evaluate for residual or recurrent prostate cancer after prostatectomy.';
-		expect(timingProblem(draft, [{ ...PSA, outdated: false }])).toMatch(/without saying they are all from before it/);
-	});
-	it('accepts PSA placed before the surgery and called outdated', () => {
-		const ok =
-			'70-year-old man with suspected prostate cancer whose PSA rose from 0.98 to 4.55 ng/mL before his prostatectomy in September 2021; no PSA since, so the last result is outdated. Evaluate for residual or recurrent prostate cancer.';
-		expect(timingProblem(ok, [PSA])).toBeNull();
-	});
-	it('rejects the PE draft from the simulated EHR', () => {
-		const draft =
-			'55-year-old man with prior acute pulmonary embolism in December 2020. Most recent renal function (Dec 2020) showed eGFR 5 mL/min, low, relevant to iodinated contrast. Evaluate for acute pulmonary embolism.';
-		expect(timingProblem(draft, [{ lab: 'eGFR', outdated: true }])).toMatch(/the latest without saying it is outdated/);
-		expect(timingProblem('Renal function showed eGFR 5 in December 2020. Evaluate for PE.', [{ lab: 'eGFR', outdated: true }])).toMatch(/without saying it is outdated/);
-		expect(timingProblem('No current eGFR; the last, 5 in December 2020, is outdated. Evaluate for PE.', [{ lab: 'eGFR', outdated: true }])).toBeNull();
-		expect(timingProblem('The most recent eGFR, 5 in December 2020, is outdated.', [{ lab: 'eGFR', outdated: true }])).toBeNull();
-		expect(timingProblem('The last eGFR, 38 in December 2020, is outdated; a current eGFR is needed before contrast.', [{ lab: 'eGFR', outdated: true }])).toBeNull();
-		expect(timingProblem('The latest eGFR was 5 in December 2020.', [{ lab: 'eGFR', outdated: true }])).toMatch(/the latest without saying it is outdated/);
-		expect(timingProblem('His current eGFR, 5 in December 2020, is outdated.', [{ lab: 'eGFR', outdated: true }])).toMatch(/current or recent/);
-	});
-	it('ignores labs the history does not name', () => {
-		expect(timingProblem('65-year-old man with suspected prostate cancer. Evaluate for local spread.', [PSA])).toBeNull();
-	});
-	it('rejects pre-treatment results given without the treatment (battery round 3, ACC-933103)', () => {
-		expect(timingProblem('65-year-old man whose PSA rose to 4.55 ng/mL, outdated. Evaluate for prostate cancer.', [{ ...PSA, outdated: true }])).toMatch(/without mentioning/);
-	});
-});
-
-describe('qualifierProblem', () => {
-	it('rejects a suspected condition written as a diagnosis', () => {
-		expect(qualifierProblem('70-year-old man with prostate cancer. Evaluate.', ['Suspected prostate cancer · September 2021 · resolved September 2021'])).toMatch(/only says it was suspected/);
-	});
-	it('accepts it kept suspected, or when another fact confirms it', () => {
-		expect(qualifierProblem('70-year-old man with suspected prostate cancer. Evaluate.', ['Suspected prostate cancer · September 2021'])).toBeNull();
-		expect(qualifierProblem('70-year-old man with prostate cancer. Evaluate.', ['Suspected prostate cancer · 2021', 'Prostate cancer · since October 2021 · active'])).toBeNull();
-	});
-});
-
 describe('numbers inside names', () => {
 	it('does not read COVID-19 as the number 19', async () => {
 		const { evidenceIn } = await import('../src/verify');
@@ -144,50 +100,7 @@ describe('numbers inside names', () => {
 		expect(evidenceIn('History of COVID-19').numbers).toEqual([]);
 		// Marker and stage names are names: TTF-1, p40, HER2, pT3N1a; the 2.8 cm is a value.
 		expect(evidenceIn('TTF-1 positive, p40 negative, HER2 negative, pT3N1a, 2.8 cm mass').numbers).toEqual([2.8]);
-	});
-});
-
-describe('medication status', () => {
-	const ocp = 'Ethinyl estradiol / levonorgestrel (Seasonique) · last prescribed Jan 16, 2025 · completed';
-	it('rejects "on" a medication the record shows as completed', () => {
-		expect(statusProblem('32-year-old woman with dyspnea, on combined oral contraceptive (Seasonique, levonorgestrel). Evaluate.', [ocp])).toMatch(/Ethinyl estradiol.*completed/);
-	});
-	it('allows it as a past medication, or when another fact shows it active', () => {
-		expect(statusProblem('32-year-old woman with prior oral contraceptive use (levonorgestrel, completed January 2025). Evaluate.', [ocp])).toBeNull();
-		expect(statusProblem('Patient on levonorgestrel. Evaluate.', [ocp, 'Levonorgestrel 1.5 MG Oral Tablet · active since Feb 2026'])).toBeNull();
-	});
-});
-
-describe('the clinical question', () => {
-	it('is not held to the lab timing rules: it names the lab without a result', () => {
-		const psa = { lab: 'PSA', outdated: true, before: 'Prostatectomy' };
-		const text = '70-year-old man with prostate cancer, prostatectomy September 2021; PSA rose to 4.55 ng/mL before the prostatectomy and is outdated (August 2021). Evaluate for recurrence given the elevated PSA.';
-		expect(timingProblem(text, [psa])).toBeNull();
-		expect(timingProblem('70-year-old man after prostatectomy; PSA 4.55 ng/mL. Evaluate for recurrence.', [psa])).toMatch(/outdated/);
-	});
-});
-
-describe('results that predate a treatment', () => {
-	it('must come with the treatment they predate', () => {
-		const psa = { lab: 'PSA', outdated: false, before: 'Prostatectomy' };
-		expect(timingProblem('62-year-old man with prostate cancer; PSA rose from 1.81 to 6.57 ng/mL. Evaluate for metastases.', [psa])).toMatch(/without mentioning Prostatectomy/);
-		expect(timingProblem('62-year-old man; PSA rose from 1.81 to 6.57 ng/mL before the prostatectomy in June 2026. Evaluate.', [psa])).toBeNull();
-	});
-	it('allows "on" for a medication when the same phrase says it ended', () => {
-		const amox = 'Amoxicillin 250 MG / Clavulanate 125 MG Oral Tablet · last prescribed Feb 2, 2026 · completed';
-		expect(statusProblem('50-year-old man with sepsis, recently on amoxicillin-clavulanate, completed February 2026. Evaluate.', [amox])).toBeNull();
-		expect(statusProblem('50-year-old man with sepsis, on amoxicillin-clavulanate. Evaluate.', [amox])).toMatch(/completed/);
-	});
-});
-
-describe('trendProblem (battery rounds 7, 9, 10: ACC-933109)', () => {
-	const wbc = 'WBC 3.5 ×10³/µL on 2026-04-02; trend 5.2 → 5 → 3.5 (low)';
-	it('rejects a trend that stops before the last value', () => {
-		expect(trendProblem('50-year-old man with a low WBC of 3.5 ×10³/µL in April 2026, trending down from 5.2 to 5. Evaluate.', [wbc])).toMatch(/last value is 3.5/);
-	});
-	it('accepts the whole trend, or a single value', () => {
-		expect(trendProblem('50-year-old man; WBC fell from 5.2 to 5 to 3.5 ×10³/µL by April 2026. Evaluate.', [wbc])).toBeNull();
-		expect(trendProblem('50-year-old man; WBC fell from 5.2 to 3.5 ×10³/µL. Evaluate.', [wbc])).toBeNull();
-		expect(trendProblem('50-year-old man; low WBC 3.5 ×10³/µL in April 2026. Evaluate.', [wbc])).toBeNull();
+		// Notes write counts and durations as "x1", "x2": those are numbers.
+		expect(evidenceIn('RLQ pain x1 day; C-section x2; blood cx x2').numbers).toEqual([1, 2, 2]);
 	});
 });

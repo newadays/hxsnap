@@ -1,43 +1,18 @@
 /**
- * Free text for the model: social-history sections removed from notes, the read_notes search,
- * and the quote check that facts from notes stand on.
+ * Free text for the model: the read_notes search, and the quote check that facts from notes
+ * stand on.
  */
 import { env } from 'cloudflare:workers';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { quoteIn } from '../src/agent';
 import { getOrder } from '../src/config';
-import { readNotes, redactSocial } from '../src/ehr';
+import { readNotes } from '../src/ehr';
 
 const fixtures = import.meta.glob('./fixtures/fhir/*/*', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 const PID = getOrder('ACC-260418')!.patientId;
 
 beforeAll(async () => {
 	for (const [path, body] of Object.entries(fixtures)) await env.FHIR.put(path.replace('./fixtures/', ''), body);
-});
-
-describe('redactSocial on free-text notes', () => {
-	it('drops a one-line "SH:" section up to the blank line, and keeps the rest', () => {
-		const { text, withheld } = redactSocial('PMH: GERD, HTN\nSH: drinks 12 beers/day, prior IV heroin use\nlives in a shelter\n\nFHx: mother HTN\nPSH: TIPS 02/16/2023');
-		expect(text).toBe('PMH: GERD, HTN\n\nFHx: mother HTN\nPSH: TIPS 02/16/2023');
-		expect(withheld).toBe(2);
-	});
-
-	it('drops a "SOCIAL HISTORY:" block with its sub-headings up to the next section', () => {
-		const note = 'HPI: abd girth x3 wks.\nSOCIAL HISTORY:\nTobacco: never\nEtOH: 12 beers/day until 1/2023\n\nHousing: shelter\n** UPDATE 11/20/2026: sober, methadone program\nALLERGIES: NKDA\nA/P: CT A/P w contrast';
-		const { text } = redactSocial(note);
-		expect(text).toBe('HPI: abd girth x3 wks.\nALLERGIES: NKDA\nA/P: CT A/P w contrast');
-		expect(text).not.toMatch(/beers|shelter|methadone|Tobacco/);
-	});
-
-	it('drops a Markdown "# Social History" section of a Synthea note up to the next heading', () => {
-		const { text } = redactSocial('# Chief Complaint\nNo complaints.\n\n# Social History\n Patient quit smoking at age 22.\n\n\nPatient currently has UnitedHealthcare.\n\n# Allergies\nNo Known Allergies.');
-		expect(text).toBe('# Chief Complaint\nNo complaints.\n\n# Allergies\nNo Known Allergies.');
-	});
-
-	it('leaves "Shortness of breath:" and family history alone', () => {
-		const note = 'Shortness of breath: on exertion\nFHx: brother lung ca';
-		expect(redactSocial(note).text).toBe(note);
-	});
 });
 
 describe('readNotes', () => {

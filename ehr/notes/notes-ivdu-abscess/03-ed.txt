@@ -1,0 +1,76 @@
+EMERGENCY DEPARTMENT NOTE
+Riverbend Community Hospital - ED
+Pt: Felsted, Dorian   DOB: 07/19/1991   Sex: M
+Date of service: 2026-11-27
+Attending: Marisol Okafor-Lindqvist, MD
+
+CHIEF COMPLAINT: fever, L flank/back pain
+
+HPI:
+35 y/o M w/ h/o hep C (untreated) and active IVDU presents c/o 4 days of fever, Tmax 39.4 at home, w/ L flank and back pain and rigors. Pain is constant, worse w/ movement. Pt reports he injects heroin daily, last use yesterday, and shares needles. Denies trauma. Poor PO intake past couple days. Came in today b/c "couldn't stop shaking."
+
+ROS:
+Const: + fevers, + rigors, + fatigue
+CV: denies CP
+Resp: denies cough, SOB
+GI: + decreased appetite, denies hematemesis
+GU: denies hematuria, denies dysuria
+MSK: + L flank/back pain
+Skin: see exam
+All other systems reviewed and neg except as per HPI
+
+PMH:
+- Hepatitis C, untreated
+- Seasonal allergies
+
+PSH: denies
+
+MEDS: none prescribed. Takes OTC loratadine prn for allergies.
+
+ALLERGIES: NKDA
+
+SOCIAL HX:
+- Heroin, injects daily, last use yesterday, + needle sharing
+- Tobacco 1 ppd
+- Unstably housed
+- EtOH: occasional per pt
+
+FAMILY HX: noncontributory
+
+PHYSICAL EXAM:
+VS: HR 118, BP 112/68, RR 20, SpO2 97% RA, T 38.8
+Gen: ill-appearing, diaphoretic, uncomfortable, shifting in bed
+HEENT: dry mucous membranes
+CV: tachycardic, regular. Murmur assessment limited by tachycardia, will f/u w/ echo
+Resp: CTAB, no wheezes
+Abd: soft, mild L-sided tenderness, no rebound/guarding
+Back: + L CVA tenderness
+Ext: no edema
+Skin: track marks to bilat antecubital fossae, no obvious abscess or fluctuance at those sites
+Neuro: A&Ox3, moves all ext
+
+LABS:
+WBC 19.2
+BMP/LFTs/UA pending at time of this note
+Blood cx x2 drawn, pending
+
+ASSESSMENT:
+35 y/o M w/ active IVDU w/ needle sharing, untreated hep C, presenting w/ 4 days fever, rigors, L flank/back pain, tachycardia to 118 and leukocytosis (WBC 19.2). Concern for psoas abscess or renal abscess vs endocarditis w/ septic emboli. Septic picture.
+
+PLAN:
+- Blood cx x2 pending
+- CT A/P w contrast to eval for psoas vs renal abscess
+- Echo to eval for endocarditis
+- IVF bolus, f/u UA and remaining labs
+- Empiric IV abx after cultures drawn, per ED attending
+- Pain control, monitor for withdrawal sx
+- SW consult re: housing, offer harm reduction resources
+- Tobacco cessation counseling offered
+- Anticipate admission to medicine, will f/u imaging results
+
+Discussed w/ pt, he verbalizes understanding and agrees w/ plan.
+
+Reviewed and agree w/ above.
+Marisol Okafor-Lindqvist, MD
+Emergency Medicine
+Electronically signed 2026-11-27

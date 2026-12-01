@@ -47,12 +47,13 @@ A laptop, a cloud Claude project and a Proxmox VM all work on it. To keep them f
   expected-output fixtures `worker/test/fixtures/ACC-*.json` from `make_fixtures.py`. The
   Synthea bundles are not in git, so CI cannot rebuild these.
 - `worker/`: the API and live agent (Cloudflare Worker, TypeScript, tab indent). `src/agent.ts`
-  five-stage agent, `src/ehr.ts` FHIR record tools, `src/rules.ts` and `src/verify.ts` code-only
-  checks, `src/historyspec.ts` what belongs in the history, `src/index.ts` the routes.
-- `worker/src/prompts/index.ts`: bump `PROMPT_VERSION` whenever the prompts, the history spec
-  or the search profiles change, or cached runs keep serving the old output.
-- `worker/src/rules.ts` and `data-pipeline/build.py` implement the same rules; the cohort-rules
-  test checks they agree on every order.
+  five-stage agent, `src/ehr.ts` FHIR record and note tools, `src/rules.ts` calculations and
+  coded safety checks, `src/verify.ts` provenance checks, `src/index.ts` the routes.
+- `worker/src/prompts/index.ts`: the clinical judgement (what matters for an exam, conflicts,
+  gaps, what belongs in the history) and the review pass. Bump `PROMPT_VERSION` whenever the
+  prompts or the search profiles change, or cached runs keep serving the old output.
+- `worker/src/rules.ts` keeps build.py's lab and safety rules; the cohort-rules test checks they
+  agree on every order. build.py's coded gap and hospice rules are the model's job now.
 - `ehr/`: the simulated EHR on the Proxmox machine (HAPI FHIR + Postgres, Synthea cohort,
   order generator, HxSnap served on top). `worker/src/fhirserver.ts` is HxSnap's FHIR-server
   source, used when `FHIR_BASE_URL` is set; `worker/src/data/exams.json` the orderable exams.
@@ -77,11 +78,14 @@ and "Status" sections true when behaviour changes.
 
 ## Design principles to keep
 
-- The model decides relevance; **code checks every fact** against its cited sources. Never let
-  the model calculate or write an uncited fact.
-- Social history is never shown to the model, except smoking status, which code adds for
-  chest CT (not PE angiography).
-- The history says only what changes how the exam is read (historyspec.ts): kidney function,
+- The model decides relevance; **code checks every fact** against its cited sources (and every
+  quote against its note). Never let the model calculate or write an uncited fact.
+- Clinical judgement goes in prompts, not code: rules that match coded names or wording break
+  on messy real charts. Code keeps provenance, calculations and hard safety checks; a second
+  model pass reviews what the history says.
+- Social history is part of the history: tobacco, alcohol and drug use, occupation and
+  exposures go in when they bear on the exam.
+- The history says only what changes how the exam is read (HISTORY_SYSTEM): kidney function,
   gaps and routine labs stay in the briefing unless the radiologist steers for them.
 - The radiologist's own text is never overwritten: HxSnap never changes an open report. The
   history goes to the dictation system on its own and the radiologist signs it there (no

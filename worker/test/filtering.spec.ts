@@ -1,14 +1,14 @@
 /**
- * Filtering: the must_not_include items in the fixture for ACC-260418 never reach a briefing.
- * Social history never leaves the tools, and a fact naming it cannot be verified, so it is
- * dropped. (Left-out conditions are a relevance call the model makes; the evaluation scores
- * those, on live runs.)
+ * Filtering on ACC-260418. Social history used to be withheld; it is part of the record now,
+ * and a social-history fact is checked like any other: it stands when it cites the record that
+ * states it, and is dropped when it cites nothing or a record about something else. Whether it
+ * bears on the exam is the model's call (prompts), scored on live runs.
  */
 import { env } from 'cloudflare:workers';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { type AgentEvent, type Briefing, runAgent } from '../src/agent';
-import { PROFILES, getOrder } from '../src/config';
-import { CLINICAL_TYPES, getDocument, getFhirResources, loadResources } from '../src/ehr';
+import { getOrder } from '../src/config';
+import { getFhirResources } from '../src/ehr';
 import fixture from './fixtures/ACC-260418.json';
 import { fakeClaude, seedFhir, text, toolUse } from './helpers';
 
@@ -23,32 +23,19 @@ describe('must_not_include for ACC-260418', () => {
 		expect(social).toEqual(expect.arrayContaining(['Stress', 'Victim of intimate partner abuse', 'Full-time employment']));
 	});
 
-	it('no tool returns a social-history item under any type', async () => {
-		for (const type of CLINICAL_TYPES) {
-			for (const r of await getFhirResources(env.FHIR, PID, type, { limit: 500 })) {
-				expect(social.map((s) => s.toLowerCase()), `${type}: ${r.display}`).not.toContain(r.display.toLowerCase());
-			}
-		}
+	it('the tools return social history', async () => {
+		const listed = (await getFhirResources(env.FHIR, PID, 'Condition', { limit: 500 })).map((r) => r.display.toLowerCase());
+		for (const name of ['Stress', 'Victim of intimate partner abuse', 'Full-time employment']) expect(listed, name).toContain(name.toLowerCase());
 	});
 
-	it('no note text lists a social-history item', async () => {
-		for (const type of ['DocumentReference', 'DiagnosticReport']) {
-			for (const r of await loadResources(env.FHIR, PID, type)) {
-				const doc = await getDocument(env.FHIR, PID, `${type}/${r.id}`);
-				for (const name of social) expect(doc?.text?.toLowerCase() ?? '', `${type}/${r.id}`).not.toContain(`${name.toLowerCase()} (`);
-			}
-		}
-	});
-
-	it('drops facts that name social history, with or without a source or a date', async () => {
-		const shown = await getFhirResources(env.FHIR, PID, 'Condition', { match: PROFILES.neuro.cond });
+	it('keeps a social-history fact that cites its record, and drops one without a source or citing another record', async () => {
+		const conditions = await getFhirResources(env.FHIR, PID, 'Condition', { limit: 500 });
+		const abuse = conditions.find((r) => r.display === 'Victim of intimate partner abuse')!;
+		const stroke = conditions.find((r) => /cerebrovascular/i.test(r.display))!;
 		const fake = fakeClaude({
 			retrieve: () => ({
 				stop_reason: 'tool_use',
-				content: [
-					toolUse('q', 'state_clinical_question', { question: 'Evaluate for acute infarct.' }),
-					toolUse('c', 'get_fhir_resource', { resource_type: 'Condition', match: PROFILES.neuro.cond }),
-				],
+				content: [toolUse('q', 'state_clinical_question', { question: 'Evaluate for acute infarct.' }), toolUse('c', 'get_fhir_resource', { resource_type: 'Condition' })],
 			}),
 			facts: () =>
 				text({
@@ -57,19 +44,22 @@ describe('must_not_include for ACC-260418', () => {
 						{
 							key: 'history',
 							items: [
-								{ text: shown[0].display, sources: [shown[0].ref] },
-								...social.map((name, i) => ({ text: i % 3 === 0 ? name : `${name} · since 2020`, sources: i % 2 ? [] : [shown[0].ref] })),
+								{ text: `${abuse.display} · ${abuse.date.slice(0, 4)}`, sources: [abuse.ref], quotes: [] },
+								{ text: 'Full-time employment', sources: [], quotes: [] },
+								{ text: 'Stress · since 2020', sources: [stroke.ref], quotes: [] },
 							],
 						},
 					],
+					conflicts: [],
+					gaps: [],
 				}),
-			history: () => text({ text: '65-year-old man with a prior cerebrovascular accident. Evaluate for acute infarct.', fact_refs: ['P', 'H1', 'Q'] }),
+			history: () => text({ text: '65-year-old man. Evaluate for acute infarct.', fact_refs: ['P', 'Q'] }),
 		});
 		const events: AgentEvent[] = [];
-		await runAgent({ ...env, ANTHROPIC_API_KEY: 'test-key' }, ACC, (e) => events.push(e), { fetcher: fake.fetcher, fresh: true });
+		const summary = await runAgent({ ...env, ANTHROPIC_API_KEY: 'test-key' }, ACC, (e) => events.push(e), { fetcher: fake.fetcher, fresh: true });
 		const briefing = events.find((e) => e.event === 'briefing')!.data as Briefing;
-		const lines = briefing.sections.flatMap((s) => s.items.map((i) => ('text' in i ? i.text : i.lab).toLowerCase()));
-		for (const name of social) expect(lines.some((l) => l.includes(name.toLowerCase())), name).toBe(false);
-		expect(lines).toContain(shown[0].display.toLowerCase());
+		const history = briefing.sections.find((s) => s.key === 'history')!.items.map((i) => ('text' in i ? i.text : ''));
+		expect(history).toEqual([`${abuse.display} · ${abuse.date.slice(0, 4)}`]);
+		expect(summary.dropped.map((d) => d.reason)).toEqual(['no source', expect.stringMatching(/^(date 2020|names "Stress")/)]);
 	});
 });

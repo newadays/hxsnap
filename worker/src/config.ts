@@ -43,7 +43,8 @@ export const DEMO_ORDERS: readonly Order[] = ordersJson as Order[];
 export const ORDERS: Order[] = [...DEMO_ORDERS];
 export const PROFILES = profilesJson as Record<string, Profile>;
 
-/** Social history: never shown to the model or the reader, only counted. */
+/** Social history (Synthea's social-determinant findings): listed with the conditions; the
+ * model decides when it bears on an exam. */
 export const SOCIAL = new RegExp(rulesJson.social, 'i');
 /** Lab display-name prefix → short name. The first matching prefix wins. */
 export const SHORT_LAB = rulesJson.shortLab as [string, string][];
