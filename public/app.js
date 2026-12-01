@@ -705,7 +705,7 @@ function openSource(ref, all, fact) {
   var p = S.cur ? patient(recorded(S.cur).patient) : null;
   api('GET', '/api/sources/' + ref + (p ? '?patient=' + p.fhirId : '')).then(function (doc) {
     if (!$('.drawer')) return; // closed while loading
-    var rec = { type: type, id: ref.split('/')[1], text: doc.text, resource: doc.resource };
+    var rec = { type: type, id: ref.split('/')[1], text: doc.text, resource: doc.resource, scan: doc.scan };
     Object.keys(doc.record).forEach(function (k) { if (rec[k] === undefined) rec[k] = doc.record[k]; });
     showSource(rec, ref, refs, fact, '');
   }).catch(function (err) {
@@ -806,12 +806,25 @@ function showSource(r, ref, refs, fact, warning) {
   var noteCites = r.text ? citesOf(ref) : [];
   if (r.text && fact && !noteCites.some(function (c) { return c.text === fact; })) noteCites.unshift({ text: fact, quote: '' });
   var marked = r.text ? markNote(r.text, noteCites, fact) : null;
-  drawer(title, 'Source record · Synthea FHIR',
+  var noteBody = r.text ? '<div><p class="eyebrow" style="margin-bottom:6px">Note text' + (noteCites.length ? ' · cited words highlighted' : '') + '</p><div class="notetext">' + marked.html + '</div></div>' : '';
+  if (r.scan) {
+    // A scanned document: its page images beside the OCR text, so the reader can check the OCR.
+    var pages = r.scan.pages, low = pages.filter(function (p) { return p.conf < 80; });
+    noteBody = '<div class="notice' + (low.length ? ' warn' : '') + '" role="status"><b>Scanned document, read by OCR.</b> ' + pages.map(function (p) {
+        return 'Page ' + p.n + ': ' + Math.round(p.conf) + '%' + (p.engine === 'tesseract' ? '' : ' (re-read by ' + esc(p.engine) + ')');
+      }).join(' · ') + (low.length ? '. Some text may be misread: check it against the page image.' : '. Check anything that matters against the page image.') + '</div>' +
+      '<div class="scanview"><div class="scanpages">' + pages.map(function (p) {
+        var src = '/api/scans/' + esc(r.id) + '/' + p.n + '.png';
+        return '<figure><a href="' + src + '" target="_blank" rel="noopener"><img src="' + src + '" alt="Page ' + p.n + ' of ' + pages.length + ' as scanned" loading="lazy"></a><figcaption>Page ' + p.n + ' of ' + pages.length + ' · OCR ' + Math.round(p.conf) + '%</figcaption></figure>';
+      }).join('') + '</div>' +
+      '<div><p class="eyebrow" style="margin-bottom:6px">OCR text' + (noteCites.length ? ' · cited words highlighted' : '') + '</p><div class="notetext">' + marked.html + '</div></div></div>';
+  }
+  drawer(r.scan ? 'Scanned document' : title, r.scan ? 'Source record · scanned document' : 'Source record · Synthea FHIR',
     (warning ? '<div class="notice" role="status">' + esc(warning) + '</div>' : '') +
     (r.text ? citeList(noteCites, marked.found, fact) : fact ? '<div class="citefor"><p class="eyebrow" style="margin-bottom:4px">Cited for</p><p>“' + esc(fact) + '”</p></div>' : '') +
     '<dl>' + rows.map(function (x) { return '<dt>' + esc(x[0]) + '</dt><dd' + (cites(fact, x[0], r) ? ' class="cite"' : '') + '>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>' +
-    (r.text ? '<div><p class="eyebrow" style="margin-bottom:6px">Note text' + (noteCites.length ? ' · cited words highlighted' : '') + '</p><div class="notetext">' + marked.html + '</div></div>' : '') + others +
-    '<div><p class="eyebrow" style="margin-bottom:6px">' + (r.resource ? 'FHIR resource' : 'Resource (abridged)') + '</p><pre class="raw" style="max-height:340px">' + hl(raw) + '</pre></div>');
+    noteBody + others +
+    '<div><p class="eyebrow" style="margin-bottom:6px">' + (r.resource ? 'FHIR resource' : 'Resource (abridged)') + '</p><pre class="raw" style="max-height:340px">' + hl(raw) + '</pre></div>', !!r.scan);
   var m = $('.drawer mark.cite.cur') || $('.drawer mark.cite'); if (m) m.scrollIntoView({ block: 'center' });
 }
 function openChart() {

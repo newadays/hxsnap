@@ -18,6 +18,7 @@
  *   GET  /api/studies/:acc/audit        the audit trail, newest first
  *   POST /api/studies/:acc/events       {action, detail?, stage?} a clinician event from the UI
  *   GET  /api/sources/:type/:id         one source record for the drawer (`?patient=` optional)
+ *   GET  /api/scans/:id/:n.png          a scanned document's page image (SCANS_URL only)
  *   GET  /api/budget                    today's model spend and the daily cap (DAILY_BUDGET_USD)
  *   GET  /api/demo/scenarios            the test patients a demo order can be placed for
  *   POST /api/demo/order                {key} order one now (simulated EHR or localhost; budget)
@@ -46,6 +47,7 @@ import {
 	preferences,
 	readJson,
 	runStream,
+	scanPage,
 	source,
 	steer,
 	str,
@@ -114,6 +116,7 @@ const ROUTES: [RegExp, Record<string, Handler>][] = [
 	[new RegExp(`^/api/studies/(${ACC})/audit$`), { GET: (_r, env, _c, [acc]) => audit(env, acc) }],
 	[new RegExp(`^/api/studies/(${ACC})/events$`), { POST: (r, env, _c, [acc]) => clinicianEvent(env, acc, r) }],
 	[/^\/api\/sources\/([A-Za-z]+)\/([0-9a-f-]{36})$/, { GET: (_r, env, _c, [type, id], url) => source(env, type, id, url.searchParams.get('patient')) }],
+	[/^\/api\/scans\/([0-9a-f-]{36})\/(\d{1,3})\.png$/, { GET: (_r, env, _c, [id, n]) => scanPage(env, id, n) }],
 ];
 
 const isLocal = (url: URL) => url.hostname === 'localhost' || url.hostname === '127.0.0.1';

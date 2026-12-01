@@ -56,6 +56,8 @@ export interface AgentEnv {
 	ANTHROPIC_API_KEY: string;
 	MODEL: string;
 	EFFORT: string;
+	/** The scanned-document index (ehr/docindex), on the simulated EHR only. */
+	SCANS_URL?: string;
 }
 
 export type Actor = 'agent' | 'model' | 'ehr' | 'clinician';
@@ -466,10 +468,10 @@ class Run {
 	}
 
 	private async notesForModel(input: Record<string, unknown>) {
-		const allowed = new Set(['match', 'since', 'ref', 'limit']);
+		const allowed = new Set(['match', 'since', 'ref', 'about', 'limit']);
 		const unknown = Object.keys(input).filter((k) => !allowed.has(k));
 		if (unknown.length) throw new EhrError('invalid_argument', `unknown argument: ${unknown.join(', ')}`);
-		const { hits, matched, full } = await readNotes(this.env.FHIR, this.order.patientId, input as Parameters<typeof readNotes>[2]);
+		const { hits, matched, full } = await readNotes(this.env.FHIR, this.order.patientId, input as Parameters<typeof readNotes>[2], { url: this.env.SCANS_URL });
 		for (const [ref, d] of full) {
 			this.seen.set(ref, d.rec);
 			this.notes.set(ref, d.text);

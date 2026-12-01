@@ -582,11 +582,9 @@ export async function getDocument(bucket: R2Bucket, patientId: string, ref: stri
 		...(result.resource.content ?? []).map((x: { attachment?: FhirResource }) => x.attachment),
 		...(result.resource.presentedForm ?? []),
 	].filter((a) => a && typeof a.data === 'string');
-	if (attachments.length) {
-		const decoded = attachments.map((a) => decodeBase64(a.data)).join('\n\n');
-		for (const a of attachments) delete a.data;
-		result.text = decoded;
-	}
+	const texts = attachments.filter((a) => /^text\//.test(a.contentType ?? 'text/plain'));
+	if (texts.length) result.text = texts.map((a) => decodeBase64(a.data)).join('\n\n');
+	for (const a of attachments) delete a.data; // a scanned PDF is not shown inline
 	return result;
 }
 
@@ -631,6 +629,8 @@ export interface NoteQuery {
 	since?: string;
 	/** One note to return whole. */
 	ref?: string;
+	/** Plain words, searched by meaning in scanned documents. */
+	about?: string;
 	limit?: number;
 }
 
@@ -641,9 +641,74 @@ const SHORT_NOTE = 1200; // a matching note this short comes whole, not as passa
 const WHOLE_CHARS = 12_000; // a note asked for by ref
 const CALL_CHARS = 24_000; // all notes in one reply
 
-/** Every note and text report the patient has, newest first, with its whole text. */
-async function noteDocs(bucket: R2Bucket, patientId: string): Promise<{ rec: CompactRecord; text: string }[]> {
+// ------------------------------------------------------------------ scanned documents
+
+/** Where scanned documents are indexed (ehr/docindex): none outside the simulated EHR. */
+export interface ScanSource {
+	url?: string;
+	fetcher?: typeof fetch;
+}
+
+export interface ScanPage {
+	n: number;
+	text: string;
+	/** Tesseract's mean word confidence, 0 to 100. */
+	conf: number;
+	/** "tesseract", or the vision model that re-read a page Tesseract read poorly. */
+	engine: string;
+}
+
+export interface ScannedDoc {
+	ref: string;
+	title: string;
+	/** Date of service (the event), not the scan date. */
+	date: string;
+	/** When it was scanned or filed. */
+	filed: string;
+	pages: ScanPage[];
+	mean_conf: number;
+}
+
+/** The patient's scanned documents with their OCR text; none when no index is configured or it is down. */
+export async function scannedDocs(scans: ScanSource | undefined, patientId: string): Promise<ScannedDoc[]> {
+	if (!scans?.url) return [];
+	try {
+		const r = await (scans.fetcher ?? fetch)(`${scans.url.replace(/\/$/, '')}/patients/${patientId}/docs`, { signal: AbortSignal.timeout(10_000) });
+		return r.ok ? ((await r.json()) as { docs: ScannedDoc[] }).docs : [];
+	} catch {
+		return [];
+	}
+}
+
+/** A scanned document's text as the model and the quote check see it: each page labelled with its OCR confidence. */
+export function scanText(d: ScannedDoc): string {
+	return d.pages.map((p) => `[page ${p.n} of ${d.pages.length} · OCR ${Math.round(p.conf)}%${p.engine === 'tesseract' ? '' : `, re-read by ${p.engine}`}]\n${p.text}`).join('\n\n');
+}
+
+function scanRecord(d: ScannedDoc): CompactRecord {
+	return { ref: d.ref, date: d.date, display: `${d.title}${/scann/i.test(d.title) ? '' : ' (scanned)'} · OCR, ${d.pages.length} page${d.pages.length === 1 ? '' : 's'}`, code: '', system: '', category: 'scanned' };
+}
+
+/** Passages of scanned documents about something, found by meaning as well as words (the index's hybrid search). */
+async function searchScans(scans: ScanSource | undefined, patientId: string, about: string): Promise<{ ref: string; page: number; text: string }[]> {
+	if (!scans?.url) return [];
+	try {
+		const r = await (scans.fetcher ?? fetch)(`${scans.url.replace(/\/$/, '')}/search`, {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ patient: patientId, query: about, k: 6 }),
+			signal: AbortSignal.timeout(15_000),
+		});
+		return r.ok ? ((await r.json()) as { results: { ref: string; page: number; text: string }[] }).results : [];
+	} catch {
+		return [];
+	}
+}
+
+/** Every note and text report the patient has, newest first, with its whole text; scanned documents with their OCR text. */
+async function noteDocs(bucket: R2Bucket, patientId: string, scans?: ScanSource): Promise<{ rec: CompactRecord; text: string }[]> {
 	const docs: { rec: CompactRecord; text: string }[] = [];
+	for (const d of await scannedDocs(scans, patientId)) docs.push({ rec: scanRecord(d), text: scanText(d) });
 	for (const type of NOTE_TYPES) {
 		for (const r of await loadResources(bucket, patientId, type)) {
 			const t = noteText(r);
@@ -663,12 +728,14 @@ export interface NoteListing {
 	type: string;
 	/** Characters in the whole text. */
 	length: number;
+	/** A scanned document, read by OCR. */
+	scanned?: boolean;
 }
 
 /** Every note and text report (the ones read_notes searches), newest first, for the chart. */
-export async function listNotes(bucket: R2Bucket, patientId: string): Promise<NoteListing[]> {
+export async function listNotes(bucket: R2Bucket, patientId: string, scans?: ScanSource): Promise<NoteListing[]> {
 	checkPatientId(patientId);
-	return (await noteDocs(bucket, patientId)).map((d) => ({ ref: d.rec.ref, date: d.rec.date, type: d.rec.display, length: d.text.length }));
+	return (await noteDocs(bucket, patientId, scans)).map((d) => ({ ref: d.rec.ref, date: d.rec.date, type: d.rec.display, length: d.text.length, ...(d.rec.category === 'scanned' ? { scanned: true } : {}) }));
 }
 
 /**
@@ -680,6 +747,7 @@ export async function readNotes(
 	bucket: R2Bucket,
 	patientId: string,
 	query: NoteQuery,
+	scans?: ScanSource,
 ): Promise<{ hits: NoteHit[]; matched: number; full: Map<string, { rec: CompactRecord; text: string }> }> {
 	checkPatientId(patientId);
 	let re: RegExp | undefined;
@@ -693,19 +761,34 @@ export async function readNotes(
 	}
 	if (query.since !== undefined && (typeof query.since !== 'string' || !/^\d{4}(-\d{2}(-\d{2})?)?$/.test(query.since))) throw new EhrError('invalid_argument', 'since must look like 2016, 2016-05 or 2016-05-24');
 	if (query.ref !== undefined) parseRef(query.ref);
+	if (query.about !== undefined && (typeof query.about !== 'string' || !query.about.trim() || query.about.length > 300)) throw new EhrError('invalid_argument', 'about must be a few plain words');
 	const limit = query.limit ?? 10;
 	if (!Number.isInteger(limit) || limit < 1 || limit > 40) throw new EhrError('invalid_argument', 'limit must be a whole number from 1 to 40');
 
-	const docs = await noteDocs(bucket, patientId);
+	const docs = await noteDocs(bucket, patientId, scans);
 	const full = new Map<string, { rec: CompactRecord; text: string }>();
 	const hits: NoteHit[] = [];
 	let matched = 0;
 	let budget = CALL_CHARS;
+	// Passages of scanned documents the index finds about the question, by meaning and words.
+	const about = new Map<string, string>();
+	if (query.about && !query.ref) {
+		for (const r of await searchScans(scans, patientId, query.about)) {
+			const passage = `[page ${r.page}] ${r.text}`;
+			about.set(r.ref, about.has(r.ref) ? `${about.get(r.ref)} … ${passage}` : passage);
+		}
+	}
 	for (const d of docs) {
 		if (query.ref && d.rec.ref !== query.ref) continue;
 		if (query.since && d.rec.date && d.rec.date < query.since) continue;
 		let text: string;
-		if (query.ref) {
+		const found = about.get(d.rec.ref);
+		if (query.about && !query.ref && !re) {
+			if (!found) continue;
+			text = found;
+		} else if (found && !(re && new RegExp(re.source, 'i').test(d.text))) {
+			text = found;
+		} else if (query.ref) {
 			text = d.text.length > WHOLE_CHARS ? `${d.text.slice(0, WHOLE_CHARS)} [… ${d.text.length - WHOLE_CHARS} more characters]` : d.text;
 		} else if (re && d.text.length <= SHORT_NOTE) {
 			// A short note or report (a pathology result, an addendum) comes whole when it matches.

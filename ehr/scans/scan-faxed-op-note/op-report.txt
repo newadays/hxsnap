@@ -1,0 +1,45 @@
+style: fax
+fax_header: FROM: LAKESHORE VALLEY SURGICAL ASSOC  FAX 555-0142   03/30/2021 14:12
+pages: 2
+
+LAKESHORE VALLEY SURGICAL ASSOCIATES
+1200 Harbor Point Drive, Lakeshore Valley (fictional)
+
+OPERATIVE REPORT
+
+PATIENT: Quentin Abernathy-Shaw        DOB: 02/11/1965
+MRN (outside): LV-0048813             DATE OF SURGERY: 03/14/2021
+SURGEON: Priya Ramaswamy-Holt, MD     ASSISTANT: none
+ANESTHESIA: General endotracheal
+
+PREOPERATIVE DIAGNOSIS: Left adrenal mass, 3.1 cm, biochemically
+functional (elevated plasma free metanephrines).
+POSTOPERATIVE DIAGNOSIS: Same; frozen section c/w pheochromocytoma.
+
+PROCEDURE: Laparoscopic left adrenalectomy.
+
+INDICATIONS: 56 y/o M w/ episodic headaches, palpitations and
+labile HTN. CT showed a 3.1 cm heterogeneous L adrenal mass.
+Alpha blockade with phenoxybenzamine x 14 days pre-op.
+
+FINDINGS: 3.1 cm encapsulated L adrenal mass, no invasion of
+the kidney or pancreatic tail. No enlarged nodes. Liver
+grossly normal.
+---page---
+OPERATIVE REPORT (continued)      Q. Abernathy-Shaw   p. 2 of 2
+
+DESCRIPTION: Pt placed R lateral decubitus. Four ports. Splenic
+flexure mobilized, spleen and pancreatic tail rotated medially.
+Adrenal vein identified and clipped early (2 clips). Gland
+dissected free w/ harmonic scalpel. Specimen removed in bag.
+Hemostasis confirmed. EBL 50 mL. Surgical clips left at the
+adrenal vein stump.
+
+PATHOLOGY (final, 03/19/2021): Pheochromocytoma, 3.1 cm,
+PASS score 3. Capsule intact, margins negative. No lymphovascular
+invasion. Ki-67 2%.
+
+PLAN: Annual plasma metanephrines. Genetic testing offered
+(declined). Surveillance imaging if metanephrines rise.
+
+Electronically signed: P. Ramaswamy-Holt, MD  03/19/2021

@@ -6,7 +6,7 @@ import { env } from 'cloudflare:workers';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { quoteIn } from '../src/agent';
 import { getOrder } from '../src/config';
-import { readNotes } from '../src/ehr';
+import { listNotes, readNotes, type ScanSource } from '../src/ehr';
 
 const fixtures = import.meta.glob('./fixtures/fhir/*/*', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 const PID = getOrder('ACC-260418')!.patientId;
@@ -58,5 +58,41 @@ describe('quoteIn', () => {
 		expect(quoteIn('cecal adenoCA pT3N1a', note)).toBe(true);
 		expect(quoteIn('s/p lap L hemicolectomy', note)).toBe(false);
 		expect(quoteIn('..', note)).toBe(false);
+	});
+});
+
+describe('scanned documents', () => {
+	// A fake docindex: one scanned page, and a search that finds it by meaning.
+	const scan = { ref: 'DocumentReference/11111111-2222-3333-4444-555555555555', title: 'Outside operative report (faxed)', date: '2021-03-14', filed: '2021-03-30', mean_conf: 83, pages: [{ n: 1, text: 'PROCEDURE: Laparoscopic left adrenalectomy.', conf: 83, engine: 'tesseract' }] };
+	const asked: string[] = [];
+	const scans: ScanSource = {
+		url: 'http://docindex.test',
+		fetcher: (async (url: string, init?: RequestInit) => {
+			asked.push(String(url));
+			if (String(url).endsWith('/docs')) return Response.json({ docs: [scan] });
+			const body = JSON.parse(String(init?.body));
+			return Response.json({ results: body.query ? [{ ref: scan.ref, page: 1, text: scan.pages[0].text }] : [] });
+		}) as typeof fetch,
+	};
+
+	it('reads them as OCR text with each page labelled, for the model and the quote check', async () => {
+		const { hits, full } = await readNotes(env.FHIR, PID, { match: 'adrenalectomy' }, scans);
+		const hit = hits.find((h) => h.ref === scan.ref)!;
+		expect(hit.title).toBe('Outside operative report (faxed) (scanned) · OCR, 1 page');
+		expect(full.get(scan.ref)!.text).toBe('[page 1 of 1 · OCR 83%]\nPROCEDURE: Laparoscopic left adrenalectomy.');
+	});
+
+	it('finds them by meaning with about, and lists them as scanned in the chart', async () => {
+		const { hits } = await readNotes(env.FHIR, PID, { about: 'surgery on the adrenal gland' }, scans);
+		expect(hits.map((h) => h.ref)).toEqual([scan.ref]);
+		expect(hits[0].text).toBe('[page 1] PROCEDURE: Laparoscopic left adrenalectomy.');
+		expect(asked.some((u) => u.endsWith('/search'))).toBe(true);
+		const listed = await listNotes(env.FHIR, PID, scans);
+		expect(listed.find((n) => n.ref === scan.ref)).toMatchObject({ scanned: true, date: '2021-03-14' });
+	});
+
+	it('works without an index (outside the simulated EHR) and when it is down', async () => {
+		const down: ScanSource = { url: 'http://docindex.test', fetcher: (async () => { throw new Error('refused'); }) as unknown as typeof fetch };
+		for (const s of [undefined, down]) expect((await readNotes(env.FHIR, PID, { about: 'adrenal surgery' }, s)).hits).toEqual([]);
 	});
 });
