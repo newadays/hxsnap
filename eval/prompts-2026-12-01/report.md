@@ -48,6 +48,7 @@ keeps code for what must not depend on it.
 | 2 | devices before MRI, final version only, safety wording | 25 | 2: nephrectomy side left out; contrast reaction (date rule) | 1: the review asked a coded diagnosis to be qualified by a gap |
 | 3 | note dates, laterality, gaps never make a text wrong | 26 | 0 | 2: the review demanded a side no fact gives; it called an outside record's date unconfirmed |
 | 4 | misstatements must quote the wrong words; omissions never block | 26 | 2: "not anticoagulated" (an answer-key bug, fixed); an outdated eGFR in a PE history (kidney function belongs beside it: the review now flags it as out of scope, a rewrite that never blocks) | 0 |
+| 5 | out-of-scope notes (kidney function in a history) ask for a rewrite, never block | 27 | 0 | 1: the review blocked a right history over "fever" for "low-grade fever" (fixed in the next PR: a less specific word is not an error) |
 
 New patients: **notes-ivdu-abscess** (injection drug use only in the ED note's social history;
 CT for fever and flank pain) and **notes-contrast-reaction** (anaphylaxis to contrast only in a
@@ -67,5 +68,5 @@ pass). The day's metered spend for this work, four full rounds and spot checks i
   profile panels (lipase, hCG, troponin), the treatment patterns behind lab timing.
 
 Scenario reports: [round 1](scenarios-round1.md), [round 2](scenarios-round2.md),
-[round 3](scenarios-round3.md). Proposal for scanned documents:
+[round 3](scenarios-round3.md), [round 4](scenarios-round4.md), [round 5](scenarios-round5.md). Proposal for scanned documents:
 [docs/integration/scanned-documents.md](../../docs/integration/scanned-documents.md).
