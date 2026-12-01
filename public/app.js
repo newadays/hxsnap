@@ -600,7 +600,7 @@ function ctxHtml(acc) {
   }
   return '<div class="ctx-head"><h2>Clinical context</h2><span class="ctxstat ok">' + IC.check + e.kept + ' facts, all cited</span></div>' + ident + ctxFacts(e) + ctxFoot();
 }
-function ctxFoot() { return '<div class="ctx-foot"><button type="button" class="linkbtn" data-act="chart">Full chart</button><button type="button" class="linkbtn" data-act="log">Activity log</button><button type="button" class="linkbtn" data-act="export">What was sent</button><button type="button" class="linkbtn" data-act="prefs">Preferences</button></div>'; }
+function ctxFoot() { return '<div class="ctx-foot"><button type="button" class="linkbtn" data-act="chart">Full chart</button><button type="button" class="linkbtn" data-act="notes">Notes</button><button type="button" class="linkbtn" data-act="log">Activity log</button><button type="button" class="linkbtn" data-act="export">What was sent</button><button type="button" class="linkbtn" data-act="prefs">Preferences</button></div>'; }
 
 /* ---------- Sending the history to the dictation system (export.js, powerscribe.html) ----------
    The history goes out as an HL7 ORM^O01, the way an interface engine carries it into PowerScribe
@@ -729,13 +729,41 @@ function cites(fact, kind, r) {
   }
   return false;
 }
-/* Note text with the cited phrase marked: the line's name, its text before " · ". */
-function markNote(text, fact) {
-  var html = esc(text);
-  if (!fact) return html;
-  var key = esc(fact.split(' · ')[0].trim());
-  if (key.length < 4) return html;
-  return html.replace(new RegExp(key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), function (m) { return '<mark class="cite">' + m + '</mark>'; });
+/* The briefing lines that cite this record, each with the note's words it stands on. */
+function citesOf(ref) {
+  var out = [], e;
+  try { e = S.cur && exam(S.cur); } catch (err) { e = null; }
+  if (!e || !e.sections) return out;
+  function add(it, text) { if (it.src && it.src.indexOf(ref) > -1 && !out.some(function (c) { return c.text === text; })) out.push({ text: text, quote: it.quote || '' }); }
+  e.sections.forEach(function (s) { s.items.forEach(function (it) { add(it, s.key === 'labs' ? it.lab : it.text); }); });
+  (e.discrepancies || []).forEach(function (d) { add(d, d.text); });
+  return out;
+}
+/* Note text with every cited passage marked (public/cites.js finds them); the line opened from
+   is marked "cur". A mark lists every line that cites its words. Returns which lines were found. */
+function markNote(text, cites, current) {
+  var r = HxCites.marks(text, cites), html = '', at = 0;
+  r.marks.forEach(function (mk) {
+    var cur = mk.lines.some(function (i) { return cites[i].text === current; });
+    html += esc(text.slice(at, mk.a)) + '<mark class="cite' + (cur ? ' cur' : '') + '" data-n="' + mk.lines.join(' ') + '" title="' + esc('Cited for: ' + mk.lines.map(function (i) { return cites[i].text; }).join('; ')) + '">' + esc(text.slice(mk.a, mk.b)) + '</mark>';
+    at = mk.b;
+  });
+  return { html: html + esc(text.slice(at)), found: r.found };
+}
+/* What this note was cited for, each line a button that jumps to its highlighted words. */
+function citeList(cites, found, current) {
+  if (!cites.length) return '<p class="hint">Nothing in this briefing cites this note.</p>';
+  return '<div class="citelist"><p class="eyebrow" style="margin-bottom:6px">Cited in this briefing · ' + plural(cites.length, 'line') + '</p>' + cites.map(function (c, i) {
+    return '<button type="button" class="citeline' + (c.text === current ? ' cur' : '') + '"' + (found[i] ? ' data-act="jump" data-n="' + i + '"' : ' disabled') + '>' +
+      '<span class="t">' + esc(c.text) + '</span>' + (c.quote ? '<span class="quote">“' + esc(c.quote) + '”</span>' : '') +
+      (found[i] ? '' : '<span class="hint">These words are not in this note’s text.</span>') + '</button>';
+  }).join('') + '</div>';
+}
+function jumpTo(n) {
+  var all = document.querySelectorAll('.drawer mark.cite'), first = null;
+  Array.prototype.forEach.call(all, function (m) { var on = m.getAttribute('data-n').split(' ').indexOf(String(n)) > -1; m.classList.toggle('cur', on); if (on && !first) first = m; });
+  Array.prototype.forEach.call(document.querySelectorAll('.drawer .citeline'), function (b) { b.classList.toggle('cur', b.getAttribute('data-n') === String(n)); });
+  if (first) { first.scrollIntoView({ block: 'center', behavior: 'smooth' }); first.classList.remove('flash'); void first.offsetWidth; first.classList.add('flash'); }
 }
 function showSource(r, ref, refs, fact, warning) {
   var title = SOURCE_TITLE[r.type] || r.type;
@@ -756,13 +784,17 @@ function showSource(r, ref, refs, fact, warning) {
     if (r.value != null) raw.valueQuantity = { value: r.value, unit: r.unit };
     if (r.status) raw.status = r.status;
   }
+  // A note shows every line the briefing cites it for, its words highlighted in the text.
+  var noteCites = r.text ? citesOf(ref) : [];
+  if (r.text && fact && !noteCites.some(function (c) { return c.text === fact; })) noteCites.unshift({ text: fact, quote: '' });
+  var marked = r.text ? markNote(r.text, noteCites, fact) : null;
   drawer(title, 'Source record · Synthea FHIR',
     (warning ? '<div class="notice" role="status">' + esc(warning) + '</div>' : '') +
-    (fact ? '<div class="citefor"><p class="eyebrow" style="margin-bottom:4px">Cited for</p><p>“' + esc(fact) + '”</p></div>' : '') +
+    (r.text ? citeList(noteCites, marked.found, fact) : fact ? '<div class="citefor"><p class="eyebrow" style="margin-bottom:4px">Cited for</p><p>“' + esc(fact) + '”</p></div>' : '') +
     '<dl>' + rows.map(function (x) { return '<dt>' + esc(x[0]) + '</dt><dd' + (cites(fact, x[0], r) ? ' class="cite"' : '') + '>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>' +
-    (r.text ? '<div><p class="eyebrow" style="margin-bottom:6px">Note text</p><div class="notetext">' + markNote(r.text, fact) + '</div></div>' : '') + others +
+    (r.text ? '<div><p class="eyebrow" style="margin-bottom:6px">Note text' + (noteCites.length ? ' · cited words highlighted' : '') + '</p><div class="notetext">' + marked.html + '</div></div>' : '') + others +
     '<div><p class="eyebrow" style="margin-bottom:6px">' + (r.resource ? 'FHIR resource' : 'Resource (abridged)') + '</p><pre class="raw" style="max-height:340px">' + hl(raw) + '</pre></div>');
-  var m = $('.drawer mark.cite'); if (m) m.scrollIntoView({ block: 'center' });
+  var m = $('.drawer mark.cite.cur') || $('.drawer mark.cite'); if (m) m.scrollIntoView({ block: 'center' });
 }
 function openChart() {
   var e = exam(S.cur), p = patient(e.patient);
@@ -770,7 +802,27 @@ function openChart() {
   var active = p.problems.filter(function (x) { return x.kind === 'major' && x.status === 'active'; });
   drawer(p.name + ', ' + p.age + ' ' + sexShort(p), 'Full chart · ' + p.mrn,
     '<section><h3 class="dh">Active problems</h3><div class="items">' + active.map(probRow).join('') + '</div></section>' +
+    notesSection(p) +
     '<section><h3 class="dh">Lab trends</h3><div class="labgrid">' + labCards(p) + '</div></section>' + pTimeline(p), true);
+  if (S.chartAt) { var at = document.getElementById(S.chartAt); S.chartAt = null; if (at) at.scrollIntoView({ block: 'start' }); }
+}
+var NOTES_SHOWN = 25;
+/* Every note and text report, newest first; the ones this briefing cites come first, marked. */
+function notesSection(p) {
+  if (!p.notes) return '';
+  var cited = [], rest = [];
+  p.notes.forEach(function (n) { var c = citesOf(n.ref).length; (c ? cited : rest).push({ n: n, c: c }); });
+  function row(x) {
+    return '<div class="it"><span class="t">' + esc(fdate(x.n.date)) + ' · ' + esc(x.n.type) +
+      (x.c ? ' <span class="badge cited">Cited for ' + plural(x.c, 'line') + '</span>' : '') + '</span>' +
+      '<button type="button" class="src" data-src="' + esc(x.n.ref) + '">' + (x.c ? 'Open, highlighted' : 'Open') + '</button></div>';
+  }
+  var more = S.notesAll ? rest : rest.slice(0, NOTES_SHOWN);
+  return '<section id="chartNotes"><h3 class="dh">Notes and reports <span class="cnt">' + p.notes.length + '</span></h3>' +
+    (cited.length ? '<p class="eyebrow" style="margin:4px 0 6px">Cited in this briefing</p><div class="items">' + cited.map(row).join('') + '</div>' : '<p class="hint">No note is cited in this briefing.</p>') +
+    (rest.length ? '<p class="eyebrow" style="margin:12px 0 6px">' + (cited.length ? 'Other notes and reports' : 'All notes and reports') + ', newest first</p><div class="items">' + more.map(row).join('') + '</div>' +
+      (more.length < rest.length ? '<div class="row"><button type="button" class="btn small" data-act="notes-all">Show all ' + rest.length + '</button></div>' : '') : '') +
+    '</section>';
 }
 /* Served by the simulated EHR, data.js holds demographics only: the full chart comes from the API. */
 function loadChart(p) {
@@ -1075,7 +1127,10 @@ document.addEventListener('click', function (ev) {
   if (a === 'closeDrawer') { closeDrawer(); return; }
   if (a === 'fc') { fcToggle(); return; }
   if (a === 'demo-order') { placeDemo(); return; }
-  if (a === 'chart') { openChart(); return; }
+  if (a === 'chart') { S.notesAll = false; openChart(); return; }
+  if (a === 'notes') { S.notesAll = false; S.chartAt = 'chartNotes'; openChart(); return; }
+  if (a === 'notes-all') { S.notesAll = true; S.chartAt = 'chartNotes'; openChart(); return; }
+  if (a === 'jump') { jumpTo(t.getAttribute('data-n')); return; }
   if (a === 'log') { openLog(); return; }
   if (a === 'export') { openExport(); return; }
   if (a === 'prefs') { openPrefs(); return; }

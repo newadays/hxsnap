@@ -234,6 +234,7 @@ select.input{appearance:auto}
 details.sec{border-top:1px solid var(--line);padding-top:10px}
 details.sec > summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;font-weight:600;font-size:14px}
 details.sec > summary::-webkit-details-marker{display:none}
+.dh .cnt{font-weight:500;color:var(--muted);font-size:12.5px;margin-left:4px}
 details.sec > summary .cnt{font-weight:500;color:var(--muted);font-size:12.5px}
 details.sec > summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:0 4px 4px;transition:transform .2s}
 details.sec[open] > summary::after{transform:rotate(-135deg);margin-bottom:-2px}
@@ -461,6 +462,17 @@ details.sec[open] > summary::after{transform:rotate(-135deg);margin-bottom:-2px}
 .ast.err{color:var(--red)}
 .citefor{padding:10px 12px;border-radius:10px;background:var(--flag-soft);border:1px solid var(--flag-line);font-size:13.5px}
 mark.cite{background:#F6E7C1;color:var(--text);border-radius:3px;padding:0 2px}
+mark.cite.cur{background:#EBC66B;box-shadow:0 0 0 2px #EBC66B}
+mark.cite.flash{animation:citeflash 1.2s ease-out}
+@keyframes citeflash{0%{box-shadow:0 0 0 6px #EBC66B}100%{box-shadow:0 0 0 2px #EBC66B}}
+@media (prefers-reduced-motion:reduce){mark.cite.flash{animation:none}}
+.citelist{display:flex;flex-direction:column;gap:6px}
+.citeline{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:13.5px;cursor:pointer}
+.citeline:hover:not([disabled]){border-color:var(--flag-line)}
+.citeline.cur{background:var(--flag-soft);border-color:var(--flag-line)}
+.citeline[disabled]{cursor:default;opacity:.8}
+.citeline .quote{font-size:12.5px;color:var(--muted)}
+.badge.cited{background:#F6E7C1;border-color:#EBC66B;color:var(--text)}
 .drawer dd.cite{background:var(--flag-soft);box-shadow:0 0 0 3px var(--flag-soft);border-radius:4px;color:var(--flag)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* Voice dictation */
@@ -505,6 +517,7 @@ body{font-variant-numeric:lining-nums}
 <div id="app"></div>
 <div id="drawerRoot"></div>
 <script src="data.js"></script>
+<script src="cites.js" defer></script>
 <script src="dictation.js" defer></script>
 <script src="export.js" defer></script>
 <script src="app.js" defer></script>

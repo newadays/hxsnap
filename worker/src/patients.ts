@@ -14,9 +14,11 @@ import {
 	type FhirResource,
 	getPatientManifest,
 	LAB_DECIMALS,
+	listNotes,
 	loadResources,
 	mainCoding,
 	MINOR_CONDITION,
+	type NoteListing,
 	prettyUnit,
 	pyRound,
 	resourceDate,
@@ -46,7 +48,8 @@ export interface PatientRecord {
 	vitals: Record<string, { value: string; date: string; ref: string }>;
 	medications: { name: string; status: string; date: string; ref: string }[];
 	encounters: { date: string; type: string; class: string; reason: string; ref: string }[];
-	notes: { date: string; type: string; ref: string }[];
+	/** Every note and text report, newest first (the ones the agent searches). */
+	notes: NoteListing[];
 	exams: string[];
 }
 
@@ -66,9 +69,10 @@ export async function getPatientRecord(bucket: R2Bucket, patientId: string): Pro
 	const hit = cache.get(patientId);
 	if (hit && hit.sha === manifest.source.sha256) return hit.record;
 
-	const [conds, procs, obs, meds, encs, docs] = await Promise.all(
-		['Condition', 'Procedure', 'Observation', 'MedicationRequest', 'Encounter', 'DocumentReference'].map((t) => loadResources(bucket, patientId, t)),
-	);
+	const [[conds, procs, obs, meds, encs], notes] = await Promise.all([
+		Promise.all(['Condition', 'Procedure', 'Observation', 'MedicationRequest', 'Encounter'].map((t) => loadResources(bucket, patientId, t))),
+		listNotes(bucket, patientId),
+	]);
 	const p = manifest.patient;
 	const record: PatientRecord = {
 		id: patientId,
@@ -98,10 +102,7 @@ export async function getPatientRecord(bucket: R2Bucket, patientId: string): Pro
 				const reason = clean(r.reasonCode?.[0]?.coding?.[0]?.display ?? '');
 				return { date: resourceDate(r), type: clean(r.type[0].coding[0].display), class: r.class.code, reason, ref: ref(r) };
 			}),
-		notes: byDate(docs)
-			.slice(-10)
-			.reverse()
-			.map((r) => ({ date: resourceDate(r), type: clean(r.type.coding[0].display), ref: ref(r) })),
+		notes,
 		exams: ORDERS.filter((o) => o.patientId === patientId).map((o) => o.acc),
 	};
 	cache.set(patientId, { sha: manifest.source.sha256, record });

@@ -641,6 +641,36 @@ const SHORT_NOTE = 1200; // a matching note this short comes whole, not as passa
 const WHOLE_CHARS = 12_000; // a note asked for by ref
 const CALL_CHARS = 24_000; // all notes in one reply
 
+/** Every note and text report the patient has, newest first, with its whole text. */
+async function noteDocs(bucket: R2Bucket, patientId: string): Promise<{ rec: CompactRecord; text: string }[]> {
+	const docs: { rec: CompactRecord; text: string }[] = [];
+	for (const type of NOTE_TYPES) {
+		for (const r of await loadResources(bucket, patientId, type)) {
+			const t = noteText(r);
+			if (!t?.trim()) continue;
+			const rec = compactOf(r);
+			if (!rec.display) rec.display = type === 'DocumentReference' ? 'Clinical note' : 'Report';
+			docs.push({ rec, text: t.trim() });
+		}
+	}
+	return docs.sort((a, b) => (b.rec.date || '').localeCompare(a.rec.date || ''));
+}
+
+/** A note or text report in the chart's list: what it is, not its text. */
+export interface NoteListing {
+	ref: string;
+	date: string;
+	type: string;
+	/** Characters in the whole text. */
+	length: number;
+}
+
+/** Every note and text report (the ones read_notes searches), newest first, for the chart. */
+export async function listNotes(bucket: R2Bucket, patientId: string): Promise<NoteListing[]> {
+	checkPatientId(patientId);
+	return (await noteDocs(bucket, patientId)).map((d) => ({ ref: d.rec.ref, date: d.rec.date, type: d.rec.display, length: d.text.length }));
+}
+
 /**
  * The patient's notes and text reports (DocumentReference, and DiagnosticReport text), newest
  * first, for the read_notes tool. Every returned note's whole text is in `full`, so a quote
@@ -666,18 +696,7 @@ export async function readNotes(
 	const limit = query.limit ?? 10;
 	if (!Number.isInteger(limit) || limit < 1 || limit > 40) throw new EhrError('invalid_argument', 'limit must be a whole number from 1 to 40');
 
-	const docs: { rec: CompactRecord; text: string }[] = [];
-	for (const type of NOTE_TYPES) {
-		for (const r of await loadResources(bucket, patientId, type)) {
-			const t = noteText(r);
-			if (!t?.trim()) continue;
-			const rec = compactOf(r);
-			if (!rec.display) rec.display = type === 'DocumentReference' ? 'Clinical note' : 'Report';
-			docs.push({ rec, text: t.trim() });
-		}
-	}
-	docs.sort((a, b) => (b.rec.date || '').localeCompare(a.rec.date || ''));
-
+	const docs = await noteDocs(bucket, patientId);
 	const full = new Map<string, { rec: CompactRecord; text: string }>();
 	const hits: NoteHit[] = [];
 	let matched = 0;
