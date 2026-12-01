@@ -369,6 +369,7 @@ class Run {
 			contrast: profile.contrast ?? 'none',
 			labPanel: labNames(profile),
 			labs: this.labs.items.map((l) => `${l.lab}: ${l.trend.length} shown, last ${l.last} ${l.unit} on ${l.date}${l.note ? `; ${l.note}` : ''}`).join('\n'),
+			safety: [...this.ruleChecks.safety.map((x) => x.text), ...this.ruleChecks.missing].join('\n'),
 			counts,
 			maxCalls: MAX_TOOL_CALLS,
 			guidance: this.guidance,

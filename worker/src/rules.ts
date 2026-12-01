@@ -11,8 +11,9 @@
  * wrong whenever the answer was in a note. The replay still shows build.py's output.
  *
  * The safety checks fail safe on names code has not seen: before MRI every active device that
- * is not known outside equipment is flagged, and a contrast allergy is named first however long
- * the allergy list. When no eGFR is on record, the latest creatinine is shown and flagged.
+ * is not known outside equipment is flagged, and every coded allergy is named and cited, however
+ * long the list. When no eGFR is on record, the latest creatinine is shown and flagged. Which of
+ * them matters (a brand-name contrast agent, a device's MRI status) is the reader's call.
  *
  * Absence statements such as "No allergies on the coded allergy list" have no source record to
  * cite, so they go under "Searched for, not found" (missing) instead of the Safety section,
@@ -261,10 +262,8 @@ export const OUTDATED_EGFR = 'eGFR is not current:';
  */
 const EXTERNAL_DEVICE =
 	/glucose meter|wheelchair|nebuli[sz]er|positive airway pressure|cpap|humidifier|hospital bed|walker|crutch|cane\b|commode|lifting|oxygen|apnea monitor|polysomnograph|analy[sz]er|appliance for sleep apnea|x-ray system|operating room|laryngoscope|mechanical ventilator|hearing aid|denture|spectacles|glasses|thermometer|blood pressure cuff|sphygmomanometer/i;
-/** Contrast agents in an allergy list's names. A coded contrast allergy is named first and on a
- * line of its own; any other allergy still gets the general line below. */
-const CONTRAST_ALLERGEN = /contrast|iod(ine|inated|ixanol)|ioh?exol|iopamidol|ioversol|iopromide|gado|radiopaque/i;
-/** How many allergies or devices a safety line names and cites. */
+/** How many devices a safety line names and cites. Allergies are all named: no word list can
+ * tell a contrast agent from its brand name ("Omnipaque", "Visipaque"), and the reader can. */
 const NAMED = 6;
 /** The absence lines for the coded safety lists. They say "coded" because a note can still
  * record an allergy or device; the model reads the notes for those (safety facts). */
@@ -340,13 +339,8 @@ export function checks(order: Order, profile: Profile, chart: Chart, labs: LabIt
 	}
 
 	const allergies = chart.allergies.filter((a) => a.status !== 'inactive' && a.status !== 'resolved');
-	const contrast = allergies.filter((a) => CONTRAST_ALLERGEN.test(a.display));
-	if (contrast.length) {
-		safety.push({ text: `Contrast allergy on the coded allergy list: ${names(contrast)}`, src: contrast.slice(0, NAMED).map((a) => a.ref), flag: true });
-	}
-	const others = allergies.filter((a) => !contrast.includes(a));
-	if (others.length) {
-		safety.push({ text: `Allergies recorded: ${names(others)}; review before contrast`, src: others.slice(0, NAMED).map((a) => a.ref), flag: true });
+	if (allergies.length) {
+		safety.push({ text: `Allergies on the coded list: ${allergies.map((a) => a.display).join(', ')}; review before contrast`, src: allergies.map((a) => a.ref), flag: true });
 	}
 	const devices = order.modality === 'MR' ? mriDevices(chart) : [];
 	if (devices.length) {

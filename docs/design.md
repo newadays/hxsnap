@@ -1,6 +1,7 @@
 # How HxSnap works, and why
 
-HxSnap writes the Clinical History at the top of a radiology report: about 30 words saying
+HxSnap writes the Clinical History at the top of a radiology report: terse, usually 15 to 30
+words, with the abbreviations radiologists use (PE, CKD, s/p), saying
 what in the patient's chart bears on this exam, then the question the exam must answer. It
 is in the report before the radiologist opens the study. This page explains the design; the
 code is in `worker/src/` and each file starts with what it does.
@@ -58,15 +59,35 @@ chooses.
 
 ### Judgement in prompts, provenance in code
 
-Real charts are messy: synonyms, abbreviations, copied-forward text, scanned outside records.
-Rules that match coded names ("no pathology report" when the report is free text, "no prior
-imaging" when the prior study is an outside report) break on them. So clinical judgement
-lives in the prompts (`worker/src/prompts/index.ts`): which history matters for this exam,
-what is missing, which records disagree, what belongs in the history line. Code keeps what
-must not depend on judgement: every fact traces to a record it was shown and to words a note
-says, every date and number is in a source, calculations, and the hard safety checks on coded
-records. The review pass is a second model reading the history against the facts, not a set
-of patterns over its wording.
+**Hard-coded clinical checks will fail on real charts; a model with good instructions reads
+them as a clinician would.** Real records are messy: synonyms and brand names ("Omnipaque" for
+iohexol, "HeartMate 3" for a ventricular assist device), abbreviations ("d/c'd 2/20", "s/p
+L neph"), copied-forward text, amended reports, scanned outside records. Every rule written as
+a pattern over names or wording has failed this way on the simulated EHR, even the careful
+ones:
+- build.py's implant words missed a ventricular assist device before MRI;
+- its allergy line cited the first three allergies, so a contrast allergy fifth on the list
+  was never shown;
+- its finding filter hid "Normal pregnancy" before a CT;
+- its "transplant" pattern treated a corneal graft as a kidney transplant;
+- an "event date only from operative notes" rule dropped every correct fact about an
+  anaphylaxis during an ED visit;
+- the gap rules said "no pathology report" when the report was free text.
+
+So clinical judgement lives in the prompts (`worker/src/prompts/index.ts`): which history
+matters for this exam, what is missing, which records disagree, what belongs in the history
+line. A second model pass reviews what the history says against the facts and their quotes;
+it is a reader, not a set of patterns over the wording.
+
+Code keeps only what does not need reading:
+- provenance: every fact traces to a record the model was shown and to words a note says, and
+  every date and number is in a source;
+- arithmetic: trends, ages, how old a result is;
+- safety lists that fail safe: every coded allergy is named; before MRI, every coded device
+  not known to be outside equipment is flagged. A wrong flag costs a glance; a missed one can
+  hurt the patient.
+
+When a coded rule seems needed, the default answer is a prompt line plus the review pass.
 
 ## What goes in the history, and what stays beside it
 

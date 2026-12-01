@@ -45,8 +45,8 @@ describe('the rules match the replay on every order', () => {
 		const old = !!kidney && daysBetween(kidney.text.match(/on (\w+ \d+, \d{4})/) ? new Date(`${kidney.text.match(/on (\w+ \d+, \d{4})/)![1]} UTC`).toISOString().slice(0, 10) : TODAY, TODAY) >= CONTRAST_EGFR_DAYS;
 		expect(outdated.length).toBe(old ? 1 : 0);
 		if (old) expect(outdated[0].src).toEqual(kidney!.src);
-		// The allergy line now names the allergies and cites up to six (the replay cited three).
-		const named = (t: string) => (t.startsWith('Allergies recorded:') ? REPLAY_ALLERGIES : t);
+		// The allergy line now names and cites every allergy (the replay cited the first three).
+		const named = (t: string) => (t.startsWith('Allergies on the coded list:') ? REPLAY_ALLERGIES : t);
 		expect(got.safety.filter((s) => !s.text.startsWith(OUTDATED_EGFR)).map((s) => [named(s.text), s.src.slice(0, 3)])).toEqual(safety.filter((s) => !(s.text in ABSENCE)).map((s) => [s.text, s.src]));
 		expect(got.discrepancies.map((d) => d.text)).toEqual(want.discrepancies.map((d: { text: string }) => d.text).filter((t: string) => !t.startsWith('Hospice')));
 		const labs = want.sections.find((s: { key: string }) => s.key === 'labs').items;

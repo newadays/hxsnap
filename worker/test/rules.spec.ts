@@ -125,15 +125,15 @@ describe('safety', () => {
 		expect(run(ABD, chart({ devices: [pacer] })).safety.some((s) => /MRI/.test(s.text))).toBe(false);
 	});
 
-	it('names a coded contrast allergy on its own line, whatever its place in the list', () => {
-		const others = ['Mold', 'Animal dander', 'House dust mite', 'Tree pollen'].map((n, i) => rec('AllergyIntolerance', n, `201${i}-01-01`, { status: 'active' }));
-		const iohexol = rec('AllergyIntolerance', 'Iohexol', '2019-01-01', { status: 'active' });
-		const safety = run(ABD, chart({ allergies: [...others, iohexol] })).safety;
-		expect(safety).toContainEqual({ text: 'Contrast allergy on the coded allergy list: Iohexol', src: [iohexol.ref], flag: true });
-		expect(safety).toContainEqual({ text: 'Allergies recorded: Mold, Animal dander, House dust mite, Tree pollen; review before contrast', src: others.map((o) => o.ref), flag: true });
+	it('names and cites every coded allergy, however long the list', () => {
+		const list = ['Mold', 'Animal dander', 'House dust mite', 'Tree pollen', 'Shellfish', 'Latex', 'Omnipaque'].map((n, i) => rec('AllergyIntolerance', n, `201${i}-01-01`, { status: 'active' }));
+		expect(run(ABD, chart({ allergies: list })).safety).toContainEqual({
+			text: 'Allergies on the coded list: Mold, Animal dander, House dust mite, Tree pollen, Shellfish, Latex, Omnipaque; review before contrast',
+			src: list.map((a) => a.ref),
+			flag: true,
+		});
 		expect(run(ABD, chart()).missing).toContain(NO_ALLERGIES);
-		const resolved = { ...iohexol, status: 'resolved' };
-		expect(run(ABD, chart({ allergies: [resolved] })).missing).toContain(NO_ALLERGIES);
+		expect(run(ABD, chart({ allergies: [{ ...list[6], status: 'resolved' }] })).missing).toContain(NO_ALLERGIES);
 	});
 
 	it('shows a creatinine, flagged, when no eGFR is on record before contrast', () => {

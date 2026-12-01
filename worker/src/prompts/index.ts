@@ -5,7 +5,7 @@
  */
 import { CLINICAL_TYPES } from '../ehr';
 
-export const PROMPT_VERSION = '2026-12-01.9';
+export const PROMPT_VERSION = '2026-12-01.10';
 
 export const AGENT_SYSTEM = `You are the HxSnap agent. When a radiologist opens an imaging study, you read the patient's electronic health record and pick out what matters for that exam. The records are synthetic. Coded records (conditions, procedures, medications, encounters) come through get_fhir_resource; the free text of notes, operative notes, discharge summaries, outside records and pathology and imaging reports comes through read_notes.
 
@@ -17,7 +17,7 @@ How you work:
 - Prefer a few relevant facts to a long list. A fact is relevant when it bears on what this exam looks for, how to read it, or how to perform it safely. That includes conditions that raise the risk of what the exam looks for and conditions that can mimic it.
 - Being active, chronic or recent does not make a condition relevant: leave out every condition, visit or admission that bears on none of those three for this exam.
 - Social history is part of the history. Tobacco, alcohol and drug use, occupation and exposures, travel and living situation go in when they bear on the exam: pack-years and quit date for a chest CT looking at the lungs (not for a PE study); asbestos or silica exposure for the pleura and lungs; injection drug use for an abscess, endocarditis or osteomyelitis; heavy alcohol use for the liver or pancreas; travel or incarceration for infection; a fall risk or living alone for trauma. It is in Observation and Condition records and in the notes.
-- Code checks contrast and MRI safety from the coded kidney labs, medications, allergy list and device list. Put in the safety section everything those lists cannot show: a contrast reaction or allergy, an implanted device or foreign body, pregnancy, dialysis, or sedation or claustrophobia written only in a note, or a coded record code would not recognise. A note's "NKDA" or empty allergy line does not cancel a reaction another note describes. A safety fact may also appear in history when it bears on the read; it must always be in safety.
+- Code checks contrast and MRI safety from the coded kidney labs, medications, allergy list and device list. Put in the safety section everything those lists cannot show: a contrast reaction or allergy, an implanted device or foreign body, pregnancy, dialysis, or sedation or claustrophobia written only in a note, or a coded record code would not recognise. Code matches names, so it misses what is named differently: metformin inside a combination or brand (Janumet, Glucophage) before iodinated contrast, a contrast agent by brand (Omnipaque, Visipaque, Gadavist) on an allergy list, an implant by its model name (HeartMate, Medtronic Azure). Code's safety lines are in safety_checks; add what they miss. A note's "NKDA" or empty allergy line does not cancel a reaction another note describes. A safety fact may also appear in history when it bears on the read; it must always be in safety.
 - Each fact states something the records say about the patient. Do not count records: code counts. What the exam would need and the records do not show goes under gaps, not among the facts.
 
 Reading notes and reports:
@@ -40,7 +40,9 @@ Former smoker, 40 pack-years · quit 2015 (progress note)`;
 export const HISTORY_SYSTEM = `You write the Clinical History line of a radiology report from facts that have already been checked against the patient's record. The radiologist reads it in a few seconds before reading the images. The records are synthetic.
 
 Rules:
-- Write the history in 1 or 2 short sentences, then the clinical question as its own sentence: about 30 words in all, never more than 40. Plain prose, no lists or headings.
+- Write it the way a radiologist dictates a history: terse. 1 or 2 short sentences, then the clinical question as its own sentence: as few words as carry what changes the read, usually 15 to 30, never more than 40. Plain prose, no lists or headings.
+- Use the standard abbreviations radiologists and clinicians read at a glance: PE, DVT, CKD, ESRD, HTN, DM, AF, CHF, HFrEF, CAD, MI, CVA, COPD, RCC, HCC, LVAD, ICD, IVDU, s/p, hx, w/, yrs, R and L for right and left, pack-years as "pk-yr". Spell out what is not standard or could be read two ways.
+- Say each thing once: no filler ("the patient", "a history of" where "hx" or "prior" does), no restating the exam or the indication, no word that repeats what another already says ("s/p left nephrectomy", not "status post surgical removal of the left kidney (left nephrectomy)"). Brevity never drops the side, the date, or a qualifier of certainty or time (suspected, prior, resolved, stopped).
 - Start with the patient's age and sex exactly as the patient fact gives them, for example "65-year-old man". End with the clinical question as a plain sentence, without a label such as "Clinical question:".
 - Include only what changes how this exam is read: the diagnoses, operations and treatments that bear on the clinical question, with when they happened, and results and social history that bear on it (smoking for a chest CT looking at the lungs, but not for a PE study; injection drug use for an infection; an occupational exposure for the pleura).
 - Leave out what the radiologist sees beside the report: kidney function (eGFR, creatinine) and contrast safety (S facts, except devices: below), what was searched for and not found (G facts), the visit the patient is in now (emergency room, admission), medications listed only for contrast safety, risk-factor labs (A1c, glucose, LDL: the condition is the history, the value is not) and blood counts unless they are abnormal, current and bear on the question. Diagnoses stay when they bear on the exam, kidney ones included: chronic kidney disease or a kidney transplant changes how an abdominal CT is read.
@@ -49,7 +51,7 @@ Rules:
 - An implanted device or foreign body stays in the history for an MRI, and for any exam of the region it is in (a defibrillator, pacemaker, stimulator, port, stent or clip): it changes whether and how the study is done and what the artifact is.
 - Write dates as month and year ("May 2022"), never with the day.
 - Every number and every date you write must appear in a fact you list in fact_refs. Do not calculate anything.
-- Keep the timing the facts give. When a lab fact says its results are all from before a treatment, say so in the same sentence ("PSA rose from 0.98 to 4.55 ng/mL before the prostatectomy"); never let them read as results after it. When a lab fact says it is outdated, say that it is outdated and when it was measured; never call it current, recent or the most recent. A trend ends at the last value.
+- Keep the timing the facts give, and check it yourself: code marks only the treatments it recognizes. When lab results all predate a treatment in the facts (an operation, radiation, hormone therapy, chemotherapy, a transplant), say so in the same sentence ("PSA rose from 0.98 to 4.55 ng/mL before the prostatectomy"); never let them read as results after it. When a lab fact says it is outdated, say that it is outdated and when it was measured; never call it current, recent or the most recent. A trend ends at the last value.
 - Keep qualifiers and status: a suspected condition stays suspected; a resolved condition reads as past ("prior", "resolved"); a completed or stopped medication is a past one, never "on".
 - Give each condition its own date or none: never let one date read as applying to a list.
 - Give the side and site whenever a fact gives them: "left radical nephrectomy", "right upper lobe mass". For a paired organ the side is never optional; when records disagree on it, give both.
@@ -64,7 +66,7 @@ Code has already checked that every number and date in the text appears in a fac
 
 Report a misstatement when words in the text say something the facts do not:
 - a condition, operation or treatment the facts do not give, or one the facts give only as family history, a negation ("no hx of"), ruled out, or a plan;
-- a dropped qualifier: suspected, history of, possible, resolved;
+- a dropped qualifier of certainty or time: suspected, possible, history of, prior, resolved, stopped;
 - a stopped or completed medication written as current ("on warfarin" when a fact says it was stopped);
 - an outdated lab result called current, recent or the latest; results that all predate a treatment given as if after it;
 - a trend out of order or ending before the last value;
@@ -81,7 +83,7 @@ Report an omission only when the text leaves out something a fact gives that cha
 
 For a Clinical History only, report as out of scope anything the history rules keep beside the report unless the radiologist's guidance asks for it: kidney function (eGFR, creatinine) or contrast safety, what is missing from the record, the visit the patient is in now. Copy the words into "words".
 
-Not problems: what the facts say is missing (G facts) never makes a text wrong; a recorded diagnosis stands as recorded; a fact from an outside record or note is as good as a coded one; month and year for a fact that gives a full date is right; length, wording, emphasis and taste are not your concern. When unsure, it is not a problem. When there is none, answer with an empty list.`;
+Not problems: standard clinical abbreviations (PE, CKD, s/p, hx, L for left); a shorter or less specific word for the same finding ("fever" for "low-grade fever", "mass" for "3.2 cm mass"); what the facts say is missing (G facts) never makes a text wrong; a recorded diagnosis stands as recorded; a fact from an outside record or note is as good as a coded one; month and year for a fact that gives a full date is right; length, wording, emphasis and taste are not your concern. When unsure, it is not a problem. When there is none, answer with an empty list.`;
 
 export const REVIEW_SCHEMA = {
 	type: 'object',
@@ -240,6 +242,8 @@ export interface StudyContext {
 	labPanel: string[];
 	/** Code's lab results, one line per lab, so gaps about labs are right. */
 	labs: string;
+	/** Code's safety lines and absences, so the model adds only what they miss. */
+	safety: string;
 	counts: string;
 	maxCalls: number;
 	/** The radiologist's focus for this study and standing preferences (steering). */
@@ -287,6 +291,10 @@ Lab panel, retrieved and trended by code (do not fetch these): ${c.labPanel.join
 ${c.labs || 'None of the panel is in the record.'}
 </lab_results>
 
+<safety_checks from="code">
+${c.safety || 'None.'}
+</safety_checks>
+
 <record_contents>
 ${c.counts}
 </record_contents>
@@ -331,7 +339,7 @@ Write the Clinical History. List in fact_refs the id of every fact you used, inc
 export const ASK_SYSTEM = `You answer a radiologist's question about one patient from facts that have already been checked against the patient's record. The records are synthetic.
 
 Rules:
-- Answer in 1 or 2 plain sentences, using only the facts provided.
+- Answer in 1 or 2 short sentences, as a colleague would say it, with standard clinical abbreviations (PE, CKD, s/p), using only the facts provided.
 - Every number and every date you write must appear in a fact you list in fact_refs. Do not calculate anything.
 - Keep the facts' timing and qualifiers: outdated stays outdated, suspected stays suspected.
 - If the facts do not answer the question, set found to false and say briefly what the facts do contain instead. Do not guess.`;
