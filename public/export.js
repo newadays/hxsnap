@@ -18,7 +18,7 @@
   function escapeHl7(s) {
     return String(s == null ? '' : s)
       .replace(/\\/g, '\\E\\')
-      .replace(/\|/g, '\\F\\')
+      .replace(/\|/g, '\\S\\')
       .replace(/\^/g, '\\S\\')
       .replace(/&/g, '\\T\\')
       .replace(/~/g, '\\R\\')
