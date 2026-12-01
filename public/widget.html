@@ -58,6 +58,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:12px}
   var q = new URLSearchParams(location.search);
   var theme = q.get('theme'); if (theme === 'dark' || theme === 'light') document.documentElement.setAttribute('data-theme', theme);
   var fixed = q.get('acc');              // PACS plugin mode: the PACS names the study
+  var plugin = q.has('acc');             // acc= with no study yet is still plugin mode (no FHIRcast)
   var topic = q.get('topic') || 'hxsnap-reading-room';
   var cur = fixed, data = null, ws = null, retry = 0, poller = null;
   var $ = function (id) { return document.getElementById(id); };
@@ -147,7 +148,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:12px}
       .catch(function () { mode(false, 'No reading-room connection'); setTimeout(connect, Math.min(30000, 2000 * Math.pow(2, retry++))); });
   }
 
-  if (fixed) { mode(true, 'PACS plugin'); render(); load(); }
+  if (plugin) { mode(true, 'PACS plugin'); render(); load(); }
   else {
     render();
     // The hub knows which study is open now, so a widget opened mid-session starts on it.
