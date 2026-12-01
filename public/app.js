@@ -1080,15 +1080,14 @@ function render() {
 window.addEventListener('hashchange', render);
 
 /* ---------- FHIRcast: follow the study open in the PACS or dictation system ----------
-   On the simulated EHR, HxSnap subscribes to the reading room's FHIRcast hub (ehr/fhircast,
-   through /api/hub). When the driving application opens a report or study, HxSnap opens the
+   HxSnap subscribes to the reading room's FHIRcast hub (/api/hub: the simulated EHR's
+   ehr/fhircast, or the API's own, src/hub.ts; room.js picks the topic). When the driving application opens a report or study, HxSnap opens the
    same accession, so it can sit on a second monitor with no clicks. FHIRcast 3.0: subscribe
    with a form POST, then events arrive on a WebSocket and are acknowledged. */
-var FC = { topic: (function () { try { return new URLSearchParams(location.search).get('topic'); } catch (e) { return null; } })() || 'hxsnap-reading-room',
+var FC = { topic: HxRoom.topicOf(API_BASE),
   want: load('fc', true), state: 'off', last: null, ws: null, retry: 0, timer: null };
 var FC_EVENTS = 'DiagnosticReport-open,DiagnosticReport-close,ImagingStudy-open,ImagingStudy-close';
 function fcBar() {
-  if (!D.ehr) return '';
   var head = { off: 'Not following the reading session', connecting: 'Connecting to the reading session\u2026', on: 'Following the reading session', down: 'Reading session unavailable' }[FC.state];
   var sub = FC.state === 'on' ? (FC.last || 'Opens whatever study is open in the dictation system') : FC.state === 'down' ? 'FHIRcast hub unreachable; retrying' : FC.state === 'off' ? 'Turn on to follow the open study (FHIRcast)' : 'FHIRcast';
   return '<button type="button" class="fcbar ' + FC.state + '" data-act="fc" aria-pressed="' + (FC.want ? 'true' : 'false') + '" title="FHIRcast topic: ' + esc(FC.topic) + '. Click to turn ' + (FC.want ? 'off' : 'on') + '.">' +
@@ -1112,16 +1111,14 @@ function fcRetry() {
   FC.timer = setTimeout(fcStart, Math.min(30000, 2000 * Math.pow(2, FC.retry++)));
 }
 function fcStart() {
-  if (!D.ehr || !FC.want || FC.ws || !window.WebSocket) return;
+  if (!FC.want || FC.ws || !window.WebSocket) return;
   FC.state = 'connecting'; fcPaint();
   var form = new URLSearchParams({ 'hub.mode': 'subscribe', 'hub.channel.type': 'websocket', 'hub.topic': FC.topic, 'hub.events': FC_EVENTS,
     'hub.lease_seconds': '28800', 'subscriber.name': 'HxSnap' });
-  fetch('/api/hub', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form.toString() })
+  fetch(API_BASE + '/api/hub', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form.toString() })
     .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
     .then(function (j) {
-      // The hub's WebSocket, reached through this page's own origin (and its reverse proxy).
-      var path = new URL(j['hub.channel.endpoint']).pathname;
-      var ws = FC.ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + path);
+      var ws = FC.ws = new WebSocket(HxRoom.socket(j['hub.channel.endpoint'], API_BASE));
       ws.onmessage = function (m) { fcMessage(ws, m.data); };
       ws.onclose = function () { if (FC.ws === ws) fcRetry(); };
     })

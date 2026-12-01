@@ -42,14 +42,13 @@ header label{margin-left:auto;color:var(--muted);font-size:12px;display:flex;gap
   <section class="viewer" aria-label="Image viewer (simulated)" id="viewer"></section>
   <aside class="plugin" aria-label="HxSnap plugin"><h2>HxSnap plugin</h2><iframe id="plugin" title="HxSnap: clinical history for the open study" src="widget.html?theme=dark&amp;acc="></iframe></aside>
 </div>
+<script src="room.js"></script>
 <script>
 (function () {
   'use strict';
+  var API = HxRoom.api;
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  // HxSnap's API, as the main page finds it (the FHIRcast hub is on the simulated EHR only).
-  var API = /pages\.dev$/.test(location.hostname) ? 'https://hxsnap-api.workhelio.workers.dev'
-    : /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && location.port !== '8787' ? 'http://localhost:8787' : '';
   var orders = [], open = null;
 
   function viewer(o) {
@@ -62,8 +61,8 @@ header label{margin-left:auto;color:var(--muted);font-size:12px;display:flex;gap
     if (!$('cast').checked || !acc) return;
     var ctx = [{ key: 'study', resource: { resourceType: 'ImagingStudy', id: 'pacs-' + acc,
       identifier: [{ type: { coding: [{ system: 'http://terminology.hl7.org/CodeSystem/v2-0203', code: 'ACSN' }] }, value: acc }] } }];
-    fetch('api/hub', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ timestamp: new Date().toISOString(), id: 'pacs-' + Date.now(), event: { 'hub.topic': 'hxsnap-reading-room', 'hub.event': event, context: ctx } }) }).catch(function () {});
+    fetch(HxRoom.hub, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ timestamp: new Date().toISOString(), id: 'pacs-' + Date.now(), event: { 'hub.topic': HxRoom.topic, 'hub.event': event, context: ctx } }) }).catch(function () {});
   }
 
   function select(acc) {

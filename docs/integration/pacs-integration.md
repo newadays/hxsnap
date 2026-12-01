@@ -23,6 +23,14 @@ IRA](https://www.medplum.com/blog/ihe-ira-radiology-reporting)). Sectra promotes
 - `ehr/fhircast/hub.mjs`: a small FHIRcast 3.0 hub (subscribe, WebSocket channel, publish,
   get current context; no auth, no content sharing). Service `hxsnap-fhircast` on 127.0.0.1;
   HxSnap's API passes `/api/hub` through, WebSockets included, so the browser needs no other port.
+- `worker/src/hub.ts`: the same hub as a Cloudflare Durable Object (one per topic, WebSockets
+  hibernating between events), served by the API wherever no `FHIRCAST_URL` is set, so the
+  prototype on hxsnap.pages.dev follows too. There `public/room.js` gives each browser its own
+  topic (kept in localStorage), so visitors do not drive one another's pages; `?topic=` joins a
+  named one, for example from another machine.
+- `public/widget.html`: HxSnap's compact panel, as a background window that follows the hub, or
+  as a web PACS plugin given the study in its URL (`widget.html?acc=...`; `public/pacs.html` is a
+  simulated web PACS that hosts it).
 - The simulated dictation system is the driving app: opening a report publishes
   `DiagnosticReport-open` with `report`, `patient` and `study` (accession as an `ACSN`
   identifier); leaving it publishes `DiagnosticReport-close`.
