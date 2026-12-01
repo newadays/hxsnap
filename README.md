@@ -116,6 +116,21 @@ Integration research and open questions for vendors: [docs/integration/](docs/in
 
 - **Prototype:** Cloudflare Pages builds `public/` on every push to `main`; other branches get
   preview URLs. Work on a branch and open a pull request.
-- **API:** `cd worker && npx wrangler d1 migrations apply hxsnap --remote && npm run deploy`. The
-  Claude API key is a Worker secret (`npx wrangler secret put ANTHROPIC_API_KEY`), never in the
-  repository.
+- **API:** the Deploy API workflow (`.github/workflows/deploy-api.yml`) runs when a merge to
+  `main` changes the Worker, or by hand from the Actions tab. It runs the tests, applies the D1
+  migrations and deploys, and waits for approval in the `production` environment first. By
+  hand instead: `cd worker && npx wrangler d1 migrations apply hxsnap --remote && npm run deploy`.
+  The Claude API key is a Worker secret (`npx wrangler secret put ANTHROPIC_API_KEY`), never in
+  the repository.
+
+## Pull requests
+
+- **CI** (`.github/workflows/ci.yml`) runs the Worker's tests and type check, and checks that
+  every script parses, on every pull request and every push to `main`.
+- **Claude review** (`.github/workflows/claude-review.yml`) reviews pull requests from
+  collaborators automatically against the rules in `CLAUDE.md`. It comments on the lines it
+  has concerns about, pushes fixes for clear-cut problems to the pull request's branch, and
+  posts a summary. It flags changes that need the owner's sign-off instead of making them, and
+  it never merges. To run it on any other pull request, add the `claude-review` label. It needs
+  the Claude GitHub App on the repository and the `CLAUDE_CODE_OAUTH_TOKEN` secret, made with
+  `claude setup-token`: reviews count against that Claude subscription's usage.

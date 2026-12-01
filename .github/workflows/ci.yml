@@ -1,31 +1,44 @@
-# Tests on every push and pull request. No secrets: the worker tests replace the Claude API
-# with a fake, so nothing here calls a model or needs a key.
+# Tests and type check for the Worker (and the frontend's pure modules, which its tests load).
+# Runs on every pull request and every push to main. Needs no secrets: the tests replace the
+# Claude API with a scripted fake.
 name: CI
+
 on:
-  push:
   pull_request:
+  push:
+    branches: [main]
+
 permissions:
   contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
+    name: test
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: worker
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: worker/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+      - name: Frontend and service scripts parse
+        working-directory: .
+        run: for f in public/*.js ehr/interface/*.mjs ehr/fhircast/*.mjs worker/scripts/*.mjs; do node --check "$f"; done
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Worker tests
-        working-directory: worker
-        run: |
-          npm ci
-          npm run typecheck
-          npx vitest run
-      - name: Page scripts parse
-        run: for f in public/*.js ehr/interface/*.mjs ehr/fhircast/*.mjs worker/scripts/*.mjs; do node --check "$f"; done
       - name: Python scripts compile
+        working-directory: .
         run: python -m py_compile ehr/scenarios.py ehr/scripts/*.py data-pipeline/*.py
