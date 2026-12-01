@@ -18,6 +18,9 @@
  *   GET  /api/studies/:acc/audit        the audit trail, newest first
  *   POST /api/studies/:acc/events       {action, detail?, stage?} a clinician event from the UI
  *   GET  /api/sources/:type/:id         one source record for the drawer (`?patient=` optional)
+ *   GET  /api/budget                    today's model spend and the daily cap (DAILY_BUDGET_USD)
+ *   GET  /api/demo/scenarios            the test patients a demo order can be placed for
+ *   POST /api/demo/order                {key} order one now (simulated EHR or localhost; budget)
  *   GET  /api/interface/inbox           what the simulated PowerScribe and Dragon Copilot ends
  *                                       received from the interface engine (INTERFACE_URL only)
  *   *    /api/hub...                    the FHIRcast hub (FHIRCAST_URL only), WebSockets included
@@ -41,9 +44,11 @@ import {
 	HttpError,
 	patient,
 	preferences,
+	readJson,
 	runStream,
 	source,
 	steer,
+	str,
 	study,
 	worklist,
 } from './api';
@@ -51,6 +56,7 @@ import { getOrder, PROFILES } from './config';
 import { EhrError } from './ehr';
 import { fhirServer, pageData, syncOrders } from './fhirserver';
 import { json, preflight, withCors } from './http';
+import { budget, BudgetError, checkBudget } from './spend';
 
 export default {
 	async fetch(request, env, ctx): Promise<Response> {
@@ -62,6 +68,7 @@ export default {
 		} catch (err) {
 			if (err instanceof HttpError) res = json({ error: err.code, message: err.message }, err.status);
 			else if (err instanceof EhrError) res = json({ error: err.code, message: err.message }, err.code === 'not_found' ? 404 : 400);
+			else if (err instanceof BudgetError) res = json({ error: 'budget', message: err.message }, 429);
 			else {
 				console.error('unhandled error', err);
 				res = json({ error: 'internal_error' }, 500);
@@ -98,6 +105,9 @@ const ROUTES: [RegExp, Record<string, Handler>][] = [
 	[new RegExp(`^/api/studies/(${ACC})/delivery$`), { POST: (r, env, _c, [acc], url) => (localOnly(url), delivery(env, acc, r)) }],
 	[new RegExp(`^/api/studies/(${ACC})/feedback$`), { POST: (r, env, _c, [acc]) => feedback(env, acc, r) }],
 	[/^\/api\/feedback$/, { GET: (_r, env) => feedbackList(env) }],
+	[/^\/api\/budget$/, { GET: async (_r, env) => json(await budget(env)) }],
+	[/^\/api\/demo\/scenarios$/, { GET: (r, env) => demoOrders(env, r, false) }],
+	[/^\/api\/demo\/order$/, { POST: (r, env, _c, _m, url) => (canSteer(env, url), demoOrders(env, r, true)) }],
 	// Preferences steer every run, so adding or removing one is refused where steering is.
 	[/^\/api\/preferences$/, { GET: (_r, env) => preferences(env), POST: (r, env, _c, _m, url) => (canSteer(env, url), addPreferenceRoute(env, r, Object.keys(PROFILES))) }],
 	[/^\/api\/preferences\/(\d+)$/, { DELETE: (_r, env, _c, [id], url) => (canSteer(env, url), deletePreferenceRoute(env, id)) }],
@@ -142,6 +152,23 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
 		return handler(request, env, ctx, params, url);
 	}
 	return json({ error: 'not_found' }, 404);
+}
+
+/** Demo orders through the interface engine: the list of test patients, or a new order for one.
+ * Placing one starts a run (the engine reads new orders), so it is refused past the day's budget. */
+async function demoOrders(env: Env, request: Request, place: boolean): Promise<Response> {
+	if (!env.INTERFACE_URL) return json({ error: 'not_found', message: 'Demo orders need the simulated EHR' }, 404);
+	if (place) await checkBudget(env);
+	try {
+		const base = env.INTERFACE_URL.replace(/\/$/, '');
+		const r = place
+			? await fetch(`${base}/demo-order`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: str(await readJson(request), 'key', { max: 80, required: true }) }) })
+			: await fetch(`${base}/scenarios`);
+		return json(await r.json(), r.status);
+	} catch (err) {
+		if (err instanceof HttpError) throw err;
+		return json({ error: 'unavailable', message: 'The interface engine is not running' }, 503);
+	}
 }
 
 /** The simulated far ends of ehr/interface/engine.mjs, for the simulated dictation page. */

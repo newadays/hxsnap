@@ -41,9 +41,10 @@ sends a short Clinical History to the dictation system:
 - **Simulated reading room** (the full system): HAPI FHIR with a Synthea cohort
   (1,191 patients, 77 imaging orders for the demo day), HxSnap live on Claude, an HL7 interface
   engine, a simulated PowerScribe One and a FHIRcast hub. Rebuild it with one command:
-  [ehr/README.md](ehr/README.md). Open HxSnap and the dictation system side by side; a new order
-  (`python3 ehr/scenarios.py demo-order prostate-preop-psa`) is read and lands in the report in
-  about 20 seconds.
+  [ehr/README.md](ehr/README.md). Open HxSnap and the dictation system side by side and use
+  **New test order** in the sidebar: pick one of the 16 hard cases, and the order arrives, is
+  read and lands in the report in about 20 seconds. Steering, questions and preferences all
+  work there, within a daily model budget ($10 by default).
 - **Public prototype:** https://hxsnap.pages.dev (recorded runs on 20 patients and 30 orders;
   steering is off there because it calls the model).
 - **Demo video:** `ehr/demo-video/` records it from the live system ([README](ehr/demo-video/README.md)).

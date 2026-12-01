@@ -32,14 +32,16 @@ make_config() {
     if (error) throw new Error("cannot read wrangler.jsonc");
     delete config.$schema;
     config.assets = { directory: "../public", run_worker_first: ["/data.js", "/health", "/api/*"] };
-    config.vars = { ...config.vars, FHIR_BASE_URL: process.argv[1], INTERFACE_URL: process.argv[2], FHIRCAST_URL: process.argv[3] };
+    config.vars = { ...config.vars, FHIR_BASE_URL: process.argv[1], INTERFACE_URL: process.argv[2], FHIRCAST_URL: process.argv[3], DAILY_BUDGET_USD: process.argv[4] };
     fs.writeFileSync(".wrangler-ehr.json", JSON.stringify(config, null, 1) + "\n");
-  ' "$FHIR" "http://127.0.0.1:${INTERFACE_PORT:-8790}" "http://127.0.0.1:${FHIRCAST_PORT:-8792}")
+  ' "$FHIR" "http://127.0.0.1:${INTERFACE_PORT:-8790}" "http://127.0.0.1:${FHIRCAST_PORT:-8792}" "${HXSNAP_DAILY_BUDGET:-10}")
 }
 
 if [ "${1:-}" = --run ]; then
   make_config
   cd "$W"
+  # New migrations apply on every start (already-applied ones are skipped).
+  npx wrangler d1 migrations apply hxsnap --local -c "$CONFIG" --persist-to "$STATE" < /dev/null > /dev/null
   exec npx wrangler dev -c "$CONFIG" --ip "$BIND" --port "$PORT" --persist-to "$STATE" \
     --show-interactive-dev-session=false < /dev/null
 fi
