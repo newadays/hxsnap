@@ -49,6 +49,8 @@ CREATE TABLE feedback (
 INSERT INTO versions (acc, n, text, origin, focus, t)
 	SELECT acc, 1, text, 'hxsnap', NULL, updated_at FROM drafts WHERE origin = 'hxsnap' AND text <> '';
 
--- Approvals and the dictated report fields moved to the dictation system.
-DROP TABLE approvals;
-DROP TABLE report_fields;
+-- Approvals and the dictated report fields moved to the dictation system. Nothing reads these
+-- tables any more; they are renamed, not dropped, so the approvals and the Findings/Impression
+-- dictated before this change stay in the database (pending the owner's decision on them).
+ALTER TABLE approvals RENAME TO archived_approvals;
+ALTER TABLE report_fields RENAME TO archived_report_fields;
