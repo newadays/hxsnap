@@ -14,19 +14,20 @@ export async function seedFhir(): Promise<void> {
 export const replay = JSON.parse(replayJs.slice(replayJs.indexOf('{'), replayJs.lastIndexOf('}') + 1));
 export const replayExam = (acc: string) => replay.exams.find((e: { acc: string }) => e.acc === acc);
 
-export type Kind = 'retrieve' | 'facts' | 'history' | 'ask';
+export type Kind = 'retrieve' | 'facts' | 'history' | 'ask' | 'review';
 export type Reply = { content: ContentBlock[]; stop_reason?: string } | Response | Promise<Response>;
 
-/** A fetch that answers Claude API calls from a script, by kind of request. */
+/** A fetch that answers Claude API calls from a script, by kind of request. The review pass
+ * finds no problems unless the script says otherwise. */
 export function fakeClaude(script: Partial<Record<Kind, (call: number, init: RequestInit) => Reply>>) {
 	const calls: Kind[] = [];
 	const fetcher = (async (_url: RequestInfo | URL, init?: RequestInit) => {
 		const body = JSON.parse(String(init!.body));
 		const format = body.output_config?.format;
 		const props = format?.schema.properties ?? {};
-		const kind: Kind = !format ? 'retrieve' : 'found' in props ? 'ask' : 'fact_refs' in props ? 'history' : 'facts';
+		const kind: Kind = !format ? 'retrieve' : 'found' in props ? 'ask' : 'fact_refs' in props ? 'history' : 'problems' in props ? 'review' : 'facts';
 		calls.push(kind);
-		const handler = script[kind];
+		const handler = script[kind] ?? (kind === 'review' ? () => text({ problems: [] }) : undefined);
 		if (!handler) throw new Error(`no scripted reply for ${kind}`);
 		const reply = await handler(calls.filter((c) => c === kind).length, init!);
 		if (reply instanceof Response) return reply;

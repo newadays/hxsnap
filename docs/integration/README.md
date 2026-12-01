@@ -15,6 +15,8 @@ Each topic file is short and self-contained. Last full review: 2026-11-29.
 | [questions-for-microsoft.md](questions-for-microsoft.md) | talking to Microsoft or Nuance | draft |
 | [pacs-integration.md](pacs-integration.md) | putting HxSnap's page beside a PACS: FHIRcast, URL launch, marketplaces | FHIRcast + launch built on the simulated EHR, 2026-11-30 |
 | [simulated-ehr.md](simulated-ehr.md) | building the fake EHR, the Proxmox VM, workflow and preference decisions | plan, 2026-11-30 |
+| [scanned-documents.md](scanned-documents.md) | reading scanned documents (Epic's Media tab, Oracle Health Document Imaging): acquiring, OCR, indexing in Postgres + pgvector, hybrid search | proposal, 2026-12-01 |
+| [ehr-ai-endpoints.md](ehr-ai-endpoints.md) | EHR AI endpoints and MCP (Epic, Oracle Health, open-source FHIR MCP servers), AI Transparency on FHIR | research, 2026-12-01 |
 
 ## Rules for this knowledge base
 - One topic per file, under ~150 lines. Split a file before it grows past that.

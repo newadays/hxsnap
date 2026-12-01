@@ -7,9 +7,9 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import replayJs from '../../public/data.js?raw';
 import { type AgentEnv, type AgentEvent, type Briefing, MAX_TOOL_CALLS, cacheKey, runAgent } from '../src/agent';
 import { API_VERSION, type ContentBlock } from '../src/claude';
-import { PROFILES, getOrder } from '../src/config';
+import { PROFILES, SOCIAL, getOrder } from '../src/config';
 import { type FhirResource, getDocument } from '../src/ehr';
-import type { Item, LabItem } from '../src/rules';
+import { type Item, type LabItem, NO_ALLERGIES, NO_DEVICES } from '../src/rules';
 import { hang, fakeClaude as scripted } from './helpers';
 
 const fixtures = import.meta.glob('./fixtures/fhir/*/*', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
@@ -40,7 +40,7 @@ interface Body {
 	output_config?: { effort: string; format?: { type: string; schema: { properties: Record<string, unknown> } } };
 }
 type Reply = { content: ContentBlock[]; stop_reason?: string } | Response;
-type Kind = 'retrieve' | 'facts' | 'history';
+type Kind = 'retrieve' | 'facts' | 'history' | 'review';
 type ToolResult = { type: 'tool_result'; tool_use_id: string; content: string; is_error?: boolean };
 
 function fakeClaude(script: Partial<Record<Kind, (body: Body, call: number) => Reply>>) {
@@ -48,9 +48,10 @@ function fakeClaude(script: Partial<Record<Kind, (body: Body, call: number) => R
 	const fetcher = (async (_url: RequestInfo | URL, init?: RequestInit) => {
 		const body = JSON.parse(String(init!.body)) as Body;
 		const format = body.output_config?.format;
-		const kind: Kind = !format ? 'retrieve' : 'fact_refs' in format.schema.properties ? 'history' : 'facts';
+		const kind: Kind = !format ? 'retrieve' : 'fact_refs' in format.schema.properties ? 'history' : 'problems' in format.schema.properties ? 'review' : 'facts';
 		calls.push({ kind, body, headers: new Headers(init!.headers) });
-		const handler = script[kind];
+		// The review pass finds nothing unless the script says otherwise.
+		const handler = script[kind] ?? (kind === 'review' ? () => text({ problems: [] }) : undefined);
 		if (!handler) throw new Error(`no scripted reply for ${kind}`);
 		const reply = handler(body, calls.filter((c) => c.kind === kind).length);
 		if (reply instanceof Response) return reply;
@@ -140,9 +141,10 @@ describe('a full run for ACC-260418', () => {
 		const reasons = summary.dropped.map((d) => d.reason);
 		expect(reasons).toEqual([
 			`cites ${asthmaRef}, which the model was not shown in this run`,
-			'date 2011 is not in its sources',
 			'no source',
-			'labs and safety come from code, not the model',
+			'labs come from code, not the model',
+			// Repairable rejections are recorded after the repair round, which this fake skips.
+			'date 2011 is not in its sources',
 			'number 20 is not in its sources',
 		]);
 	});
@@ -154,10 +156,12 @@ describe('a full run for ACC-260418', () => {
 		expect(labs.map((l) => [l.lab, l.last, l.date, l.trend, l.src, l.flagCode])).toEqual(
 			replayLabs.map((l) => [l.lab, l.last, l.date, l.trend, l.src, l.flagCode]),
 		);
-		expect(briefing!.missing).toEqual([...exam.missing, 'No allergies recorded, including contrast', 'No implanted devices recorded']);
+		// build.py's coded gap rules are the model's now (FACTS gives none); code keeps its safety absences.
+		expect(briefing!.missing).toEqual([NO_ALLERGIES, NO_DEVICES]);
 		expect(briefing!.discrepancies).toEqual([]);
-		expect(briefing!.leftOut).toEqual(exam.leftOut);
-		expect(briefing!.sensitiveHidden).toBe(exam.sensitiveHidden);
+		// The replay withheld social history; the live left-out list names it too.
+		expect(briefing!.leftOut.filter((x) => !SOCIAL.test(x))).toEqual(exam.leftOut);
+		expect(briefing!.leftOut).toContain('Victim of intimate partner abuse (2017)');
 		expect(briefing!.question).toBe('Evaluate for acute infarct.');
 		expect(briefing!.technique).toBe(exam.technique);
 	});
@@ -173,16 +177,18 @@ describe('a full run for ACC-260418', () => {
 		const { events, calls } = await run(happy);
 		expect(calls.filter((c) => c.kind === 'history')).toHaveLength(2);
 		const rejected = events.find((e) => e.event === 'step' && e.data.chip.startsWith('Draft rejected'));
-		expect((rejected!.data as { payload: { reason: string } }).payload.reason).toBe('date 2009 is not in its sources');
+		expect((rejected!.data as { payload: { reason: string } }).payload.reason).toBe('date 2009 is not in its sources.');
+		expect(calls.filter((c) => c.kind === 'review')).toHaveLength(1); // only the draft that passed code is reviewed
 		expect(events.find((e) => e.event === 'history_draft')!.data).toEqual(GOOD_HISTORY);
 	});
 
-	it('gives the history writer verified facts only, without kidney function or routine labs', async () => {
+	it('gives the history writer every verified fact and nothing unverified; the prompt decides what belongs', async () => {
 		const { calls } = await run(happy);
 		const prompt = String(calls.find((c) => c.kind === 'history')!.body.messages[0].content);
 		expect(prompt).toContain('P: 65-year-old man');
 		expect(prompt).toContain('H1: ');
-		expect(prompt).not.toContain('eGFR');
+		expect(prompt).toMatch(/L\d: eGFR 157/); // kidney function is there; HISTORY_SYSTEM says when to leave it out
+		expect(prompt).toContain(`G1: ${NO_ALLERGIES}`);
 		expect(prompt).not.toContain('Asthma');
 		expect(prompt).not.toContain('20 MG');
 	});
@@ -298,7 +304,7 @@ describe('failures', () => {
 		const { events } = await run({ retrieve: () => RETRIEVE, facts: () => text(FACTS), history: () => text(BAD_HISTORY) });
 		expect(events.at(-1)).toEqual({
 			event: 'error',
-			data: { stage: 4, message: 'The drafted history did not pass verification: date 2009 is not in its sources', partial: true },
+			data: { stage: 4, message: 'The drafted history did not pass verification: date 2009 is not in its sources.', partial: true },
 		});
 		expect(events.some((e) => e.event === 'briefing')).toBe(true);
 	});
@@ -328,5 +334,177 @@ describe('the run cache', () => {
 		expect(second.calls).toHaveLength(0);
 		expect(second.summary.cached).toBe(true);
 		expect(second.events).toEqual(first.events);
+	});
+});
+
+describe('facts from notes', () => {
+	const history = { text: '65-year-old man with hypertension. Evaluate for acute infarct.', fact_refs: ['P', 'H1', 'Q'] };
+	/** The notes read_notes returned to the model, from the tool result in the facts call. */
+	const notesShown = (b: Body) => {
+		for (const m of b.messages) {
+			if (typeof m.content === 'string') continue;
+			for (const c of m.content as unknown as ToolResult[]) {
+				if (c.type === 'tool_result' && c.tool_use_id === 'n') return (JSON.parse(c.content) as { notes: { ref: string; date: string; text: string }[] }).notes;
+			}
+		}
+		throw new Error('no read_notes result');
+	};
+	const retrieve: Reply = { stop_reason: 'tool_use', content: [...(RETRIEVE as { content: ContentBlock[] }).content, toolUse('n', 'read_notes', { match: 'hypertension', limit: 5 })] };
+
+	it('keeps a fact whose quote the cited note says, and drops a misquote, a missing quote and a date the note does not give', async () => {
+		let note = { ref: '', date: '', text: '' };
+		const facts = (b: Body) => {
+			note = notesShown(b)[0];
+			const said = /[^.\n]*hypertension[^.\n]*/i.exec(note.text)![0].trim();
+			return text({
+				clinical_question: 'Evaluate for acute infarct.',
+				sections: [
+					{
+						key: 'history',
+						items: [
+							{ text: 'Hypertension', sources: [note.ref], quotes: [said.replace(/\s+/g, '  ').toUpperCase()] }, // case and spacing differ: still the note's words
+							{ text: 'Right nephrectomy', sources: [note.ref], quotes: ['s/p right nephrectomy'] }, // not in the note
+							{ text: 'Hypertension · per the note', sources: [note.ref], quotes: [] }, // no quote
+							{ text: `Hypertension · since ${Number(note.date.slice(0, 4)) - 3}`, sources: [note.ref], quotes: [said] }, // a year the note does not give
+						],
+					},
+				],
+			});
+		};
+		const { briefing, summary, events } = await run({ retrieve: () => retrieve, facts, history: () => text(history) });
+		const kept = section(briefing!, 'history') as Item[];
+		expect(kept.map((i) => i.text)).toContain('Hypertension');
+		expect(kept.find((i) => i.text === 'Hypertension')!.quote).toMatch(/HYPERTENSION/);
+		const reasons = summary.dropped.map((d) => `${d.text}: ${d.reason}`).join('\n');
+		expect(reasons).toMatch(/Right nephrectomy: quotes "s\/p right nephrectomy", which the cited note does not say/);
+		expect(reasons).toMatch(/per the note: cites a note without quoting/);
+		expect(reasons).toMatch(/since \d{4}: date \d{4} is not in its sources/);
+		expect(events.some((e) => e.event === 'step' && /read_notes/.test((e.data as { chip: string }).chip))).toBe(true);
+	});
+
+	it('sends rejected facts back once with the reasons, and keeps a repair that passes the same checks', async () => {
+		const facts = (b: Body, n: number) => {
+			const note = notesShown(b)[0];
+			const said = /[^.\n]*hypertension[^.\n]*/i.exec(note.text)![0].trim();
+			const year = Number(note.date.slice(0, 4)) - 3;
+			if (n === 1) {
+				return text({ clinical_question: 'Evaluate for acute infarct.', sections: [{ key: 'history', items: [{ text: `Hypertension · since ${year}`, sources: [note.ref], quotes: [said] }] }] });
+			}
+			const last = b.messages.at(-1)!;
+			expect(String(last.content)).toMatch(new RegExp(`Hypertension · since ${year}": date ${year} is not in its sources`));
+			return text({ clinical_question: 'Evaluate for acute infarct.', sections: [{ key: 'history', items: [{ text: 'Hypertension', sources: [note.ref], quotes: [said] }] }] });
+		};
+		const { briefing, summary, calls, events } = await run({ retrieve: () => retrieve, facts, history: () => text(history) });
+		expect(calls.filter((c) => c.kind === 'facts')).toHaveLength(2);
+		expect((section(briefing!, 'history') as Item[]).map((i) => i.text)).toContain('Hypertension');
+		// Repaired and kept, so not dropped; the rejected version is in the repair step's sent_back.
+		expect(summary.dropped).toEqual([]);
+		const step = events.find((e) => e.event === 'step' && /sent back: 1 repaired/.test((e.data as { chip: string }).chip));
+		expect((step!.data as { payload: { sent_back: { text: string }[] } }).payload.sent_back[0].text).toMatch(/since \d{4}/);
+	});
+
+	it('accepts the cited note’s own date, and no date the note does not give', async () => {
+		const facts = (b: Body) => {
+			const note = notesShown(b)[0];
+			const said = /[^.\n]*hypertension[^.\n]*/i.exec(note.text)![0].trim();
+			const month = new Date(`${note.date}T12:00:00Z`).toLocaleString('en-US', { month: 'long', timeZone: 'UTC' });
+			return text({
+				clinical_question: 'Evaluate for acute infarct.',
+				sections: [
+					{
+						key: 'history',
+						items: [
+							{ text: `Hypertension · ${month} ${note.date.slice(0, 4)}`, sources: [note.ref], quotes: [said] }, // the note's date as the event's
+							{ text: `Hypertension · noted ${month} ${note.date.slice(0, 4)}`, sources: [note.ref], quotes: [said] }, // says when it was noted
+						],
+					},
+				],
+			});
+		};
+		const { briefing, summary } = await run({ retrieve: () => retrieve, facts, history: () => text(history) });
+		// Both stand on the note's date; whether a date belongs to the event is the review pass's call.
+		expect((section(briefing!, 'history') as Item[]).map((i) => i.text).filter((t) => /Hypertension/.test(t))).toHaveLength(2);
+		expect(summary.dropped).toEqual([]);
+	});
+});
+
+describe('conflicts, gaps and safety from the model', () => {
+	const hyper = () => hist[1].src[0];
+	const facts = (extra: Record<string, unknown>) => () =>
+		text({ clinical_question: 'Evaluate for acute infarct.', sections: [{ key: 'history', items: hist.map((i) => ({ text: i.text, sources: i.src, quotes: [] })) }], conflicts: [], gaps: [], ...extra });
+
+	it('keeps a conflict that cites each side and drops one that cites only one record', async () => {
+		const both = { text: 'Condition list: hypertension since November 2015; clopidogrel list since May 24, 2022', sources: [hyper(), meds[2].src[0]], quotes: [] };
+		const one = { text: 'Hypertension listed twice', sources: [hyper()], quotes: [] };
+		const { briefing, summary } = await run({ retrieve: () => RETRIEVE, facts: facts({ conflicts: [both, one] }), history: () => text(GOOD_HISTORY) });
+		expect(briefing!.discrepancies.map((d) => d.text)).toEqual([both.text]);
+		expect(summary.dropped).toContainEqual({ section: 'conflicts', text: one.text, reason: 'a conflict cites only one source; cite each record that disagrees' });
+	});
+
+	it('adds the model’s gaps after code’s, dropping one with a date no record gives', async () => {
+		const { briefing, summary } = await run({
+			retrieve: () => RETRIEVE,
+			facts: facts({ gaps: ['No cardiac rhythm monitoring after the May 2022 stroke', 'No echocardiogram since March 2003'] }),
+			history: () => text(GOOD_HISTORY),
+		});
+		expect(briefing!.missing).toEqual([NO_ALLERGIES, NO_DEVICES, 'No cardiac rhythm monitoring after the May 2022 stroke']);
+		expect(summary.dropped).toContainEqual({ section: 'gaps', text: 'No echocardiogram since March 2003', reason: 'date 2003-3 is not in its sources' });
+	});
+
+	it('takes safety facts from the model beside code’s, checked the same way', async () => {
+		const { briefing, summary } = await run({
+			retrieve: () => RETRIEVE,
+			facts: facts({ sections: [{ key: 'safety', items: [{ text: 'Hypertension · since November 2015', sources: [hyper()], quotes: [] }, { text: 'Pacemaker', sources: [], quotes: [] }] }] }),
+			history: () => text({ text: '65-year-old man. Evaluate for acute infarct.', fact_refs: ['P', 'Q'] }),
+		});
+		expect((section(briefing!, 'safety') as Item[]).map((i) => i.text)).toEqual(['Hypertension · since November 2015']);
+		expect(summary.dropped).toContainEqual({ section: 'safety', text: 'Pacemaker', reason: 'no source' });
+	});
+});
+
+describe('the review pass', () => {
+	const happy = { retrieve: () => RETRIEVE, facts: () => text(FACTS) };
+
+	it('rejects a draft the review finds an error in, sends the reason back, and reviews the rewrite', async () => {
+		const first = { text: '65-year-old man on alteplase. Evaluate for acute infarct.', fact_refs: ['P', 'M4', 'Q'] };
+		const { events, calls } = await run({
+			...happy,
+			history: (_b, n) => text(n === 1 ? first : GOOD_HISTORY),
+			review: (_b, n) => text({ problems: n === 1 ? [{ kind: 'misstatement', words: 'on alteplase', fact: 'M4', fix: 'Alteplase was given once in May 2022; do not write that he is on it.' }] : [] }),
+		});
+		expect(calls.filter((c) => c.kind === 'review')).toHaveLength(2);
+		const second = calls.filter((c) => c.kind === 'history')[1].body.messages.at(-1)!;
+		expect(String(second.content)).toContain('Alteplase was given once in May 2022');
+		expect(events.find((e) => e.event === 'history_draft')!.data).toEqual(GOOD_HISTORY);
+		const review = String(calls.find((c) => c.kind === 'review')!.body.messages[0].content);
+		expect(review).toContain('<history>\n65-year-old man on alteplase.');
+		expect(review).toContain('M4: Alteplase given May 24, 2022');
+	});
+
+	it('ignores a misstatement whose words are not in the draft, and never blocks on an omission', async () => {
+		const { events, summary, calls } = await run({
+			...happy,
+			history: () => text(GOOD_HISTORY),
+			review: () =>
+				text({
+					problems: [
+						{ kind: 'misstatement', words: 'metastatic disease', fact: 'H1', fix: 'No fact gives metastases.' },
+						{ kind: 'misstatement', words: 'essential hypertension', fact: 'Z9', fix: 'No such fact.' },
+						{ kind: 'omission', words: '', fact: 'H2', fix: 'Give the side of the stroke.' },
+					],
+				}),
+		});
+		expect(summary.ok).toBe(true);
+		expect(calls.filter((c) => c.kind === 'history')).toHaveLength(3); // the omission asked for twice, then accepted
+		expect(events.find((e) => e.event === 'history_draft')!.data).toEqual(GOOD_HISTORY);
+		const review = events.find((e) => e.event === 'step' && e.data.chip.startsWith('Review:'))!.data as { payload: { ignored: string[] } };
+		expect(review.payload.ignored).toHaveLength(2);
+	});
+
+	it('never accepts a draft the review keeps finding an error in', async () => {
+		const { events, summary } = await run({ ...happy, history: () => text(GOOD_HISTORY), review: () => text({ problems: [{ kind: 'misstatement', words: 'a known seizure disorder', fact: 'H3', fix: 'The seizure disorder is family history.' }] }) });
+		expect(summary.ok).toBe(false);
+		expect(events.at(-1)).toMatchObject({ event: 'error', data: { stage: 4, message: 'The drafted history did not pass verification: "a known seizure disorder": The seizure disorder is family history.' } });
+		expect(events.some((e) => e.event === 'history_draft')).toBe(false);
 	});
 });

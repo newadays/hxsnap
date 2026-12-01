@@ -3,15 +3,17 @@
  *
  *   1. Retrieve patient records. Code looks up the order, profile and manifest and fetches the
  *      lab panel and safety records. The model states the clinical question and calls
- *      get_fhir_resource (at most MAX_TOOL_CALLS calls, every argument validated).
+ *      get_fhir_resource and read_notes (at most MAX_TOOL_CALLS calls, every argument
+ *      validated): coded records, and the free text of notes and reports.
  *   2. Extract relevant clinical facts. The model answers with JSON (FACTS_SCHEMA). Lab items
  *      come from code.
- *   3. Verify and reconcile, in code only: drop facts whose sources the model was not shown or
- *      whose dates and numbers are not in those sources; run the conflict, missing-information
- *      and safety rules.
- *   4. Generate the clinical history from the verified facts that belong in it (historyspec.ts:
- *      no kidney function, gaps or routine labs unless steering asks). A draft with a number or
- *      date not in the facts it cites is rejected and rewritten; style problems get one rewrite.
+ *   3. Verify, in code: drop facts and conflicts whose sources the model was not shown, whose
+ *      quotes are not in the notes they cite, or whose dates and numbers are not in those
+ *      sources (one repair round); add code's safety checks on coded records.
+ *   4. Generate the clinical history from the verified facts; the prompt says what belongs in
+ *      it. A draft with a number or date not in the facts it cites is rejected in code; then a
+ *      second model pass (REVIEW_SYSTEM) checks what it says against the facts and their quotes.
+ *      Errors are rewritten and block the history; a draft over MAX_WORDS gets one rewrite.
  *   5. Ready to send to the report. No model call: the interface engine delivers it.
  *
  * Events, sent as server-sent events: step, stage, briefing, history_draft, done, error.
@@ -19,19 +21,21 @@
  */
 import { addUsage, callClaude, type ClaudeConfig, ClaudeError, type ClaudeResponse, type ContentBlock, type Message, textOf, toolUses, type Usage } from './claude';
 import { getOrder, type Order, type Profile, PROFILES, TODAY } from './config';
-import { type CompactRecord, countSocialHistory, EhrError, getFhirResources, getPatientManifest, type Manifest } from './ehr';
-import { historyFacts, MAX_WORDS, styleProblem } from './historyspec';
-import { AGENT_SYSTEM, ASK_SCHEMA, ASK_SYSTEM, askPrompt, extractPrompt, FACTS_SCHEMA, HISTORY_SCHEMA, HISTORY_SYSTEM, historyPrompt, PROMPT_VERSION, retrievePrompt, TOOLS } from './prompts';
+import { type CompactRecord, EhrError, getFhirResources, getPatientManifest, type Manifest, readNotes } from './ehr';
+import { AGENT_SYSTEM, ASK_SCHEMA, ASK_SYSTEM, askPrompt, extractPrompt, FACTS_SCHEMA, HISTORY_SCHEMA, HISTORY_SYSTEM, historyPrompt, PROMPT_VERSION, repairPrompt, retrievePrompt, REVIEW_SCHEMA, REVIEW_SYSTEM, reviewPrompt, TOOLS } from './prompts';
 import { BudgetError } from './spend';
-import { ageOn, type Chart, checks, type Checks, codeHistory, type Discrepancy, fmt, type Item, type LabItem, labNames, labSection, SECTION_TITLES, type SectionKey, sinceFor, technique } from './rules';
-import { type Evidence, evidenceFrom, evidenceIn, type LabTiming, mentionsDate, mergeEvidence, nameUnsupported, qualifierProblem, sentences, statusProblem, timingProblem, trendProblem, unsupported } from './verify';
+import { ageOn, type Chart, checks, type Checks, type Discrepancy, fmt, type Item, type LabItem, labNames, labSection, SECTION_TITLES, type SectionKey, sinceFor, technique } from './rules';
+import { type Evidence, evidenceFrom, evidenceIn, mentionsDate, mergeEvidence, nameUnsupported, sentences, unsupported } from './verify';
 
 export const MAX_TOOL_CALLS = 12;
 const RECORDS_PER_RESULT = 150;
 const EXTRA_ROUNDS = 2;
 const MAX_ITEMS = 8;
+const MAX_GAPS = 5;
+/** The history's hard limit; the prompt asks for about 30 words. */
+export const MAX_WORDS = 40;
 const REL_TYPES = ['Condition', 'Observation', 'Procedure', 'MedicationRequest', 'Encounter', 'DocumentReference'];
-const MODEL_SECTIONS: SectionKey[] = ['history', 'pathology', 'procedures', 'medications'];
+const MODEL_SECTIONS: SectionKey[] = ['history', 'pathology', 'procedures', 'medications', 'safety'];
 const CACHE_TTL = 60 * 60 * 24 * 30;
 
 /** build.py's question per profile, used only if the model never states one. */
@@ -71,7 +75,6 @@ export interface Briefing {
 	discrepancies: Discrepancy[];
 	leftOut: string[];
 	leftOutCount: number;
-	sensitiveHidden: number;
 	screened: number;
 	kept: number;
 	technique: string;
@@ -171,21 +174,18 @@ export async function loadChart(bucket: R2Bucket, patientId: string, profile: Pr
 	const get = (type: string, query = {}) => getFhirResources(bucket, patientId, type, { limit: 500, ...query });
 	const labsSince = String(Number(TODAY.slice(0, 4)) - 12);
 	const names = [...new Set([...labNames(profile), 'eGFR', 'PSA', 'Hemoglobin A1c'])];
-	const [conditions, procedures, medications, encounters, pathologyReports, allergies, devices, cea, smoking, ...series] = await Promise.all([
+	const [conditions, procedures, medications, encounters, allergies, devices, ...series] = await Promise.all([
 		get('Condition'),
 		get('Procedure'),
 		get('MedicationRequest'),
 		get('Encounter', { limit: 40 }),
-		get('DiagnosticReport', { match: 'patholog|cytolog|histolog' }),
 		get('AllergyIntolerance'),
 		get('Device'),
-		get('Observation', { match: 'carcinoembryonic', limit: 5 }),
-		get('Observation', { match: '^Tobacco smoking status$', limit: 1 }),
 		...names.map((n) => get('Observation', { match: `^${escapeRegExp(n)}$`, since: labsSince, limit: 100 })),
 	]);
 	const labs: Record<string, CompactRecord[]> = {};
 	names.forEach((n, i) => (labs[n] = series[i]));
-	return { conditions, procedures, medications, encounters, labs, pathologyReports, allergies, devices, cea, smoking };
+	return { conditions, procedures, medications, encounters, labs, allergies, devices };
 }
 
 export interface Fact {
@@ -194,12 +194,10 @@ export interface Fact {
 	/** The records the fact came from. */
 	src: string[];
 	evidence: Evidence;
-	/** Lab facts: what the history must say about when the results were measured. */
-	timing?: LabTiming;
-	/** Lab facts: the last result is outside the reference range. */
-	abnormal?: boolean;
 	/** Flagged for the radiologist (for medications: listed for contrast safety). */
 	flag?: boolean;
+	/** The words of the notes the fact came from, for the review pass. */
+	quote?: string;
 }
 
 class Run {
@@ -211,15 +209,17 @@ class Run {
 	private readonly dropped: RunSummary['dropped'] = [];
 	/** Records shown to the model in this run: the only refs its facts may cite. */
 	private readonly seen = new Map<string, CompactRecord>();
+	/** The whole text of every note or report read_notes showed: a fact citing one must quote it. */
+	private readonly notes = new Map<string, string>();
 	private toolCalls = 0;
 	private question = '';
 	private chart?: Chart;
 	private labs?: { items: LabItem[]; discrepancies: Discrepancy[] };
 	private ruleChecks?: Checks;
-	/** History lines from code (smoking status for chest exams) and the records they cite. */
-	private fromCode: Item[] = [];
+	/** Conflicts between records and gaps, from the model, verified. */
+	private conflicts: Discrepancy[] = [];
+	private gaps: string[] = [];
 	private briefing?: Briefing;
-	private sensitiveHidden = 0;
 	private readonly deadline: number;
 	private readonly guidance: string[];
 
@@ -280,7 +280,7 @@ class Run {
 			this.ms.extract = Date.now() - t;
 			stage = 3;
 			t = Date.now();
-			const verified = await this.verify(facts);
+			const verified = await this.verify(facts, messages);
 			this.ms.verify = Date.now() - t;
 			stage = 4;
 			t = Date.now();
@@ -334,17 +334,15 @@ class Run {
 		await this.step('agent', 'ehr', 'Tool call: get_patient_manifest', { name: 'get_patient_manifest', args: { patient_id: order.patientId } }, 1);
 		await this.step('ehr', 'agent', `Manifest received: ${manifest.total.toLocaleString('en-US')} resources`, Object.fromEntries(Object.entries(manifest.counts).slice(0, 12)), 1);
 
-		const [chart, hidden] = await Promise.all([loadChart(this.env.FHIR, order.patientId, profile), countSocialHistory(this.env.FHIR, order.patientId)]);
+		const chart = await loadChart(this.env.FHIR, order.patientId, profile);
 		this.chart = chart;
-		this.sensitiveHidden = hidden;
 		this.labs = labSection(profile, chart);
 		this.ruleChecks = checks(order, profile, chart, this.labs.items);
-		this.fromCode = codeHistory(order, chart);
 		const labCount = Object.values(chart.labs).reduce((n, l) => n + l.length, 0);
 		await this.step('agent', 'ehr', 'Tool call: get_fhir_resource (lab panel and safety records, by code)', {
 			name: 'get_fhir_resource',
 			labs: labNames(profile),
-			also: ['AllergyIntolerance', 'Device', 'DiagnosticReport (pathology)'],
+			also: ['AllergyIntolerance', 'Device'],
 		}, 1);
 		await this.step('ehr', 'agent', `Lab panel: ${labCount} results across ${this.labs.items.length} tests`, this.labs.items.map((l) => ({ lab: l.lab, last: l.last, unit: l.unit, date: l.date })), 1);
 
@@ -370,6 +368,7 @@ class Run {
 			lookback: profile.lookback,
 			contrast: profile.contrast ?? 'none',
 			labPanel: labNames(profile),
+			labs: this.labs.items.map((l) => `${l.lab}: ${l.trend.length} shown, last ${l.last} ${l.unit} on ${l.date}${l.note ? `; ${l.note}` : ''}`).join('\n'),
 			counts,
 			maxCalls: MAX_TOOL_CALLS,
 			guidance: this.guidance,
@@ -415,11 +414,11 @@ class Run {
 					this.question = q;
 					return { use, question: q };
 				}
-				if (name !== 'get_fhir_resource') return { use, error: `Unknown tool ${use.name}. The tools are get_fhir_resource and state_clinical_question.` };
+				if (name !== 'get_fhir_resource' && name !== 'read_notes') return { use, error: `Unknown tool ${use.name}. The tools are get_fhir_resource, read_notes and state_clinical_question.` };
 				if (this.toolCalls >= MAX_TOOL_CALLS) return { use, error: `The limit of ${MAX_TOOL_CALLS} calls is reached. Work with the records you have.` };
 				this.toolCalls++;
 				try {
-					return { use, ...(await this.fetchForModel(use.input)) };
+					return { use, ...(name === 'read_notes' ? await this.notesForModel(use.input) : await this.fetchForModel(use.input)) };
 				} catch (err) {
 					if (err instanceof EhrError) return { use, error: err.message };
 					throw err;
@@ -437,6 +436,15 @@ class Run {
 			if (o.use.name.toLowerCase() === 'get_fhir_resource') {
 				await this.step('agent', 'ehr', `Tool call: get_fhir_resource (${type || 'invalid'})`, { name: 'get_fhir_resource', args: o.use.input }, stage);
 			}
+			if (o.use.name.toLowerCase() === 'read_notes') {
+				const what = typeof o.use.input.ref === 'string' ? 'one note' : typeof o.use.input.match === 'string' ? `"${String(o.use.input.match).slice(0, 60)}"` : 'newest';
+				await this.step('agent', 'ehr', `Tool call: read_notes (${what})`, { name: 'read_notes', args: o.use.input }, stage);
+				if ('notes' in o && o.notes) {
+					await this.step('ehr', 'agent', `Notes and reports: ${o.matched} matched, ${o.notes.length} returned`, o.notes.slice(0, 4).map(({ ref, date, title }) => ({ ref, date, title })), stage);
+					blocks.push({ type: 'tool_result', tool_use_id: o.use.id, content: JSON.stringify({ matched: o.matched, returned: o.notes.length, notes: o.notes }) });
+					continue;
+				}
+			}
 			if ('error' in o && o.error) {
 				await this.step('ehr', 'agent', `${type || 'Tool call'}: request rejected`, { error: o.error }, stage);
 				blocks.push({ type: 'tool_result', tool_use_id: o.use.id, content: o.error, is_error: true });
@@ -453,6 +461,18 @@ class Run {
 			}
 		}
 		return blocks;
+	}
+
+	private async notesForModel(input: Record<string, unknown>) {
+		const allowed = new Set(['match', 'since', 'ref', 'limit']);
+		const unknown = Object.keys(input).filter((k) => !allowed.has(k));
+		if (unknown.length) throw new EhrError('invalid_argument', `unknown argument: ${unknown.join(', ')}`);
+		const { hits, matched, full } = await readNotes(this.env.FHIR, this.order.patientId, input as Parameters<typeof readNotes>[2]);
+		for (const [ref, d] of full) {
+			this.seen.set(ref, d.rec);
+			this.notes.set(ref, d.text);
+		}
+		return { notes: hits, matched };
 	}
 
 	private async fetchForModel(input: Record<string, unknown>): Promise<{ records: CompactRecord[]; matched: number }> {
@@ -481,7 +501,7 @@ class Run {
 		await this.stage(2, 'running', 'Extracting the facts that matter for this exam');
 		await this.step('agent', 'model', 'Extract concise facts for each resource', {
 			sections: MODEL_SECTIONS,
-			rules: ['cite a source for every fact', 'never infer a missing date', 'flag disagreements, do not resolve them'],
+			rules: ['cite a source for every fact', 'quote the note for every fact from a note', 'never infer a missing date', 'report disagreements as conflicts, do not resolve them'],
 		}, 2);
 		let retried = false;
 		for (let round = 0; round <= EXTRA_ROUNDS + 1; round++) {
@@ -511,38 +531,53 @@ class Run {
 
 	// ---------------------------------------------------------------- stage 3
 
-	private async verify(facts: FactsAnswer): Promise<Fact[]> {
+	private async verify(facts: FactsAnswer, messages: Message[]): Promise<Fact[]> {
 		await this.stage(3, 'running', 'Checking every fact against its sources');
 		const kept = emptySections();
 		const texts = new Set<string>();
 		let checked = 0;
-		for (const section of facts.sections) {
-			for (const item of section.items) {
-				checked++;
-				const text = item.text.replace(/\s+/g, ' ').trim();
-				const src = [...new Set(item.sources.map((s) => s.trim()))];
-				const reason = this.rejection(section.key, text, src, kept);
-				if (reason) {
-					this.dropped.push({ section: section.key, text: text.slice(0, 200), reason });
-					continue;
+		// checked counts the facts the model gave once: a repaired fact is the same fact again.
+		const check = (answer: Pick<FactsAnswer, 'sections' | 'conflicts'>, count: boolean) => {
+			const rejected: { section: string; text: string; reason: string }[] = [];
+			const all = [...answer.sections, { key: 'conflicts', items: answer.conflicts ?? [] }];
+			for (const section of all) {
+				for (const item of section.items) {
+					if (count) checked++;
+					const reason = this.keep(section.key, item, kept, texts);
+					if (reason) rejected.push({ section: section.key, text: item.text.replace(/\s+/g, ' ').trim().slice(0, 240), reason });
 				}
-				if (texts.has(text.toLowerCase())) continue;
-				texts.add(text.toLowerCase());
-				// A fact that names the first of repeated records also cites that record.
-				for (const r of [...src]) {
-					const rec = this.seen.get(r)!;
-					if (rec.firstRef && rec.first && rec.first !== rec.date && mentionsDate(text, rec.first) && !src.includes(rec.firstRef)) src.push(rec.firstRef);
-				}
-				const flag =
-					section.key === 'medications' && this.profile.contrast === 'iodinated' && src.some((r) => /metformin/i.test(this.seen.get(r)?.display ?? '')); // firstRef may not be among the records seen
-				kept[section.key as SectionKey].push({ text, src, flag });
+			}
+			return rejected;
+		};
+		const record = (rejected: { section: string; text: string; reason: string }[]) => {
+			for (const r of rejected) if (!this.dropped.some((d) => d.text === r.text.slice(0, 200) && d.reason === r.reason)) this.dropped.push({ ...r, text: r.text.slice(0, 200) });
+		};
+		const first = check(facts, true);
+		this.gaps = this.checkGaps(facts.gaps ?? []);
+		// The model gets one chance to repair what the checks rejected: quote the words that give a
+		// date, say when something was noted, or drop a detail. The repaired facts face the same checks.
+		// Dropped: what could not be repaired, and what is still rejected after the repair (a fact
+		// the model withdrew shows in the repair step's sent_back list).
+		const fixable = first.filter((r) => REPAIRABLE.test(r.reason));
+		record(first.filter((r) => !fixable.includes(r)));
+		let repairedRun = false;
+		if (fixable.length && this.deadline - Date.now() > 20_000) {
+			const repaired = await this.repair(messages, fixable);
+			if (repaired) {
+				repairedRun = true;
+				const again = check(repaired, false);
+				record(again);
+				const resent = [...repaired.sections, { items: repaired.conflicts ?? [] }].reduce((n, sec) => n + sec.items.length, 0);
+				await this.step('model', 'agent', `${plural(fixable.length, 'rejected fact')} sent back: ${resent - again.length} repaired`, { sent_back: fixable, still_rejected: again }, 3);
 			}
 		}
+		if (!repairedRun) record(fixable);
 		const briefing = this.buildBriefing(kept);
 		const { missing, discrepancies } = briefing;
+		const keptCount = MODEL_SECTIONS.reduce((n, k) => n + kept[k].length, 0);
 		await this.step('agent', 'agent', 'Verify every fact against its source', {
 			facts_checked: checked,
-			kept: checked - this.dropped.length,
+			kept: keptCount,
 			dropped: this.dropped,
 			missing_information: missing.length,
 			discrepancies: discrepancies.length,
@@ -551,22 +586,86 @@ class Run {
 		await this.stage(
 			3,
 			'complete',
-			`${plural(checked, 'fact')} checked: ${checked - this.dropped.length} kept, ${this.dropped.length} dropped · ${plural(discrepancies.length, 'conflict')} · ${plural(missing.length, 'gap')}`,
+			`${plural(checked, 'fact')} checked: ${keptCount} kept, ${this.dropped.length} dropped · ${plural(discrepancies.length, 'conflict')} · ${plural(missing.length, 'gap')}`,
 		);
 		return this.factList(briefing);
 	}
 
-	private rejection(key: string, text: string, src: string[], kept: Record<SectionKey, Item[]>): string | null {
-		if (!MODEL_SECTIONS.includes(key as SectionKey)) return 'labs and safety come from code, not the model';
+	/** Sends the rejected facts back with the reasons; returns the model's corrected facts. */
+	private async repair(messages: Message[], rejected: { section: string; text: string; reason: string }[]): Promise<FactsAnswer | null> {
+		messages.push({ role: 'user', content: repairPrompt(rejected) });
+		const res = await this.claude(AGENT_SYSTEM, messages, { tools: true, schema: FACTS_SCHEMA, maxTokens: 4000 });
+		messages.push({ role: 'assistant', content: res.content });
+		if (toolUses(res).length) return null; // no more record requests at this point
+		const parsed = parseFacts(textOf(res));
+		return typeof parsed === 'string' ? null : parsed;
+	}
+
+	/** Checks one fact and adds it to `kept`; returns why it was rejected, or null. */
+	private keep(key: string, item: FactItem, kept: Record<SectionKey, Item[]>, texts: Set<string>): string | null {
+		const text = item.text.replace(/\s+/g, ' ').trim();
+		const src = [...new Set(item.sources.map((s) => s.trim()))];
+		const quotes = (item.quotes ?? []).map((q) => q.replace(/\s+/g, ' ').trim()).filter(Boolean);
+		const reason = this.rejection(key, text, src, kept, quotes);
+		if (reason) return reason;
+		if (texts.has(text.toLowerCase())) return null;
+		texts.add(text.toLowerCase());
+		// A fact that names the first of repeated records also cites that record.
+		for (const r of [...src]) {
+			const rec = this.seen.get(r)!;
+			if (rec.firstRef && rec.first && rec.first !== rec.date && mentionsDate(text, rec.first) && !src.includes(rec.firstRef)) src.push(rec.firstRef);
+		}
+		const flag = key === 'medications' && this.profile.contrast === 'iodinated' && src.some((r) => /metformin/i.test(this.seen.get(r)?.display ?? '')); // firstRef may not be among the records seen
+		const quote = src.some((r) => this.notes.has(r)) ? quotes.join(' … ') : undefined;
+		if (key === 'conflicts') this.conflicts.push(quote ? { text, src, quote } : { text, src });
+		else kept[key as SectionKey].push(quote ? { text, src, flag, quote } : { text, src, flag });
+		return null;
+	}
+
+	/** Gaps have no source to cite: keep short ones whose dates and numbers some record shown
+	 * to the model supports, and none that repeat code's own safety absences. */
+	private checkGaps(gaps: string[]): string[] {
+		const labRecords = Object.values(this.chart?.labs ?? {}).flat();
+		const all = mergeEvidence([...this.seen.values(), ...labRecords].map(evidenceFrom));
+		const out: string[] = [];
+		for (const g of gaps) {
+			const text = g.replace(/\s+/g, ' ').trim();
+			const reason = !text ? 'empty' : text.length > 200 ? 'longer than one line' : out.length >= MAX_GAPS ? `more than ${MAX_GAPS} gaps` : unsupported(text, all);
+			if (reason) {
+				if (text) this.dropped.push({ section: 'gaps', text: text.slice(0, 200), reason });
+				continue;
+			}
+			if (!out.includes(text)) out.push(text);
+		}
+		return out;
+	}
+
+	private rejection(key: string, text: string, src: string[], kept: Record<SectionKey, Item[]>, quotes: string[] = []): string | null {
+		if (key !== 'conflicts' && !MODEL_SECTIONS.includes(key as SectionKey)) return 'labs come from code, not the model';
 		if (!text) return 'empty';
-		if (text.length > 240) return 'longer than one line';
+		if (text.length > 300) return 'longer than one line';
 		if (!src.length) return 'no source';
+		if (key === 'conflicts' && src.length < 2) return 'a conflict cites only one source; cite each record that disagrees';
 		const unseen = src.find((r) => !this.seen.has(r));
 		if (unseen) return `cites ${unseen}, which the model was not shown in this run`;
-		const why = unsupported(text, mergeEvidence(src.map((r) => evidenceFrom(this.seen.get(r)!)))) ?? nameUnsupported(text, src.map((r) => this.seen.get(r)!));
+		// A fact from a note or report stands on the words it quotes: each quote must be in a
+		// note it cites, and its dates, numbers and name must be in those quotes or in coded records.
+		const notes = src.filter((r) => this.notes.has(r));
+		if (notes.length && !quotes.length) return 'cites a note without quoting the words that state the fact';
+		if (notes.length) {
+			const missing = quotes.find((q) => !notes.some((r) => quoteIn(q, this.notes.get(r)!)));
+			if (missing) return `quotes "${missing.slice(0, 80)}", which the cited note does not say`;
+		}
+		const coded = src.filter((r) => !this.notes.has(r)).map((r) => evidenceFrom(this.seen.get(r)!));
+		// A cited note's own date counts: an ED visit's reaction or a clinic's finding happened on
+		// it. Giving an earlier event the note's date ("~5 yrs ago" written as the note's year) is
+		// a matter of meaning, which the review pass checks against the quote.
+		const fromNotes = notes.length ? [evidenceIn(quotes.join(' \n ')), ...notes.map((r) => evidenceFrom(this.seen.get(r)!))] : [];
+		const named = [...src.filter((r) => !this.notes.has(r)).map((r) => this.seen.get(r)!), ...(notes.length ? [{ ref: '', date: '', display: quotes.join(' '), code: '', system: '' }] : [])];
+		const why = unsupported(text, mergeEvidence([...coded, ...fromNotes])) ?? nameUnsupported(text, named);
 		if (why) return why;
-		if (src.every((r) => this.fromCode.some((i) => i.src.includes(r)))) return 'already in the briefing from code';
-		if (kept[key as SectionKey].length >= MAX_ITEMS) return `more than ${MAX_ITEMS} items in the section`;
+		if (key === 'safety' && src.every((r) => this.ruleChecks!.safety.some((i) => i.src.includes(r)))) return 'already in the briefing from code';
+		if ((key === 'conflicts' ? this.conflicts : kept[key as SectionKey]).length >= MAX_ITEMS) return `more than ${MAX_ITEMS} items in the section`;
 		return null;
 	}
 
@@ -576,7 +675,7 @@ class Run {
 		const sections = (Object.keys(SECTION_TITLES) as SectionKey[]).map((key) => ({
 			key,
 			title: SECTION_TITLES[key],
-			items: key === 'labs' ? labs.items : key === 'safety' ? rules.safety : key === 'history' ? [...this.fromCode, ...kept.history] : kept[key],
+			items: key === 'labs' ? labs.items : key === 'safety' ? [...rules.safety, ...kept.safety] : kept[key],
 		}));
 		const cited = new Set([...kept.history, ...kept.pathology].flatMap((i) => i.src));
 		const leftOut = this.chart!.conditions.filter((c) => !cited.has(c.ref)).map((c) => `${c.display} (${c.date ? c.date.slice(0, 4) : 'date not documented'})`);
@@ -587,11 +686,10 @@ class Run {
 			question: this.finalQuestion(),
 			profileName: this.profile.name,
 			sections,
-			missing: rules.missing,
-			discrepancies: [...labs.discrepancies, ...rules.discrepancies],
+			missing: [...rules.missing, ...this.gaps],
+			discrepancies: [...labs.discrepancies, ...this.conflicts],
 			leftOut: leftOut.slice(0, 12),
 			leftOutCount: leftOut.length,
-			sensitiveHidden: this.sensitiveHidden,
 			screened,
 			kept: keptCount,
 			technique: technique(this.order),
@@ -618,33 +716,43 @@ class Run {
 
 	private async writeHistory(facts: Fact[]): Promise<void> {
 		await this.stage(4, 'running', 'Drafting the Clinical History from verified facts');
-		const scope = { profile: this.order.profile, exam: this.order.exam, guidance: this.guidance };
-		const usable = historyFacts(facts, scope);
 		await this.step('agent', 'model', 'Write the clinical history', {
 			style: `history and question in at most ${MAX_WORDS} words, report-ready`,
-			facts: usable.length,
-			left_out: facts.length - usable.length,
+			facts: facts.length,
 		}, 4);
-		const list = usable.map((f) => `${f.id}: ${f.text}`).join('\n');
+		const list = factLines(facts, false);
 		const messages: Message[] = [{ role: 'user', content: historyPrompt(this.order.exam, this.order.indication, this.finalQuestion(), list, this.guidance) }];
 		let draft: { text: string; fact_refs: string[] } | null = null;
 		let lastReason = '';
-		// Fact problems (verify.ts) always reject a draft; style problems (historyspec.ts) get one
-		// rewrite each round and are accepted on the last attempt rather than block a history.
+		// Provenance (code) and misstatements the review proves (it quotes the wrong words) always
+		// reject a draft. A draft over MAX_WORDS, or one the review says leaves out a key fact, gets
+		// a rewrite and is accepted on the last attempt rather than block the history.
 		for (let attempt = 0; attempt < 3 && !draft; attempt++) {
+			const last = attempt === 2;
 			const res = await this.claude(HISTORY_SYSTEM, messages, { schema: HISTORY_SCHEMA, maxTokens: 1500 });
 			messages.push({ role: 'assistant', content: res.content });
 			const candidate = parseHistory(textOf(res));
-			const factProblem = typeof candidate === 'string' ? candidate : this.historyProblem(candidate, usable);
-			const style = typeof candidate === 'string' || factProblem ? null : styleProblem(candidate.text, scope);
-			lastReason = factProblem ?? (attempt < 2 ? (style ?? '') : '');
+			let reason = typeof candidate === 'string' ? candidate : historyProblem(candidate, facts);
+			let style: string | null = null;
+			if (!reason && typeof candidate !== 'string') {
+				const words = candidate.text.split(/\s+/).filter(Boolean).length;
+				if (words > MAX_WORDS) style = `it has ${words} words; keep it under ${MAX_WORDS} by dropping what does not bear on the clinical question.`;
+				// A draft that will be rewritten for length anyway is not reviewed yet.
+				if (!style || last) {
+					const { errors, omissions, ignored } = await this.review('history', candidate.text, facts);
+					await this.step('model', 'agent', errors.length ? 'Review: the draft misstates the facts' : omissions.length ? 'Review: a rewrite is suggested' : 'Review: the draft matches the facts', { errors, omissions, ignored }, 4);
+					if (errors.length) reason = errors.join(' ');
+					else if (omissions.length) style = omissions.join(' ');
+				}
+			}
+			lastReason = reason ?? (last ? '' : (style ?? ''));
 			if (!lastReason && typeof candidate !== 'string') {
 				draft = candidate;
 				if (style) await this.step('agent', 'agent', 'Draft accepted with a style note', { note: style }, 4);
 				break;
 			}
 			await this.step('agent', 'agent', 'Draft rejected; asking for a corrected one', { reason: lastReason }, 4);
-			messages.push({ role: 'user', content: `That draft was rejected: ${lastReason}. Write it again following the rules.` });
+			messages.push({ role: 'user', content: `That draft was rejected: ${lastReason} Write it again following the rules.` });
 		}
 		if (!draft) throw new AgentError(4, `The drafted history did not pass verification: ${lastReason}`);
 		await this.step('model', 'agent', 'Clinical history drafted', { clinical_history: draft.text, fact_refs: draft.fact_refs }, 4);
@@ -656,23 +764,74 @@ class Run {
 		await this.stage(4, 'complete', 'Briefing ready and Clinical History drafted');
 	}
 
-	private historyProblem(draft: { text: string; fact_refs: string[] }, facts: Fact[]): string | null {
-		const text = draft.text.trim();
-		if (!text) return 'the history is empty';
-		if (text.length > 700) return 'the history is longer than three sentences should be';
-		const n = sentences(text).length;
-		if (n > 3) return `it has ${n} sentences; write 1 to 3`;
-		const byId = new Map(facts.map((f) => [f.id, f]));
-		const cited = draft.fact_refs.map((r) => byId.get(r.trim())).filter((f): f is Fact => f !== undefined);
-		if (!cited.length) return 'fact_refs lists no known fact ids';
-		return (
-			unsupported(text, mergeEvidence(cited.map((f) => f.evidence))) ??
-			timingProblem(text, facts.flatMap((f) => (f.timing ? [f.timing] : []))) ??
-			qualifierProblem(text, facts.map((f) => f.text)) ??
-			statusProblem(text, facts.map((f) => f.text)) ??
-			trendProblem(text, facts.map((f) => f.text))
-		);
+	/** The second model pass: what the text says, checked against the facts and their quotes. */
+	private async review(kind: 'history' | 'answer', text: string, facts: Fact[]): Promise<Review> {
+		const res = await this.claude(REVIEW_SYSTEM, [{ role: 'user', content: reviewPrompt(kind, { exam: this.order.exam, question: this.finalQuestion(), facts: factLines(facts, true), text, guidance: this.guidance }) }], { schema: REVIEW_SCHEMA, maxTokens: 1500 });
+		return parseReview(textOf(res), text, facts);
 	}
+}
+
+/** Why a history fails the code checks (shape and provenance), or null. */
+function historyProblem(draft: { text: string; fact_refs: string[] }, facts: Fact[]): string | null {
+	const text = draft.text.trim();
+	if (!text) return 'the history is empty.';
+	if (text.length > 700) return 'the history is longer than three sentences should be.';
+	const n = sentences(text).length;
+	if (n > 3) return `it has ${n} sentences; write 1 to 3.`;
+	const byId = new Map(facts.map((f) => [f.id, f]));
+	const cited = draft.fact_refs.map((r) => byId.get(r.trim())).filter((f): f is Fact => f !== undefined);
+	if (!cited.length) return 'fact_refs lists no known fact ids.';
+	const why = unsupported(text, mergeEvidence(cited.map((f) => f.evidence)));
+	return why ? `${why}.` : null;
+}
+
+/** Facts as numbered lines for the model; with quotes, for the review pass. */
+function factLines(facts: Fact[], quotes: boolean): string {
+	return facts
+		.map((f) => `${f.id}: ${f.text}${f.id.startsWith('M') && f.flag ? ' [listed for contrast safety]' : ''}${quotes && f.quote ? ` [note says: "${f.quote}"]` : ''}`)
+		.join('\n');
+}
+
+export interface Review {
+	/** Misstatements whose quoted words are in the text: these block it. */
+	errors: string[];
+	/** Key facts left out, or what the history rules keep beside it: a rewrite is asked for, never required. */
+	omissions: string[];
+	/** Misstatements whose words the text does not contain, or that name an unknown fact. */
+	ignored: string[];
+}
+
+/**
+ * The review's problems, held to evidence: a misstatement counts only when the words it
+ * quotes are in the text and the fact it names exists (or it names none: "no fact says this").
+ * A review that cannot be read counts as no review, never as approval: the text is rewritten.
+ */
+export function parseReview(raw: string, text: string, facts: Fact[]): Review {
+	const out: Review = { errors: [], omissions: [], ignored: [] };
+	let problems: unknown;
+	try {
+		problems = (JSON.parse(raw) as { problems?: unknown }).problems;
+	} catch {
+		problems = undefined;
+	}
+	if (!Array.isArray(problems)) return { ...out, errors: ['The review could not be read; write the text again following the rules.'] };
+	const ids = new Set(facts.map((f) => f.id));
+	for (const p of problems as { kind?: unknown; words?: unknown; fact?: unknown; fix?: unknown }[]) {
+		if (!p || typeof p.fix !== 'string' || !p.fix.trim()) continue;
+		const fix = p.fix.trim();
+		if (p.kind === 'omission' || p.kind === 'out_of_scope') {
+			// Both ask for a rewrite and never block: a key fact left out, or kidney function, a gap
+			// or the current visit put in when the guidance did not ask for it.
+			out.omissions.push(fix);
+			continue;
+		}
+		const words = typeof p.words === 'string' ? p.words.trim() : '';
+		const fact = typeof p.fact === 'string' ? p.fact.trim() : '';
+		const said = words.length >= 3 && quoteIn(words, text);
+		if (p.kind === 'misstatement' && said && (!fact || ids.has(fact))) out.errors.push(`"${words}": ${fix}`);
+		else out.ignored.push(`${words ? `"${words}": ` : ''}${fix}`);
+	}
+	return out;
 }
 
 // ------------------------------------------------------------------ facts from a briefing
@@ -691,12 +850,11 @@ export function briefingFacts(b: Briefing, patient: { birthDate: string; gender:
 				'lab' in item
 					? `${item.lab} ${item.last} ${item.unit} on ${fmt(item.date)}${item.trend.length > 1 ? `; trend ${item.trend.map((t) => t[1]).join(' → ')}` : ''}${item.flagCode ? ` (${item.flagCode === 'H' ? 'high' : 'low'})` : ''}${item.note ? `; ${item.note}` : ''}`
 					: item.text;
-			const timing = 'lab' in item ? { lab: item.lab, outdated: item.ageYears !== undefined, before: item.before?.display } : undefined;
-			const abnormal = 'lab' in item ? item.flagCode !== '' : undefined;
-			facts.push({ id: `${prefix[s.key]}${i + 1}`, text, src: item.src, evidence: { dates: [], numbers: [] }, timing, abnormal, flag: item.flag });
+			const quote = 'quote' in item ? item.quote : undefined;
+			facts.push({ id: `${prefix[s.key]}${i + 1}`, text, src: item.src, evidence: { dates: [], numbers: [] }, flag: item.flag, quote });
 		});
 	}
-	b.discrepancies.forEach((d, i) => facts.push({ id: `D${i + 1}`, text: d.text, src: d.src, evidence: { dates: [], numbers: [] } }));
+	b.discrepancies.forEach((d, i) => facts.push({ id: `D${i + 1}`, text: d.text, src: d.src, evidence: { dates: [], numbers: [] }, quote: d.quote }));
 	b.missing.forEach((m, i) => facts.push({ id: `G${i + 1}`, text: m, src: [], evidence: { dates: [], numbers: [] } }));
 	for (const f of facts) f.evidence = evidenceIn(f.text);
 	return facts;
@@ -715,7 +873,8 @@ export interface Answer {
 
 /**
  * Answers a radiologist's question from a finished run's verified facts. The answer is checked
- * like the history: every date and number must be in a cited fact, timing and qualifiers kept.
+ * like the history: every date and number must be in a cited fact (code), then the review pass
+ * checks what it says against the facts.
  * Records outside those facts are not searched; steering a new run does that.
  */
 export async function askChart(
@@ -749,11 +908,16 @@ export async function askChart(
 			reason = 'the answer did not match the schema';
 		} else {
 			const cited = (j.fact_refs as unknown[]).map((r) => byId.get(String(r).trim())).filter((f): f is Fact => f !== undefined);
-			reason =
-				unsupported(j.answer, mergeEvidence(cited.map((f) => f.evidence))) ??
-				timingProblem(j.answer, facts.flatMap((f) => (f.timing ? [f.timing] : []))) ??
-				qualifierProblem(j.answer, facts.map((f) => f.text)) ??
-				'';
+			reason = unsupported(j.answer, mergeEvidence(cited.map((f) => f.evidence))) ?? '';
+			if (!reason) {
+				const review = await callClaude(cfg, {
+					system: REVIEW_SYSTEM,
+					messages: [{ role: 'user', content: reviewPrompt('answer', { exam: order.exam, question: briefing.question, facts: factLines(facts, true), text: j.answer, asked: question }) }],
+					maxTokens: 1500,
+					schema: REVIEW_SCHEMA,
+				});
+				reason = parseReview(textOf(review), j.answer, facts).errors.join(' ');
+			}
 			if (!reason) {
 				return { question, answer: j.answer.trim(), found: j.found, fact_refs: cited.map((f) => f.id), facts: cited.map((f) => ({ id: f.id, text: f.text, src: f.src })) };
 			}
@@ -766,9 +930,37 @@ export async function askChart(
 
 // ------------------------------------------------------------------ helpers
 
+interface FactItem {
+	text: string;
+	sources: string[];
+	quotes?: string[];
+}
+
 interface FactsAnswer {
 	clinical_question: string;
-	sections: { key: string; items: { text: string; sources: string[] }[] }[];
+	sections: { key: string; items: FactItem[] }[];
+	/** Records that disagree, each citing every side. */
+	conflicts?: FactItem[];
+	/** What the exam needs that the record does not show. */
+	gaps?: string[];
+}
+
+/** Rejections the model can repair with better quotes or wording; the others are final. */
+const REPAIRABLE = /not in its sources|does not say|without quoting|do not mention|longer than one line/;
+
+/** Text compared for quoting: lower case, letters and digits only, single spaces. */
+const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+/** Whether a note says the quoted words (ignoring case, punctuation and line breaks). */
+export function quoteIn(quote: string, note: string): boolean {
+	const q = plain(quote);
+	return q.length >= 3 && plain(note).includes(q);
+}
+
+function badItem(i: FactItem): string | null {
+	if (!i || typeof i.text !== 'string' || !Array.isArray(i.sources) || i.sources.some((x) => typeof x !== 'string')) return 'an item is missing text or sources';
+	if (i.quotes !== undefined && (!Array.isArray(i.quotes) || i.quotes.some((x) => typeof x !== 'string'))) return 'an item has quotes that are not strings';
+	return null;
 }
 
 function parseFacts(text: string): FactsAnswer | string {
@@ -782,10 +974,11 @@ function parseFacts(text: string): FactsAnswer | string {
 	if (!a || typeof a.clinical_question !== 'string' || !Array.isArray(a.sections)) return 'missing clinical_question or sections';
 	for (const s of a.sections) {
 		if (!s || typeof s.key !== 'string' || !Array.isArray(s.items)) return 'a section is missing key or items';
-		for (const i of s.items) {
-			if (!i || typeof i.text !== 'string' || !Array.isArray(i.sources) || i.sources.some((x) => typeof x !== 'string')) return 'an item is missing text or sources';
-		}
+		const bad = s.items.map(badItem).find(Boolean);
+		if (bad) return bad;
 	}
+	if (a.conflicts !== undefined && (!Array.isArray(a.conflicts) || a.conflicts.some(badItem))) return 'conflicts must be items with text, sources and quotes';
+	if (a.gaps !== undefined && (!Array.isArray(a.gaps) || a.gaps.some((g) => typeof g !== 'string'))) return 'gaps must be strings';
 	return a;
 }
 

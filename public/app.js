@@ -676,12 +676,16 @@ function ctxFacts(e) {
           '<span class="lab-r">' + spark(it.trend, it.ref, 70, 22) + srcChips(it.src, it.lab + ' ' + it.unit + ' ' + it.trend.map(function (t) { return t[1] + ' on ' + fdate(t[0]); }).join(', ')) + '</span></div>';
       }).join('');
     } else {
-      body = s.items.map(function (it) { return '<div class="it' + (it.flag ? ' flag' : '') + '"><span class="t">' + esc(it.text) + '</span>' + srcChips(it.src, it.text) + '</div>'; }).join('');
+      body = s.items.map(function (it) {
+        // A fact from a note shows the words it stands on.
+        var q = it.quote ? '<span class="quote" title="The note’s words, checked by code">“' + esc(it.quote) + '”</span>' : '';
+        return '<div class="it' + (it.flag ? ' flag' : '') + '"><span class="t">' + esc(it.text) + q + '</span>' + srcChips(it.src, it.text) + '</div>';
+      }).join('');
     }
     return '<details class="sec"' + (i < 3 || s.key === 'safety' ? ' open' : '') + '><summary>' + esc(TITLE[s.key] || s.title) + ' <span class="cnt">' + s.items.length + '</span></summary><div class="items">' + body + '</div></details>';
   }).join('') + (empty.length ? '<p class="none-in">Nothing relevant in ' + esc(empty.join(', ').toLowerCase()) + '.</p>' : '');
   return callouts + secs +
-    '<details class="leftout"><summary>' + plural(e.leftOutCount, 'condition') + ' left out as not relevant' + (e.sensitiveHidden ? '; social history never shown' : '') + '</summary><ul>' + e.leftOut.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>';
+    '<details class="leftout"><summary>' + plural(e.leftOutCount, 'condition') + ' left out as not relevant' + '</summary><ul>' + e.leftOut.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>';
 }
 
 /* ---------- drawers: source record, full chart, activity log ---------- */
@@ -701,7 +705,7 @@ function openSource(ref, all, fact) {
   var p = S.cur ? patient(recorded(S.cur).patient) : null;
   api('GET', '/api/sources/' + ref + (p ? '?patient=' + p.fhirId : '')).then(function (doc) {
     if (!$('.drawer')) return; // closed while loading
-    var rec = { type: type, id: ref.split('/')[1], text: doc.text, resource: doc.resource, withheld: doc.withheld };
+    var rec = { type: type, id: ref.split('/')[1], text: doc.text, resource: doc.resource };
     Object.keys(doc.record).forEach(function (k) { if (rec[k] === undefined) rec[k] = doc.record[k]; });
     showSource(rec, ref, refs, fact, '');
   }).catch(function (err) {
@@ -756,7 +760,7 @@ function showSource(r, ref, refs, fact, warning) {
     (warning ? '<div class="notice" role="status">' + esc(warning) + '</div>' : '') +
     (fact ? '<div class="citefor"><p class="eyebrow" style="margin-bottom:4px">Cited for</p><p>“' + esc(fact) + '”</p></div>' : '') +
     '<dl>' + rows.map(function (x) { return '<dt>' + esc(x[0]) + '</dt><dd' + (cites(fact, x[0], r) ? ' class="cite"' : '') + '>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>' +
-    (r.text ? '<div><p class="eyebrow" style="margin-bottom:6px">Note text' + (r.withheld ? ' · ' + plural(r.withheld, 'social-history item') + ' withheld' : '') + '</p><div class="notetext">' + markNote(r.text, fact) + '</div></div>' : '') + others +
+    (r.text ? '<div><p class="eyebrow" style="margin-bottom:6px">Note text</p><div class="notetext">' + markNote(r.text, fact) + '</div></div>' : '') + others +
     '<div><p class="eyebrow" style="margin-bottom:6px">' + (r.resource ? 'FHIR resource' : 'Resource (abridged)') + '</p><pre class="raw" style="max-height:340px">' + hl(raw) + '</pre></div>');
   var m = $('.drawer mark.cite'); if (m) m.scrollIntoView({ block: 'center' });
 }

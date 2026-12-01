@@ -8,17 +8,17 @@
  * The record shaping is a port of data-pipeline/build.py, so the live agent sees the same
  * records the replay was computed from:
  *   - display names go through clean() (SNOMED semantic tags removed);
- *   - social history (SOCIAL) is never returned by any tool, only counted;
- *   - conditions drop findings (except prediabetes and "history of") and minor conditions
+ *   - conditions drop findings (except prediabetes, "history of" and social history such as
+ *     tobacco, alcohol, drug use, employment and housing) and minor conditions
  *     such as dental problems, then collapse to one record per name (latest onset);
  *   - procedures drop dental and administrative entries, then collapse per name (latest);
  *     imaging studies drop dental X-rays and are named by procedure, modality and body site;
  *   - medications collapse per name (latest request and its status);
  *   - labs get short names ("eGFR") and the same rounding as the briefing, and exact
  *     same-day duplicates collapse while disagreeing same-day values are kept.
- * One addition to build.py: survey observations (PRAPARE, PHQ, HARK, DAST and similar
- * questionnaires) are withheld like social history, and note text is returned with
- * social-history items removed.
+ * One change from build.py: social history is part of the record the tools return. build.py
+ * withheld it; tobacco, alcohol and drug use, occupation and exposures, and living situation
+ * bear on how many exams are read, and the model decides when they do.
  */
 import { SHORT_LAB, SOCIAL } from './config';
 
@@ -108,10 +108,8 @@ export interface DocumentResult {
 	record: CompactRecord;
 	/** The FHIR resource. Base64 attachments are removed; their decoded text is in `text`. */
 	resource: FhirResource;
-	/** Decoded note text, with social-history items removed. */
+	/** Decoded note text. */
 	text?: string;
-	/** How many social-history items were removed from `text`. */
-	withheld?: number;
 }
 
 export class EhrError extends Error {
@@ -146,6 +144,12 @@ export const ADMIN_PROCEDURE =
 	/dental|gingiv|teeth|tooth|plaque|fluoride|oral health|screening for|assessment|depression|anxiety|certification|notifications|reconciliation|care needs|individualized plan|initial patient|fall scale|impression|denture|restoration/i;
 /** build.py: findings are dropped from conditions unless they are one of these. */
 export const KEPT_FINDING = /prediabetes|history of/i;
+
+/** A social-history finding ("Unhealthy alcohol drinking behavior", "Full-time employment"):
+ * listed like a condition. "Medication review due" matches SOCIAL but is a care reminder. */
+export function isSocialFinding(display: string): boolean {
+	return SOCIAL.test(display) && !/medication review/i.test(display);
+}
 
 /** build.py: decimal places per lab short name (default 1). */
 export const LAB_DECIMALS: Record<string, number> = {
@@ -315,25 +319,12 @@ function c(r: FhirResource): string {
 	return mainCoding(r).display ?? '';
 }
 
-/**
- * Social history and sensitive questionnaires: never returned by any tool, including
- * getDocument. Conditions are counted (countSocialHistory) so the briefing can say how many.
- */
-export function isWithheld(r: FhirResource): boolean {
-	if (SOCIAL.test(c(r))) return true;
-	if (r.resourceType === 'Observation') {
-		if (r.category?.[0]?.coding?.[0]?.code === 'survey') return true;
-		if (SOCIAL.test(r.valueCodeableConcept?.coding?.[0]?.display ?? '')) return true;
-	}
-	if (r.resourceType === 'Encounter' && SOCIAL.test(r.reasonCode?.[0]?.coding?.[0]?.display ?? '')) return true;
-	return false;
-}
-
 /** Records left off lists (still retrievable with getDocument): build.py's display filters. */
 function isListed(r: FhirResource): boolean {
 	const disp = c(r);
 	if (r.resourceType === 'Condition') {
-		if (disp.includes('(finding)') && !KEPT_FINDING.test(disp)) return false;
+		if (disp.includes('(finding)') && !KEPT_FINDING.test(disp) && !isSocialFinding(disp)) return false;
+		if (/medication review/i.test(disp)) return false;
 		if (MINOR_CONDITION.test(disp)) return false;
 	}
 	if ((r.resourceType === 'Procedure' || r.resourceType === 'ImagingStudy') && ADMIN_PROCEDURE.test(clean(disp))) return false;
@@ -404,7 +395,7 @@ function dropSameDayDuplicates(resources: FhirResource[]): Shaped[] {
 }
 
 function shape(resources: FhirResource[], type: string): Shaped[] {
-	const listed = resources.filter((r) => !isWithheld(r) && isListed(r));
+	const listed = resources.filter((r) => isListed(r));
 	const shaped =
 		type === 'Condition' || type === 'Procedure' || type === 'MedicationRequest'
 			? collapseByName(listed, type)
@@ -560,14 +551,6 @@ export async function loadResources(bucket: R2Bucket, patientId: string, type: s
 	return text === null ? [] : parseNdjson(text);
 }
 
-/** How many social-history conditions the record holds (build.py: "never shown, just counted"). */
-export async function countSocialHistory(bucket: R2Bucket, patientId: string): Promise<number> {
-	checkPatientId(patientId);
-	const text = await getText(bucket, key(patientId, 'Condition.ndjson'));
-	if (text === null) return 0;
-	return parseNdjson(text).filter((r) => SOCIAL.test(c(r))).length;
-}
-
 export function parseRef(ref: unknown): { type: ClinicalType; id: string } {
 	const m = typeof ref === 'string' ? /^([A-Za-z]+)\/([0-9a-f-]{36})$/.exec(ref) : null;
 	if (!m || !UUID.test(m[2])) throw new EhrError('invalid_argument', 'ref must look like Condition/<uuid>');
@@ -577,8 +560,7 @@ export function parseRef(ref: unknown): { type: ClinicalType; id: string } {
 
 /**
  * One full source record, for the source drawer and for checking a fact. Note text is
- * decoded from base64 and has social-history items removed. Returns null when the record
- * does not exist or is withheld.
+ * decoded from base64. Returns null when the record does not exist.
  */
 export async function getDocument(bucket: R2Bucket, patientId: string, ref: string): Promise<DocumentResult | null> {
 	checkPatientId(patientId);
@@ -593,7 +575,7 @@ export async function getDocument(bucket: R2Bucket, patientId: string, ref: stri
 		const candidate = JSON.parse(text.slice(start, end === -1 ? undefined : end)) as FhirResource;
 		if (candidate.id === id) resource = candidate;
 	}
-	if (!resource || isWithheld(resource)) return null;
+	if (!resource) return null;
 
 	const result: DocumentResult = { ref, record: compactOf(resource), resource: structuredClone(resource) };
 	const attachments = [
@@ -603,9 +585,7 @@ export async function getDocument(bucket: R2Bucket, patientId: string, ref: stri
 	if (attachments.length) {
 		const decoded = attachments.map((a) => decodeBase64(a.data)).join('\n\n');
 		for (const a of attachments) delete a.data;
-		const red = redactSocial(decoded);
-		result.text = red.text;
-		result.withheld = red.withheld;
+		result.text = decoded;
 	}
 	return result;
 }
@@ -614,38 +594,119 @@ function decodeBase64(b64: string): string {
 	return new TextDecoder().decode(Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0)));
 }
 
-const LIST_INTRO = /^(.*?\b(?:history of|presenting with|diagnosed with|the following:?))\s+(.+?)(\.?)$/i;
+/** HL7 v2 text escapes left in report text an interface engine filed from an ORU result. */
+function unescapeHl7(text: string): string {
+	return text
+		.replace(/\\\.br\\/g, '\n')
+		.replace(/\\F\\/g, '|')
+		.replace(/\\S\\/g, '^')
+		.replace(/\\T\\/g, '&')
+		.replace(/\\R\\/g, '~')
+		.replace(/\\E\\/g, '\\');
+}
+
+/** A note's or report's text: decoded, HL7 escapes undone. Null when the resource has no text. */
+export function noteText(r: FhirResource): string | null {
+	const parts = [...(r.content ?? []).map((x: { attachment?: FhirResource }) => x.attachment), ...(r.presentedForm ?? [])]
+		.filter((a) => a && typeof a.data === 'string' && /^text\//.test(a.contentType ?? 'text/plain'))
+		.map((a) => decodeBase64(a.data));
+	if (!parts.length) return null;
+	return unescapeHl7(parts.join('\n\n'));
+}
+
+/** One note or report for the model: whole, or the passages that match a search. */
+export interface NoteHit {
+	ref: string;
+	date: string;
+	title: string;
+	/** Characters in the whole note. */
+	length: number;
+	/** The note, or the passages matching the search, joined by " … ". */
+	text: string;
+}
+
+export interface NoteQuery {
+	/** Case-insensitive regular expression searched in the text. */
+	match?: string;
+	since?: string;
+	/** One note to return whole. */
+	ref?: string;
+	limit?: number;
+}
+
+const NOTE_TYPES = ['DocumentReference', 'DiagnosticReport'] as const;
+const PASSAGE = 300; // characters of context each side of a match
+const NOTE_CHARS = 1500; // a note listed without a search: its first characters
+const WHOLE_CHARS = 12_000; // a note asked for by ref
+const CALL_CHARS = 24_000; // all notes in one reply
 
 /**
- * Remove social-history items from note text. Synthea notes list conditions as
- * "Patient has a history of A (disorder), B (finding)." Items matching SOCIAL are dropped
- * from such lists; any other sentence matching SOCIAL is dropped whole.
+ * The patient's notes and text reports (DocumentReference, and DiagnosticReport text), newest
+ * first, for the read_notes tool. Every returned note's whole text is in `full`, so a quote
+ * the model gives can be checked against the note it cites.
  */
-export function redactSocial(text: string): { text: string; withheld: number } {
-	let withheld = 0;
-	const lines: string[] = [];
-	for (const line of text.split('\n')) {
-		if (!SOCIAL.test(line)) {
-			lines.push(line);
-			continue;
+export async function readNotes(
+	bucket: R2Bucket,
+	patientId: string,
+	query: NoteQuery,
+): Promise<{ hits: NoteHit[]; matched: number; full: Map<string, { rec: CompactRecord; text: string }> }> {
+	checkPatientId(patientId);
+	let re: RegExp | undefined;
+	if (query.match !== undefined) {
+		if (typeof query.match !== 'string' || !query.match.trim() || query.match.length > 300) throw new EhrError('invalid_argument', 'match must be a short regular expression');
+		try {
+			re = new RegExp(query.match, 'gi');
+		} catch {
+			throw new EhrError('invalid_argument', 'match is not a valid regular expression');
 		}
-		const kept: string[] = [];
-		for (const sentence of line.trim().split(/(?<=\.)\s+/)) {
-			if (!SOCIAL.test(sentence)) {
-				kept.push(sentence);
-				continue;
-			}
-			const m = LIST_INTRO.exec(sentence);
-			if (!m) {
-				withheld += 1;
-				continue;
-			}
-			const items = m[2].split(/,\s*/);
-			const keep = items.filter((item) => !SOCIAL.test(item));
-			withheld += items.length - keep.length;
-			if (keep.length) kept.push(`${m[1]} ${keep.join(', ')}${m[3]}`);
-		}
-		if (kept.length) lines.push(kept.join(' '));
 	}
-	return { text: lines.join('\n'), withheld };
+	if (query.since !== undefined && (typeof query.since !== 'string' || !/^\d{4}(-\d{2}(-\d{2})?)?$/.test(query.since))) throw new EhrError('invalid_argument', 'since must look like 2016, 2016-05 or 2016-05-24');
+	if (query.ref !== undefined) parseRef(query.ref);
+	const limit = query.limit ?? 10;
+	if (!Number.isInteger(limit) || limit < 1 || limit > 40) throw new EhrError('invalid_argument', 'limit must be a whole number from 1 to 40');
+
+	const docs: { rec: CompactRecord; text: string }[] = [];
+	for (const type of NOTE_TYPES) {
+		for (const r of await loadResources(bucket, patientId, type)) {
+			const t = noteText(r);
+			if (!t?.trim()) continue;
+			const rec = compactOf(r);
+			if (!rec.display) rec.display = type === 'DocumentReference' ? 'Clinical note' : 'Report';
+			docs.push({ rec, text: t.trim() });
+		}
+	}
+	docs.sort((a, b) => (b.rec.date || '').localeCompare(a.rec.date || ''));
+
+	const full = new Map<string, { rec: CompactRecord; text: string }>();
+	const hits: NoteHit[] = [];
+	let matched = 0;
+	let budget = CALL_CHARS;
+	for (const d of docs) {
+		if (query.ref && d.rec.ref !== query.ref) continue;
+		if (query.since && d.rec.date && d.rec.date < query.since) continue;
+		let text: string;
+		if (query.ref) {
+			text = d.text.length > WHOLE_CHARS ? `${d.text.slice(0, WHOLE_CHARS)} [… ${d.text.length - WHOLE_CHARS} more characters]` : d.text;
+		} else if (re) {
+			const spans: [number, number][] = [];
+			for (const m of d.text.matchAll(re)) {
+				const a = Math.max(0, m.index! - PASSAGE), b = Math.min(d.text.length, m.index! + m[0].length + PASSAGE);
+				const last = spans.at(-1);
+				if (last && a <= last[1]) last[1] = Math.max(last[1], b);
+				else spans.push([a, b]);
+				if (!m[0].length) break;
+			}
+			if (!spans.length) continue;
+			text = spans.slice(0, 4).map(([a, b]) => d.text.slice(a, b).trim()).join(' … ');
+		} else {
+			text = d.text.length > NOTE_CHARS ? `${d.text.slice(0, NOTE_CHARS)} [… ${d.text.length - NOTE_CHARS} more characters]` : d.text;
+		}
+		matched++;
+		if (hits.length >= limit || budget <= 0) continue;
+		if (text.length > budget) text = `${text.slice(0, budget)} [… cut: this reply is full]`;
+		budget -= text.length;
+		hits.push({ ref: d.rec.ref, date: d.rec.date, title: d.rec.display, length: d.text.length, text });
+		full.set(d.rec.ref, d);
+	}
+	return { hits, matched, full };
 }

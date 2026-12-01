@@ -25,39 +25,60 @@ date or an invented diagnosis in it is worse than no history at all.
 
 1. **Retrieve** (`agent.ts`, `ehr.ts`). Code looks up the order and its exam profile
    (`data/profiles.json`: what a chest CT for PE needs is not what a prostate MRI needs) and
-   fetches the lab panel and safety records itself. The model states the clinical question and
-   asks for records through one tool, `get_fhir_resource`, with filters. Calls are capped and
-   every argument is validated. Social history is never returned.
+   fetches the lab panel and coded safety records itself. The model states the clinical
+   question, reads the coded lists whole (`get_fhir_resource`) and searches the free text of
+   notes and reports (`read_notes`). Calls are capped and every argument is validated. Social
+   history is part of the record, like any other history.
 2. **Extract**. The model answers in a JSON schema: short facts, each citing the records it
-   came from. Lab values and trends never come from the model; code computes them.
-3. **Verify** (`verify.ts`, `rules.ts`), code only. A fact is dropped if it cites a record the
-   model was not shown, or names a date, number or condition its records do not hold. Code adds
-   what a model should not judge: outdated results, results that predate a treatment (a PSA
-   before a prostatectomy, including one drawn the same day), conflicting same-day labs,
-   contrast safety, gaps in the record.
-4. **Write** (`historyspec.ts`, `prompts/`). The history writer sees only the verified facts
-   that belong in a report (below). Its draft is checked again: every date and number must be
-   in a fact it cites; timing, qualifiers ("suspected") and status (a completed medication is
-   not "on") must survive; results that predate a treatment come with it. A draft that fails
-   is rewritten; one that still fails is not sent.
+   came from and quoting the note for any fact from free text; conflicts between records,
+   citing every side; and gaps, what the exam needs that the record does not show. Lab values
+   and trends never come from the model; code computes them.
+3. **Verify** (`verify.ts`, `rules.ts`), code only. A fact or conflict is dropped if it cites a
+   record the model was not shown, quotes words its note does not say, or names a date, number
+   or condition its sources do not hold; rejected facts go back once for repair. Code adds what
+   is calculation or a hard safety check: outdated results, results that predate a treatment
+   (a PSA before a prostatectomy), conflicting same-day labs, kidney function before contrast,
+   metformin, the coded allergy and device lists.
+4. **Write and review** (`prompts/`). The history writer sees every verified fact; its prompt
+   says what belongs in a report (below). Code checks the draft's dates and numbers against the
+   facts it cites; then a second model pass reviews what it says against the facts and their
+   quotes: an outdated result called current, a suspected diagnosis stated as fact, a stopped
+   drug written as current, family history or a negation read as the patient's, a side or a
+   date changed, one side of a conflict chosen. A misstatement counts only when the review quotes
+   the wrong words and code finds them in the draft; it is rewritten, and a history that still
+   has one is not sent. A key fact left out (a side, a device before MRI) gets a rewrite request
+   but never blocks.
 5. **Send** (`ehr/interface/engine.mjs`). The history goes out as an HL7 ORM^O01 into
    PowerScribe One's `{History}` merge field and as a Dragon Copilot pre-draft. HxSnap never
    changes an open report; the radiologist reviews the history there and signs.
 
 The model never calculates (ages, trends, thresholds are code) and never writes a fact it
-cannot cite. When records disagree, code flags the conflict instead of letting the model
-choose.
+cannot cite. When records disagree, it reports the conflict with both sides cited; it never
+chooses.
+
+### Judgement in prompts, provenance in code
+
+Real charts are messy: synonyms, abbreviations, copied-forward text, scanned outside records.
+Rules that match coded names ("no pathology report" when the report is free text, "no prior
+imaging" when the prior study is an outside report) break on them. So clinical judgement
+lives in the prompts (`worker/src/prompts/index.ts`): which history matters for this exam,
+what is missing, which records disagree, what belongs in the history line. Code keeps what
+must not depend on judgement: every fact traces to a record it was shown and to words a note
+says, every date and number is in a source, calculations, and the hard safety checks on coded
+records. The review pass is a second model reading the history against the facts, not a set
+of patterns over its wording.
 
 ## What goes in the history, and what stays beside it
 
-`historyspec.ts` holds the rules, as code, after reviewing every history on the simulated EHR:
+`HISTORY_SYSTEM` holds the rules, as prompt text, after reviewing every history on the
+simulated EHR:
 
 | In the history | Beside it, in the briefing |
 |---|---|
 | Diagnoses, operations, treatments that bear on the question, with month and year | Kidney function and contrast safety (protocoling) |
 | Results that change the read (PSA, tumour markers), with their timing | Gaps in the record ("no prior imaging") |
 | Abnormal, current routine labs | Normal or outdated routine labs |
-| Smoking status for chest CT (a nodule, a cough, a pneumonia) | Smoking status otherwise; conflicts; the full source list |
+| Social history that bears on the exam: smoking for a chest CT, injection drug use for an infection, alcohol for the liver, an occupational exposure for the pleura | Social history that does not; conflicts unless they change the read; the full source list |
 
 The radiologist can steer any history ("include the eGFR") or set a standing preference per
 exam type; steering changes emphasis, never the checks. Questions ("when was the last PSA?")
@@ -77,12 +98,14 @@ are answered from the same verified facts.
 - `ehr/scenarios.py`: hand-built patients that each test one trap (results before surgery,
   outdated kidney function, a suspected diagnosis, two primaries), with answer keys.
 - `worker/scripts/battery.mjs` (`ehr/scripts/battery.sh`): the long-running battery. Every
-  order, many rounds, scored by code against the history spec and by a judge model reading as
+  order, many rounds, scored by code against the history prompt's defaults and by a judge model reading as
   a radiologist would, with stability across runs and steering checks. Reports in `eval/`.
 
 ## Limits
 
-Synthetic data only (Synthea): real charts are mostly free text and messier. Delivery is
+Synthetic data only. Synthea's notes are templated restatements of its coded records; twelve
+hand-built patients carry model-written messy notes, outside records and report text with
+history found nowhere else (`ehr/notes/`), but real charts are longer and messier still. Delivery is
 tested against simulated PowerScribe and Dragon Copilot endpoints, not real ones. The judge
 is a model, calibrated against our own review, not yet against a panel of radiologists. Not a
 medical device; not for clinical use.

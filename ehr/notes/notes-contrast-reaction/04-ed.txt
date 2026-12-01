@@ -1,0 +1,62 @@
+EMERGENCY DEPARTMENT NOTE
+Date of Service: 2026-11-27
+Patient: Oyelaran, Marguerite   DOB: 1964-02-08   Sex: F
+Attending: Delphine Abernathy-Kroll, MD
+Triage Level: ESI 3
+
+CHIEF COMPLAINT: abd pain
+
+HPI:
+62 y/o F p/w RLQ pain x1 day. Pain started as vague discomfort, now localized to RLQ, constant, worse w/ walking and going over bumps in car on way in. Rates 7/10. +nausea, no emesis. Reports subjective fevers/chills at home, didn't check temp. Decreased appetite since yesterday. Denies diarrhea, hematochezia, dysuria, hematuria, vaginal bleeding/discharge. Last BM yesterday AM, nl. Took tylenol x1 last night w/ minimal relief.
+
+PMH: hyperlipidemia, GERD, seasonal allergies
+PSH: denies
+Meds: atorvastatin 20mg daily, omeprazole 20mg daily prn, loratadine 10mg daily prn
+Allergies: NKDA
+Social: no tobacco, occ EtOH, lives w/ husband
+FHx: noncontributory
+
+ROS:
+Const: +low grade fever, +anorexia
+CV: neg
+Resp: neg
+GI: +RLQ pain, +nausea, neg vomiting/diarrhea
+GU: neg
+Skin: neg
+All other systems reviewed and neg except as per HPI
+
+VITALS: T 38.1 C  HR 98  BP 132/81  RR 18  SpO2 98% RA
+
+EXAM:
+Gen: uncomfortable appearing, lying still on stretcher, NAD otherwise
+HEENT: MMM, anicteric
+CV: RRR, no m/r/g
+Lungs: CTAB
+Abd: soft, nondistended, TTP RLQ w/ voluntary guarding, +McBurney pt tenderness, +Rovsing, no rebound. no CVAT
+Ext: no edema
+Neuro: A&Ox3, nonfocal
+Skin: warm, dry, no rash
+
+LABS:
+CBC: WBC 13, Hgb 13.4, plt 261
+BMP: wnl, Cr 0.8
+Lipase nl
+UA: pending
+Urine hCG: n/a (pt postmenopausal)
+
+ASSESSMENT/PLAN:
+62F w/ RLQ pain x1 day, nausea, low-grade fever, leukocytosis to 13. Concern for acute appendicitis. ddx incl diverticulitis, colitis, ovarian pathology, nephrolithiasis.
+- CT A/P with contrast, r/o appendicitis
+- IVF NS 1L bolus
+- ondansetron 4mg IV prn nausea
+- morphine 4mg IV prn pain
+- NPO
+- f/u UA
+- surgery consult if CT +
+- dispo pending imaging
+
+Discussed plan w/ pt, she verbalizes understanding and agrees.
+
+Delphine Abernathy-Kroll, MD
+Emergency Medicine
+Electronically signed 2026-11-27

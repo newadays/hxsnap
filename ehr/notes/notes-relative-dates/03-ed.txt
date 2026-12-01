@@ -1,0 +1,57 @@
+EMERGENCY DEPARTMENT PHYSICIAN NOTE
+Harrowgate Valley Medical Center - Emergency Dept
+Date of service: 2026-11-27
+
+Pt: Priya Vandermeer   DOB: 1978-03-03   Sex: F   Age: 48
+
+CHIEF COMPLAINT: RUQ abd pain
+
+HPI:
+48 y/o F presents c/o RUQ pain after meals x1 wk. Pain comes on postprandially, dull/crampy, sometimes radiates toward R back. Assoc nausea, no emesis today. Denies fevers or chills at home. Denies jaundice that she has noticed, no change in urine color reported. No diarrhea, no melena/BRBPR. Took OTC antacid with minimal relief. States she "already had my gallbladder out," so pt was surprised by the sx.
+
+PMH: GERD, seasonal allergies
+PSH: chole years ago (outside), appy
+Meds: omeprazole 20mg daily, loratadine 10mg prn
+Allergies: NKDA
+Social: denies tobacco, occ EtOH, no drug use
+
+ROS:
+Const: neg fever, +fatigue mild
+GI: +RUQ pain, +nausea, neg vomiting, neg diarrhea
+GU: neg dysuria
+Resp: neg SOB, neg cough
+CV: neg CP
+All other systems reviewed and neg except as per HPI
+
+VITALS: T 98.4F  HR 88  BP 132/81  RR 16  SpO2 99% RA
+Pt is afebrile.
+
+EXAM:
+Gen: NAD, uncomfortable at times, A&Ox3
+HEENT: anicteric sclerae, MMM
+CV: RRR, no m/r/g
+Lungs: CTAB
+Abd: soft, ND, TTP RUQ, no rebound/guarding, healed surgical scars noted, BS present
+Ext: no edema
+Skin: no jaundice, warm/dry
+
+LABS: CBC, BMP, lipase, UA, LFTs sent. LFTs pending at time of this note.
+
+ASSESSMENT/MDM:
+48F w/ postprandial RUQ pain x1 wk + nausea, afebrile, hemodynamically stable. PSH per pt is chole years ago at an outside facility, records not available, and appy. Considering retained CBD stone vs other etiology (e.g. biliary dyskinesia/sphincter dysfunction, PUD/gastritis given GERD hx, pancreatitis, hepatitis). Will f/u LFTs and lipase to guide.
+
+PLAN:
+- CT A/P
+- f/u LFTs, lipase, CBC
+- IVF, ondansetron 4mg IV prn nausea
+- analgesia prn
+- NPO for now pending imaging
+- request outside op records re: chole if obtainable
+- dispo pending labs/imaging; GI consult if LFTs elevated or CBD dilation on CT
+
+Discussed plan w/ pt, she verbalizes understanding and agrees.
+
+Electronically signed:
+Marcus Ellery-Okafor, MD
+Emergency Medicine
+2026-11-27

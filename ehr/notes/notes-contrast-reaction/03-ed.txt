@@ -1,0 +1,59 @@
+Riverbend Valley Medical Center - Emergency Department
+ED PROVIDER NOTE
+
+Pt: Oyelaran, Marguerite   DOB: 02/08/1964   Sex: F   Age: 55
+Date of service: 06/02/2019
+Arrival: ambulatory, triage ESI 3, then upgraded to ESI 1 while in CT
+
+CC: L flank pain
+
+HPI: 55 yo F p/w L flank pain since this AM, intermittent, radiating toward groin, mild nausea, no vomiting. Denies fever, dysuria, gross hematuria. Sent for CT A/P w/ IV contrast to eval flank pain. Within minutes of contrast injection pt c/o throat tightness and "my throat is closing," and developed diffuse urticaria to chest, arms and neck. Hypotensive on CT table. Rapid response called to CT.
+
+PMH: GERD, seasonal allergies, mild hyperlipidemia
+PSH: none per pt
+Meds: omeprazole 20mg daily, loratadine 10mg prn, atorvastatin 10mg qhs
+Allergies: NKDA (per allergy list)
+Social: no tob, occ EtOH, works as a school administrator
+
+ROS: + as per HPI. Otherwise neg x10 systems, limited given acuity.
+
+Vitals at triage: BP 138/84  HR 82  RR 16  SpO2 98% RA  T 98.4
+Vitals in CT (post contrast): BP 78/44  HR 118  RR 24  SpO2 93% RA
+
+Exam (post reaction):
+Gen: anxious, speaking in short sentences
+HEENT: mild lip swelling, no stridor, uvula midline
+Lungs: faint scattered wheeze bilat
+CV: tachy, reg
+Abd: soft, mild L CVA tenderness
+Skin: diffuse raised urticarial wheals, chest/arms/neck
+Neuro: A&Ox3
+
+ED course:
+- Epinephrine 0.5mg IM R thigh given in CT
+- Diphenhydramine 50mg IV
+- Methylprednisolone 125mg IV
+- Famotidine 20mg IV
+- NS 2L bolus
+Sx improved over ~20 min, BP 112/70, HR 96, urticaria fading, throat tightness resolved. No repeat epi needed. Placed on monitor.
+
+Labs: CBC, BMP sent, pending at time of note. UA pending.
+CT: study not completed per radiology, limited images only, see rad report.
+
+Assessment:
+1. Anaphylaxis to iodinated contrast
+2. L flank pain, etiology not yet determined
+
+Plan:
+- Observe overnight on tele for biphasic rxn
+- Cont steroids/H1/H2 per obs orders
+- Flank pain w/u to continue. Consider non-contrast CT or US, pending labs
+- Pt counseled re: contrast allergy, avoid iodinated contrast, needs premedication or alternative imaging in future
+- ADD TO ALLERGY LIST: IODINATED CONTRAST - ANAPHYLAXIS
+- Rx epi autoinjector at d/c, f/u PCP
+
+Reviewed and agree w/ resident documentation.
+
+Electronically signed:
+Daniel P. Hartsough, MD - Emergency Medicine
+06/02/2019 2147

@@ -3,7 +3,7 @@ import { env } from 'cloudflare:workers';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { DEMO_ORDERS, ORDERS } from '../src/config';
 import { getDocument, getFhirResources, getPatientManifest } from '../src/ehr';
-import { FhirServerBucket, mrnFor, pageData, resetOrderSync, syncOrders, toOrder } from '../src/fhirserver';
+import { FhirServerBucket, mrnFor, pageData, profileFor, resetOrderSync, syncOrders, toOrder } from '../src/fhirserver';
 import { getPatientRecord } from '../src/patients';
 import { seedFhir } from './helpers';
 
@@ -145,5 +145,21 @@ describe('orders from the FHIR server', () => {
 
 	it('computes the MRN the way the data pipeline does', async () => {
 		expect(await mrnFor(PID)).toBe('SYN-8584191');
+	});
+});
+
+describe('exam profile', () => {
+	const exam = { profile: 'chest', oncologyIf: 'nodule|mass|cancer|\\bca\\b|metasta|\\bmets\\b|staging' };
+	it('uses the oncology profile only for oncologic chest indications', () => {
+		expect(profileFor(exam, 'f/u nodule')).toBe('onc_chest');
+		expect(profileFor(exam, 'hx breast CA, eval for mets')).toBe('onc_chest');
+		expect(profileFor(exam, 'SOB')).toBe('chest');
+		expect(profileFor(exam, 'fever unk source')).toBe('chest');
+		expect(profileFor({ profile: 'chest' }, 'r/o PE, known DVT')).toBe('chest');
+	});
+	it('uses the prostate profile for an abdomen and pelvis CT ordered for PSA', () => {
+		expect(profileFor({ profile: 'abd_pain' }, 'elevated PSA')).toBe('onc_prostate');
+		expect(profileFor({ profile: 'onc_abdomen' }, 'prostate ca staging')).toBe('onc_prostate');
+		expect(profileFor({ profile: 'abd_pain' }, 'RLQ pain')).toBe('abd_pain');
 	});
 });

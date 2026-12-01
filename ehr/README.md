@@ -81,8 +81,11 @@ HxSnap's URL to see the report templates fill. Method and hospital steps:
 
 ## Hard test patients
 
-`scenarios.py` adds 16 hand-built patients with tricky histories, each with an order on the
-demo day (ACC-8331xx) and an answer key: `python3 ehr/scenarios.py load`, then
+`scenarios.py` adds 28 hand-built patients with tricky histories, each with an order on the
+demo day (ACC-8331xx) and an answer key. In twelve of them the history that matters is only in
+free text: messy notes (abbreviations, copied-forward text, scanned outside records) and report
+text filed from HL7 results. Those notes were written once from a brief by
+`worker/scripts/make-notes.mjs` (Claude), reviewed, and are kept in `ehr/notes/`. To load and score: `python3 ehr/scenarios.py load`, then
 `python3 ehr/scenarios.py eval --out eval/scenarios-<date>.md` (calls Claude, a few cents each).
 For a live demo, **New test order** in HxSnap's sidebar (or
 `python3 ehr/scenarios.py demo-order prostate-preop-psa`) places a new order (ACC-8332nn) for a
