@@ -154,7 +154,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:12px}
     // The hub knows which study is open now, so a widget opened mid-session starts on it.
     fetch('api/hub/status', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (s) {
       var t = s && s.topics && s.topics[topic];
-      if (t && t.current && /-open$/.test(t.event || '')) show(t.current);
+      if (t && /^ACC-/.test(t.current || '') && /-open$/.test(t.event || '')) show(t.current);
     }).catch(function () {});
     if (window.WebSocket) connect(); else mode(false, 'This browser cannot follow the reading room');
   }
