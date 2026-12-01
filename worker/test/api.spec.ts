@@ -418,7 +418,7 @@ describe('daily spending cap: failed calls', () => {
 		const fake = fakeClaude({ ...SCRIPT, history: () => ({ stop_reason: 'max_tokens', content: [{ type: 'text', text: '' }] }) });
 		vi.stubGlobal('fetch', fake.fetcher);
 		const events = await readSse(await local(`/api/studies/${ACC}/run?dry=1`, { method: 'POST' }));
-		const summary = events.at(-1)!.data as { ok: boolean; usage: { input_tokens: number } };
+		const summary = events.at(-1)!.data as unknown as { ok: boolean; usage: { input_tokens: number } };
 		expect(summary.ok).toBe(false);
 		// every call the fake answered, the failed one included, is in the usage
 		expect(fake.calls).toEqual(['retrieve', 'facts', 'history']);
