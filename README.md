@@ -130,7 +130,8 @@ until the radiology lead reviews them.
   has concerns about, pushes fixes for clear-cut problems to the pull request's branch, and
   posts a summary. It flags changes that need the owner's sign-off instead of making them, and
   it never merges. To run it on any other pull request, add the `claude-review` label. It needs
-  the Claude GitHub App on the repository and the `ANTHROPIC_API_KEY` secret.
+  the Claude GitHub App on the repository and the `CLAUDE_CODE_OAUTH_TOKEN` secret, made with
+  `claude setup-token`: reviews count against that Claude subscription's usage.
 
 ## Status
 
