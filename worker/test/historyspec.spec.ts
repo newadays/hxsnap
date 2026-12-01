@@ -80,4 +80,9 @@ describe('exam profile', () => {
 		expect(profileFor(exam, 'fever unk source')).toBe('chest');
 		expect(profileFor({ profile: 'chest' }, 'r/o PE, known DVT')).toBe('chest');
 	});
+	it('uses the prostate profile for an abdomen and pelvis CT ordered for PSA', () => {
+		expect(profileFor({ profile: 'abd_pain' }, 'elevated PSA')).toBe('onc_prostate');
+		expect(profileFor({ profile: 'onc_abdomen' }, 'prostate ca staging')).toBe('onc_prostate');
+		expect(profileFor({ profile: 'abd_pain' }, 'RLQ pain')).toBe('abd_pain');
+	});
 });

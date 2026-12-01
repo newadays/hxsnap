@@ -212,7 +212,11 @@ export function toOrder(sr: FhirResource): Order | null {
 }
 /** The exam's profile, or onc_chest when the indication is oncologic (a nodule, a known cancer). */
 export function profileFor(exam: Pick<Exam, 'profile' | 'oncologyIf'>, indication: string): string {
-	return exam.oncologyIf && new RegExp(exam.oncologyIf, 'i').test(indication) ? 'onc_chest' : exam.profile;
+	if (exam.oncologyIf && new RegExp(exam.oncologyIf, 'i').test(indication)) return 'onc_chest';
+	// An abdomen and pelvis CT for a PSA or prostate question needs the PSA panel and its timing
+	// against treatment, which only the prostate profile has.
+	if (/^(abd_pain|onc_abdomen)$/.test(exam.profile) && /\bpsa\b|prostat/i.test(indication)) return 'onc_prostate';
+	return exam.profile;
 }
 const clean = (s: string | undefined) => s?.trim() || undefined;
 
