@@ -1,0 +1,62 @@
+PRIMARY CARE PROGRESS NOTE
+Date of Service: 2025-09-30
+Patient: Ingrid Solheim   DOB: 1958-04-17   Age: 67 F
+Provider: Marguerite Osei-Lindqvist, MD, Internal Medicine
+Visit type: Annual wellness / chronic dz f/u
+
+CC: annual physical, no acute c/o
+
+HPI: 67 y/o F here for yearly visit. Feels well overall. Checks BP at home occ, reports mostly 120s-130s/70s. Taking meds as rx'd, no side effects. Some mild R knee stiffness in AM, uses heat and tylenol prn, aware to avoid ibuprofen/naproxen d/t solitary kidney. Denies CP, SOB, edema, dysuria, hematuria. Due for flu shot.
+
+PROBLEM LIST (reviewed, carried fwd):
+1. HTN, controlled
+2. Hyperlipidemia
+3. s/p R nephrectomy 2018 for RCC - solitary kidney, avoid NSAIDs, renally dose meds
+4. OA knees
+5. Seasonal allergies
+
+PSH: see above
+Meds:
+- amlodipine 5 mg PO daily
+- atorvastatin 20 mg PO daily
+- loratadine 10 mg PO daily prn (spring)
+- acetaminophen 500 mg 1-2 tabs PO q8h prn
+Allergies: NKDA
+SH: retired librarian, never smoker, 1-2 glasses wine/wk, walks dog daily
+FH: mother HTN, father CAD
+
+ROS: 
+Gen: neg fever, wt change
+CV: neg CP, palp
+Resp: neg cough, SOB
+GU: neg hematuria, dysuria
+MSK: + mild knee stiffness
+Neuro: neg
+All other systems reviewed and neg
+
+VITALS: BP 128/76 (repeat 126/74), HR 68, T 98.1, RR 14, SpO2 98% RA, Wt 71.2 kg, BMI 26.4
+
+EXAM:
+Gen: NAD, pleasant
+HEENT: NCAT, oropharynx clear
+Neck: supple, no LAD, no thyromegaly
+CV: RRR, no m/r/g
+Lungs: CTAB
+Abd: soft, NT/ND, well healed surgical scars
+Ext: no edema, mild crepitus bilat knees
+Skin: no rashes
+
+LABS (drawn today, prelim): Cr 1.0, eGFR 61, K 4.3, total chol 182, LDL 98, HDL 58, TG 130, A1c 5.6
+
+A/P:
+67F annual exam.
+- HTN: at goal, cont amlodipine 5. Home BP log.
+- HLD: LDL 98 on atorva 20, ASCVD risk reviewed, cont current dose.
+- Solitary kidney: renal fxn stable, eGFR 61. Reinforced NO NSAIDs, stay hydrated, annual BMP/UA. Cont to avoid nephrotoxins.
+- OA knees: tylenol prn, PT referral offered, pt declines for now.
+- Health maint: flu vaccine given today L deltoid. Discussed updated COVID booster, pt will get at pharmacy. Shingrix series complete per pt, will verify in registry. Mammogram ordered.
+- RTC 12 mo or sooner prn.
+
+Reviewed and agree with above. Pt verbalized understanding of plan.
+
+Electronically signed: Marguerite Osei-Lindqvist, MD  2025-09-30 11:42

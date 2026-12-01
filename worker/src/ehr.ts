@@ -614,17 +614,164 @@ function decodeBase64(b64: string): string {
 	return new TextDecoder().decode(Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0)));
 }
 
+/** HL7 v2 text escapes left in report text an interface engine filed from an ORU result. */
+function unescapeHl7(text: string): string {
+	return text
+		.replace(/\\\.br\\/g, '\n')
+		.replace(/\\F\\/g, '|')
+		.replace(/\\S\\/g, '^')
+		.replace(/\\T\\/g, '&')
+		.replace(/\\R\\/g, '~')
+		.replace(/\\E\\/g, '\\');
+}
+
+/** A note's or report's text: decoded, HL7 escapes undone, social history removed. Null when
+ * the resource has no text or is withheld. */
+export function noteText(r: FhirResource): { text: string; withheld: number } | null {
+	if (isWithheld(r)) return null;
+	const parts = [...(r.content ?? []).map((x: { attachment?: FhirResource }) => x.attachment), ...(r.presentedForm ?? [])]
+		.filter((a) => a && typeof a.data === 'string' && /^text\//.test(a.contentType ?? 'text/plain'))
+		.map((a) => decodeBase64(a.data));
+	if (!parts.length) return null;
+	return redactSocial(unescapeHl7(parts.join('\n\n')));
+}
+
+/** One note or report for the model: whole, or the passages that match a search. */
+export interface NoteHit {
+	ref: string;
+	date: string;
+	title: string;
+	/** Characters in the whole note. */
+	length: number;
+	/** The note, or the passages matching the search, joined by " … ". */
+	text: string;
+}
+
+export interface NoteQuery {
+	/** Case-insensitive regular expression searched in the text. */
+	match?: string;
+	since?: string;
+	/** One note to return whole. */
+	ref?: string;
+	limit?: number;
+}
+
+const NOTE_TYPES = ['DocumentReference', 'DiagnosticReport'] as const;
+const PASSAGE = 300; // characters of context each side of a match
+const NOTE_CHARS = 1500; // a note listed without a search: its first characters
+const WHOLE_CHARS = 12_000; // a note asked for by ref
+const CALL_CHARS = 24_000; // all notes in one reply
+
+/**
+ * The patient's notes and text reports (DocumentReference, and DiagnosticReport text), newest
+ * first, for the read_notes tool. Every returned note's whole text is in `full`, so a quote
+ * the model gives can be checked against the note it cites.
+ */
+export async function readNotes(
+	bucket: R2Bucket,
+	patientId: string,
+	query: NoteQuery,
+): Promise<{ hits: NoteHit[]; matched: number; full: Map<string, { rec: CompactRecord; text: string }> }> {
+	checkPatientId(patientId);
+	let re: RegExp | undefined;
+	if (query.match !== undefined) {
+		if (typeof query.match !== 'string' || !query.match.trim() || query.match.length > 300) throw new EhrError('invalid_argument', 'match must be a short regular expression');
+		try {
+			re = new RegExp(query.match, 'gi');
+		} catch {
+			throw new EhrError('invalid_argument', 'match is not a valid regular expression');
+		}
+	}
+	if (query.since !== undefined && (typeof query.since !== 'string' || !/^\d{4}(-\d{2}(-\d{2})?)?$/.test(query.since))) throw new EhrError('invalid_argument', 'since must look like 2016, 2016-05 or 2016-05-24');
+	if (query.ref !== undefined) parseRef(query.ref);
+	const limit = query.limit ?? 10;
+	if (!Number.isInteger(limit) || limit < 1 || limit > 40) throw new EhrError('invalid_argument', 'limit must be a whole number from 1 to 40');
+
+	const docs: { rec: CompactRecord; text: string }[] = [];
+	for (const type of NOTE_TYPES) {
+		for (const r of await loadResources(bucket, patientId, type)) {
+			const t = noteText(r);
+			if (!t || !t.text.trim()) continue;
+			const rec = compactOf(r);
+			if (!rec.display) rec.display = type === 'DocumentReference' ? 'Clinical note' : 'Report';
+			docs.push({ rec, text: t.text.trim() });
+		}
+	}
+	docs.sort((a, b) => (b.rec.date || '').localeCompare(a.rec.date || ''));
+
+	const full = new Map<string, { rec: CompactRecord; text: string }>();
+	const hits: NoteHit[] = [];
+	let matched = 0;
+	let budget = CALL_CHARS;
+	for (const d of docs) {
+		if (query.ref && d.rec.ref !== query.ref) continue;
+		if (query.since && d.rec.date && d.rec.date < query.since) continue;
+		let text: string;
+		if (query.ref) {
+			text = d.text.length > WHOLE_CHARS ? `${d.text.slice(0, WHOLE_CHARS)} [… ${d.text.length - WHOLE_CHARS} more characters]` : d.text;
+		} else if (re) {
+			const spans: [number, number][] = [];
+			for (const m of d.text.matchAll(re)) {
+				const a = Math.max(0, m.index! - PASSAGE), b = Math.min(d.text.length, m.index! + m[0].length + PASSAGE);
+				const last = spans.at(-1);
+				if (last && a <= last[1]) last[1] = Math.max(last[1], b);
+				else spans.push([a, b]);
+				if (!m[0].length) break;
+			}
+			if (!spans.length) continue;
+			text = spans.slice(0, 4).map(([a, b]) => d.text.slice(a, b).trim()).join(' … ');
+		} else {
+			text = d.text.length > NOTE_CHARS ? `${d.text.slice(0, NOTE_CHARS)} [… ${d.text.length - NOTE_CHARS} more characters]` : d.text;
+		}
+		matched++;
+		if (hits.length >= limit || budget <= 0) continue;
+		if (text.length > budget) text = `${text.slice(0, budget)} [… cut: this reply is full]`;
+		budget -= text.length;
+		hits.push({ ref: d.rec.ref, date: d.rec.date, title: d.rec.display, length: d.text.length, text });
+		full.set(d.rec.ref, d);
+	}
+	return { hits, matched, full };
+}
+
 const LIST_INTRO = /^(.*?\b(?:history of|presenting with|diagnosed with|the following:?))\s+(.+?)(\.?)$/i;
+
+/** A heading that opens a social-history section: "Social History", "# Social History",
+ * "SOCIAL HISTORY:", "SH:", "SHx -", "Soc hx:". */
+const SOCIAL_HEADING = /^\s*(?:#+\s*)?(?:social(?:\s+(?:history|hx))?|soc\.?\s*hx|s\.?hx?)\b\s*(?:[:\-–]|$)/i;
+/** A heading that starts the next section: "# Allergies", "MEDS:", "PE:", "FAMILY HISTORY". */
+const ANY_HEADING = /^\s*(?:#+\s+\S|[A-Z][A-Za-z0-9 /&().'-]{0,40}\s*[:\-–](?:\s|$)|[A-Z0-9 /&().'-]{4,}:?\s*$)/;
+/** Lines that are part of a social history even when they look like a heading ("Tobacco:"). */
+const SOCIAL_LINE = /^\s*[-•*]?\s*(?:tobacco|smok|etoh|alcohol|drink|drugs?|illicit|substance|ivdu|occupation|work|employ|job|housing|home|lives|living|marital|married|sexual|exercise|diet|caffeine|travel|firearms?|guns?|education|religio|insurance|update)\b/i;
 
 /**
  * Remove social-history items from note text. Synthea notes list conditions as
  * "Patient has a history of A (disorder), B (finding)." Items matching SOCIAL are dropped
- * from such lists; any other sentence matching SOCIAL is dropped whole.
+ * from such lists; any other sentence matching SOCIAL is dropped whole. Free-text notes'
+ * social-history sections are dropped whole (SOCIAL_HEADING).
  */
 export function redactSocial(text: string): { text: string; withheld: number } {
 	let withheld = 0;
 	const lines: string[] = [];
+	// A social-history section of a free-text note goes whole. "SH: never smoker, ..." (text
+	// after the heading) ends at a blank line or the next heading; a heading on its own line
+	// ends at the next heading only.
+	let inSocial: 'inline' | 'block' | null = null;
 	for (const line of text.split('\n')) {
+		const head = SOCIAL_HEADING.exec(line);
+		if (head) {
+			inSocial = line.slice(head[0].length).trim() ? 'inline' : 'block';
+			withheld += 1;
+			continue;
+		}
+		if (inSocial) {
+			const blank = !line.trim();
+			const next = !blank && ANY_HEADING.test(line) && !SOCIAL_LINE.test(line);
+			if (next || (blank && inSocial === 'inline')) inSocial = null;
+			else {
+				if (!blank) withheld += 1;
+				continue;
+			}
+		}
 		if (!SOCIAL.test(line)) {
 			lines.push(line);
 			continue;

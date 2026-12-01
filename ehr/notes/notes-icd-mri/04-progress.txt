@@ -1,0 +1,71 @@
+NEUROLOGY OUTPATIENT PROGRESS NOTE
+Halvorsen Valley Medical Group - Neurology Clinic, Suite 3B
+Date of service: 2026-11-15
+
+Patient: Coretta Blackwood    DOB: 1955-12-02    Sex: F
+Referring: PCP
+Visit type: New problem / f/u
+
+CC: "headaches every day"
+
+HPI:
+70 y/o F w/ PMH below presents w/ ~3 wks of new daily headaches. Pt reports HA present on waking most mornings, worse in the AM, improves somewhat over the day. Bifrontal / generalized pressure. No prior similar HA hx per pt, "never really a headache person." Has tried acetaminophen w/ partial relief. Denies weakness, numbness, speech change, vision loss, diplopia, gait change. No focal deficits reported. Pt is accompanied by daughter, who agrees w/ hx.
+
+PMH / Problem list (reviewed, imported from chart):
+- NICM / HFrEF (EF 25->35%), s/p AICD 2021, HTN, HLD
+- seasonal allergies
+- GERD
+- HTN
+- hyperlipidemia (HLD)
+
+PSH: AICD placement 2021
+
+Meds (per pt list, reconciled today):
+carvedilol 12.5 mg PO BID
+sacubitril/valsartan 49/51 mg PO BID
+spironolactone 25 mg PO daily
+atorvastatin 40 mg PO qhs
+omeprazole 20 mg PO daily
+loratadine 10 mg PO daily prn
+acetaminophen 500 mg PO q6h prn HA
+
+Allergies: NKDA
+
+Social: lives w/ daughter. Never smoker. Occ glass of wine. Retired.
+FHx: noncontributory per pt
+
+ROS: 12 pt ROS neg except as in HPI. No fever/chills, no wt loss. No CP/SOB beyond baseline. No N/V.
+
+Vitals: BP 128/76 | HR 64 | RR 16 | T 36.7 C | SpO2 97% RA | Wt 71.4 kg
+
+Exam:
+Gen: NAD, pleasant, conversant
+HEENT: NCAT. No temporal artery tenderness
+Neck: supple
+CV: RRR, device pocket L upper chest well healed
+Neuro:
+ MS: A&Ox3, fluent speech, follows multistep cmds
+ CN II-XII intact. Fundi: limited view, no obvious papilledema appreciated
+ Motor: 5/5 throughout, no drift
+ Sens: intact LT/PP x4
+ Reflexes: 2+ symmetric, toes downgoing
+ Coord: FTN/HKS intact
+ Gait: normal base, tandem ok
+No focal deficits on exam.
+
+Assessment:
+70 y/o F w/ new-onset daily HA x 3 wks, worse in morning, nonfocal neuro exam. New HA pattern in pt >50 w/ morning predominance warrants imaging to r/o secondary cause.
+
+Plan:
+1. MRI brain w/o contrast.
+   ** pt has AICD - will need device clearance / EP before MRI. Will contact pt's cardiology/EP to confirm system and arrange device programming. Do not schedule until cleared.
+2. Continue acetaminophen prn, limit to <3 days/wk to avoid med overuse HA. Avoid NSAIDs given HF hx.
+3. HA diary.
+4. Return precautions reviewed: worst HA of life, new weakness/numbness, vision change, confusion -> ED.
+5. f/u in neuro clinic after MRI.
+
+Discussed w/ pt and daughter, questions answered, agree w/ plan.
+
+Rowena Teague-Liskov, MD
+Neurology
+Electronically signed 2026-11-15 15:42

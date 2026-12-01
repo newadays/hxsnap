@@ -38,6 +38,8 @@ const DATE_PATTERNS: [RegExp, (m: RegExpExecArray) => DateRef][] = [
 	[new RegExp(`\\b(\\d{1,2})\\s+${MONTH}\\.?\\s+(\\d{4})\\b`, 'g'), (m) => ({ y: +m[3], m: monthOf(m[2]), d: +m[1] })],
 	[/\b(\d{4})-(\d{2})-(\d{2})\b/g, (m) => ({ y: +m[1], m: +m[2], d: +m[3] })],
 	[/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/g, (m) => ({ y: +m[3], m: +m[1], d: +m[2] })],
+	// Month and year as notes write them: "4/2019".
+	[/\b(\d{1,2})\/(\d{4})\b/g, (m) => ({ y: +m[2], m: +m[1] })],
 	[new RegExp(`\\b${MONTH}\\.?\\s+(\\d{4})\\b`, 'g'), (m) => ({ y: +m[2], m: monthOf(m[1]) })],
 	[/\b(\d{4})-(\d{2})\b/g, (m) => ({ y: +m[1], m: +m[2] })],
 ];
@@ -55,8 +57,9 @@ export function evidenceIn(text: string): Evidence {
 			return ' ';
 		});
 	}
-	// A number joined to a word by a hyphen is part of a name, not a value: "COVID-19".
-	rest = rest.replace(/\b[A-Za-z]{2,}-\d+\b/g, ' ');
+	// A number joined to a word is part of a name, not a value: "COVID-19", "TTF-1", "p40",
+	// "HER2", "pT3N1a", "CD20".
+	rest = rest.replace(/\b[A-Za-z]{2,}-\d+\b|\b[A-Za-z]+\d+[A-Za-z0-9]*\b/g, ' ');
 	const numbers: number[] = [];
 	for (const n of rest.match(NUMBER) ?? []) {
 		const v = Number(n);

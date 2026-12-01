@@ -82,7 +82,9 @@ are answered from the same verified facts.
 
 ## Limits
 
-Synthetic data only (Synthea): real charts are mostly free text and messier. Delivery is
+Synthetic data only. Synthea's notes are templated restatements of its coded records; ten
+hand-built patients carry model-written messy notes, outside records and report text with
+history found nowhere else (`ehr/notes/`), but real charts are longer and messier still. Delivery is
 tested against simulated PowerScribe and Dragon Copilot endpoints, not real ones. The judge
 is a model, calibrated against our own review, not yet against a panel of radiologists. Not a
 medical device; not for clinical use.

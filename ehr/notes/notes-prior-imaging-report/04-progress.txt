@@ -1,0 +1,58 @@
+Cedar Hollow Family Medicine - Progress Note
+
+Patient: Esther Kowalczyk   DOB: 10/14/1966   Sex: F
+Date of service: 11/01/2026
+Provider: Marisol Trent, MD (PCP)
+
+CC: overdue f/u of liver spot from CT last year, also BP check + med refills
+
+HPI:
+60 y/o F w/ PMH HTN, HLD, GERD, seasonal allergies presents for overdue f/u of liver spot from CT last year. Pt was supposed to have repeat imaging at 6 mo but missed the 6 mo f/u. States she "got busy w/ work and forgot," never got the reminder letter (? address change). Denies abd pain, N/V, jaundice, early satiety, wt loss, change in stool. No new complaints.
+
+BP: checking at home "sometimes," reports readings 130s-140s/80s. Taking meds most days, occ misses PM dose. Some ankle swelling end of day, mild, no SOB. Requesting refills on all meds, out of lisinopril in ~1 wk.
+
+ROS: Gen neg for fever/chills/wt loss. CV neg CP/palp. Resp neg SOB/cough. GI see HPI, occ heartburn w/ spicy food. GU neg. MSK chronic R knee stiffness AM. Neuro neg HA/dizziness. All other ROS reviewed and neg.
+
+Meds:
+- lisinopril 20 mg PO daily
+- amlodipine 5 mg PO daily
+- atorvastatin 20 mg PO qHS
+- omeprazole 20 mg PO daily prn
+- loratadine 10 mg PO daily prn (seasonal)
+
+Allergies: NKDA (pt states PCN gave her "a rash as a kid," not verified, listed as intolerance)
+
+Vitals: BP 146/88 (rpt 142/86 L arm seated), HR 78, T 98.2, RR 14, SpO2 98% RA, Wt 172 lb
+
+Exam:
+Gen: NAD, pleasant
+HEENT: anicteric, MMM
+CV: RRR, no m/r/g, trace bilat LE edema
+Lungs: CTAB
+Abd: soft, NT/ND, no HSM appreciated, +BS
+Ext: trace edema bilat ankles, no calf tenderness
+Skin: no jaundice, no rash
+
+A/P:
+1. Liver lesion, f/u overdue. Pt missed the 6 mo f/u imaging.
+- Ordering CT A/P w contrast, discussed importance of completing this time
+- BMP prior to contrast
+- Pt agreeable, scheduling to call her directly. Updated address/phone in chart.
+
+2. HTN, not at goal.
+- Increase amlodipine 5 mg to 10 mg daily. Cont lisinopril 20 mg.
+- Discussed adherence, low Na diet, home BP log BID x2 wk
+- Trace edema, monitor w/ amlodipine increase
+- RTC 4 wk BP check
+
+3. HLD: cont atorvastatin, lipid panel w/ next labs
+
+4. GERD / seasonal allergies: stable, cont prn
+
+5. Refills sent: lisinopril, amlodipine (new dose), atorvastatin, omeprazole, 90 day supply to pharmacy on file.
+
+Health maint: due for flu shot, declined today, "will get at pharmacy."
+
+F/u: 4 wk or sooner prn. Will call w/ CT results.
+
+Electronically signed: Marisol Trent, MD 11/01/2026 16:42

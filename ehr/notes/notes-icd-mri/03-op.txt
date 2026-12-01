@@ -1,0 +1,51 @@
+NORTHGATE REGIONAL MEDICAL CENTER - CARDIAC ELECTROPHYSIOLOGY
+OPERATIVE / PROCEDURE NOTE
+
+Pt: BLACKWOOD, CORETTA   DOB: 12/02/1955   Sex: F
+Date of Procedure: 03/22/2021
+Location: EP Lab 2
+
+Attending: Anselm Ruark, MD (Cardiac EP)
+Fellow: Priya Delacorte, MD
+Anesthesia: Moderate sedation by RN under attending supervision (midazolam/fentanyl), local 1% lidocaine
+
+PREOP DX: Nonischemic cardiomyopathy, LVEF 25%, primary prevention of SCD
+POSTOP DX: same
+
+PROCEDURE: Implantation of dual-chamber implantable cardioverter-defibrillator (ICD), L subclavian approach
+
+INDICATIONS: 65F w/ NICM, LVEF 25% on GDMT, NYHA II sx. Meets criteria for primary prevention ICD. Risks/benefits/alternatives discussed incl bleeding, infection, pneumothorax, lead dislodgement, inappropriate shocks. Pt agreeable, consent signed and in chart.
+
+PMH: NICM/HFrEF, HTN, HLD, seasonal allergies
+Allergies: NKDA
+
+DEVICE INFO:
+Generator: Vantrix Medical "Sentinel DR 450" dual chamber ICD, SN VTX-DR4471209
+RA lead: Vantrix "AtriaFix 52" active fixation, 52 cm, SN VTX-AF908813
+RV lead: Vantrix "ShockLine DF4" dual coil active fixation, 59 cm, SN VTX-SL332760
+
+DESCRIPTION: Pt brought to EP lab in fasting state, prepped and draped in usual sterile fashion. Cefazolin 2 g IV given pre-incision. Timeout performed. L infraclavicular incision made, pocket created w/ blunt dissection and electrocautery to pectoralis fascia. L subclavian vein accessed x2 under fluoro guidance w/o difficulty. RV lead advanced and positioned at RV apical septum, helix deployed. RA lead positioned at RA appendage, helix deployed. Both leads secured w/ silk sutures over sleeves. Pocket irrigated w/ antibiotic solution, hemostasis achieved. Leads connected to generator, placed in pocket. Incision closed in 3 layers w/ absorbable suture, dermabond applied.
+
+LEAD MEASUREMENTS:
+RA: P wave 2.8 mV, threshold 0.6 V @ 0.5 ms, impedance 512 ohms
+RV: R wave 11.4 mV, threshold 0.7 V @ 0.5 ms, pacing imp 640 ohms, HV imp 68 ohms
+
+DFT testing not performed per current practice.
+
+EBL: minimal, <15 mL
+Complications: none
+Specimens: none
+
+POST-PROCEDURE:
+- CXR PA/lat to r/o PTX, confirm lead position
+- Arm restrictions L arm x 4 wks, no lifting >10 lb
+- Keep dressing dry x 5 days
+- Device programmed DDD 50, VF zone 200 bpm, VT monitor zone 170
+- Resume home meds
+- F/u device clinic wound check 7-10 days, EP clinic 3 mo
+
+Fellow note reviewed and agree w/ above. I was present for entire procedure.
+
+Anselm Ruark, MD
+Cardiac Electrophysiology
+Electronically signed 03/22/2021 14:52

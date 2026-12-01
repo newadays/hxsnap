@@ -1,0 +1,76 @@
+EMERGENCY DEPARTMENT NOTE
+Pt: Glenda Fairweather   DOB: 06/21/1964   Age: 62 F
+Date of service: 11/27/2026
+Arrival: ambulatory, triage ESI 3
+
+CC: chest pain, SOB
+
+HPI:
+62 yo F p/w 2 days of pleuritic chest pain and SOB. Pain is worse w/ deep breath, no radiation. No syncope. Pt states she has not taken any blood thinner in years. Denies recent trauma. No f/c reported at triage.
+
+ROS:
+Const: neg for fever per pt
+CV: + chest pain, no palpitations
+Resp: + SOB, no hemoptysis
+GI: neg
+MSK: neg
+Neuro: neg
+All other systems reviewed and neg except as per HPI
+
+PMH (copied from problem list):
+- DVT on warfarin
+- seasonal allergies
+
+PSH: none on file
+
+Meds (per EHR med list, not reconciled in ED):
+- warfarin
+- vitamin D
+- cetirizine prn
+
+Allergies: NKDA
+Social: lives at home, no tob, occ EtOH
+FHx: noncontributory
+
+VITALS:
+T 98.4 F  HR 104  BP 132/78  RR 20  SpO2 94% RA
+Pain 6/10
+
+EXAM:
+Gen: A&Ox3, mild distress w/ deep inspiration
+HEENT: NCAT, MMM
+Neck: supple, no JVD
+CV: tachycardic, regular rhythm, no m/r/g
+Lungs: CTAB, no wheezes/rales, mildly splinting
+Abd: soft NTND, +BS
+Ext: no edema, calves soft nontender b/l, no cords
+Skin: warm, dry
+Neuro: no focal deficits
+
+LABS/STUDIES:
+D-dimer: elevated
+CBC, BMP, trop, coags pending
+EKG: sinus tach, no acute ST changes
+CXR: pending read
+
+MDM:
+62 yo F w/ pleuritic CP and SOB x2d, tachycardic and mildly hypoxic on RA. Wells score calculated. D-dimer elevated, so cannot r/o PE. ddx incl PE, PNA, pleurisy, ACS (less likely, EKG nonischemic, trop pending), MSK.
+Note: problem list says "DVT on warfarin," but pt states she has not taken any blood thinner in years. Med list needs reconciliation. Need to check whether pt is anticoagulated before tx decisions, coags sent.
+
+PLAN:
+- CTA chest (PE protocol), Cr pending before contrast
+- f/u trop, CBC, BMP, coags
+- O2 prn to keep sat >92%
+- analgesia prn
+- reconcile anticoag hx/med list w/ pt and PCP records
+- dispo pending CTA results
+
+Pt updated on plan and agrees.
+
+Seen and examined by me. Resident note reviewed and agree with above.
+
+______________________
+Marcus Delacroix-Oyelaran, MD
+Emergency Medicine
+Hollowbrook Regional Medical Center
+Electronically signed 11/27/2026
