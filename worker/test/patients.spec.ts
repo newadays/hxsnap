@@ -6,6 +6,7 @@ import { env } from 'cloudflare:workers';
 import { beforeAll, describe, expect, it } from 'vitest';
 import replayJs from '../../public/data.js?raw';
 import { SOCIAL } from '../src/config';
+import { REPLAY_ADMIN_PROCEDURE, replayListed } from './helpers';
 import { getPatientRecord } from '../src/patients';
 
 const fixtures = import.meta.glob('./fixtures/fhir/*/*', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
@@ -25,7 +26,8 @@ describe('getPatientRecord', () => {
 		// The replay withheld social history; the live record shows it like the rest.
 		const withoutSocial = {
 			...rest,
-			problems: rest.problems.filter((p) => !SOCIAL.test(p.name)),
+			problems: rest.problems.filter((p) => replayListed(p.name, { minor: true })),
+			procedures: rest.procedures.filter((p) => !REPLAY_ADMIN_PROCEDURE.test(p.name)),
 			encounters: rest.encounters.map((e) => ({ ...e, reason: SOCIAL.test(e.reason) ? '' : e.reason })),
 		};
 		expect(withoutSocial).toEqual(want);

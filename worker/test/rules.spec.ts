@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { PROFILES, getOrder } from '../src/config';
 import type { CompactRecord } from '../src/ehr';
-import { type Chart, ageOn, checks, fmt, labSection, NO_ALLERGIES, NO_DEVICES, technique } from '../src/rules';
+import { type Chart, ageOn, checks, fmt, labSection, NO_ALLERGIES, NO_DEVICES, technique, ageSex } from '../src/rules';
 import { evidenceFrom, evidenceIn, nameUnsupported, sentences, unsupported } from '../src/verify';
 
 let n = 0;
@@ -109,18 +109,46 @@ describe('safety', () => {
 		expect(run(ABD, chart({ medications: [{ ...metformin, status: 'stopped' }] })).safety.some((s) => /metformin/.test(s.text))).toBe(false);
 	});
 
-	it('checks implanted devices for MRI and cites them', () => {
-		const pacer = rec('Device', 'Cardiac pacemaker', '2020-01-01');
+	it('flags every device before MRI except known outside equipment, and names it', () => {
+		const pacer = rec('Device', 'Cardiac pacemaker', '2020-01-01', { status: 'active' });
+		const vad = rec('Device', 'Ventricular assist device', '2021-01-01', { status: 'active' });
 		const dental = rec('Device', 'Dental x-ray system', '2020-01-01');
-		expect(run(NEURO, chart({ devices: [pacer, dental] })).safety).toEqual([{ text: 'Implanted device recorded; check MRI safety', src: [pacer.ref], flag: true }]);
-		expect(run(NEURO, chart({ devices: [dental] })).missing).toContain(NO_DEVICES);
-		expect(run(ABD, chart({ devices: [dental] })).missing).not.toContain(NO_DEVICES);
+		const cpap = rec('Device', 'Home continuous positive airway pressure unit', '2020-01-01');
+		const removed = rec('Device', 'Implantable loop recorder', '2018-01-01', { status: 'inactive' });
+		expect(run(NEURO, chart({ devices: [pacer, vad, dental, cpap, removed] })).safety).toEqual([
+			{ text: 'Device on the coded device list: Cardiac pacemaker, Ventricular assist device; check MRI safety', src: [pacer.ref, vad.ref], flag: true },
+		]);
+		// A device code has not heard of is flagged: a missed implant can injure, a wrong flag costs a glance.
+		const clip = rec('Device', 'Intracranial aneurysm clip', '2015-01-01');
+		expect(run(NEURO, chart({ devices: [clip] })).safety[0].text).toMatch(/aneurysm clip/);
+		expect(run(NEURO, chart({ devices: [dental, cpap] })).missing).toContain(NO_DEVICES);
+		// Implanted, whatever else the name says; an outside hearing aid is flagged too (it comes off).
+		const baha = rec('Device', 'Bone-anchored hearing aid', '2019-01-01');
+		expect(run(NEURO, chart({ devices: [baha] })).safety[0].text).toMatch(/Bone-anchored hearing aid/);
+		expect(run(ABD, chart({ devices: [pacer] })).safety.some((s) => /MRI/.test(s.text))).toBe(false);
 	});
 
-	it('cites recorded allergies, and lists their absence as a gap', () => {
-		const allergy = rec('AllergyIntolerance', 'Iodinated contrast media', '2019-01-01');
-		expect(run(ABD, chart({ allergies: [allergy] })).safety).toContainEqual({ text: 'Allergies recorded; review before contrast', src: [allergy.ref], flag: true });
+	it('names and cites every coded allergy, however long the list', () => {
+		const list = ['Mold', 'Animal dander', 'House dust mite', 'Tree pollen', 'Shellfish', 'Latex', 'Omnipaque'].map((n, i) => rec('AllergyIntolerance', n, `201${i}-01-01`, { status: 'active' }));
+		expect(run(ABD, chart({ allergies: list })).safety).toContainEqual({
+			text: 'Allergies on the coded list: Mold, Animal dander, House dust mite, Tree pollen, Shellfish, Latex, Omnipaque; review before contrast',
+			src: list.map((a) => a.ref),
+			flag: true,
+		});
 		expect(run(ABD, chart()).missing).toContain(NO_ALLERGIES);
+		// A resolved contrast reaction still shows, labelled; the list is not "empty".
+		const resolved = run(ABD, chart({ allergies: [{ ...list[6], status: 'resolved' }] }));
+		expect(resolved.safety.map((x) => x.text)).toContain('Allergies on the coded list: Omnipaque (resolved); review before contrast');
+		expect(resolved.missing).not.toContain(NO_ALLERGIES);
+	});
+
+	it('shows a creatinine, flagged, when no eGFR is on record before contrast', () => {
+		const cr = rec('Observation', 'Creatinine', '2026-10-01', { value: 1.9, unit: 'mg/dL' });
+		const got = run(ABD, chart({ labs: { Creatinine: [cr] } }));
+		expect(got.safety[0]).toEqual({ text: 'Kidney function for iodinated contrast: no eGFR on record; creatinine 1.9 mg/dL on Oct 1, 2026', src: [cr.ref], flag: true });
+		expect(got.missing).not.toContain('No kidney function result (eGFR) found before contrast');
+		const old = { ...cr, date: '2020-03-01' };
+		expect(run(ABD, chart({ labs: { Creatinine: [old] } })).safety.map((s) => s.text)).toContainEqual(expect.stringMatching(/^eGFR is not current: the last creatinine is from Mar 1, 2020/));
 	});
 });
 
@@ -177,5 +205,16 @@ describe('verify: dates and numbers must come from the sources', () => {
 	it('counts sentences', () => {
 		expect(sentences('65-year-old man. Prior stroke May 2022. Evaluate for acute infarct.')).toHaveLength(3);
 		expect(sentences('Ex-smoker with eGFR 1.73 m². Evaluate.')).toHaveLength(2);
+	});
+});
+
+describe('age and sex as the history opens', () => {
+	it('says man or woman from 18, boy or girl below, months under two', () => {
+		expect(ageSex('1956-03-14', 'male', '2026-12-01')).toBe('70-year-old man');
+		expect(ageSex('2008-12-02', 'female', '2026-12-01')).toBe('17-year-old girl');
+		expect(ageSex('2019-04-10', 'female', '2026-12-01')).toBe('7-year-old girl');
+		expect(ageSex('2024-12-01', 'male', '2026-12-01')).toBe('2-year-old boy');
+		expect(ageSex('2026-03-15', 'male', '2026-12-01')).toBe('8-month-old boy');
+		expect(ageSex('2026-11-20', 'female', '2026-12-01')).toBe('newborn girl');
 	});
 });

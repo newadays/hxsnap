@@ -80,9 +80,13 @@ and "Status" sections true when behaviour changes.
 
 - The model decides relevance; **code checks every fact** against its cited sources (and every
   quote against its note). Never let the model calculate or write an uncited fact.
-- Clinical judgement goes in prompts, not code: rules that match coded names or wording break
-  on messy real charts. Code keeps provenance, calculations and hard safety checks; a second
-  model pass reviews what the history says.
+- **Clinical judgement goes in prompts, not code.** Hard-coded checks over names or wording
+  will fail on messy real charts (brand names, abbreviations, notes, outside records); a model
+  with good instructions understands them. Code keeps provenance, arithmetic and safety lists
+  that fail safe (flag what is not known harmless); a second model pass reviews what the
+  history says. Before adding a pattern over clinical text, write a prompt line instead.
+- The history is terse, as a radiologist dictates it: standard abbreviations (PE, CKD, s/p),
+  each thing said once, usually 15 to 30 words.
 - Social history is part of the history: tobacco, alcohol and drug use, occupation and
   exposures go in when they bear on the exam.
 - The history says only what changes how the exam is read (HISTORY_SYSTEM): kidney function,

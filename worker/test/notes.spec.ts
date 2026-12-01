@@ -25,6 +25,20 @@ describe('readNotes', () => {
 		for (const h of hits) expect(full.get(h.ref)!.text.length).toBe(h.length);
 	});
 
+	it('marks where it cut a passage, so a cut never reads as the end of the note', async () => {
+		const { hits, full } = await readNotes(env.FHIR, PID, { match: 'hypertension', limit: 5 });
+		const long = hits.find((h) => h.length > 1200)!;
+		expect(long).toBeDefined();
+		const whole = full.get(long.ref)!.text;
+		// Every passage that does not reach the note's start or end says so.
+		for (const piece of long.text.split(/(?=\[…\] )/)) {
+			const inner = piece.replace(/^\[…\] /, '').replace(/ \[…\]$/, '');
+			expect(whole.includes(inner.trim().slice(0, 40))).toBe(true);
+		}
+		if (!whole.startsWith(long.text.slice(0, 20))) expect(long.text.startsWith('[…] ')).toBe(true);
+		if (!whole.trim().endsWith(long.text.slice(-20))) expect(long.text.endsWith(' […]')).toBe(true);
+	});
+
 	it('reads one note whole by ref, filters by date, and rejects bad arguments', async () => {
 		const [first] = (await readNotes(env.FHIR, PID, { limit: 1 })).hits;
 		const one = await readNotes(env.FHIR, PID, { ref: first.ref });

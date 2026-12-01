@@ -29,6 +29,7 @@ function rulesFor(acc: string) {
 
 /** The replay's absence lines, and what code now writes for them. */
 const ABSENCE: Record<string, string> = { 'No allergies recorded, including contrast': NO_ALLERGIES, 'No implanted devices recorded': NO_DEVICES };
+const REPLAY_ALLERGIES = 'Allergies recorded; review before contrast';
 /** Replay gaps that code still writes. */
 const CODE_GAPS = /^No kidney function result/;
 
@@ -44,7 +45,9 @@ describe('the rules match the replay on every order', () => {
 		const old = !!kidney && daysBetween(kidney.text.match(/on (\w+ \d+, \d{4})/) ? new Date(`${kidney.text.match(/on (\w+ \d+, \d{4})/)![1]} UTC`).toISOString().slice(0, 10) : TODAY, TODAY) >= CONTRAST_EGFR_DAYS;
 		expect(outdated.length).toBe(old ? 1 : 0);
 		if (old) expect(outdated[0].src).toEqual(kidney!.src);
-		expect(got.safety.filter((s) => !s.text.startsWith(OUTDATED_EGFR)).map((s) => [s.text, s.src])).toEqual(safety.filter((s) => !(s.text in ABSENCE)).map((s) => [s.text, s.src]));
+		// The allergy line now names and cites every allergy (the replay cited the first three).
+		const named = (t: string) => (t.startsWith('Allergies on the coded list:') ? REPLAY_ALLERGIES : t);
+		expect(got.safety.filter((s) => !s.text.startsWith(OUTDATED_EGFR)).map((s) => [named(s.text), s.src.slice(0, 3)])).toEqual(safety.filter((s) => !(s.text in ABSENCE)).map((s) => [s.text, s.src]));
 		expect(got.discrepancies.map((d) => d.text)).toEqual(want.discrepancies.map((d: { text: string }) => d.text).filter((t: string) => !t.startsWith('Hospice')));
 		const labs = want.sections.find((s: { key: string }) => s.key === 'labs').items;
 		expect(got.labs.map((l) => [l.lab, l.last, l.date, l.flagCode, l.trend, l.src])).toEqual(

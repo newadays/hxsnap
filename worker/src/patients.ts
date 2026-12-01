@@ -9,11 +9,10 @@
 import { ORDERS, REF_RANGES, TODAY } from './config';
 import {
 	ADMIN_PROCEDURE,
+	CARE_REMINDER,
 	clean,
 	type FhirResource,
 	getPatientManifest,
-	isSocialFinding,
-	KEPT_FINDING,
 	LAB_DECIMALS,
 	loadResources,
 	mainCoding,
@@ -114,7 +113,7 @@ function problems(conds: FhirResource[]): PatientRecord['problems'] {
 	const byName = new Map<string, PatientRecord['problems'][number]>();
 	for (const r of conds) {
 		const d = disp(r);
-		if ((d.includes('(finding)') && !KEPT_FINDING.test(d) && !isSocialFinding(d)) || /medication review/i.test(d)) continue;
+		if (CARE_REMINDER.test(d)) continue;
 		const name = clean(d);
 		const prev = byName.get(name);
 		if (!prev || resourceDate(r) > prev.onset) {

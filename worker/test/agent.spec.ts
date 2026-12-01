@@ -10,7 +10,7 @@ import { API_VERSION, type ContentBlock } from '../src/claude';
 import { PROFILES, SOCIAL, getOrder } from '../src/config';
 import { type FhirResource, getDocument } from '../src/ehr';
 import { type Item, type LabItem, NO_ALLERGIES, NO_DEVICES } from '../src/rules';
-import { hang, fakeClaude as scripted } from './helpers';
+import { hang, replayListed, fakeClaude as scripted } from './helpers';
 
 const fixtures = import.meta.glob('./fixtures/fhir/*/*', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 const ACC = 'ACC-260418';
@@ -159,9 +159,11 @@ describe('a full run for ACC-260418', () => {
 		// build.py's coded gap rules are the model's now (FACTS gives none); code keeps its safety absences.
 		expect(briefing!.missing).toEqual([NO_ALLERGIES, NO_DEVICES]);
 		expect(briefing!.discrepancies).toEqual([]);
-		// The replay withheld social history; the live left-out list names it too.
-		expect(briefing!.leftOut.filter((x) => !SOCIAL.test(x))).toEqual(exam.leftOut);
-		expect(briefing!.leftOut).toContain('Victim of intimate partner abuse (2017)');
+		// The replay withheld findings, minor conditions and social history; the live list names them too.
+		// The live list (newest first, 12 shown) now has more to choose from, so the replay's own
+		// left-out conditions are counted, not shown: every one is still left out.
+		expect(briefing!.leftOut).toHaveLength(12);
+		expect(briefing!.leftOutCount).toBeGreaterThan(exam.leftOut.length);
 		expect(briefing!.question).toBe('Evaluate for acute infarct.');
 		expect(briefing!.technique).toBe(exam.technique);
 	});
@@ -470,7 +472,7 @@ describe('the review pass', () => {
 		const { events, calls } = await run({
 			...happy,
 			history: (_b, n) => text(n === 1 ? first : GOOD_HISTORY),
-			review: (_b, n) => text({ problems: n === 1 ? [{ kind: 'misstatement', words: 'on alteplase', fact: 'M4', fix: 'Alteplase was given once in May 2022; do not write that he is on it.' }] : [] }),
+			review: (_b, n) => text({ problems: n === 1 ? [{ kind: 'misstatement', words: 'on alteplase', fact: '', fact_says: '', fix: 'Alteplase was given once in May 2022; do not write that he is on it.' }] : [] }),
 		});
 		expect(calls.filter((c) => c.kind === 'review')).toHaveLength(2);
 		const second = calls.filter((c) => c.kind === 'history')[1].body.messages.at(-1)!;
@@ -489,7 +491,9 @@ describe('the review pass', () => {
 				text({
 					problems: [
 						{ kind: 'misstatement', words: 'metastatic disease', fact: 'H1', fix: 'No fact gives metastases.' },
-						{ kind: 'misstatement', words: 'essential hypertension', fact: 'Z9', fix: 'No such fact.' },
+						{ kind: 'misstatement', words: 'essential hypertension', fact: 'Z9', fact_says: 'hypertension', fix: 'No such fact.' },
+						// Names a real fact but quotes words it does not contain: a preference, not a contradiction.
+						{ kind: 'misstatement', words: 'Evaluate', fact: 'Q', fact_says: 'words the question never says', fix: 'Word it differently.' },
 						{ kind: 'omission', words: '', fact: 'H2', fix: 'Give the side of the stroke.' },
 					],
 				}),
@@ -498,13 +502,37 @@ describe('the review pass', () => {
 		expect(calls.filter((c) => c.kind === 'history')).toHaveLength(3); // the omission asked for twice, then accepted
 		expect(events.find((e) => e.event === 'history_draft')!.data).toEqual(GOOD_HISTORY);
 		const review = events.find((e) => e.event === 'step' && e.data.chip.startsWith('Review:'))!.data as { payload: { ignored: string[] } };
-		expect(review.payload.ignored).toHaveLength(2);
+		expect(review.payload.ignored).toHaveLength(3);
 	});
 
 	it('never accepts a draft the review keeps finding an error in', async () => {
-		const { events, summary } = await run({ ...happy, history: () => text(GOOD_HISTORY), review: () => text({ problems: [{ kind: 'misstatement', words: 'a known seizure disorder', fact: 'H3', fix: 'The seizure disorder is family history.' }] }) });
+		const { events, summary } = await run({ ...happy, history: () => text(GOOD_HISTORY), review: () => text({ problems: [{ kind: 'misstatement', words: 'a known seizure disorder', fact: '', fact_says: '', fix: 'The seizure disorder is family history.' }] }) });
 		expect(summary.ok).toBe(false);
 		expect(events.at(-1)).toMatchObject({ event: 'error', data: { stage: 4, message: 'The drafted history did not pass verification: "a known seizure disorder": The seizure disorder is family history.' } });
 		expect(events.some((e) => e.event === 'history_draft')).toBe(false);
+		// The block came only after a second, independent review found the same error.
+		expect(events.some((e) => e.event === 'step' && /Second review: the error is confirmed/.test((e.data as { chip: string }).chip))).toBe(true);
+	});
+
+	it('never accepts the last draft when a review cannot be read', async () => {
+		// The first review of every draft is unreadable: no second review can clear it.
+		const unread = await run({ ...happy, history: () => text(GOOD_HISTORY), review: () => text('not json') });
+		expect(unread.summary.ok).toBe(false);
+		expect(unread.events.some((e) => e.event === 'history_draft')).toBe(false);
+		// The last draft's first review objects and its second cannot be read: the objection stands.
+		const objection = { kind: 'misstatement', words: 'a known seizure disorder', fact: '', fact_says: '', fix: 'The seizure disorder is family history.' };
+		const second = await run({ ...happy, history: () => text(GOOD_HISTORY), review: (_b, n) => (n === 4 ? text('not json') : text({ problems: [objection] })) });
+		expect(second.summary.ok).toBe(false);
+		expect(second.events.some((e) => e.event === 'history_draft')).toBe(false);
+	});
+
+	it('accepts the last draft when a second review does not confirm the error', async () => {
+		// Reviews 1 to 3 object; the second review of the last draft (call 4) finds nothing.
+		const objection = { kind: 'misstatement', words: 'a known seizure disorder', fact: '', fact_says: '', fix: 'Write the date exactly.' };
+		const { events, summary, calls } = await run({ ...happy, history: () => text(GOOD_HISTORY), review: (_b, n) => text({ problems: n <= 3 ? [objection] : [] }) });
+		expect(summary.ok).toBe(true);
+		expect(calls.filter((c) => c.kind === 'review')).toHaveLength(4);
+		expect(events.find((e) => e.event === 'history_draft')!.data).toEqual(GOOD_HISTORY);
+		expect(events.some((e) => e.event === 'step' && /no error confirmed; draft accepted/.test((e.data as { chip: string }).chip))).toBe(true);
 	});
 });

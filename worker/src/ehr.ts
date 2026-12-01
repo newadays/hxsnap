@@ -8,11 +8,10 @@
  * The record shaping is a port of data-pipeline/build.py, so the live agent sees the same
  * records the replay was computed from:
  *   - display names go through clean() (SNOMED semantic tags removed);
- *   - conditions drop findings (except prediabetes, "history of" and social history such as
- *     tobacco, alcohol, drug use, employment and housing) and minor conditions
- *     such as dental problems, then collapse to one record per name (latest onset);
- *   - procedures drop dental and administrative entries, then collapse per name (latest);
- *     imaging studies drop dental X-rays and are named by procedure, modality and body site;
+ *   - conditions drop only care reminders ("Medication review due"), then collapse to one
+ *     record per name (latest onset); build.py also dropped findings and minor conditions;
+ *   - procedures drop administrative entries, then collapse per name (latest);
+ *     imaging studies (dental X-rays included) are named by procedure, modality and body site;
  *   - medications collapse per name (latest request and its status);
  *   - labs get short names ("eGFR") and the same rounding as the briefing, and exact
  *     same-day duplicates collapse while disagreeing same-day values are kept.
@@ -136,20 +135,19 @@ export function clean(s: string | undefined | null): string {
 	return (s ?? '').replace(SEMANTIC_TAG, '').trim();
 }
 
-/** build.py: minor conditions, kept off the briefing. */
+/** build.py's minor conditions. Only labels them in the chart view (patients.ts): every
+ * condition is listed for the model, because "minor" depends on the exam (a miscarriage before
+ * a pelvic MRI, sinusitis before a head CT, a laceration before trauma imaging). */
 export const MINOR_CONDITION =
 	/gingiv|dental|caries|teeth|tooth|sprain|laceration|pharyngitis|sinusitis|bronchitis|cystitis|sore throat|miscarriage/i;
-/** build.py: dental and administrative procedures. */
+/** Administrative entries recorded as procedures: questionnaires and screens (their results
+ * are recorded elsewhere), reconciliations, referrals, routine and preventive dental visits. Narrower than
+ * build.py's list, which also dropped tooth extractions (they matter for jaw and face imaging)
+ * and fecal occult blood screening (it matters for the colon). */
 export const ADMIN_PROCEDURE =
-	/dental|gingiv|teeth|tooth|plaque|fluoride|oral health|screening for|assessment|depression|anxiety|certification|notifications|reconciliation|care needs|individualized plan|initial patient|fall scale|impression|denture|restoration/i;
-/** build.py: findings are dropped from conditions unless they are one of these. */
-export const KEPT_FINDING = /prediabetes|history of/i;
-
-/** A social-history finding ("Unhealthy alcohol drinking behavior", "Full-time employment"):
- * listed like a condition. "Medication review due" matches SOCIAL but is a care reminder. */
-export function isSocialFinding(display: string): boolean {
-	return SOCIAL.test(display) && !/medication review/i.test(display);
-}
+	/\b(depression|anxiety) screening|screening for (drug|domestic|alcohol)|assessment|certification|notifications|reconciliation|care needs|individualized plan|initial patient|fall scale|referral for|fluoride|caries risk|oral health|oral evaluation|plaque|dental prophylaxis|prophylaxis\s+(adult|child)|dental (care|consultation|examination|impression)|examination of (gingivae|teeth)|denture/i;
+/** Care reminders recorded as conditions ("Medication review due"): never history. */
+export const CARE_REMINDER = /medication review due/i;
 
 /** build.py: decimal places per lab short name (default 1). */
 export const LAB_DECIMALS: Record<string, number> = {
@@ -319,13 +317,15 @@ function c(r: FhirResource): string {
 	return mainCoding(r).display ?? '';
 }
 
-/** Records left off lists (still retrievable with getDocument): build.py's display filters. */
+/** Records left off lists (still retrievable with getDocument): care reminders and
+ * administrative procedures. */
 function isListed(r: FhirResource): boolean {
 	const disp = c(r);
 	if (r.resourceType === 'Condition') {
-		if (disp.includes('(finding)') && !KEPT_FINDING.test(disp) && !isSocialFinding(disp)) return false;
-		if (/medication review/i.test(disp)) return false;
-		if (MINOR_CONDITION.test(disp)) return false;
+		// Every finding and every "minor" condition is listed: build.py dropped findings, which
+		// hid "Normal pregnancy", "Body mass index 30+ - obesity" and "Severe anxiety (panic)",
+		// and minor conditions such as a miscarriage. Whether one matters depends on the exam.
+		if (CARE_REMINDER.test(disp)) return false;
 	}
 	if ((r.resourceType === 'Procedure' || r.resourceType === 'ImagingStudy') && ADMIN_PROCEDURE.test(clean(disp))) return false;
 	return true;
@@ -637,6 +637,7 @@ export interface NoteQuery {
 const NOTE_TYPES = ['DocumentReference', 'DiagnosticReport'] as const;
 const PASSAGE = 300; // characters of context each side of a match
 const NOTE_CHARS = 1500; // a note listed without a search: its first characters
+const SHORT_NOTE = 1200; // a matching note this short comes whole, not as passages
 const WHOLE_CHARS = 12_000; // a note asked for by ref
 const CALL_CHARS = 24_000; // all notes in one reply
 
@@ -687,6 +688,10 @@ export async function readNotes(
 		let text: string;
 		if (query.ref) {
 			text = d.text.length > WHOLE_CHARS ? `${d.text.slice(0, WHOLE_CHARS)} [… ${d.text.length - WHOLE_CHARS} more characters]` : d.text;
+		} else if (re && d.text.length <= SHORT_NOTE) {
+			// A short note or report (a pathology result, an addendum) comes whole when it matches.
+			if (!new RegExp(re.source, 'i').test(d.text)) continue;
+			text = d.text;
 		} else if (re) {
 			const spans: [number, number][] = [];
 			for (const m of d.text.matchAll(re)) {
@@ -697,7 +702,12 @@ export async function readNotes(
 				if (!m[0].length) break;
 			}
 			if (!spans.length) continue;
-			text = spans.slice(0, 4).map(([a, b]) => d.text.slice(a, b).trim()).join(' … ');
+			// "[…]" marks where the tool cut the note, so a passage that stops mid-word is never read
+			// as a record that does.
+			text = spans
+				.slice(0, 4)
+				.map(([a, b]) => `${a > 0 ? '[…] ' : ''}${d.text.slice(a, b).trim()}${b < d.text.length ? ' […]' : ''}`)
+				.join(' ');
 		} else {
 			text = d.text.length > NOTE_CHARS ? `${d.text.slice(0, NOTE_CHARS)} [… ${d.text.length - NOTE_CHARS} more characters]` : d.text;
 		}
