@@ -59,8 +59,9 @@ details summary{cursor:pointer;color:var(--muted);font-size:12px}
   var q = new URLSearchParams(location.search), API = HxRoom.api;
   var theme = q.get('theme'); if (theme === 'dark' || theme === 'light') document.documentElement.setAttribute('data-theme', theme);
   var fixed = q.get('acc');              // PACS plugin mode: the PACS names the study
+  var plugin = q.has('acc');             // acc= with no study yet is still plugin mode (no FHIRcast)
   var topic = HxRoom.topic;
-  var cur = fixed, data = null, ws = null, retry = 0, poller = null;
+  var cur = fixed, data = null, ws = null, retry = 0, poller = null, polls = 0;
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function mode(on, text) { $('mode').innerHTML = '<span class="dot' + (on ? ' on' : '') + '"></span>' + esc(text); }
@@ -99,13 +100,15 @@ details summary{cursor:pointer;color:var(--muted);font-size:12px}
     fetch(API + '/api/studies/' + encodeURIComponent(acc), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
       if (acc !== cur) return;
       data = j; render();
-      // While HxSnap is still reading the chart, check again.
+      // While HxSnap is reading the chart, check again, for up to five minutes. A study with no
+      // run in progress is not polled: "Read the chart" starts one.
       clearTimeout(poller);
-      if (!j.error && !((j.draft && j.draft.text) || (j.history && j.history.text))) poller = setTimeout(load, 4000);
+      polls = j.status === 'Agent running' ? polls + 1 : 0;
+      if (polls && polls < 75) poller = setTimeout(load, 4000);
     }).catch(function () { if (acc === cur) { data = { error: { message: 'HxSnap’s API is not reachable.' } }; render(); } });
   }
 
-  function show(acc) { if (acc === cur) return; cur = acc; data = null; render(); load(); }
+  function show(acc) { if (acc === cur) return; cur = acc; data = null; polls = 0; render(); load(); }
 
   document.addEventListener('click', function (ev) {
     if (ev.target.id === 'copy') {
@@ -115,7 +118,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:12px}
     if (ev.target.id === 'run') {
       ev.target.disabled = true; ev.target.textContent = 'Reading the chart…';
       fetch(API + '/api/studies/' + encodeURIComponent(cur) + '/run', { method: 'POST' }).catch(function () {});
-      setTimeout(load, 3000);
+      polls = 0; setTimeout(load, 3000);
     }
   });
 
@@ -147,7 +150,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:12px}
       .catch(function () { mode(false, 'No reading-room connection'); setTimeout(connect, Math.min(30000, 2000 * Math.pow(2, retry++))); });
   }
 
-  if (fixed) { mode(true, 'PACS plugin'); render(); load(); }
+  if (plugin) { mode(true, 'PACS plugin'); render(); load(); }
   else {
     // The hub sends the study already open as soon as the widget subscribes.
     render();
