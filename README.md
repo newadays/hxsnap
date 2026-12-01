@@ -25,7 +25,8 @@ sends a short Clinical History to the dictation system:
 
 - **In the report, no click:** PowerScribe One's `{History}` merge field (HL7 ORM^O01) and a
   Dragon Copilot pre-draft, before the radiologist opens the study. They review and sign it
-  there; HxSnap never changes an open report.
+  there; HxSnap never changes an open report. The simulated dictation system has a simulated
+  Dragon Copilot panel docked on the right (Chat, Summary, AI draft), fed by HxSnap.
 - **Every fact cited:** beside the PACS, HxSnap's page shows the briefing (history, labs,
   pathology, procedures, medications, safety, gaps and conflicts), each line linked to its
   record. It follows the study open in the dictation system over FHIRcast.
@@ -59,7 +60,8 @@ worker/          hxsnap-api, a Cloudflare Worker (TypeScript): the agent and its
   src/prompts/       prompts (PROMPT_VERSION)    src/index.ts        API routes
   scripts/battery.mjs  the long-running evaluation
 public/          the page (no build step): app.js workspace, powerscribe.html simulated
-                 dictation system, export.js HL7 and Dragon Copilot formats
+                 dictation system, dragon.js its simulated Dragon Copilot panel,
+                 export.js HL7 and Dragon Copilot formats
 ehr/             the simulated EHR: HAPI + Postgres, Synthea cohort, order generator,
                  interface/ engine, fhircast/ hub, scenarios.py test patients, demo-video/
 data-pipeline/   Synthea bundles to the prototype's data.js and the Worker's R2 records
