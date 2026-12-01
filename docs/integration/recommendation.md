@@ -20,8 +20,9 @@ Status: current, 2026-11-29. Sources are in the linked topic files.
    It needs no new vendor API, it works at every PowerScribe One site, and the field
    already exists for this purpose. HxSnap becomes one more upstream source the hospital's
    interface engine (e.g. Rhapsody, Cloverleaf, Mirth) merges into the order.
-   Keep the approval step: only send after the radiologist (or a protocoling step) approves,
-   or send it labelled as AI-drafted.
+   Send the verified history as soon as it is ready, labelled as AI-drafted; the radiologist
+   reviews it in the report and their signature is the approval (decided 2026-11-30, see
+   automatic-delivery.md).
 2. **Strategic path: C (Dragon Copilot pre-draft)**, because Microsoft is a hackathon sponsor
    and is steering partners there. Ask Microsoft whether a draft with only a
    `clinical_history` section is allowed and how it merges with the radiologist's template.

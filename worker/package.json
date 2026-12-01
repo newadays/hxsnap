@@ -10,7 +10,8 @@
     "deploy": "wrangler deploy",
     "cf-typegen": "wrangler types",
     "agent:live": "node scripts/run-live.mjs",
-    "eval": "node scripts/eval.mjs"
+    "eval": "node scripts/eval.mjs",
+    "battery": "node scripts/battery.mjs"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.4.3",

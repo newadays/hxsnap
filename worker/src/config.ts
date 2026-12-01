@@ -36,7 +36,11 @@ export interface Profile {
 	lookback: number;
 }
 
-export const ORDERS = ordersJson as Order[];
+/** The demo's 30 orders, as exported from build.py. */
+export const DEMO_ORDERS: readonly Order[] = ordersJson as Order[];
+/** The orders HxSnap serves: the demo's, or, when reading a FHIR server, that day's orders from
+ * it (fhirserver.ts syncOrders replaces the contents). */
+export const ORDERS: Order[] = [...DEMO_ORDERS];
 export const PROFILES = profilesJson as Record<string, Profile>;
 
 /** Social history: never shown to the model or the reader, only counted. */

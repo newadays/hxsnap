@@ -1,0 +1,57 @@
+# Simulated EHR: HAPI FHIR R4 on Postgres. Synthetic data only.
+# Started by ehr/rebuild.sh; secrets and sizes come from ehr/.env (gitignored, made by
+# scripts/setup-env.sh). HAPI listens on HAPI_BIND (default localhost only); set it to 0.0.0.0
+# when a reverse proxy on the LAN fronts it. Postgres is never published.
+name: hxsnap-ehr
+
+services:
+  db:
+    image: postgres:17.6
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: hapi
+      POSTGRES_USER: hapi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run ehr/scripts/setup-env.sh}
+    command:
+      - postgres
+      - -c
+      - shared_buffers=${PG_SHARED_BUFFERS:-2GB}
+      - -c
+      - effective_cache_size=${PG_EFFECTIVE_CACHE_SIZE:-6GB}
+      - -c
+      - max_wal_size=4GB
+      - -c
+      - work_mem=32MB
+    shm_size: 1g
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hapi -d hapi"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  hapi:
+    image: hapiproject/hapi:v8.12.0-2
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${HAPI_BIND:-127.0.0.1}:${HAPI_PORT:-8080}:8080"
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms1g -Xmx${HAPI_HEAP:-4g}"
+      spring.datasource.url: jdbc:postgresql://db:5432/hapi
+      spring.datasource.username: hapi
+      spring.datasource.password: ${POSTGRES_PASSWORD}
+      spring.datasource.driverClassName: org.postgresql.Driver
+      spring.jpa.properties.hibernate.dialect: ca.uhn.fhir.jpa.model.dialect.HapiFhirPostgresDialect
+      spring.jpa.properties.hibernate.search.enabled: "false"
+      hapi.fhir.fhir_version: R4
+      # The URL clients use (the reverse proxy's), so links in search bundles work through it.
+      hapi.fhir.server_address: ${HAPI_PUBLIC_URL:-http://localhost:8080/fhir}
+      hapi.fhir.default_page_size: "50"
+      hapi.fhir.max_page_size: "500"
+
+volumes:
+  pgdata:

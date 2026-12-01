@@ -1,0 +1,5 @@
+# Battery raw runs and scratch files (worker/scripts/battery.mjs): the report.md is the record.
+battery-*/runs.jsonl
+battery-*/scenario-events.json
+battery-*/battery.log
+battery-*.log

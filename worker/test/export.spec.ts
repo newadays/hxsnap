@@ -1,5 +1,5 @@
 /**
- * The export functions in public/export.js: the approved Clinical History as an HL7 ORM^O01
+ * The export functions in public/export.js: the Clinical History as an HL7 ORM^O01
  * (for PowerScribe One's History merge field) and as a Dragon Copilot pre-draft report, plus the
  * parser powerscribe.html uses to read the HL7 back. Synthetic patients only.
  */
@@ -67,7 +67,7 @@ describe('toOrm', () => {
 	});
 
 	it('refuses an empty history', () => {
-		expect(() => X.toOrm(input('   '))).toThrow(/No approved Clinical History/);
+		expect(() => X.toOrm(input('   '))).toThrow(/No Clinical History to send/);
 	});
 
 	it('splits a history longer than 400 characters over several OBX segments, at spaces', () => {
@@ -141,13 +141,16 @@ describe('toDragonDraft', () => {
 		const dc = X.toDragonDraft({ ...input('History text.'), studyUid: '2.25.1' });
 		expect(dc).toEqual({
 			manifestName: 'hxsnap',
-			toolName: 'hxsnap-clinical-history',
+			toolName: 'hxsnapClinicalHistory',
 			version: '0.1.0',
 			draftReport: {
 				identifier: 'ACC-260432-20261130090507',
 				imagingStudy: { accessionNumber: 'ACC-260432', studyUid: '2.25.1' },
 				aiSystemInfo: { version: '0.1.0' },
-				reportContent: { structuredReport: { sections: [{ name: 'clinical_history', content: 'History text.', aiGenerated: true, sectionOrder: 1 }] } },
+				reportContent: {
+					format: 'structured_report',
+					structuredReport: { format: 'plain_text', sections: [{ name: 'clinical_history', content: 'History text.', aiGenerated: true, aiConfidence: 1, sectionOrder: 1 }] },
+				},
 			},
 		});
 	});

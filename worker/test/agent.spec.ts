@@ -100,7 +100,7 @@ const FACTS = {
 };
 
 const GOOD_HISTORY = {
-	text: '65-year-old man presenting with weakness. Prior cerebrovascular accident May 2022 treated with alteplase May 24, 2022; essential hypertension since November 2015 and a known seizure disorder. Evaluate for acute infarct.',
+	text: '65-year-old man presenting with weakness. Prior cerebrovascular accident May 2022 treated with alteplase in May 2022; essential hypertension since November 2015 and a known seizure disorder. Evaluate for acute infarct.',
 	fact_refs: ['P', 'H1', 'H2', 'H3', 'M4', 'Q'],
 };
 const BAD_HISTORY = { text: '65-year-old man with a stroke in May 2022 and hypertension since 2009. Evaluate for acute infarct.', fact_refs: ['P', 'H1', 'H2', 'Q'] };
@@ -118,15 +118,15 @@ const section = (b: Briefing, key: string) => b.sections.find((s) => s.key === k
 describe('a full run for ACC-260418', () => {
 	const happy = { retrieve: () => RETRIEVE, facts: () => text(FACTS), history: (_b: Body, n: number) => text(n === 1 ? BAD_HISTORY : GOOD_HISTORY) };
 
-	it('emits the contract events in order and ends waiting for approval', async () => {
+	it('emits the contract events in order and ends ready to send', async () => {
 		const { events, summary } = await run(happy);
 		expect(summary.ok).toBe(true);
 		const kinds = events.map((e) => e.event);
-		expect(kinds.at(-1)).toBe('waiting_for_approval');
+		expect(kinds.at(-1)).toBe('done');
 		expect(kinds.indexOf('briefing')).toBeLessThan(kinds.indexOf('history_draft'));
 		expect(kinds).not.toContain('error');
 		const stages = events.filter((e) => e.event === 'stage').map((e) => `${e.data.stage}:${e.data.status}`);
-		expect(stages).toEqual(['1:running', '1:complete', '2:running', '2:complete', '3:running', '3:complete', '4:running', '4:complete', '5:running']);
+		expect(stages).toEqual(['1:running', '1:complete', '2:running', '2:complete', '3:running', '3:complete', '4:running', '4:complete', '5:complete']);
 		const stepStages = events.filter((e) => e.event === 'step').map((e) => e.data.stage);
 		expect(stepStages).toEqual([...stepStages].sort((a, b) => a - b));
 		expect(events.find((e) => e.event === 'step' && e.data.chip === 'Clinical question: Evaluate for acute infarct.')).toBeDefined();
@@ -177,11 +177,12 @@ describe('a full run for ACC-260418', () => {
 		expect(events.find((e) => e.event === 'history_draft')!.data).toEqual(GOOD_HISTORY);
 	});
 
-	it('gives the history writer verified facts only', async () => {
+	it('gives the history writer verified facts only, without kidney function or routine labs', async () => {
 		const { calls } = await run(happy);
 		const prompt = String(calls.find((c) => c.kind === 'history')!.body.messages[0].content);
 		expect(prompt).toContain('P: 65-year-old man');
-		expect(prompt).toContain('L3: eGFR 157 mL/min/1.73 m² on Dec 29, 2025; trend 139 → 108 → 78 → 157');
+		expect(prompt).toContain('H1: ');
+		expect(prompt).not.toContain('eGFR');
 		expect(prompt).not.toContain('Asthma');
 		expect(prompt).not.toContain('20 MG');
 	});

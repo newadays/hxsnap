@@ -6,7 +6,7 @@ import { env, exports } from 'cloudflare:workers';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AgentEvent, Briefing } from '../src/agent';
 import { ORDERS, PROFILES, getOrder } from '../src/config';
-import { fakeClaude, readSse, replayExam, seedFhir, text, toolUse } from './helpers';
+import { fakeClaude, type Reply, readSse, replayExam, seedFhir, text, toolUse } from './helpers';
 
 const ACC = 'ACC-260418';
 const PID = getOrder(ACC)!.patientId;
@@ -17,6 +17,8 @@ const api = (path: string, init?: RequestInit) => exports.default.fetch(`https:/
 const local = (path: string, init?: RequestInit) => exports.default.fetch(`http://localhost:8787${path}`, init);
 const send = (path: string, method: string, body: unknown) =>
 	api(path, { method, headers: { 'Content-Type': 'application/json' }, body: typeof body === 'string' ? body : JSON.stringify(body) });
+const sendLocal = (path: string, method: string, body: unknown) =>
+	local(path, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 const getJson = async (path: string) => (await api(path)).json() as Promise<Record<string, any>>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 const HISTORY = {
@@ -55,7 +57,7 @@ const status = async () => ((await getJson('/api/worklist')).orders as { acc: st
 
 beforeAll(seedFhir);
 beforeEach(async () => {
-	await env.DB.batch(['DELETE FROM audit', 'DELETE FROM drafts', 'DELETE FROM approvals', 'DELETE FROM report_fields'].map((q) => env.DB.prepare(q)));
+	await env.DB.batch(['audit', 'drafts', 'versions', 'deliveries', 'preferences', 'feedback'].map((t) => env.DB.prepare(`DELETE FROM ${t}`)));
 	await env.RUNS.delete(`latest:${ACC}`);
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -96,38 +98,37 @@ describe('POST /api/studies/:acc/run', () => {
 	it('streams the events in contract order and records every step in the audit trail', async () => {
 		const events = await runStudy();
 		const kinds = events.map((e) => e.event);
-		expect(kinds.filter((k) => k !== 'step' && k !== 'stage')).toEqual(['briefing', 'history_draft', 'waiting_for_approval']);
+		expect(kinds.filter((k) => k !== 'step' && k !== 'stage')).toEqual(['briefing', 'history_draft', 'done']);
 		const stages = events.filter((e) => e.event === 'stage').map((e) => `${e.data.stage}:${e.data.status}`);
-		expect(stages).toEqual(['1:running', '1:complete', '2:running', '2:complete', '3:running', '3:complete', '4:running', '4:complete', '5:running']);
+		expect(stages).toEqual(['1:running', '1:complete', '2:running', '2:complete', '3:running', '3:complete', '4:running', '4:complete', '5:complete']);
 		expect(kinds.indexOf('briefing')).toBeGreaterThan(stages.indexOf('3:running'));
 
 		const audited = await actions();
 		const steps = events.filter((e) => e.event === 'step').map((e) => e.data.chip);
 		expect(audited.at(-1)).toBe('Run started'); // newest first
-		expect(audited[0]).toBe('Waiting for radiologist approval');
+		expect(audited[0]).toBe('Clinical History ready to send');
 		expect([...audited].reverse()).toEqual(expect.arrayContaining(steps));
-		expect(audited).toContain('Filled the Clinical History field');
+		expect(audited).toContain('Wrote version 1 of the Clinical History');
 	});
 
-	it('fills an empty Clinical History field with the draft and reports the study as awaiting approval', async () => {
+	it('makes the history current and version 1, ready to send', async () => {
 		await runStudy();
 		const s = await getJson(`/api/studies/${ACC}`);
 		expect(s.draft).toMatchObject({ text: HISTORY.text, origin: 'hxsnap' });
+		expect(s.versions).toEqual([expect.objectContaining({ n: 1, text: HISTORY.text, origin: 'hxsnap', focus: null })]);
 		expect(s.history).toEqual(HISTORY);
-		expect(s.status).toBe('Awaiting approval');
+		expect(s.status).toBe('History ready');
+		expect(s.delivery).toBeNull();
 		expect(s.question).toBe('Evaluate for acute infarct.');
 		expect((s.briefing as Briefing).sections.find((x) => x.key === 'history')!.items).toHaveLength(4);
-		expect(s.stages.map((x: { status: string }) => x.status)).toEqual(['complete', 'complete', 'complete', 'complete', 'running']);
-		expect(await status()).toBe('Awaiting approval');
+		expect(s.stages.map((x: { status: string }) => x.status)).toEqual(['complete', 'complete', 'complete', 'complete', 'complete']);
+		expect(await status()).toBe('History ready');
 	});
 
-	it("never overwrites the radiologist's own text: it keeps it and offers the draft", async () => {
-		await send(`/api/studies/${ACC}/draft`, 'PUT', { text: 'Dictated: left arm weakness since this morning.' });
+	it('does not add a version when a run writes the same text again', async () => {
 		await runStudy();
-		const s = await getJson(`/api/studies/${ACC}`);
-		expect(s.draft).toMatchObject({ text: 'Dictated: left arm weakness since this morning.', origin: 'user' });
-		expect(s.history.text).toBe(HISTORY.text);
-		expect(await actions()).toContain('Left the radiologist’s Clinical History unchanged and offered the draft');
+		await runStudy();
+		expect((await getJson(`/api/studies/${ACC}`)).versions).toHaveLength(1);
 	});
 
 	it('streams the verified briefing and the failed stage when the model fails mid-run', async () => {
@@ -140,96 +141,161 @@ describe('POST /api/studies/:acc/run', () => {
 		expect(s.error).toMatchObject({ stage: 2, partial: true });
 		expect(s.stages[1]).toMatchObject({ stage: 2, status: 'failed' });
 		expect(s.status).toBe('Not opened');
+		expect(s.versions).toEqual([]);
 	});
 
 	it('404s an unknown accession and 405s other methods', async () => {
 		expect((await api('/api/studies/ACC-999999/run', { method: 'POST' })).status).toBe(404);
 		expect((await api(`/api/studies/${ACC}/run`)).status).toBe(405);
 	});
-});
 
-describe('approve, edit and withdraw', () => {
-	it('persists and audits each step', async () => {
-		await runStudy();
-		let r = await send(`/api/studies/${ACC}/approve`, 'POST', { by: 'Dr. Test Reader', text: HISTORY.text });
-		expect(r.status).toBe(200);
-		expect(await status()).toBe('Approved');
-		let s = await getJson(`/api/studies/${ACC}`);
-		expect(s.approval).toMatchObject({ by: 'Dr. Test Reader', text: HISTORY.text });
-		expect(s.stages[4]).toEqual({ stage: 5, status: 'complete', detail: 'Approved by Dr. Test Reader' });
-
-		const edited = `${HISTORY.text} Left-sided.`;
-		r = await send(`/api/studies/${ACC}/draft`, 'PUT', { text: edited });
-		expect(await r.json()).toMatchObject({ withdrawn: true, approval: null, draft: { text: edited, origin: 'user' } });
-		expect(await status()).toBe('Awaiting approval');
-		s = await getJson(`/api/studies/${ACC}`);
-		expect(s.approval).toBeNull();
-
-		r = await send(`/api/studies/${ACC}/draft`, 'PUT', { text: edited });
-		expect(await r.json()).toMatchObject({ withdrawn: false });
-
-		await send(`/api/studies/${ACC}/approve`, 'POST', { by: 'Dr. Test Reader', text: edited });
-		await send(`/api/studies/${ACC}/draft`, 'PUT', { text: '' });
-		expect((await getJson(`/api/studies/${ACC}`)).draft).toMatchObject({ text: '', origin: 'none' });
-
-		const trail = (await actions()).slice(0, 7);
-		expect(trail).toEqual([
-			'Cleared the Clinical History',
-			'Edited the Clinical History; approval withdrawn',
-			'Approved the Clinical History',
-			'Edited the Clinical History',
-			'Edited the Clinical History; approval withdrawn',
-			'Approved the Clinical History',
-			'Waiting for radiologist approval',
-		]);
-	});
-
-	it('approving different text saves it as the field first', async () => {
-		await send(`/api/studies/${ACC}/approve`, 'POST', { by: 'Dr. Test Reader', text: 'Typed and approved at once.' });
-		const s = await getJson(`/api/studies/${ACC}`);
-		expect(s.draft).toMatchObject({ text: 'Typed and approved at once.', origin: 'user' });
-		expect(s.approval.text).toBe('Typed and approved at once.');
-	});
-
-	it('rejects bad input', async () => {
-		expect((await send(`/api/studies/${ACC}/approve`, 'POST', { text: 'x' })).status).toBe(400);
-		expect((await send(`/api/studies/${ACC}/approve`, 'POST', { by: 'A', text: '  ' })).status).toBe(400);
-		expect((await send(`/api/studies/${ACC}/draft`, 'PUT', 'not json')).status).toBe(400);
-		expect((await send(`/api/studies/${ACC}/draft`, 'PUT', { text: 'x'.repeat(4001) })).status).toBe(400);
-		expect((await send(`/api/studies/${ACC}/draft`, 'PUT', { text: 'x', reason: 'delete' })).status).toBe(400);
-		expect((await send(`/api/studies/ACC-999999/draft`, 'PUT', { text: 'x' })).status).toBe(404);
+	it('has no approval, draft or report routes any more', async () => {
+		expect((await send(`/api/studies/${ACC}/approve`, 'POST', { by: 'x', text: 'y' })).status).toBe(404);
+		expect((await send(`/api/studies/${ACC}/draft`, 'PUT', { text: 'y' })).status).toBe(404);
+		expect((await send(`/api/studies/${ACC}/report`, 'PUT', { findings: 'y' })).status).toBe(404);
 	});
 });
 
-describe('dictated report fields', () => {
-	it('saves Findings and Impression, returns them with the study and logs typed edits', async () => {
-		expect((await getJson(`/api/studies/${ACC}`)).report).toEqual({ findings: '', impression: '', updatedAt: null });
-		let r = await send(`/api/studies/${ACC}/report`, 'PUT', { findings: 'No acute infarct.' });
-		expect(r.status).toBe(200);
-		r = await send(`/api/studies/${ACC}/report`, 'PUT', { impression: 'Normal MRI brain.' });
-		expect(((await r.json()) as { report: unknown }).report).toMatchObject({ findings: 'No acute infarct.', impression: 'Normal MRI brain.' });
-		expect((await getJson(`/api/studies/${ACC}`)).report).toMatchObject({ findings: 'No acute infarct.', impression: 'Normal MRI brain.' });
-		expect((await actions()).slice(0, 2)).toEqual(['Edited the Impression', 'Edited the Findings']);
-	});
-
-	it('does not log an edit for dictated text: the page logs each dictation once', async () => {
-		await send(`/api/studies/${ACC}/report`, 'PUT', { findings: 'Dictated findings.', reason: 'dictation' });
-		expect((await getJson(`/api/studies/${ACC}`)).report.findings).toBe('Dictated findings.');
+describe('evaluation runs', () => {
+	it('?dry=1 streams a full run but records nothing: no audit, no version, no latest run', async () => {
+		vi.stubGlobal('fetch', fakeClaude(SCRIPT).fetcher);
+		const events = await readSse(await local(`/api/studies/${ACC}/run?dry=1&focus=${encodeURIComponent('Include eGFR')}`, { method: 'POST' }));
+		expect(events.some((e) => e.event === 'history_draft')).toBe(true);
+		expect(events.at(-1)).toMatchObject({ event: 'summary', data: { ok: true, usage: expect.any(Object) } });
 		expect(await actions()).toEqual([]);
+		expect((await getJson(`/api/studies/${ACC}`)).versions).toEqual([]);
+		expect(await env.RUNS.get(`latest:${ACC}`)).toBeNull();
+		expect(await status()).toBe('Not opened');
 	});
 
-	it('withdraws an approval when the history is dictated into, without a separate edit entry', async () => {
-		await send(`/api/studies/${ACC}/approve`, 'POST', { by: 'Dr. Test Reader', text: 'Approved text.' });
-		const r = await send(`/api/studies/${ACC}/draft`, 'PUT', { text: 'Approved text. Dictated addition.', reason: 'dictation' });
-		expect(await r.json()).toMatchObject({ withdrawn: true, approval: null });
-		expect((await actions()).slice(0, 2)).toEqual(['Edited the Clinical History; approval withdrawn', 'Approved the Clinical History']);
+	it('is local only', async () => {
+		vi.stubGlobal('fetch', fakeClaude(SCRIPT).fetcher);
+		await readSse(await api(`/api/studies/${ACC}/run?dry=1`, { method: 'POST' }));
+		expect((await actions()).length).toBeGreaterThan(0);
+	});
+});
+
+describe('steering', () => {
+	const STEERED = { text: '65-year-old man with weakness and a prior cerebrovascular accident in May 2022. Evaluate for acute infarct.', fact_refs: ['P', 'H1', 'Q'] };
+	const steerStudy = async (focus: string, script: Parameters<typeof fakeClaude>[0] = { ...SCRIPT, history: () => text(STEERED) }) => {
+		const fake = fakeClaude(script);
+		vi.stubGlobal('fetch', fake.fetcher);
+		const res = await local(`/api/studies/${ACC}/steer`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ focus }) });
+		expect(res.headers.get('Content-Type')).toMatch(/^text\/event-stream/);
+		return { events: await readSse(res), fake };
+	};
+
+	it('reruns with the focus in the prompts and keeps both versions', async () => {
+		await runStudy();
+		const prompts: string[] = [];
+		const capture = (reply: () => Reply) => (_n: number, init: RequestInit) => {
+			prompts.push(String(init.body));
+			return reply();
+		};
+		const { events } = await steerStudy('focus on stroke history', { retrieve: capture(SCRIPT.retrieve), facts: SCRIPT.facts, history: capture(() => text(STEERED)) });
+		expect(events.at(-1)!.event).toBe('done');
+		expect(prompts).toHaveLength(2);
+		for (const p of prompts) expect(p).toContain('For this study: focus on stroke history');
+		const s = await getJson(`/api/studies/${ACC}`);
+		expect(s.draft).toMatchObject({ text: STEERED.text, origin: 'steered' });
+		expect(s.versions.map((v: { n: number; origin: string; focus: string | null }) => [v.n, v.origin, v.focus])).toEqual([
+			[2, 'steered', 'focus on stroke history'],
+			[1, 'hxsnap', null],
+		]);
+		expect(s.steering).toEqual({ focus: 'focus on stroke history', preferences: [] });
+		const audited = await actions();
+		expect(audited).toContain('Steered the Clinical History: “focus on stroke history”');
+		expect(audited).toContain('Wrote version 2 of the Clinical History, steered: “focus on stroke history”');
 	});
 
-	it('rejects bad input', async () => {
-		expect((await send(`/api/studies/${ACC}/report`, 'PUT', {})).status).toBe(400);
-		expect((await send(`/api/studies/${ACC}/report`, 'PUT', { findings: 'x'.repeat(8001) })).status).toBe(400);
-		expect((await send(`/api/studies/${ACC}/report`, 'PUT', { findings: 'x', reason: 'clear' })).status).toBe(400);
-		expect((await send(`/api/studies/${ACC}/report`, 'PUT', { findings: 3 })).status).toBe(400);
+	it('is refused on the public API and needs a focus', async () => {
+		expect((await send(`/api/studies/${ACC}/steer`, 'POST', { focus: 'x' })).status).toBe(403);
+		const r = await local(`/api/studies/${ACC}/steer`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ focus: '  ' }) });
+		expect(r.status).toBe(400);
+	});
+
+	it('gives standing preferences to every run of the exam type they name', async () => {
+		expect((await send('/api/preferences', 'POST', { scope: 'neuro', text: 'x' })).status).toBe(403);
+		let r = await sendLocal('/api/preferences', 'POST', { scope: 'neuro', text: 'Always give the date of any prior stroke', by: 'Dr. Test' });
+		expect(r.status).toBe(201);
+		r = await sendLocal('/api/preferences', 'POST', { scope: 'onc_chest', text: 'Lead with the cancer' });
+		const prefs = (await getJson('/api/preferences')).preferences as { id: number; scope: string }[];
+		expect(prefs.map((p) => p.scope)).toEqual(['neuro', 'onc_chest']);
+		const bodies: string[] = [];
+		vi.stubGlobal('fetch', fakeClaude({ ...SCRIPT, retrieve: (_n, init) => (bodies.push(String(init.body)), SCRIPT.retrieve()) }).fetcher);
+		await readSse(await local(`/api/studies/${ACC}/run`, { method: 'POST' }));
+		expect(bodies[0]).toContain('Standing preference: Always give the date of any prior stroke');
+		expect(bodies[0]).not.toContain('Lead with the cancer');
+		expect((await sendLocal('/api/preferences', 'POST', { scope: 'nonsense', text: 'x' })).status).toBe(400);
+		expect((await api(`/api/preferences/${prefs[1].id}`, { method: 'DELETE' })).status).toBe(403);
+		expect((await local(`/api/preferences/${prefs[1].id}`, { method: 'DELETE' })).status).toBe(200);
+		expect(((await getJson('/api/preferences')).preferences as unknown[]).length).toBe(1);
+	});
+});
+
+describe('asking the chart', () => {
+	const askIt = (question: string, reply: () => ReturnType<typeof text>) => {
+		vi.stubGlobal('fetch', fakeClaude({ ask: reply }).fetcher);
+		return local(`/api/studies/${ACC}/ask`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question }) });
+	};
+
+	it('answers from the run’s verified facts, with their sources', async () => {
+		await runStudy();
+		const res = await askIt('When was the stroke?', () => text({ answer: 'A cerebrovascular accident is recorded in May 2022.', fact_refs: ['H1'], found: true }));
+		expect(res.status).toBe(200);
+		const a = (await res.json()) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+		expect(a).toMatchObject({ question: 'When was the stroke?', found: true, fact_refs: ['H1'] });
+		expect(a.facts[0].src).toEqual(item('history')[0].src);
+		expect(await actions()).toContain('Asked the chart: “When was the stroke?”');
+	});
+
+	it('refuses an answer whose numbers are not in its facts', async () => {
+		await runStudy();
+		const res = await askIt('What was the NIHSS?', () => text({ answer: 'The NIHSS was 14 in May 2022.', fact_refs: ['H1'], found: true }));
+		expect(res.status).toBe(502);
+		expect(await res.json()).toMatchObject({ error: 'no_answer', message: expect.stringMatching(/did not pass verification: number 14/) });
+	});
+
+	it('needs a finished run first', async () => {
+		expect((await askIt('Anything?', () => text({ answer: 'x', fact_refs: [], found: false }))).status).toBe(409);
+	});
+});
+
+describe('deliveries', () => {
+	it('records what the interface engine sent and marks the study sent while the text is current', async () => {
+		await runStudy();
+		const report = (body: unknown) =>
+			local(`/api/studies/${ACC}/delivery`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+		expect((await report({ text: HISTORY.text, powerscribe: 'AA', dragon: '201' })).status).toBe(201);
+		let s = await getJson(`/api/studies/${ACC}`);
+		expect(s.delivery).toMatchObject({ text: HISTORY.text, powerscribe: 'AA', dragon: '201', current: true });
+		expect(s.status).toBe('Sent');
+		expect(await status()).toBe('Sent');
+		expect((await actions())[0]).toBe('Sent the Clinical History to the dictation system (PowerScribe: AA; Dragon Copilot: 201)');
+		await report({ text: 'an older text', powerscribe: 'AA' });
+		s = await getJson(`/api/studies/${ACC}`);
+		expect(s.delivery.current).toBe(false);
+		expect(s.status).toBe('History ready');
+	});
+
+	it('accepts reports from this machine only', async () => {
+		expect((await send(`/api/studies/${ACC}/delivery`, 'POST', { text: 'x' })).status).toBe(403);
+	});
+});
+
+describe('feedback', () => {
+	it('stores feedback with the history it was about', async () => {
+		await runStudy();
+		expect((await send(`/api/studies/${ACC}/feedback`, 'POST', { kind: 'missing', note: 'No mention of the carotid stenosis', by: 'Dr. Test' })).status).toBe(201);
+		const { feedback } = await getJson('/api/feedback');
+		expect(feedback[0]).toMatchObject({ acc: ACC, kind: 'missing', note: 'No mention of the carotid stenosis', text: HISTORY.text, by: 'Dr. Test' });
+		expect(await actions()).toContain('Feedback on the Clinical History: missing');
+	});
+
+	it('needs a note unless the history was good', async () => {
+		expect((await send(`/api/studies/${ACC}/feedback`, 'POST', { kind: 'wrong', note: '' })).status).toBe(400);
+		expect((await send(`/api/studies/${ACC}/feedback`, 'POST', { kind: 'meh', note: 'x' })).status).toBe(400);
+		expect((await send(`/api/studies/${ACC}/feedback`, 'POST', { kind: 'good' })).status).toBe(201);
 	});
 });
 
@@ -273,9 +339,29 @@ describe('GET /api/sources/:type/:id', () => {
 });
 
 describe('CORS', () => {
-	it('allows PUT from the Pages site', async () => {
-		const res = await api(`/api/studies/${ACC}/draft`, { method: 'OPTIONS', headers: { Origin: 'https://hxsnap.pages.dev' } });
+	it('allows DELETE from the Pages site', async () => {
+		const res = await api('/api/preferences/1', { method: 'OPTIONS', headers: { Origin: 'https://hxsnap.pages.dev' } });
 		expect(res.status).toBe(204);
-		expect(res.headers.get('Access-Control-Allow-Methods')).toContain('PUT');
+		expect(res.headers.get('Access-Control-Allow-Methods')).toContain('DELETE');
+	});
+});
+
+describe('PACS integration routes', () => {
+	it('URL launch opens the study for a known accession', async () => {
+		const acc = ORDERS[0].acc;
+		const res = await api(`/launch?accession=${acc.toLowerCase()}`, { redirect: 'manual' });
+		expect(res.status).toBe(302);
+		expect(res.headers.get('Location')).toBe(`/#reading-${acc}`);
+	});
+
+	it('URL launch with an unknown accession opens the worklist and says so', async () => {
+		const res = await api('/launch?accession=ACC-999999', { redirect: 'manual' });
+		expect(res.headers.get('Location')).toBe('/?notfound=ACC-999999#reading');
+		expect((await api('/launch', { redirect: 'manual' })).headers.get('Location')).toBe('/#reading');
+	});
+
+	it('has no FHIRcast hub unless one is configured', async () => {
+		const res = await api('/api/hub', { method: 'POST' });
+		expect(res.status).toBe(404);
 	});
 });

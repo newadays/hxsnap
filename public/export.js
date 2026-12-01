@@ -1,6 +1,6 @@
-/* HxSnap export: the approved Clinical History in the two shapes a dictation system can take it.
-   Pure functions with no DOM, so they can be tested on their own; app.js calls them on approval
-   and powerscribe.html parses what they produce.
+/* HxSnap export: the Clinical History in the two shapes a dictation system can take it.
+   Pure functions with no DOM, so they can be tested on their own. The interface engine
+   (ehr/interface/engine.mjs) and app.js send what they produce; powerscribe.html parses it.
 
    1. An HL7 v2.3 ORM^O01 order update. The history goes in OBX with value type CE and code H,
       which PowerScribe One maps to the History merge field (525); the indication goes in OBR-31
@@ -71,7 +71,7 @@
   function toOrm(opts) {
     var o = opts.order, p = opts.patient, now = opts.now || new Date();
     var history = String(opts.history || '').trim();
-    if (!history) throw new Error('No approved Clinical History to send.');
+    if (!history) throw new Error('No Clinical History to send.');
     var code = procedureCode(o.exam), service = code + '^' + escapeHl7(o.exam);
     var sex = p.sex === 'female' ? 'F' : p.sex === 'male' ? 'M' : 'U';
     var obr = ['OBR', '1', '', escapeHl7(o.acc), service, '', '', ts(now)];
@@ -136,23 +136,29 @@
 
   /**
    * opts: { order: {acc}, history, studyUid?, identifier?, now?: Date, version? }
-   * The body of POST .../draft-report-ai-results for a partnerInitiated tool.
+   * The body of POST .../draft-report-ai-results for a partnerInitiated tool. Checked against
+   * Microsoft's draft-report-ingest-request-schema.json (dragon-copilot-extension-samples,
+   * radiologists/partner-initiated). Names are camelCase; aiConfidence is required. HxSnap has
+   * no probability to give, so it sends 1: the text is only sent after every date and number
+   * in it was checked against its cited record.
    */
   function toDragonDraft(opts) {
     var history = String(opts.history || '').trim();
-    if (!history) throw new Error('No approved Clinical History to send.');
+    if (!history) throw new Error('No Clinical History to send.');
     var now = opts.now || new Date(), version = opts.version || '0.1.0';
     return {
       manifestName: 'hxsnap',
-      toolName: 'hxsnap-clinical-history',
+      toolName: 'hxsnapClinicalHistory',
       version: version,
       draftReport: {
         identifier: opts.identifier || opts.order.acc + '-' + ts(now),
         imagingStudy: { accessionNumber: opts.order.acc, studyUid: opts.studyUid || demoStudyUid(opts.order.acc) },
         aiSystemInfo: { version: version },
         reportContent: {
+          format: 'structured_report',
           structuredReport: {
-            sections: [{ name: 'clinical_history', content: history, aiGenerated: true, sectionOrder: 1 }]
+            format: 'plain_text',
+            sections: [{ name: 'clinical_history', content: history, aiGenerated: true, aiConfidence: 1, sectionOrder: 1 }]
           }
         }
       }

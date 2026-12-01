@@ -19,6 +19,8 @@ Status: draft, 2026-11-29. Short answers by number are fine.
 7. Is writing custom fields by accession over RAS (`SetOrderCustomFieldByName`) supported
    on current PowerScribe One, or is there a Web Services API call for it? Where are its docs?
 8. Can AutoText fall back to Reason For Study when History is empty?
+10. Does PowerScribe One take part in FHIRcast (driving app, subscriber or hub)? Does it publish
+    `DiagnosticReport-open` when a report opens, so a companion app can follow it?
 
 ## Hackathon
 9. Are there Azure credits, Dragon Copilot sandboxes or mentors for hackathon teams?

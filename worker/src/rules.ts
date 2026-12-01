@@ -47,6 +47,13 @@ export interface LabItem {
 	trend: [string, number][];
 	src: string[];
 	flag: boolean;
+	/** Whole years between the last result and the study, when at least STALE_DAYS old. */
+	ageYears?: number;
+	/** A treatment after the last result that changes what the values mean (PSA before a
+	 * prostatectomy): every result shown predates it. */
+	before?: { display: string; date: string; ref: string };
+	/** The two above in words, for the briefing and the history writer. */
+	note?: string;
 }
 
 export interface Discrepancy {
@@ -119,6 +126,61 @@ function ascending(records: CompactRecord[]): CompactRecord[] {
 	return [...records].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 }
 
+// ------------------------------------------------------------------ lab timing (not in build.py)
+
+/** A lab whose last result is at least this old is outdated: never "current" or "most recent". */
+export const STALE_DAYS = 365;
+/** An eGFR older than this does not clear a patient for contrast. */
+export const CONTRAST_EGFR_DAYS = 180;
+/** Treatments that change what a lab means, so results from before one describe the patient
+ * before it: a PSA before a prostatectomy says nothing about recurrence after it. */
+export const TREATMENT_FOR: Record<string, RegExp> = {
+	PSA: /prostatectomy|radiotherapy|radiation therapy|brachytherapy|androgen|orchiectomy|hormone/i,
+	CEA: /colectomy|resection of (colon|rectum)|proctectomy|chemotherapy/i,
+	eGFR: /transplant|nephrectomy|dialysis/i,
+	Creatinine: /transplant|nephrectomy|dialysis/i,
+};
+
+/** Days from one ISO date to another. */
+export function daysBetween(from: string, to: string): number {
+	return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
+}
+
+/** Whole years from one ISO date to another, as a birthday count would give them. */
+export function yearsBetween(from: string, to: string): number {
+	return ageOn(from, to);
+}
+
+/** The first treatment of this lab's kind that started after its last result, if any. A
+ * result from the day of the treatment counts as before it: same-day labs are drawn pre-op. */
+function treatmentAfter(name: string, lastDate: string, procedures: CompactRecord[]): LabItem['before'] {
+	const kind = TREATMENT_FOR[name];
+	if (!kind) return undefined;
+	const after = procedures
+		.filter((p) => kind.test(p.display) && (p.first ?? p.date).slice(0, 10) >= lastDate.slice(0, 10))
+		.sort((a, b) => ((a.first ?? a.date) < (b.first ?? b.date) ? -1 : 1))[0];
+	if (!after) return undefined;
+	const first = after.first ?? after.date;
+	return { display: after.display, date: first, ref: after.firstRef && after.first ? after.firstRef : after.ref };
+}
+
+/** Adds ageYears, before and note to a lab item. */
+function timeLab(item: LabItem, procedures: CompactRecord[]): LabItem {
+	const notes: string[] = [];
+	const before = treatmentAfter(item.lab, item.date, procedures);
+	if (before) {
+		item.before = before;
+		notes.push(`all ${item.lab} results shown are from before ${before.display} on ${fmt(before.date)}; none since`);
+	}
+	if (daysBetween(item.date, TODAY) >= STALE_DAYS) {
+		const years = Math.max(1, yearsBetween(item.date, TODAY));
+		item.ageYears = years;
+		notes.push(`outdated: the last result is ${years === 1 ? 'over a year' : `${years} years`} old`);
+	}
+	if (notes.length) item.note = notes.join('; ');
+	return item;
+}
+
 /**
  * build.py lab section: per lab, the first result of each day since the lookback (or the last
  * result if none is that recent), the latest value with its flag, the last four days as the
@@ -138,7 +200,7 @@ export function labSection(profile: Profile, chart: Chart): { items: LabItem[]; 
 		const last = days.at(-1)!;
 		const trend = days.slice(-4);
 		const flagCode = flagFor(name, last.value!);
-		items.push({
+		const item: LabItem = {
 			lab: name,
 			unit: points[0].unit ?? '',
 			ref: REF_RANGES[name] ?? [null, null],
@@ -148,7 +210,8 @@ export function labSection(profile: Profile, chart: Chart): { items: LabItem[]; 
 			trend: trend.map((p) => [p.date, p.value!]),
 			src: trend.map((p) => p.ref),
 			flag: flagCode !== '',
-		});
+		};
+		items.push(timeLab(item, chart.procedures));
 		const cutoff = daysBefore(TODAY, 200);
 		for (const day of [...byDay.keys()].reverse()) {
 			if (day < cutoff) break;
@@ -171,6 +234,9 @@ export function labSection(profile: Profile, chart: Chart): { items: LabItem[]; 
 }
 
 // ------------------------------------------------------------------ safety, conflicts, gaps
+
+/** Start of the safety line flagging an outdated eGFR before contrast. */
+export const OUTDATED_EGFR = 'eGFR is not current:';
 
 const ONCOLOGIC = /neoplasm|cancer|carcinoma|metasta|polyp/i;
 const IMPLANT = /pacemaker|defibrillator|stent|implant|neurostimulator|cochlear|pump/i;
@@ -212,6 +278,16 @@ export function checks(order: Order, profile: Profile, chart: Chart, labs: LabIt
 				src: [latest.ref],
 				flag: level !== '',
 			});
+			// Not in build.py: an old eGFR does not clear the patient for contrast today.
+			if (daysBetween(latest.date, TODAY) >= CONTRAST_EGFR_DAYS) {
+				const years = yearsBetween(latest.date, TODAY);
+				const age = years >= 1 ? `${years === 1 ? 'over a year' : `${years} years`} old` : `from ${fmt(latest.date)}`;
+				safety.push({
+					text: `${OUTDATED_EGFR} the last result is ${age}. Get a current value before ${profile.contrast} contrast`,
+					src: [latest.ref],
+					flag: true,
+				});
+			}
 		} else {
 			missing.push('No kidney function result (eGFR) found before contrast');
 		}

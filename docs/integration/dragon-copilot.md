@@ -13,6 +13,14 @@ https://learn.microsoft.com/en-us/industry/healthcare/dragon-copilot/about/what-
 
 ### `partnerInitiated`: you call Dragon Copilot  (best fit for HxSnap)
 - Capability `preDraftReportGeneration`. No endpoint to host.
+- **Validated 2026-11-30** against Microsoft's `draft-report-ingest-request-schema.json`
+  (samples repo, commit af08c94): all 77 pre-drafts the interface engine sent pass. The first
+  check found four mismatches, now fixed: `toolName` must be camelCase (`hxsnapClinicalHistory`),
+  `reportContent.format` and `structuredReport.format` are required, and so is each section's
+  `aiConfidence` (HxSnap sends 1, meaning every date and number was checked against its cited
+  record, not a model probability). Manifest: [dragon-manifest.yaml](dragon-manifest.yaml).
+  Microsoft's extensions sandbox lists partner-initiated tools but does not accept submissions,
+  so the payload check is the schema; the simulated endpoint enforces the same rules.
 - `POST {baseUrl}/api/v1/tenants/{customerTenantId}/environments/{environmentId}/draft-report-ai-results`
   with an Entra bearer token from the tenant in your manifest's `auth.tenantId`.
 - Body: `manifestName`, `toolName`, `version`, optional Marketplace IDs, and `draftReport`:
@@ -24,7 +32,7 @@ https://learn.microsoft.com/en-us/industry/healthcare/dragon-copilot/about/what-
 - One stored draft per order and tool; a newer submission replaces it.
 - Shown when the radiologist opens the order. Errors: 404 `OrderNotFound`,
   `ExtensionNotFound`, `ToolNotFound`; 409 `MultipleOrdersMatched`.
-- HxSnap mapping: approved history → one `clinical_history` section, `aiGenerated: true`,
+- HxSnap mapping: verified history → one `clinical_history` section, `aiGenerated: true`,
   accession from the order. *To confirm:* is a one-section draft allowed, and does it merge
   into the radiologist's AutoText or replace it?
 

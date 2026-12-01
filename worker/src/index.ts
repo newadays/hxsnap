@@ -6,20 +6,50 @@
  *   GET  /api/worklist                  orders with a patient summary and status
  *   GET  /api/patients/:id              the Patient-section record (data.js patients[] shape)
  *   POST /api/studies/:acc/run          run the agent and stream its events; `?fresh=1` skips
- *                                       the cache, on localhost only
- *   GET  /api/studies/:acc              latest briefing, drafted history, draft, approval, stages
- *   PUT  /api/studies/:acc/draft        {text, reason?} save the Clinical History field
- *   PUT  /api/studies/:acc/report       {findings?, impression?, reason?} save the dictated fields
- *   POST /api/studies/:acc/approve      {by, text} approve it
+ *                                       the cache, on localhost only; `?dry=1` (evaluation, also
+ *                                       localhost only) records nothing, `&focus=` steers it
+ *   GET  /api/studies/:acc              latest briefing, history, versions, delivery, stages
+ *   POST /api/studies/:acc/steer        {focus} run again steered by the radiologist; streams like run
+ *   POST /api/studies/:acc/ask          {question} an answer from the run's verified facts
+ *   POST /api/studies/:acc/delivery     {text, powerscribe?, dragon?} from the interface engine (localhost)
+ *   POST /api/studies/:acc/feedback     {kind: wrong|missing|good, note, by?} about the current history
+ *   GET  /api/feedback                  all feedback, newest first
+ *   GET  /api/preferences               standing preferences; POST {scope, text, by?}; DELETE /:id
  *   GET  /api/studies/:acc/audit        the audit trail, newest first
  *   POST /api/studies/:acc/events       {action, detail?, stage?} a clinician event from the UI
  *   GET  /api/sources/:type/:id         one source record for the drawer (`?patient=` optional)
+ *   GET  /api/interface/inbox           what the simulated PowerScribe and Dragon Copilot ends
+ *                                       received from the interface engine (INTERFACE_URL only)
+ *   *    /api/hub...                    the FHIRcast hub (FHIRCAST_URL only), WebSockets included
+ *   GET  /launch?accession=            URL launch from a PACS: opens that study in HxSnap
+ *
+ * With FHIR_BASE_URL set (the simulated EHR, ehr/README.md), records and the day's orders come
+ * from that FHIR server instead of R2 and the exported demo orders, and GET /data.js serves the
+ * page's data for those orders (the page itself is served alongside, as static assets).
  *
  * Local dev: `npx wrangler dev < /dev/null` (http://localhost:8787). Tests: `npm test`.
  */
-import { approve, audit, clinicianEvent, HttpError, patient, runStream, saveDraft, saveReport, source, study, worklist } from './api';
-import { getOrder } from './config';
+import {
+	addPreferenceRoute,
+	ask,
+	audit,
+	clinicianEvent,
+	deletePreferenceRoute,
+	delivery,
+	feedback,
+	feedbackList,
+	HttpError,
+	patient,
+	preferences,
+	runStream,
+	source,
+	steer,
+	study,
+	worklist,
+} from './api';
+import { getOrder, PROFILES } from './config';
 import { EhrError } from './ehr';
+import { fhirServer, pageData, syncOrders } from './fhirserver';
 import { json, preflight, withCors } from './http';
 
 export default {
@@ -53,22 +83,55 @@ const ROUTES: [RegExp, Record<string, Handler>][] = [
 		new RegExp(`^/api/studies/(${ACC})/run$`),
 		{
 			POST: (_r, env, ctx, [acc], url) => {
-				const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
-				return runStream(env, ctx, acc, local && url.searchParams.get('fresh') === '1');
+				// Local only: ?fresh=1 skips the cache; ?dry=1 (evaluation) also records nothing:
+				// no audit, no version, nothing for the interface engine to send. ?focus= steers it.
+				const local = isLocal(url);
+				const dry = local && url.searchParams.get('dry') === '1';
+				const focus = dry ? (url.searchParams.get('focus')?.slice(0, 300) ?? null) : null;
+				return runStream(env, ctx, acc, dry || (local && url.searchParams.get('fresh') === '1'), undefined, focus, dry);
 			},
 		},
 	],
 	[new RegExp(`^/api/studies/(${ACC})$`), { GET: (_r, env, _c, [acc]) => study(env, acc) }],
-	[new RegExp(`^/api/studies/(${ACC})/draft$`), { PUT: (r, env, _c, [acc]) => saveDraft(env, acc, r) }],
-	[new RegExp(`^/api/studies/(${ACC})/report$`), { PUT: (r, env, _c, [acc]) => saveReport(env, acc, r) }],
-	[new RegExp(`^/api/studies/(${ACC})/approve$`), { POST: (r, env, _c, [acc]) => approve(env, acc, r) }],
+	[new RegExp(`^/api/studies/(${ACC})/steer$`), { POST: (r, env, ctx, [acc], url) => (canSteer(env, url), steer(env, ctx, acc, r)) }],
+	[new RegExp(`^/api/studies/(${ACC})/ask$`), { POST: (r, env, _c, [acc], url) => (canSteer(env, url), ask(env, acc, r)) }],
+	[new RegExp(`^/api/studies/(${ACC})/delivery$`), { POST: (r, env, _c, [acc], url) => (localOnly(url), delivery(env, acc, r)) }],
+	[new RegExp(`^/api/studies/(${ACC})/feedback$`), { POST: (r, env, _c, [acc]) => feedback(env, acc, r) }],
+	[/^\/api\/feedback$/, { GET: (_r, env) => feedbackList(env) }],
+	// Preferences steer every run, so adding or removing one is refused where steering is.
+	[/^\/api\/preferences$/, { GET: (_r, env) => preferences(env), POST: (r, env, _c, _m, url) => (canSteer(env, url), addPreferenceRoute(env, r, Object.keys(PROFILES))) }],
+	[/^\/api\/preferences\/(\d+)$/, { DELETE: (_r, env, _c, [id], url) => (canSteer(env, url), deletePreferenceRoute(env, id)) }],
 	[new RegExp(`^/api/studies/(${ACC})/audit$`), { GET: (_r, env, _c, [acc]) => audit(env, acc) }],
 	[new RegExp(`^/api/studies/(${ACC})/events$`), { POST: (r, env, _c, [acc]) => clinicianEvent(env, acc, r) }],
 	[/^\/api\/sources\/([A-Za-z]+)\/([0-9a-f-]{36})$/, { GET: (_r, env, _c, [type, id], url) => source(env, type, id, url.searchParams.get('patient')) }],
 ];
 
+const isLocal = (url: URL) => url.hostname === 'localhost' || url.hostname === '127.0.0.1';
+
+/** Steering and questions call Claude with free text, so the public prototype API refuses them:
+ * they run locally, or on the simulated EHR behind its reverse proxy's login. */
+function canSteer(env: Env, url: URL): void {
+	if (!env.FHIR_BASE_URL && !isLocal(url)) throw new HttpError(403, 'forbidden', 'Steering and questions run on the simulated EHR or a local API only');
+}
+
+/** Delivery reports come from the interface engine on the same machine. */
+function localOnly(url: URL): void {
+	if (!isLocal(url)) throw new HttpError(403, 'forbidden', 'Only the interface engine on this machine reports deliveries');
+}
+
 async function route(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
 	const url = new URL(request.url);
+	if (env.FHIR_BASE_URL) {
+		const server = fhirServer(env.FHIR_BASE_URL);
+		env = { ...env, FHIR: server.asBucket() };
+		await syncOrders(server);
+		if (url.pathname === '/api/interface/inbox' && request.method === 'GET') return interfaceInbox(env);
+		if (url.pathname === '/api/hub' || url.pathname.startsWith('/api/hub/')) return fhircastHub(request, env, url);
+		if (url.pathname === '/data.js' && request.method === 'GET') {
+			return new Response(await pageData(server), { headers: { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' } });
+		}
+	}
+	if (url.pathname === '/launch' && request.method === 'GET') return launch(url);
 	for (const [pattern, methods] of ROUTES) {
 		const m = pattern.exec(url.pathname);
 		if (!m) continue;
@@ -79,4 +142,39 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
 		return handler(request, env, ctx, params, url);
 	}
 	return json({ error: 'not_found' }, 404);
+}
+
+/** The simulated far ends of ehr/interface/engine.mjs, for the simulated dictation page. */
+async function interfaceInbox(env: Env): Promise<Response> {
+	if (!env.INTERFACE_URL) return json({ error: { code: 'not_found', message: 'No interface engine is configured' } }, 404);
+	try {
+		const r = await fetch(`${env.INTERFACE_URL.replace(/\/$/, '')}/inbox`);
+		return json(await r.json(), r.ok ? 200 : 502);
+	} catch {
+		return json({ error: { code: 'unavailable', message: 'The interface engine is not running' } }, 503);
+	}
+}
+
+/** The simulated reading room's FHIRcast hub (ehr/fhircast/hub.mjs) on this machine. Requests and
+ * the subscriber WebSockets pass through, so the browser needs no other port. */
+async function fhircastHub(request: Request, env: Env, url: URL): Promise<Response> {
+	if (!env.FHIRCAST_URL) return json({ error: 'not_found', message: 'No FHIRcast hub is configured' }, 404);
+	const target = env.FHIRCAST_URL.replace(/\/$/, '') + url.pathname + url.search;
+	const headers = new Headers(request.headers);
+	if (!headers.has('X-Forwarded-Host')) headers.set('X-Forwarded-Host', url.host);
+	headers.set('X-Forwarded-Proto', request.headers.get('X-Forwarded-Proto') ?? url.protocol.replace(':', ''));
+	try {
+		return await fetch(target, { method: request.method, headers, body: ['GET', 'HEAD'].includes(request.method) ? undefined : request.body });
+	} catch {
+		return json({ error: 'unavailable', message: 'The FHIRcast hub is not running' }, 503);
+	}
+}
+
+/** URL launch, the fallback where a PACS has no FHIRcast: the PACS admin adds a button or menu
+ * item that opens /launch?accession={AccessionNumber}. An unknown accession opens the worklist. */
+function launch(url: URL): Response {
+	const acc = (url.searchParams.get('accession') ?? url.searchParams.get('acc') ?? '').trim().toUpperCase();
+	const known = /^[A-Z]{3}-\d{6}$/.test(acc) && getOrder(acc);
+	const to = known ? `/#reading-${acc}` : `/${acc ? `?notfound=${encodeURIComponent(acc)}` : ''}#reading`;
+	return new Response(null, { status: 302, headers: { Location: to, 'Cache-Control': 'no-store' } });
 }

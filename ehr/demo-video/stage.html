@@ -1,0 +1,101 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>HxSnap demo stage</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#101214;--text:#ECEDEE;--muted:#9BA1A6;--blue:#9CC7FF;--ok:#8FD6A8;--flag:#F5B759;--line:#272B30}
+*{box-sizing:border-box;margin:0}
+html,body{width:1440px;height:810px;overflow:hidden;background:#000;font-family:'IBM Plex Sans',system-ui,sans-serif;color:var(--text)}
+.app{position:absolute;inset:0;width:1440px;height:810px;border:0;opacity:0;transition:opacity .55s ease;background:var(--bg)}
+.app{pointer-events:none;z-index:1}
+.app.on{opacity:1;pointer-events:auto;z-index:2}
+/* which system is on screen */
+#where{position:absolute;top:14px;left:50%;transform:translateX(-50%) translateY(-8px);z-index:20;padding:6px 14px;border-radius:999px;
+  background:rgba(12,14,16,.88);border:1px solid #333a41;font:600 12px/1 'IBM Plex Sans';letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  opacity:0;transition:opacity .4s,transform .4s;backdrop-filter:blur(6px)}
+#where.on{opacity:1;transform:translateX(-50%)}
+#where b{color:var(--blue);font-weight:600}
+/* captions */
+#cap{position:absolute;left:50%;bottom:34px;transform:translateX(-50%) translateY(12px);z-index:20;max-width:1040px;padding:16px 26px;border-radius:14px;
+  background:rgba(10,12,14,.92);border:1px solid #2d343b;box-shadow:0 18px 50px rgba(0,0,0,.55);font:500 21px/1.42 'IBM Plex Sans';text-align:center;
+  opacity:0;transition:opacity .45s,transform .45s;backdrop-filter:blur(8px)}
+#cap.on{opacity:1;transform:translateX(-50%)}
+#cap .k{display:block;font:600 11.5px/1 'IBM Plex Sans';letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-bottom:8px}
+#cap em{font-style:normal;color:var(--flag)}
+/* fast-forward badge */
+#ff{position:absolute;top:14px;right:18px;z-index:21;padding:6px 12px;border-radius:8px;background:rgba(12,14,16,.9);border:1px solid #3a4046;
+  font:600 13px/1 'IBM Plex Mono';color:var(--flag);opacity:0;transition:opacity .25s}
+#ff.on{opacity:1}
+/* title cards */
+#card{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;
+  background:radial-gradient(1200px 600px at 50% 40%,#16202c 0%,#0b0d0f 60%,#07080a 100%);opacity:0;transition:opacity .7s ease;pointer-events:none}
+#card.on{opacity:1}
+#card .in{transform:translateY(10px);transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+#card.on .in{transform:none}
+.logo{display:inline-flex;align-items:center;gap:16px;font:700 64px/1 'IBM Plex Sans';letter-spacing:-.02em}
+.logo i{width:66px;height:66px;border-radius:16px;background:#2f6fe0;display:grid;place-items:center;font:700 40px/1 'IBM Plex Sans';font-style:normal;color:#fff}
+.h1{font:600 46px/1.2 'IBM Plex Sans';letter-spacing:-.015em;max-width:1050px}
+.h1 span{color:var(--blue)}
+.sub{margin-top:22px;font:400 23px/1.5 'IBM Plex Sans';color:var(--muted);max-width:900px}
+.eyebrow{font:600 14px/1 'IBM Plex Sans';letter-spacing:.18em;text-transform:uppercase;color:var(--blue);margin-bottom:22px}
+.stats{display:grid;grid-template-columns:repeat(4,230px);gap:18px;margin-top:40px}
+.stat{padding:22px 20px;border:1px solid #2a3138;border-radius:14px;background:rgba(20,24,28,.85);text-align:left;opacity:0;transform:translateY(12px);transition:all .6s}
+#card.on .stat{opacity:1;transform:none}
+#card.on .stat:nth-child(2){transition-delay:.15s}#card.on .stat:nth-child(3){transition-delay:.3s}#card.on .stat:nth-child(4){transition-delay:.45s}
+.stat b{display:block;font:600 40px/1 'IBM Plex Sans';color:var(--ok);letter-spacing:-.02em}
+.stat span{display:block;margin-top:10px;font:400 15.5px/1.4 'IBM Plex Sans';color:var(--muted)}
+.flow{display:flex;align-items:center;gap:14px;margin-top:38px;font:500 18px/1.3 'IBM Plex Sans';color:var(--text)}
+.flow div{padding:14px 18px;border:1px solid #2f3740;border-radius:12px;background:rgba(20,24,28,.85)}
+.flow s{text-decoration:none;color:var(--blue);font-size:22px}
+.fine{margin-top:44px;font:400 14px/1.5 'IBM Plex Sans';color:#6f777e}
+/* cursor */
+#cur{position:absolute;z-index:25;left:0;top:0;width:26px;height:26px;pointer-events:none;transition:transform .75s cubic-bezier(.45,.05,.25,1),opacity .3s;opacity:0;
+  filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
+#cur.on{opacity:1}
+.ripple{position:absolute;z-index:24;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2px solid var(--blue);pointer-events:none;animation:rip .6s ease-out forwards}
+@keyframes rip{from{transform:scale(.3);opacity:1}to{transform:scale(1.4);opacity:0}}
+/* spotlight ring around an element */
+#spot{position:absolute;z-index:19;border:2.5px solid var(--flag);border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.38),0 0 24px rgba(245,183,89,.45);
+  opacity:0;transition:all .5s cubic-bezier(.3,.7,.2,1);pointer-events:none}
+#spot.on{opacity:1}
+</style></head>
+<body>
+<iframe id="hx" class="app" title="HxSnap"></iframe>
+<iframe id="ps" class="app" title="Simulated dictation system"></iframe>
+<div id="where"></div><div id="ff"></div><div id="spot"></div>
+<div id="cap"></div>
+<div id="card"><div class="in" id="cardIn"></div></div>
+<svg id="cur" viewBox="0 0 26 26"><path d="M4 2 L4 21 L9 16.5 L12.5 24 L15.6 22.6 L12.2 15.3 L19 15.3 Z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+window.stage = {
+  load: function (hx, ps) { $('hx').src = hx; $('ps').src = ps; },
+  show: function (which, label) {
+    ['hx', 'ps'].forEach(function (k) { $(k).classList.toggle('on', k === which); });
+    $('where').innerHTML = label || ''; $('where').classList.toggle('on', !!label);
+  },
+  caption: function (html, kicker) {
+    var c = $('cap');
+    if (!html) { c.classList.remove('on'); return; }
+    var set = function () { c.innerHTML = (kicker ? '<span class="k">' + kicker + '</span>' : '') + html; c.classList.add('on'); };
+    if (c.classList.contains('on')) { c.classList.remove('on'); setTimeout(set, 320); } else set();
+  },
+  card: function (html) {
+    var c = $('card');
+    if (!html) { c.classList.remove('on'); return; }
+    $('cardIn').innerHTML = html; void c.offsetWidth; c.classList.add('on');
+  },
+  ff: function (text) { $('ff').textContent = text || ''; $('ff').classList.toggle('on', !!text); },
+  cursor: function (x, y, show) {
+    var c = $('cur'); c.style.transform = 'translate(' + (x - 4) + 'px,' + (y - 2) + 'px)';
+    if (show !== undefined) c.classList.toggle('on', show);
+  },
+  ripple: function (x, y) { var r = document.createElement('div'); r.className = 'ripple'; r.style.left = x + 'px'; r.style.top = y + 'px'; document.body.appendChild(r); setTimeout(function () { r.remove(); }, 700); },
+  spot: function (box) {
+    var s = $('spot');
+    if (!box) { s.classList.remove('on'); return; }
+    var p = 8; s.style.left = (box.x - p) + 'px'; s.style.top = (box.y - p) + 'px'; s.style.width = (box.width + 2 * p) + 'px'; s.style.height = (box.height + 2 * p) + 'px';
+    s.classList.add('on');
+  }
+};
+</script>
+</body></html>

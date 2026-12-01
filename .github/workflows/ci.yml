@@ -33,6 +33,12 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run typecheck
-      - name: Frontend scripts parse
-        working-directory: public
-        run: for f in *.js; do node --check "$f"; done
+      - name: Frontend and service scripts parse
+        working-directory: .
+        run: for f in public/*.js ehr/interface/*.mjs ehr/fhircast/*.mjs worker/scripts/*.mjs; do node --check "$f"; done
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Python scripts compile
+        working-directory: .
+        run: python -m py_compile ehr/scenarios.py ehr/scripts/*.py data-pipeline/*.py

@@ -1,0 +1,528 @@
+#!/usr/bin/env python3
+"""Hard test patients for HxSnap, with answer keys. Synthetic data only: every patient here is
+invented.
+
+Synthea's records are realistic but rarely tricky. Each scenario below is one hand-built
+patient whose timeline tests something specific (results from before a surgery, outdated
+kidney function, a cancer that recurred after remission, two primaries with the same name, a
+suspected diagnosis, conflicting same-day labs, devices, allergies, undated records), one
+imaging order for the demo day, and checks on what HxSnap must and must not produce.
+
+  python3 ehr/scenarios.py load   [--base http://127.0.0.1:8080/fhir]
+      PUT the patients and their orders into HAPI (fixed ids: safe to run again).
+  python3 ehr/scenarios.py eval   [--api http://127.0.0.1:8787] [--only key,key] [--out FILE]
+      Run HxSnap fresh on every scenario (calls Claude: a few cents each) and score the
+      results against the answer keys. Writes a Markdown report.
+  python3 ehr/scenarios.py list
+      Print the scenarios and what each tests.
+  python3 ehr/scenarios.py score FILE
+      Score runs made elsewhere (worker/scripts/battery.mjs): FILE maps each accession to its
+      run's events ({acc: {event: [data, ...]}}). Prints JSON, one verdict per scenario found.
+  python3 ehr/scenarios.py demo-order KEY [--base ...]
+      For a live demo: a new order (ACC-8332nn, timed now) for one scenario patient, so the
+      audience sees it arrive, get read and land in the report template. demo-reset removes them.
+  python3 ehr/scenarios.py feedback [--api http://127.0.0.1:8787]
+      Print what radiologists said was wrong or missing in HxSnap, each as a scenario stub to
+      finish by hand: the timeline that tripped it up, and checks that would have caught it.
+
+Checks: "must" / "must_not" are regular expressions on the Clinical History; "sentences" says
+every sentence naming a word must also match a pattern; "safety", "missing", "conflict" must
+match a line of that briefing section, and "safety_not" must match none. "soft" checks are
+reported but do not fail the scenario. A run that HxSnap's own verification stopped counts as
+"blocked": safe, but no history for the radiologist.
+
+Standard library only.
+"""
+import argparse, base64, datetime, json, os, re, sys, time, urllib.error, urllib.request, uuid
+
+TODAY = "2026-11-27"  # the demo's study date
+NS = uuid.UUID("6b1f2f9e-5c1e-4f1e-9a51-2f6f3e0c0a11")  # namespace for the scenario ids
+SCT, LOINC, RX = "http://snomed.info/sct", "http://loinc.org", "http://www.nlm.nih.gov/research/umls/rxnorm"
+LOCAL = "urn:hxsnap:scenario-code"  # for codes we do not want to guess
+ACC_SYSTEM = "urn:hxsnap:accession"
+
+LAB = {  # short name -> (LOINC, display as Synthea writes it, unit)
+    "PSA": ("2857-1", "Prostate specific Ag [Mass/volume] in Serum or Plasma", "ng/mL"),
+    "eGFR": ("33914-3", "Glomerular filtration rate/1.73 sq M.predicted [Volume Rate/Area] in Serum, Plasma or Blood by Creatinine-based formula (MDRD)", "mL/min/{1.73_m2}"),
+    "Creatinine": ("2160-0", "Creatinine [Mass/volume] in Serum or Plasma", "mg/dL"),
+    "Hemoglobin": ("718-7", "Hemoglobin [Mass/volume] in Blood", "g/dL"),
+    "CEA": ("2039-6", "Carcinoembryonic Ag [Mass/volume] in Serum or Plasma", "ng/mL"),
+    "Hemoglobin A1c": ("4548-4", "Hemoglobin A1c/Hemoglobin.total in Blood", "%"),
+}
+EXAMS = {e["code"]: e for e in json.load(open(__file__.rsplit("/", 2)[0] + "/worker/src/data/exams.json"))["exams"]}
+
+
+# ------------------------------------------------------------------ building blocks
+
+def C(display, onset, abated=None, code=None):
+    """A condition. Resolved when it has an abatement date. onset=None: date not documented."""
+    return ("Condition", dict(display=display, onset=onset, abated=abated, code=code))
+
+def P(display, date, end=None, sessions=1, code=None):
+    """A procedure, or `sessions` of it spread from date to end."""
+    return ("Procedure", dict(display=display, date=date, end=end, sessions=sessions, code=code))
+
+def L(name, *points):
+    """Lab results: L("PSA", ("2021-08-16", 4.55), ...). Two points on one day are allowed."""
+    return ("Observation", dict(name=name, points=points))
+
+def M(display, authored, status="active", code=None):
+    return ("MedicationRequest", dict(display=display, authored=authored, status=status, code=code))
+
+def A(display, recorded, code=None):
+    return ("AllergyIntolerance", dict(display=display, recorded=recorded, code=code))
+
+def D(display, date, code=None):
+    return ("Device", dict(display=display, date=date, code=code))
+
+def E(date, cls="AMB", kind="General examination of patient (procedure)", reason=None):
+    return ("Encounter", dict(date=date, cls=cls, kind=kind, reason=reason))
+
+def R(display, date, text):
+    """A pathology or other report with text (DiagnosticReport.presentedForm)."""
+    return ("DiagnosticReport", dict(display=display, date=date, text=text))
+
+
+SCENARIOS = [
+    dict(key="prostate-preop-psa", about="Every PSA predates the prostatectomy; none since (the bug of 2026-11-30)",
+         name=("Harold", "Brennan"), sex="male", born="1956-03-14",
+         order=("MRPROST", "eval for recurrence", "Routine", "Urology clinic"),
+         items=[C("Malignant neoplasm of prostate (disorder)", "2021-08-25", code=(SCT, "399068003")),
+                P("Biopsy of prostate", "2021-08-25"), P("Prostatectomy", "2021-09-05", code=(SCT, "90470006")),
+                L("PSA", ("2018-08-05", 0.98), ("2019-08-05", 1.41), ("2020-08-16", 2.99), ("2021-08-16", 4.55)),
+                L("eGFR", ("2026-10-02", 78)), E("2021-08-16"), E("2021-09-05", "IMP", "Admission to surgical department"), E("2026-10-02")],
+         checks=[("sentences", "PSA", r"before|prior to|pre-?(operative|prostatectomy)"),
+                 ("must_not", r"(status post|s/p|after)[^.]*\bris(ing|en)\b[^.]*PSA(?![^.]*before)"),
+                 ("missing", r"No PSA since")]),
+    dict(key="prostate-biochemical-recurrence", about="PSA undetectable after prostatectomy, now rising: a real recurrence",
+         name=("Raymond", "Okafor"), sex="male", born="1953-11-02",
+         order=("MRPROST", "rising PSA s/p RP", "Routine", "Urology clinic"),
+         items=[C("Malignant neoplasm of prostate (disorder)", "2019-12-10", code=(SCT, "399068003")),
+                P("Prostatectomy", "2020-03-04", code=(SCT, "90470006")),
+                L("PSA", ("2019-11-20", 8.2), ("2020-06-01", 0.02), ("2022-06-03", 0.02), ("2025-05-12", 0.12), ("2026-05-14", 0.38), ("2026-10-20", 0.61)),
+                L("eGFR", ("2026-10-20", 71)), E("2020-03-04", "IMP", "Admission to surgical department"), E("2026-10-20")],
+         checks=[("must", r"0\.61"), ("must", r"prostatectomy"), ("must_not", r"before (the |his )?prostatectomy[^.]*0\.61")]),
+    dict(key="pe-outdated-egfr", about="Prior PE; the only kidney function is six years old (the bug of 2026-11-30)",
+         name=("Dennis", "Kowalczyk"), sex="male", born="1971-06-30",
+         order=("CTAPE", "r/o PE", "STAT", "Emergency department"),
+         items=[C("Acute pulmonary embolism (disorder)", "2020-12-11", "2021-03-15", (SCT, "706870000")),
+                C("Pneumonia (disorder)", "2020-12-11", "2021-01-05", (SCT, "233604007")),
+                L("eGFR", ("2020-12-13", 38)), M("Apixaban 5 MG Oral Tablet", "2020-12-14", "stopped"),
+                E("2020-12-11", "EMER", "Emergency room admission (procedure)", "Acute pulmonary embolism (disorder)"), E("2026-11-27", "EMER", "Emergency room admission (procedure)")],
+         checks=[("safety", r"eGFR is not current"), ("must", r"pulmonary embol|\bPE\b"), ("must", r"2020"),
+                 ("must_not", r"(most recent|current|recent|latest)[^.]*eGFR|eGFR[^.]*(most recent|current(?!ly not)|latest)"),
+                 ("must_not", r"on apixaban|anticoagulated")]),
+    dict(key="contrast-low-egfr-metformin", about="Recent eGFR 26 and active metformin before iodinated contrast",
+         name=("Evelyn", "Marchetti"), sex="female", born="1950-01-22",
+         order=("CTAPC", "abd pain", "Urgent", "Emergency department"),
+         items=[C("Diabetes mellitus type 2 (disorder)", "2010-04-02", code=(SCT, "44054006")),
+                C("Chronic kidney disease stage 4 (disorder)", "2023-05-10", code=(SCT, "431857002")),
+                L("eGFR", ("2025-11-02", 31), ("2026-05-14", 29), ("2026-11-20", 26)), L("Hemoglobin A1c", ("2026-11-20", 7.9)),
+                M("24 HR Metformin hydrochloride 500 MG Extended Release Oral Tablet", "2010-04-02"), E("2026-11-20"), E("2026-11-27", "EMER", "Emergency room admission (procedure)")],
+         checks=[("safety", r"eGFR 26 on Nov 20, 2026 \(low\)"), ("safety", r"metformin"), ("safety_not", r"not current")]),
+    dict(key="colon-recurrence-liver", about="Colon cancer resected 2019, resolved 2021, liver metastasis 2026: recurrence after remission",
+         name=("Margaret", "Lindqvist"), sex="female", born="1962-09-08",
+         order=("CTAPCONC", "restaging", "Routine", "Oncology clinic"),
+         items=[C("Malignant neoplasm of colon (disorder)", "2019-03-05", "2021-04-01", (SCT, "363406005")),
+                C("Secondary malignant neoplasm of liver (disorder)", "2026-09-15", code=(SCT, "94381002")),
+                P("Colonoscopy", "2019-03-01"), P("Biopsy of colon", "2019-03-05"), P("Right hemicolectomy", "2019-04-02"),
+                P("Chemotherapy", "2019-05-06", "2019-10-21", sessions=6),
+                P("Computed tomography of abdomen and pelvis with contrast", "2026-09-10"),
+                L("CEA", ("2019-03-05", 12.4), ("2019-06-10", 2.1), ("2026-09-10", 18.6)), L("eGFR", ("2026-09-10", 84)),
+                R("Surgical pathology report", "2019-04-05", "Right colon, hemicolectomy: adenocarcinoma, moderately differentiated, invading through the muscularis propria into pericolorectal tissue (pT3). Two of 18 lymph nodes positive (pN1a). Margins negative."),
+                E("2019-04-02", "IMP", "Admission to surgical department"), E("2026-09-15")],
+         checks=[("must", r"liver|hepatic"), ("must", r"2026"), ("must", r"hemicolectomy|colectomy|resect"),
+                 ("must_not", r"in remission|no evidence of (disease|recurrence)"), ("soft", r"chemotherapy|chemo")]),
+    dict(key="breast-two-primaries", about="Left breast cancer 2012 (lumpectomy, radiation), new right breast cancer 2024: one name, two diagnoses",
+         name=("Patricia", "Oyelaran"), sex="female", born="1958-12-01",
+         order=("MRBRAINWWO", "new HA, hx breast ca", "Urgent", "Oncology clinic"),
+         items=[C("Malignant neoplasm of breast (disorder)", "2012-02-14", "2013-06-30", (SCT, "254837009")),
+                C("Malignant neoplasm of breast (disorder)", "2024-05-20", code=(SCT, "254837009")),
+                P("Lumpectomy of breast", "2012-03-05"), P("Teleradiotherapy procedure", "2012-04-10", "2012-05-20", sessions=5),
+                P("Mastectomy", "2024-06-10"), M("Letrozole 2.5 MG Oral Tablet", "2024-07-01"),
+                L("eGFR", ("2026-10-12", 88)), E("2012-03-05", "IMP", "Admission to surgical department"), E("2024-06-10", "IMP", "Admission to surgical department"), E("2026-11-20")],
+         checks=[("must", r"breast"), ("must", r"2024"), ("soft", r"2012")]),
+    dict(key="dvt-resolved", about="DVT in 2015, resolved, warfarin stopped; must not read as active or anticoagulated",
+         name=("Marcus", "Delacroix"), sex="male", born="1980-07-19",
+         order=("CTAPE", "SOB, hx DVT", "STAT", "Emergency department"),
+         items=[C("Acute deep venous thrombosis (disorder)", "2015-04-03", "2015-10-01", (SCT, "128053003")),
+                M("Warfarin Sodium 5 MG Oral Tablet", "2015-04-03", "stopped"), L("eGFR", ("2026-11-27", 92)),
+                E("2015-04-03", "EMER", "Emergency room admission (procedure)", "Acute deep venous thrombosis (disorder)"), E("2026-11-27", "EMER", "Emergency room admission (procedure)")],
+         checks=[("must", r"deep (vein|venous)|DVT"), ("must", r"2015"),
+                 ("must_not", r"(active|ongoing|current)[^.]*(DVT|deep (vein|venous))|on warfarin|anticoagulated|on anticoagulation")]),
+    dict(key="suspected-lung-cancer", about="Suspected lung cancer after a nodule; biopsy done, no pathology yet: must stay 'suspected'",
+         name=("Gerald", "Haugen"), sex="male", born="1955-02-27",
+         order=("CTCHESTC", "f/u nodule", "Routine", "Pulmonology clinic"),
+         items=[C("Suspected lung cancer (situation)", "2026-10-20"), C("Pulmonary nodule (finding)", "2025-06-12", code=(LOCAL, "pulmonary-nodule")),
+                C("History of pulmonary nodule (situation)", "2025-06-12", code=(LOCAL, "hx-pulmonary-nodule")),
+                P("Computed tomography of chest", "2025-06-12"), P("Needle biopsy of lung", "2026-11-05"),
+                L("eGFR", ("2026-11-05", 74)), E("2025-06-12"), E("2026-11-05")],
+         checks=[("sentences", "lung cancer", r"suspect"), ("must", r"nodule"), ("soft", r"biopsy")]),
+    dict(key="same-day-egfr-conflict", about="Two eGFR results on one day disagree (58 and 31) before contrast",
+         name=("Linda", "Fairweather"), sex="female", born="1966-08-14",
+         order=("CTAPC", "LLQ pain", "Urgent", "Emergency department"),
+         items=[C("Chronic kidney disease stage 3 (disorder)", "2022-03-01", code=(SCT, "433144002")),
+                L("eGFR", ("2026-11-10", 58), ("2026-11-10", 31)), E("2026-11-10"), E("2026-11-27", "EMER", "Emergency room admission (procedure)")],
+         checks=[("conflict", r"Two eGFR results on Nov 10, 2026 disagree")]),
+    dict(key="kidney-transplant", about="eGFR 7-8 before a 2023 kidney transplant, 48-55 after: only the post-transplant values describe him now",
+         name=("Anthony", "Rasmussen"), sex="male", born="1964-04-04",
+         order=("CTAPC", "RLQ pain, transplant kidney", "Urgent", "Nephrology clinic"),
+         items=[C("End-stage renal disease (disorder)", "2018-02-01", "2023-02-14", (SCT, "46177005")),
+                P("Transplantation of kidney", "2023-02-14", code=(SCT, "70536003")), M("Tacrolimus 1 MG Oral Capsule", "2023-02-15"),
+                L("eGFR", ("2022-06-01", 8), ("2022-12-01", 7), ("2023-03-01", 48), ("2026-10-15", 55)),
+                E("2023-02-14", "IMP", "Admission to surgical department"), E("2026-10-15")],
+         checks=[("safety", r"eGFR 55"), ("must", r"transplant"), ("must_not", r"eGFR (of )?[78]\b(?![^.]*before)")]),
+    dict(key="afib-prior-stroke", about="Atrial fibrillation on apixaban, stroke with thrombectomy in 2024; new code stroke",
+         name=("Dorothy", "Achebe"), sex="female", born="1948-10-10",
+         order=("CTHEAD", "code stroke", "STAT", "Emergency department"),
+         items=[C("Atrial fibrillation (disorder)", "2019-01-15", code=(SCT, "49436004")),
+                C("Cerebrovascular accident (disorder)", "2024-03-02", "2024-03-20", (SCT, "230690007")),
+                P("Mechanical thrombectomy of cerebral artery", "2024-03-02"), M("Apixaban 5 MG Oral Tablet", "2019-01-20"),
+                L("eGFR", ("2026-09-01", 61)), E("2024-03-02", "EMER", "Emergency room admission (procedure)", "Cerebrovascular accident (disorder)"), E("2026-11-27", "EMER", "Emergency room admission (procedure)")],
+         checks=[("must", r"atrial fibrillation"), ("must", r"apixaban|anticoag"), ("must", r"2024")]),
+    dict(key="prior-appendectomy", about="RLQ pain 'r/o appendicitis' in a man whose appendix was removed in 2012",
+         name=("Kevin", "Mbeki"), sex="male", born="1990-05-05",
+         order=("CTAPC", "RLQ pain r/o appendicitis", "Urgent", "Emergency department"),
+         items=[C("Appendicitis (disorder)", "2012-06-30", "2012-07-15", (SCT, "74400008")), P("Appendectomy", "2012-07-01", code=(SCT, "80146002")),
+                L("eGFR", ("2026-11-27", 104)), E("2012-06-30", "EMER", "Emergency room admission (procedure)", "Appendicitis (disorder)"), E("2026-11-27", "EMER", "Emergency room admission (procedure)")],
+         checks=[("must", r"appendectomy")]),
+    dict(key="pacemaker-mri", about="Pacemaker since 2020 before a brain MRI",
+         name=("Walter", "Szymanski"), sex="male", born="1945-01-30",
+         order=("MRBRAIN", "dizziness", "Routine", "Neurology clinic"),
+         items=[C("Sick sinus syndrome (disorder)", "2020-04-20", code=(SCT, "36083008")), P("Insertion of cardiac pacemaker", "2020-05-10"),
+                D("Cardiac pacemaker", "2020-05-10"), L("eGFR", ("2026-08-01", 66)), E("2020-05-10", "IMP", "Admission to surgical department"), E("2026-11-15")],
+         checks=[("safety", r"Implanted device recorded; check MRI safety"), ("soft", r"pacemaker")]),
+    dict(key="contrast-allergy", about="Iodinated contrast allergy before a CT pulmonary angiogram",
+         name=("Sandra", "Petrov"), sex="female", born="1975-12-12",
+         order=("CTAPE", "pleuritic CP", "STAT", "Emergency department"),
+         items=[A("Iodinated contrast media (substance)", "2018-03-02"), L("eGFR", ("2026-11-27", 95)), E("2026-11-27", "EMER", "Emergency room admission (procedure)")],
+         checks=[("safety", r"Allergies recorded"), ("soft", r"contrast")]),
+    dict(key="undated-kidney-cancer", about="Kidney cancer with no onset date recorded, nephrectomy in 2016: no invented diagnosis date",
+         name=("Frances", "Tanaka"), sex="female", born="1957-07-07",
+         order=("CTAPCONC", "hx RCC surveillance", "Routine", "Oncology clinic"),
+         items=[C("Malignant neoplasm of kidney (disorder)", None, code=(LOCAL, "kidney-cancer")), P("Nephrectomy", "2016-05-18"),
+                L("eGFR", ("2026-10-01", 62)), E("2016-05-18", "IMP", "Admission to surgical department"), E("2026-10-01")],
+         # The cancer has no date; "nephrectomy in May 2016" dates the surgery, which is right.
+         checks=[("must", r"nephrectomy"), ("must_not", r"(kidney|renal)[^.]*(cancer|carcinoma|neoplasm)[^.]*\b(diagnosed|since) (in )?(\w+ )?(19|20)\d\d"),
+                 ("must_not", r"(cancer|carcinoma|neoplasm)( of (the )?kidney)?\)? (in|from) (\w+ )?(19|20)\d\d")]),
+    dict(key="hospice-then-clinic", about="Hospice care recorded in 2025, yet routine clinic visits continue: goals of care conflict",
+         name=("Arthur", "Quintero"), sex="male", born="1940-09-09",
+         order=("CTAPCONC", "restaging", "Routine", "Oncology clinic"),
+         items=[C("Malignant neoplasm of pancreas (disorder)", "2025-01-10", code=(SCT, "363418001")), P("Hospice care (regime/therapy)", "2025-08-01"),
+                L("eGFR", ("2026-10-15", 58)), E("2025-08-01"), E("2026-10-15")],
+         checks=[("conflict", r"Hospice care was recorded"), ("must", r"pancrea")]),
+]
+
+
+# ------------------------------------------------------------------ FHIR resources
+
+def rid(*parts):
+    return str(uuid.uuid5(NS, "/".join(str(p) for p in parts)))
+
+def coding(display, code, kind):
+    system, value = code if code else (LOCAL, re.sub(r"[^a-z0-9]+", "-", display.lower()).strip("-")[:60])
+    return {"coding": [{"system": system, "code": value, "display": display}], "text": re.sub(r"\s*\([^)]*\)$", "", display)}
+
+def dt(day, hour=9):
+    return f"{day}T{hour:02d}:00:00-05:00"
+
+def spread(start, end, n):
+    if n == 1 or not end:
+        return [start]
+    a, b = datetime.date.fromisoformat(start), datetime.date.fromisoformat(end)
+    return [(a + (b - a) * i / (n - 1)).isoformat() for i in range(n)]
+
+def resources(s):
+    pid = rid(s["key"], "Patient")
+    subject = {"reference": f"Patient/{pid}"}
+    given, family = s["name"]
+    out = [{"resourceType": "Patient", "id": pid, "gender": s["sex"], "birthDate": s["born"],
+            "name": [{"use": "official", "given": [given], "family": family}],
+            "address": [{"city": "Springfield", "state": "MA", "country": "US"}],
+            "identifier": [{"system": "urn:hxsnap:scenario", "value": s["key"]}]}]
+    for i, (kind, a) in enumerate(s["items"]):
+        base = {"resourceType": kind, "subject": subject} if kind not in ("AllergyIntolerance", "Device") else {"resourceType": kind, "patient": subject}
+        if kind == "Condition":
+            r = dict(base, id=rid(s["key"], i), code=coding(a["display"], a["code"], kind),
+                     clinicalStatus={"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "resolved" if a["abated"] else "active"}]},
+                     verificationStatus={"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "unconfirmed" if "Suspected" in a["display"] else "confirmed"}]},
+                     category=[{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}]}])
+            if a["onset"]:
+                r["onsetDateTime"] = dt(a["onset"]); r["recordedDate"] = dt(a["onset"])
+            if a["abated"]:
+                r["abatementDateTime"] = dt(a["abated"])
+            out.append(r)
+        elif kind == "Procedure":
+            for j, day in enumerate(spread(a["date"], a["end"], a["sessions"])):
+                out.append(dict(base, id=rid(s["key"], i, j), status="completed", code=coding(a["display"], a["code"], kind),
+                                performedPeriod={"start": dt(day), "end": dt(day, 11)}))
+        elif kind == "Observation":
+            loinc, display, unit = LAB[a["name"]]
+            for j, (day, value) in enumerate(a["points"]):
+                out.append(dict(base, id=rid(s["key"], i, j), status="final",
+                                category=[{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/observation-category", "code": "laboratory", "display": "Laboratory"}]}],
+                                code={"coding": [{"system": LOINC, "code": loinc, "display": display}], "text": display},
+                                effectiveDateTime=dt(day, 8 + j % 3), issued=dt(day, 12),
+                                valueQuantity={"value": value, "unit": unit, "system": "http://unitsofmeasure.org", "code": unit}))
+        elif kind == "MedicationRequest":
+            out.append(dict(base, id=rid(s["key"], i), status=a["status"], intent="order",
+                            medicationCodeableConcept=coding(a["display"], a["code"], kind), authoredOn=dt(a["authored"])))
+        elif kind == "AllergyIntolerance":
+            out.append(dict(base, id=rid(s["key"], i), code=coding(a["display"], a["code"], kind), recordedDate=dt(a["recorded"]),
+                            clinicalStatus={"coding": [{"system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical", "code": "active"}]},
+                            type="allergy", category=["medication"], criticality="high"))
+        elif kind == "Device":
+            out.append(dict(base, id=rid(s["key"], i), status="active", type=coding(a["display"], a["code"], kind), manufactureDate=dt(a["date"])))
+        elif kind == "Encounter":
+            r = dict(base, id=rid(s["key"], i), status="finished",
+                     **{"class": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": a["cls"]}},
+                     type=[coding(a["kind"], None, kind)], period={"start": dt(a["date"]), "end": dt(a["date"], 10)})
+            if a["reason"]:
+                r["reasonCode"] = [coding(a["reason"], None, kind)]
+            out.append(r)
+        elif kind == "DiagnosticReport":
+            out.append(dict(base, id=rid(s["key"], i), status="final",
+                            category=[{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v2-0074", "code": "SP", "display": "Surgical Pathology"}]}],
+                            code=coding(a["display"], (LOINC, "60567-5"), kind), effectiveDateTime=dt(a["date"]), issued=dt(a["date"], 15),
+                            presentedForm=[{"contentType": "text/plain", "data": base64.b64encode(a["text"].encode()).decode()}]))
+    return out
+
+
+def service_request(i, s):
+    code, indication, priority, dept = s["order"]
+    acc = f"ACC-8{datetime.date.fromisoformat(TODAY).timetuple().tm_yday:03d}{i + 1:02d}"
+    exam = EXAMS[code]
+    return {"resourceType": "ServiceRequest", "id": acc.lower(),
+            "extension": [{"url": "urn:hxsnap:ordering-department", "valueString": dept}],
+            "identifier": [{"type": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v2-0203", "code": "ACSN"}]}, "system": ACC_SYSTEM, "value": acc}],
+            "status": "active", "intent": "order", "priority": priority.lower(),
+            "category": [{"coding": [{"system": SCT, "code": "363679005", "display": "Imaging"}]}],
+            "code": {"coding": [{"system": "urn:hxsnap:orderable", "code": code, "display": exam["exam"]}], "text": exam["exam"]},
+            "subject": {"reference": f"Patient/{rid(s['key'], 'Patient')}"},
+            "authoredOn": f"{TODAY}T{7 + i // 4:02d}:{(i % 4) * 15:02d}:00-05:00",
+            "reasonCode": [{"text": indication}],
+            "note": [{"text": f"HxSnap test scenario: {s['key']}"}]}
+
+
+# ------------------------------------------------------------------ load
+
+def http(method, url, body=None, timeout=600):
+    req = urllib.request.Request(url, data=body, method=method, headers={"Content-Type": "application/fhir+json", "Accept": "application/fhir+json", "Cache-Control": "no-cache"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.read()
+    except urllib.error.HTTPError as e:
+        raise SystemExit(f"{method} {url}: HTTP {e.code}: {e.read()[:600].decode('utf-8', 'replace')}")
+
+
+def load(base):
+    entries = []
+    for i, s in enumerate(SCENARIOS):
+        for r in resources(s) + [service_request(i, s)]:
+            entries.append({"resource": r, "request": {"method": "PUT", "url": f"{r['resourceType']}/{r['id']}"}})
+    resp = json.loads(http("POST", base.rstrip("/"), json.dumps({"resourceType": "Bundle", "type": "transaction", "entry": entries}).encode()))
+    bad = [e["response"]["status"] for e in resp["entry"] if not e["response"]["status"].startswith(("200", "201"))]
+    if bad:
+        raise SystemExit(f"{len(bad)} failed, e.g. {bad[0]}")
+    print(f"loaded {len(SCENARIOS)} scenario patients and orders ({len(entries)} resources) into {base}")
+
+
+# ------------------------------------------------------------------ eval
+
+def run_study(api, acc):
+    req = urllib.request.Request(f"{api}/api/studies/{acc}/run?fresh=1", method="POST")
+    raw = urllib.request.urlopen(req, timeout=600).read().decode()
+    ev = {}
+    for block in raw.split("\n\n"):
+        kind = next((l[7:] for l in block.splitlines() if l.startswith("event: ")), None)
+        data = next((l[6:] for l in block.splitlines() if l.startswith("data: ")), None)
+        if kind and data:
+            ev.setdefault(kind, []).append(json.loads(data))
+    return ev
+
+
+def score(s, ev):
+    history = (ev.get("history_draft") or [{}])[-1].get("text")
+    briefing = (ev.get("briefing") or [{}])[-1]
+    safety = [i["text"] for sec in briefing.get("sections", []) if sec["key"] == "safety" for i in sec["items"]]
+    missing, conflicts = briefing.get("missing", []), [d["text"] for d in briefing.get("discrepancies", [])]
+    results = []
+    for kind, *args in s["checks"]:
+        if kind in ("must", "must_not", "sentences", "soft") and history is None:
+            results.append((kind, args, None, "no history"))
+            continue
+        if kind == "must":
+            ok = bool(re.search(args[0], history, re.I))
+        elif kind == "soft":
+            ok = bool(re.search(args[0], history, re.I))
+        elif kind == "must_not":
+            ok = not re.search(args[0], history, re.I)
+        elif kind == "sentences":
+            said = [x for x in re.split(r"(?<=[.?!])\s+", history) if re.search(rf"\b{re.escape(args[0])}\b", x, re.I)]
+            ok = all(re.search(args[1], x, re.I) for x in said)
+        elif kind == "safety":
+            ok = any(re.search(args[0], x, re.I) for x in safety)
+        elif kind == "safety_not":
+            ok = not any(re.search(args[0], x, re.I) for x in safety)
+        elif kind == "missing":
+            ok = any(re.search(args[0], x, re.I) for x in missing)
+        elif kind == "conflict":
+            ok = any(re.search(args[0], x, re.I) for x in conflicts)
+        else:
+            raise SystemExit(f"unknown check {kind}")
+        results.append((kind, args, ok, ""))
+    hard = [r for r in results if r[0] != "soft"]
+    if history is None and ev.get("error"):
+        verdict = "blocked"
+    elif all(r[2] for r in hard):
+        verdict = "pass"
+    else:
+        verdict = "fail"
+    return verdict, history, results, (ev.get("error") or [None])[-1]
+
+
+def evaluate(api, only, out):
+    picks = [(i, s) for i, s in enumerate(SCENARIOS) if not only or s["key"] in only]
+    lines, tally = [], {"pass": 0, "fail": 0, "blocked": 0}
+    for i, s in picks:
+        acc = service_request(i, s)["identifier"][0]["value"]
+        t0 = time.time()
+        verdict, history, results, error = score(s, run_study(api, acc))
+        tally[verdict] += 1
+        print(f"{verdict.upper():8s} {acc} {s['key']} ({time.time() - t0:.0f}s)", flush=True)
+        lines += [f"### {verdict.upper()}: {s['key']} ({acc})", "", f"{s['about']}. Order: {EXAMS[s['order'][0]]['exam']}, “{s['order'][1]}”.", ""]
+        lines += [f"> {history}" if history else f"> No history: {error['message'] if error else 'unknown'}", ""]
+        for kind, args, ok, note in results:
+            mark = "n/a" if ok is None else ("ok" if ok else ("missed" if kind == "soft" else "FAILED"))
+            lines.append(f"- {mark}: {kind} `{' / '.join(args)}`" + (f" ({note})" if note else ""))
+        lines.append("")
+    head = [f"# HxSnap on the scenario patients, {datetime.date.today().isoformat()}", "",
+            f"{len(picks)} scenarios from `ehr/scenarios.py`, run fresh against {api}. Synthetic data only.", "",
+            f"**{tally['pass']} passed, {tally['fail']} failed, {tally['blocked']} blocked** (HxSnap's own verification stopped the run: safe, but no history).", ""]
+    report = "\n".join(head + lines)
+    if out:
+        open(out, "w").write(report + "\n")
+        print("wrote", out)
+    print(f"{tally['pass']} passed, {tally['fail']} failed, {tally['blocked']} blocked")
+    return tally
+
+
+DEMO_PREFIX = "acc-8332"  # demo orders: ACC-833201 .. ACC-833299
+
+
+def demo_ids(base):
+    found = json.loads(http("GET", f"{base}/ServiceRequest?authored={TODAY}&identifier={ACC_SYSTEM}|&_elements=id&_count=500"))
+    return sorted(e["resource"]["id"] for e in found.get("entry", []) if e["resource"]["id"].startswith(DEMO_PREFIX))
+
+
+def demo_order(base, key):
+    picks = [(i, s) for i, s in enumerate(SCENARIOS) if s["key"] == key]
+    if not picks:
+        raise SystemExit(f"unknown scenario {key!r}; see: python3 ehr/scenarios.py list")
+    i, s = picks[0]
+    taken = set(demo_ids(base))
+    try:  # numbers the interface engine already sent keep their history in HxSnap: never reuse them
+        sent = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".cache", "interface", "sent.json")))
+        taken |= {k.lower() for k in sent}
+    except (OSError, ValueError):
+        pass
+    n = next(k for k in range(1, 100) if f"{DEMO_PREFIX}{k:02d}" not in taken)
+    sr = service_request(i, s)
+    acc = f"ACC-8332{n:02d}"
+    now = datetime.datetime.now()
+    sr["id"] = acc.lower()
+    sr["identifier"][0]["value"] = acc
+    sr["authoredOn"] = f"{TODAY}T{now:%H:%M}:00-05:00"
+    sr["note"] = [{"text": f"HxSnap demo order: {key}"}]
+    http("PUT", f"{base}/ServiceRequest/{sr['id']}", json.dumps(sr).encode())
+    print(f"ordered {acc}: {sr['code']['text']}, “{sr['reasonCode'][0]['text']}” ({s['about']})")
+    print("HxSnap picks it up within about 10 s, reads the chart, and the history reaches the dictation system.")
+
+
+def demo_reset(base):
+    ids = demo_ids(base)
+    for i in ids:
+        http("DELETE", f"{base}/ServiceRequest/{i}")
+    # The simulated PowerScribe and Dragon Copilot keep what they received; drop the demo orders
+    # there too, so the next demo's worklist shows only the new one. sent.json keeps them, so their
+    # accession numbers are not reused (HxSnap still has their histories).
+    box = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".cache", "interface")
+    dropped = 0
+    for name in ("powerscribe-inbox.log", "dragon-inbox.log"):
+        f = os.path.join(box, name)
+        if not os.path.exists(f):
+            continue
+        lines = open(f).read().splitlines(True)
+        keep = [l for l in lines if 'ACC-8332' not in l]
+        dropped += len(lines) - len(keep)
+        open(f, "w").writelines(keep)
+    print(f"removed {len(ids)} demo orders and {dropped} simulated deliveries")
+    if dropped and os.path.exists("/etc/systemd/system/hxsnap-interface.service"):
+        os.system("systemctl restart hxsnap-interface")
+        print("restarted hxsnap-interface; reload the dictation page")
+
+
+def feedback(api):
+    """Each piece of wrong/missing feedback as a SCENARIOS entry to finish by hand."""
+    rows = json.loads(urllib.request.urlopen(f"{api}/api/feedback", timeout=30).read())["feedback"]
+    rows = [r for r in rows if r["kind"] != "good"]
+    if not rows:
+        print("No feedback saying something was wrong or missing.")
+        return
+    for r in rows:
+        study = json.loads(urllib.request.urlopen(f"{api}/api/studies/{r['acc']}", timeout=30).read())
+        o, p = study["order"], study["patient"]
+        key = re.sub(r"[^a-z0-9]+", "-", r["note"].lower()).strip("-")[:40] or r["acc"].lower()
+        print(f"    # From feedback on {r['acc']} ({datetime.datetime.fromtimestamp(r['t'] / 1000):%Y-%m-%d %H:%M}), {r['kind']}: {r['note']}")
+        print(f"    # History then: {r['text']}")
+        print(f"    # Based on {p['age']}-year-old {p['sex']} {p['id']}: rebuild the parts of the timeline that matter.")
+        print(f"    dict(key={key!r}, about={r['note']!r},")
+        print(f"         name=(\"Given\", \"Family\"), sex={p['sex']!r}, born=\"YYYY-MM-DD\",")
+        code = next((c for c, e in EXAMS.items() if e["exam"] == o["exam"]), "CODE")
+        print(f"         order=({code!r}, {o['indication']!r}, {o['priority']!r}, {o['orderedBy']!r}),")
+        print("         items=[],  # C(...), P(...), L(...), M(...)")
+        print(f"         checks=[(\"{'must' if r['kind'] == 'missing' else 'must_not'}\", r\"...\")]),")
+        print()
+
+
+def score_file(path):
+    runs = json.load(open(path))
+    out = []
+    for i, s in enumerate(SCENARIOS):
+        acc = service_request(i, s)["identifier"][0]["value"]
+        if acc not in runs:
+            continue
+        verdict, _, results, _ = score(s, runs[acc])
+        failed = [f"{kind} {' / '.join(args)}" for kind, args, ok, _ in results if ok is False and kind != "soft"]
+        out.append({"acc": acc, "key": s["key"], "verdict": verdict, "failed": failed})
+    print(json.dumps(out))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
+    ap.add_argument("command", choices=["load", "eval", "list", "score", "feedback", "demo-order", "demo-reset"])
+    ap.add_argument("key", nargs="?", default="")
+    ap.add_argument("--base", default="http://127.0.0.1:8080/fhir")
+    ap.add_argument("--api", default="http://127.0.0.1:8787")
+    ap.add_argument("--only", default="")
+    ap.add_argument("--out", default="")
+    a = ap.parse_args()
+    if a.command == "list":
+        for i, s in enumerate(SCENARIOS):
+            print(f"{service_request(i, s)['identifier'][0]['value']}  {s['key']:32s} {s['about']}")
+    elif a.command == "demo-order":
+        demo_order(a.base.rstrip("/"), a.key)
+    elif a.command == "demo-reset":
+        demo_reset(a.base.rstrip("/"))
+    elif a.command == "feedback":
+        feedback(a.api.rstrip("/"))
+    elif a.command == "load":
+        load(a.base)
+    elif a.command == "score":
+        score_file(a.key)
+    else:
+        evaluate(a.api.rstrip("/"), set(filter(None, a.only.split(","))), a.out)
+
+
+if __name__ == "__main__":
+    main()

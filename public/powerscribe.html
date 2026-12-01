@@ -3,92 +3,274 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="A simulated dictation system for the HxSnap demo: it receives HL7 orders and fills report-template merge fields. Synthetic data only.">
-<meta name="theme-color" content="#16181b">
+<meta name="description" content="A simulated dictation system for the HxSnap demo, laid out like a radiology report editor: it receives HL7 orders and fills report-template merge fields. Synthetic data only.">
+<meta name="theme-color" content="#1c1c1c">
 <title>Simulated Dictation System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
 <style>
-/* A deliberately plain, grey "other vendor" look, so it reads as a separate system from HxSnap. */
+/* Laid out like the PowerScribe One Report Editor in Microsoft's public help
+   (support.microsoft.com/powerscribe-one/report-editor-screen-elements): a dark window with
+   ribbon tabs, report actions, a formatting toolbar, the navigator on the left, the report in
+   the middle and a status bar. No vendor logos or images; it says "simulated" throughout. */
 :root{
   color-scheme: dark;
-  --bg:#16181b; --surface:#1f2226; --sunk:#111315; --line:#2e3338; --line-strong:#454c53;
-  --text:#e8e9ea; --muted:#9aa0a6; --faint:#7a8188;
-  --merge:#f0c36a; --merge-soft:#2b2414; --blue:#9cc7ff; --ok:#8fd6a8; --ok-soft:#14261b; --red:#ff9a8f;
-  --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --win:#1c1c1c; --chrome:#202020; --panel:#232323; --page:#121212; --line:#3a3a3a; --line-soft:#2c2c2c;
+  --text:#e6e6e6; --muted:#a6a6a6; --faint:#7d7d7d; --label:#c9d3db;
+  --accent:#1f6fbf; --accent-hi:#2b86e0; --tab:#4aa3f0;
+  --bracket:#2bb4c8; --fill:#7cc35a; --tmpl:#55b6e8; --warn:#e8b64a;
+  --sans:'Segoe UI','Selawik','IBM Plex Sans',system-ui,-apple-system,sans-serif;
+  --doc:'Segoe UI',Arial,'IBM Plex Sans',sans-serif;
   --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
 }
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%}
+html,body{margin:0;height:100%}
 [hidden]{display:none!important}
-body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5}
+body{background:var(--win);color:var(--text);font-family:var(--sans);font-size:13px;line-height:1.4;overflow:hidden}
 button,textarea{font-family:inherit;font-size:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+:focus-visible{outline:2px solid var(--tab);outline-offset:1px}
 h1,h2,h3,p{margin:0}
-.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:#24282c;border-bottom:1px solid var(--line)}
-.top h1{font-size:15px;font-weight:600}
-.tag{padding:2px 8px;border-radius:4px;background:var(--sunk);border:1px solid var(--line);color:var(--muted);font-size:12px}
-.tag.syn{color:var(--merge);border-color:#5a4a2a}
+svg{flex:none}
+.app{display:grid;grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto;height:100vh;height:100dvh}
+
+/* title bar and ribbon tabs */
+.titlebar{display:flex;align-items:center;gap:10px;padding:6px 10px 2px;background:var(--win);min-width:0}
+.titlebar h1{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;white-space:nowrap}
+.appic{width:18px;height:18px;border-radius:50%;background:var(--accent);display:grid;place-items:center}
+.sim{padding:1px 8px;border:1px solid #5a4a2a;border-radius:3px;color:var(--warn);font-size:11.5px;white-space:nowrap}
 .spacer{flex:1}
-.conn{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
-.layout{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:calc(100vh - 50px)}
-@media (max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}}
-aside{border-right:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column}
-@media (max-width:820px){aside{border-right:0;border-bottom:1px solid var(--line)}}
-.sect{padding:12px 14px;border-bottom:1px solid var(--line)}
-.label{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.list{list-style:none;margin:0;padding:6px;display:flex;flex-direction:column;gap:4px;overflow:auto;max-height:50vh}
-.list button{width:100%;text-align:left;padding:8px 10px;border-radius:6px;border:1px solid transparent;background:none;display:flex;flex-direction:column;gap:2px}
-.list button:hover{background:var(--sunk)}
-.list button[aria-current="true"]{background:var(--sunk);border-color:var(--line-strong)}
-.list .acc{font-family:var(--mono);font-size:12px;color:var(--muted)}
-.list .new{color:var(--ok);font-size:11px;font-weight:600}
-.empty{padding:14px;color:var(--muted)}
-textarea.raw{width:100%;min-height:110px;resize:vertical;background:var(--sunk);border:1px solid var(--line);border-radius:6px;padding:8px;font-family:var(--mono);font-size:12px}
-.btn{min-height:34px;padding:0 12px;border-radius:6px;border:1px solid var(--line-strong);background:var(--surface);font-weight:600;font-size:13px}
-.btn:hover{border-color:var(--muted)}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
-.err{color:var(--red);font-size:13px}
-main{padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}
-.head{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:baseline}
-.head h2{font-size:17px;font-weight:600}
-.doc{background:#fbfbf9;color:#1c1e21;border-radius:6px;padding:22px 26px;font-family:var(--sans);font-size:15px;line-height:1.6;max-width:860px;box-shadow:0 1px 0 var(--line)}
-.doc p{margin:0 0 12px}
-.doc b{letter-spacing:.02em}
-.mf{background:#fff1c9;border-bottom:2px solid #d9a521;padding:0 3px;border-radius:2px}
-.mf.blank{background:#f1f1ee;border-bottom-color:#b8b8b2;color:#6b6e72;font-style:italic}
-.dictate{color:#8a8d91}
-.note{color:var(--muted);font-size:13px;max-width:860px}
-details{max-width:860px}
-summary{cursor:pointer;color:var(--muted)}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--sunk);border:1px solid var(--line);border-radius:6px;padding:10px;font-family:var(--mono);font-size:12px;margin:8px 0 0}
-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:8px 0 0;font-size:13px}
-dt{color:var(--muted)}
-dd{margin:0;overflow-wrap:anywhere}
+.back{font-size:12px;color:#8fc6f5;text-decoration:none;padding:3px 10px;border:1px solid var(--line);border-radius:3px;white-space:nowrap}
+.explainbtn{background:transparent;font:inherit;font-size:12px;cursor:pointer}
+.explainbtn[aria-pressed="true"]{background:#1d3b57}
+/* Teaching text for demos: hidden until Explain is on. */
+body:not(.explain) .teach{display:none}
+.back:hover{border-color:#8fc6f5}
+.tabs{display:flex;gap:4px;padding:0 10px;background:var(--win);overflow-x:auto;scrollbar-width:none}
+.tab{background:none;border:0;padding:7px 22px 6px;font-size:13.5px;color:var(--text);border-bottom:2px solid transparent;white-space:nowrap}
+.tab[aria-selected="true"]{border-bottom-color:var(--tab)}
+.tab[aria-disabled="true"]{color:var(--faint);cursor:default}
+.ribbon{display:flex;align-items:center;gap:6px;padding:7px 10px;background:var(--chrome);border-top:1px solid var(--line-soft);min-height:42px;overflow-x:auto;scrollbar-width:thin}
+.rb{padding:4px 11px;border:1px solid #4a4a4a;border-radius:2px;background:#2b2b2b;font-size:12.5px;font-weight:600;white-space:nowrap}
+.rb:hover:not(:disabled){background:#353535}
+.rb.primary{background:var(--accent);border-color:var(--accent-hi)}
+.rb.primary:hover:not(:disabled){background:var(--accent-hi)}
+.rb:disabled{color:#6d6d6d;border-color:#3a3a3a;background:#262626;cursor:default}
+.rb.flat{border-color:transparent;background:none;font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.rb.flat:disabled{background:none;border-color:transparent}
+.rsep{width:1px;align-self:stretch;margin:2px 6px;background:var(--line)}
+.pacs{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid #3a3a3a;border-radius:2px;color:#6d6d6d;font-size:12px}
+.toolbar{display:flex;align-items:center;gap:2px;padding:4px 10px;background:var(--chrome);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tb{display:grid;place-items:center;width:34px;height:30px;border:0;border-radius:2px;background:none;color:var(--text);cursor:default}
+.tb:disabled{color:#5c5c5c}
+.tb.txt{width:auto;padding:0 8px;font-weight:700;font-size:14px}
+
+/* navigator (left pane) and the report */
+.body{display:grid;grid-template-columns:262px minmax(0,1fr);min-height:0;border-top:1px solid #000}
+.nav{display:flex;flex-direction:column;min-height:0;background:var(--panel);border:1px solid var(--line);border-top:0}
+.navscroll{flex:1;overflow-y:auto;min-height:0}
+.mic{padding:10px 12px 12px;border-bottom:1px solid var(--line)}
+.mic .row{display:flex;align-items:center;gap:6px}
+.mic .row b{font-weight:600;font-size:13px;flex:1}
+.mic .big{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px}
+.micbtn{width:42px;height:42px;border-radius:50%;border:0;background:var(--accent);display:grid;place-items:center}
+.icbtn{display:grid;place-items:center;width:24px;height:24px;border:0;background:none;color:var(--muted);border-radius:2px}
+details.sec{border-bottom:1px solid var(--line)}
+details.sec>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:9px 12px;font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;user-select:none}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::before{content:'';width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(-45deg);margin:0 2px 0 1px;transition:transform .15s}
+details.sec[open]>summary::before{transform:rotate(45deg)}
+details.sec>summary .n{margin-left:auto;font-weight:500;color:var(--muted);letter-spacing:0;text-transform:none}
+.secbody{padding:0 12px 10px}
+.plain{color:var(--muted);font-size:12px}
+.transport{display:flex;justify-content:space-between;padding:2px 4px}
+.transport span{display:grid;place-items:center;width:26px;height:26px;border:1.5px solid #8a8a8a;border-radius:50%;color:#cfcfcf;font-size:10px}
+.transport span.play{width:34px;height:34px;font-size:13px}
+.list{list-style:none;margin:0 -12px;padding:0;max-height:min(46vh,420px);overflow-y:auto}
+.list button{display:block;width:100%;text-align:left;padding:7px 12px;border:0;border-left:3px solid transparent;background:none}
+.list button:hover{background:#2b2b2b}
+.list button[aria-current="true"]{background:#2f3a46;border-left-color:var(--tab)}
+.list .who{display:block;font-size:12.5px}
+.list .meta{display:flex;gap:6px;align-items:center;color:var(--muted);font-family:var(--mono);font-size:10.5px;margin-top:1px}
+.list .st{margin-left:auto;font-family:var(--sans);font-size:10.5px;padding:0 5px;border-radius:2px;border:1px solid #4a4a4a;color:var(--muted)}
+.list .st.new{color:#9be08a;border-color:#3f6a35}
+.list .st.signed{color:#8fc6f5;border-color:#2e5274}
+.list .empty{padding:6px 12px;color:var(--muted);font-size:12px}
+.fields{list-style:none;margin:0;padding:0}
+.fields button{display:block;width:100%;text-align:left;padding:4px 0;border:0;background:none;color:var(--text);font-size:12.5px}
+.fields button:hover{color:#8fc6f5}
+.raw{width:100%;min-height:76px;margin-top:4px;padding:6px;background:#161616;border:1px solid var(--line);border-radius:2px;font-family:var(--mono);font-size:11px;resize:vertical}
+.btnrow{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.err{color:#ff9a8f;font-size:12px;margin-top:6px}
+.navfoot{display:flex;justify-content:flex-end;padding:4px 6px;border-top:1px solid var(--line)}
+
+.editor{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--page);border-right:1px solid var(--line)}
+#main{flex:1;overflow-y:auto;min-height:0}
+.edhead{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:9px 20px;background:#1a1a1a;border-bottom:1px solid var(--line);font-size:14px}
+.pill{padding:1px 6px;border-radius:2px;background:#3a3a3a;color:#cfcfcf;font-size:13px;white-space:nowrap}
+.pill.signed{background:#21405f;color:#cfe6fb}
+.edhead .title{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.page{padding:18px 28px 28px;font-family:var(--doc)}
+.doc{font-size:17px;line-height:1.55;color:var(--label)}
+.doc p{margin:0 0 16px}
+.doc b{font-weight:400;letter-spacing:.01em}
+.mf,.fld{color:var(--tmpl)}
+.mf::before,.fld::before{content:'[';color:var(--bracket)}
+.mf::after,.fld::after{content:']';color:var(--bracket)}
+.mf{color:var(--fill)}
+.mf.blank,.fld.empty{color:var(--bracket)}
+.mf.blank::before,.fld.empty::before{content:'[ '}
+.flash{animation:flash 1.2s ease-out}
+@keyframes flash{from{background:rgba(43,180,200,.28)}to{background:transparent}}
+.infobar{display:block;margin:0 0 18px;padding:12px 14px;border:1px solid #6b5a2a;border-left:4px solid var(--warn);background:#2a2413;color:#efe3c4;font-family:var(--sans);font-size:13.5px;line-height:1.5}
+.infobar p{margin:0 0 8px}
+.infobar b{font-weight:600}
+.infobar .btnrow{margin-top:8px}
+.aidraft{margin:6px 0 18px;padding:12px 14px;border:1px solid #3c3553;border-radius:3px;background:#1a1726;font-family:var(--sans);font-size:14px;line-height:1.55;color:#ddd6f3}
+.aidraft h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;font-weight:600;color:#c3b6f2;margin-bottom:6px}
+.aidraft h3 small{font-weight:400;color:#8d84a8}
+.note{color:var(--muted);font-family:var(--sans);font-size:12.5px;line-height:1.5;max-width:760px}
+details.raw-hl7{margin-top:12px;font-family:var(--sans);font-size:12.5px;color:var(--muted)}
+details.raw-hl7 summary{cursor:pointer}
+details.raw-hl7 dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:8px 0}
+details.raw-hl7 dt{color:var(--faint)}
+details.raw-hl7 dd{margin:0}
+details.raw-hl7 pre{margin:0;padding:10px;background:#0b0b0b;border:1px solid var(--line);font-family:var(--mono);font-size:11.5px;color:#cfcfcf;white-space:pre-wrap;word-break:break-all}
+.blankpage{padding:60px 28px;color:var(--muted);font-family:var(--sans);font-size:14px;line-height:1.6;max-width:640px}
+.blankpage b{color:var(--text);font-weight:600}
+.aistrip{display:flex;align-items:center;gap:10px;padding:6px 12px;border-top:1px solid var(--line);background:#1a1a1a;color:var(--muted);font-size:12px;min-width:0}
+.aistrip .rb{display:inline-flex;align-items:center;gap:6px;font-weight:500;color:var(--text)}
+.aistrip>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* bottom bar and status bar */
+.bottombar{display:flex;align-items:center;gap:22px;padding:7px 14px;background:var(--win);border-top:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.bb{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;white-space:nowrap}
+.bb a{color:#8fc6f5}
+.statusbar{display:flex;align-items:center;gap:18px;padding:5px 14px;background:#161616;border-top:1px solid #000;font-size:12px;color:#cfcfcf;overflow-x:auto;scrollbar-width:none}
+.statusbar>*{white-space:nowrap}
+.conn{display:inline-flex;align-items:center;gap:6px}
+.dot{width:7px;height:7px;border-radius:50%;background:#7cc35a}
+.dot.off{background:#6b6b6b}
+
+@media (max-width:820px){
+  body{overflow:auto}
+  .app{height:auto;min-height:100vh}
+  .body{grid-template-columns:minmax(0,1fr)}
+  .nav{border-right:0}
+  .navscroll{max-height:42vh}
+  .sim{display:none}
+  .page{padding:14px 16px 20px}
+  .doc{font-size:16px}
+}
 </style>
 </head>
 <body>
-<header class="top">
-  <h1>Dictation system <span class="tag">simulated</span></h1>
-  <span class="tag syn">Synthetic data only</span>
-  <span class="spacer"></span>
-  <span class="conn" id="conn"><span class="dot" aria-hidden="true"></span>HL7 interface listening</span>
-</header>
-<div class="layout">
-  <aside>
-    <div class="sect"><p class="label">Worklist · orders received</p></div>
-    <ul class="list" id="list" aria-label="Orders received"></ul>
-    <div class="sect">
-      <label class="label" for="raw">Paste an HL7 message</label>
-      <textarea class="raw" id="raw" spellcheck="false" placeholder="MSH|^~\&amp;|…"></textarea>
-      <div class="row"><button type="button" class="btn" id="receive">Receive</button><button type="button" class="btn" id="clearAll">Clear worklist</button></div>
-      <p class="err" id="err" role="alert" hidden></p>
-    </div>
-  </aside>
-  <main id="main" aria-live="polite"></main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m14 7-5 5 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-pop" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8 8M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-paste" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="9" y="2.5" width="6" height="3.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 11h8M8 14h8M8 17h5" stroke="currentColor" stroke-width="1.4"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-cut" viewBox="0 0 24 24"><circle cx="7" cy="17" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17" cy="17" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 15 18 3M15 15 6 3" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-bul" viewBox="0 0 24 24"><circle cx="5" cy="6" r="1.4" fill="currentColor"/><circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="5" cy="18" r="1.4" fill="currentColor"/><path d="M9 6h11M9 12h11M9 18h11" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-num" viewBox="0 0 24 24"><text x="2" y="8" font-size="6" fill="currentColor" font-family="Arial">1</text><text x="2" y="14" font-size="6" fill="currentColor" font-family="Arial">2</text><text x="2" y="20" font-size="6" fill="currentColor" font-family="Arial">3</text><path d="M9 6h11M9 12h11M9 18h11" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 12h17M12 3.5v17" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 4 4 9l5 5M4 9h10a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-zin" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m15.5 15.5 5 5M7.5 10.5h6M10.5 7.5v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-zout" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m15.5 15.5 5 5M7.5 10.5h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M10 3.5 11.6 8 16 9.6 11.6 11.2 10 15.6 8.4 11.2 4 9.6 8.4 8zM17.5 13l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 3v5h5M8.5 13h7M8.5 16.5h5" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M3 4v4h4M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 4h14v11l-5 5H5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 20v-5h5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-guide" viewBox="0 0 24 24"><path d="M4 18c3-6 6-9 9-9M13 9l-2-3h7v7l-3-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-hx" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 7.5v9M15.5 7.5v9M8.5 12h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="app">
+  <header class="titlebar">
+    <h1><span class="appic" aria-hidden="true"><svg width="12" height="12"><use href="#i-mic"/></svg></span>Dictation system</h1>
+    <span class="sim">Simulated PowerScribe One · synthetic data only</span>
+    <span class="spacer"></span>
+    <button type="button" class="back explainbtn" id="explain" aria-pressed="false" title="Show what each part of this simulation is for">Explain</button>
+    <a class="back" href="/#reading" target="hxsnap" title="HxSnap's clinical context, sources and steering, in its own window">Open HxSnap ↗</a>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="Ribbon">
+    <button type="button" class="tab" role="tab" aria-disabled="true" title="Not part of this simulation">File</button>
+    <button type="button" class="tab" role="tab" data-tab="home" aria-selected="true">Home</button>
+    <button type="button" class="tab" role="tab" aria-disabled="true" title="Not part of this simulation">Insert</button>
+    <button type="button" class="tab" role="tab" data-tab="tools" aria-selected="false">Tools</button>
+    <button type="button" class="tab" role="tab" data-tab="review" aria-selected="false">Review</button>
+    <button type="button" class="tab" role="tab" aria-disabled="true" title="Not part of this simulation">AutoText</button>
+  </nav>
+  <div class="ribbon" id="ribbon" role="toolbar" aria-label="Report actions"></div>
+  <div class="toolbar" aria-hidden="true">
+    <span class="tb"><svg width="18" height="18"><use href="#i-paste"/></svg></span>
+    <span class="tb" style="color:#5c5c5c"><svg width="18" height="18"><use href="#i-copy"/></svg></span>
+    <span class="tb" style="color:#5c5c5c"><svg width="18" height="18"><use href="#i-cut"/></svg></span>
+    <span class="tb"><svg width="20" height="20"><use href="#i-bul"/></svg></span>
+    <span class="tb"><svg width="20" height="20"><use href="#i-num"/></svg></span>
+    <span class="tb txt">B</span>
+    <span class="tb txt" style="font-style:italic;font-weight:400;font-family:Georgia,serif">I</span>
+    <span class="tb txt" style="font-weight:500">āA</span>
+    <span class="tb txt" style="font-size:11.5px;font-weight:500">Abc</span>
+    <span class="tb"><svg width="18" height="18"><use href="#i-table"/></svg></span>
+    <span class="tb" style="color:#5c5c5c"><svg width="18" height="18"><use href="#i-undo"/></svg></span>
+    <span class="tb"><svg width="18" height="18"><use href="#i-zin"/></svg></span>
+    <span class="tb"><svg width="18" height="18"><use href="#i-zout"/></svg></span>
+  </div>
+  <div class="body">
+    <aside class="nav" aria-label="Navigator">
+      <div class="mic">
+        <div class="row"><b>Microphone</b>
+          <span class="icbtn" title="Settings (not simulated)"><svg width="16" height="16"><use href="#i-gear"/></svg></span>
+          <span class="icbtn" title="Pop out (not simulated)"><svg width="15" height="15"><use href="#i-pop"/></svg></span></div>
+        <div class="big"><span class="micbtn" role="img" aria-label="Microphone (dictation is not simulated here)" title="Dictation is not simulated here"><svg width="22" height="22"><use href="#i-mic"/></svg></span>
+          <svg width="16" height="16" style="color:var(--muted)" aria-hidden="true"><use href="#i-down"/></svg></div>
+      </div>
+      <div class="navscroll">
+        <details class="sec" open><summary>Worklist <span class="n" id="listN"></span></summary>
+          <div class="secbody"><ul class="list" id="list" aria-label="Orders received"></ul></div></details>
+        <details class="sec"><summary>Audio player</summary>
+          <div class="secbody"><div class="transport" aria-hidden="true"><span>⏮</span><span>⏪</span><span class="play">▶</span><span>⏩</span><span>⏭</span></div></div></details>
+        <details class="sec"><summary>Roles</summary><div class="secbody plain">Att. Radiologist, Demo</div></details>
+        <details class="sec"><summary>Contributors</summary><div class="secbody plain">None</div></details>
+        <details class="sec" open><summary>Fields</summary><div class="secbody"><ul class="fields" id="fields"><li class="plain">Open a report to list its fields.</li></ul></div></details>
+        <details class="sec"><summary>Custom fields</summary><div class="secbody plain" id="custom">None</div></details>
+        <details class="sec"><summary>HL7 interface</summary>
+          <div class="secbody">
+            <label class="plain" for="raw">Paste an HL7 ORM^O01 message</label>
+            <textarea class="raw" id="raw" spellcheck="false" placeholder="MSH|^~\&amp;|…"></textarea>
+            <div class="btnrow"><button type="button" class="rb" id="receive">Receive</button><button type="button" class="rb" id="clearAll">Clear worklist</button></div>
+            <p class="err" id="err" role="alert" hidden></p>
+          </div></details>
+        <details class="sec"><summary>Alerts <span class="n">(0)</span></summary><div class="secbody plain">No alerts.</div></details>
+      </div>
+      <div class="navfoot"><span class="icbtn" aria-hidden="true"><svg width="16" height="16"><use href="#i-left"/></svg></span></div>
+    </aside>
+    <section class="editor" aria-label="Report editor">
+      <main id="main" aria-live="polite"></main>
+      <div class="aistrip"><span class="rb" aria-hidden="true"><svg width="15" height="15"><use href="#i-spark"/></svg>Impression (M)<svg width="14" height="14"><use href="#i-down"/></svg></span>
+        <span>AI generated content must be reviewed for accuracy.</span></div>
+    </section>
+  </div>
+  <div class="bottombar">
+    <span class="bb"><svg width="16" height="16" aria-hidden="true"><use href="#i-doc"/></svg>AutoText</span>
+    <span class="bb"><svg width="16" height="16" aria-hidden="true"><use href="#i-clock"/></svg>Prior Reports (0)</span>
+    <span class="bb"><svg width="16" height="16" aria-hidden="true"><use href="#i-note"/></svg>Notes (0)</span>
+    <span class="spacer"></span>
+    <span class="bb launch" id="launch" hidden></span>
+  </div>
+  <footer class="statusbar">
+    <span class="conn"><svg width="14" height="14" style="color:#8fc6f5" aria-hidden="true"><use href="#i-mic"/></svg>Microphone</span>
+    <span>Overreader: None selected (Site: HxSnap demo)</span>
+    <span class="spacer"></span>
+    <span class="conn" id="fc" hidden></span>
+    <span class="conn" id="conn"><span class="dot" aria-hidden="true"></span>HL7 interface listening</span>
+    <span id="drafts">Drafts (0)</span>
+  </footer>
 </div>
 <script src="export.js"></script>
 <script src="powerscribe.js"></script>

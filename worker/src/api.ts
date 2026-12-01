@@ -3,7 +3,8 @@
  * routing and CORS; these do the work. Everything is JSON except the run stream, which is
  * server-sent events.
  */
-import { type AgentEvent, type Briefing, runAgent, type RunSummary } from './agent';
+import { AgentError, type AgentEvent, askChart, type Briefing, runAgent, type RunSummary } from './agent';
+import { ClaudeError } from './claude';
 import { getOrder, ORDERS, type Order, TODAY } from './config';
 import { EhrError, getDocument, getFhirResources, getPatientManifest, parseRef } from './ehr';
 import { json } from './http';
@@ -11,22 +12,26 @@ import { getPatientRecord } from './patients';
 import { ageOn } from './rules';
 import {
 	addAudit,
-	allApprovals,
+	addDelivery,
+	addFeedback,
+	addPreference,
+	addVersion,
 	allDrafts,
-	deleteApproval,
-	type Draft,
-	getApproval,
+	deletePreference,
+	deliveredTexts,
 	getDraft,
-	getReport,
+	latestDelivery,
 	latestRunEvents,
 	listAudit,
-	putApproval,
+	listFeedback,
+	listPreferences,
+	listVersions,
 	putDraft,
-	putReport,
+	RUN_DONE,
 	RUN_FAILED,
 	RUN_STARTED,
-	RUN_WAITING,
 	statusOf,
+	type Version,
 } from './store';
 
 export class HttpError extends Error {
@@ -44,6 +49,8 @@ interface LatestRun {
 	events: AgentEvent[];
 	summary: RunSummary | null;
 	finishedAt: number;
+	/** The radiologist's focus for this run and the standing preferences it used. */
+	steering?: { focus: string | null; preferences: string[] };
 }
 const latestKey = (acc: string) => `latest:${acc}`;
 
@@ -81,16 +88,16 @@ const patientSummary = async (bucket: R2Bucket, patientId: string) => {
 
 export async function worklist(env: Env): Promise<Response> {
 	const ids = [...new Set(ORDERS.map((o) => o.patientId))];
-	const [patients, runs, drafts, approvals] = await Promise.all([
+	const [patients, runs, drafts, delivered] = await Promise.all([
 		Promise.all(ids.map((id) => patientSummary(env.FHIR, id))),
 		latestRunEvents(env.DB),
 		allDrafts(env.DB),
-		allApprovals(env.DB),
+		deliveredTexts(env.DB),
 	]);
 	const byId = new Map(patients.map((p) => [p.id, p]));
 	return json({
 		date: TODAY,
-		orders: ORDERS.map((o) => ({ ...orderFields(o), patient: byId.get(o.patientId), status: statusOf(runs.get(o.acc), drafts.get(o.acc), approvals.has(o.acc)) })),
+		orders: ORDERS.map((o) => ({ ...orderFields(o), patient: byId.get(o.patientId), status: statusOf(runs.get(o.acc), drafts.get(o.acc), delivered.get(o.acc)) })),
 	});
 }
 
@@ -108,13 +115,13 @@ export async function patient(env: Env, id: string): Promise<Response> {
 
 export async function study(env: Env, acc: string): Promise<Response> {
 	const order = getOrder(acc)!;
-	const [latest, draft, approval, runs, patientInfo, report] = await Promise.all([
+	const [latest, draft, delivery, runs, patientInfo, versions] = await Promise.all([
 		env.RUNS.get<LatestRun>(latestKey(acc), 'json'),
 		getDraft(env.DB, acc),
-		getApproval(env.DB, acc),
+		latestDelivery(env.DB, acc),
 		latestRunEvents(env.DB),
 		patientSummary(env.FHIR, order.patientId),
-		getReport(env.DB, acc),
+		listVersions(env.DB, acc),
 	]);
 	const events = latest?.events ?? [];
 	const last = <K extends AgentEvent['event']>(kind: K) => [...events].reverse().find((e) => e.event === kind) as Extract<AgentEvent, { event: K }> | undefined;
@@ -123,8 +130,7 @@ export async function study(env: Env, acc: string): Promise<Response> {
 		const e = [...events].reverse().find((x) => x.event === 'stage' && x.data.stage === n) as Extract<AgentEvent, { event: 'stage' }> | undefined;
 		return { stage: n, status: e?.data.status ?? 'pending', detail: e?.data.detail ?? '' };
 	});
-	if (approval) stages[4] = { stage: 5, status: 'complete', detail: `Approved by ${approval.by}` };
-	const status = statusOf(runs.get(acc), draft, approval !== null);
+	const status = statusOf(runs.get(acc), draft, delivery?.text);
 	return json({
 		acc,
 		order: orderFields(order),
@@ -149,79 +155,10 @@ export async function study(env: Env, acc: string): Promise<Response> {
 				}
 			: null,
 		draft: draft ?? { text: '', origin: 'none', updatedAt: null },
-		approval,
-		report,
+		versions,
+		delivery: delivery ? { ...delivery, current: delivery.text === draft?.text } : null,
+		steering: latest?.steering ?? null,
 	});
-}
-
-/** The agent's latest drafted history for a study, if any. */
-async function agentHistory(env: Env, acc: string): Promise<string | null> {
-	const latest = await env.RUNS.get<LatestRun>(latestKey(acc), 'json');
-	const h = latest?.events.findLast((e) => e.event === 'history_draft') as Extract<AgentEvent, { event: 'history_draft' }> | undefined;
-	return h?.data.text ?? null;
-}
-
-function originOf(text: string, history: string | null): Draft['origin'] {
-	if (text.trim() === '') return 'none';
-	return history !== null && text === history ? 'hxsnap' : 'user';
-}
-
-/** PUT /api/studies/:acc/draft {text, reason?}: save the field; a change withdraws any approval.
- * reason "dictation" means the text came from voice dictation, which the page logs once per
- * dictation, so no "Edited" entry is added here (an approval withdrawal still is). */
-export async function saveDraft(env: Env, acc: string, request: Request): Promise<Response> {
-	const body = await readJson(request);
-	const text = str(body, 'text', { max: MAX_TEXT, required: true, allowEmpty: true })!;
-	const reason = str(body, 'reason', { max: 20 });
-	if (reason !== undefined && !['edit', 'clear', 'append', 'dictation'].includes(reason)) {
-		throw new HttpError(400, 'invalid_argument', 'reason must be edit, clear, append or dictation');
-	}
-	const prev = await getDraft(env.DB, acc);
-	if (prev && prev.text === text) return json({ draft: prev, approval: await getApproval(env.DB, acc), withdrawn: false });
-
-	const origin = originOf(text, await agentHistory(env, acc));
-	await putDraft(env.DB, acc, text, origin);
-	const withdrawn = await deleteApproval(env.DB, acc);
-	if (withdrawn) await addAudit(env.DB, acc, { actor: 'clinician', action: 'Edited the Clinical History; approval withdrawn' });
-	if (text.trim() === '') await addAudit(env.DB, acc, { actor: 'clinician', action: 'Cleared the Clinical History' });
-	else if (reason === 'append') await addAudit(env.DB, acc, { actor: 'clinician', action: 'Added HxSnap’s draft below their own text', detail: { text } });
-	else if (reason !== 'dictation') await addAudit(env.DB, acc, { actor: 'clinician', action: 'Edited the Clinical History', detail: { text } });
-	return json({ draft: await getDraft(env.DB, acc), approval: null, withdrawn });
-}
-
-/** POST /api/studies/:acc/approve {by, text}: the approved text becomes the field's text. */
-export async function approve(env: Env, acc: string, request: Request): Promise<Response> {
-	const body = await readJson(request);
-	const by = str(body, 'by', { max: 100, required: true })!.trim();
-	const text = str(body, 'text', { max: MAX_TEXT, required: true })!;
-	const draft = await getDraft(env.DB, acc);
-	if (!draft || draft.text !== text) {
-		await putDraft(env.DB, acc, text, originOf(text, await agentHistory(env, acc)));
-		await addAudit(env.DB, acc, { actor: 'clinician', action: 'Edited the Clinical History', detail: { text } });
-	}
-	await putApproval(env.DB, acc, by, text);
-	await addAudit(env.DB, acc, { actor: 'clinician', action: 'Approved the Clinical History', stage: 5, detail: { text, by } });
-	return json({ approval: await getApproval(env.DB, acc), draft: await getDraft(env.DB, acc) });
-}
-
-/** PUT /api/studies/:acc/report {findings?, impression?, reason?}: save the dictated report fields.
- * Typed changes are logged as edits; reason "dictation" is logged by the page, once per dictation. */
-export async function saveReport(env: Env, acc: string, request: Request): Promise<Response> {
-	const body = await readJson(request);
-	const findings = str(body, 'findings', { max: 8000, allowEmpty: true });
-	const impression = str(body, 'impression', { max: 8000, allowEmpty: true });
-	const reason = str(body, 'reason', { max: 20 });
-	if (reason !== undefined && !['edit', 'dictation'].includes(reason)) throw new HttpError(400, 'invalid_argument', 'reason must be edit or dictation');
-	if (findings === undefined && impression === undefined) throw new HttpError(400, 'invalid_argument', 'send findings, impression or both');
-	const prev = await getReport(env.DB, acc);
-	const next = { findings: findings ?? prev.findings, impression: impression ?? prev.impression };
-	if (next.findings === prev.findings && next.impression === prev.impression) return json({ report: prev });
-	await putReport(env.DB, acc, next.findings, next.impression);
-	if (reason !== 'dictation') {
-		if (next.findings !== prev.findings) await addAudit(env.DB, acc, { actor: 'clinician', action: 'Edited the Findings', detail: { text: next.findings } });
-		if (next.impression !== prev.impression) await addAudit(env.DB, acc, { actor: 'clinician', action: 'Edited the Impression', detail: { text: next.impression } });
-	}
-	return json({ report: await getReport(env.DB, acc) });
 }
 
 export async function audit(env: Env, acc: string): Promise<Response> {
@@ -267,31 +204,37 @@ export async function source(env: Env, type: string, id: string, patientHint: st
 
 // ------------------------------------------------------------------ the run stream
 
-/** No-overwrite rule (app.js complete()): fill an empty field; otherwise keep the radiologist's text. */
-async function offerDraft(env: Env, acc: string, text: string): Promise<void> {
-	const d = await getDraft(env.DB, acc);
-	if (!d || d.text.trim() === '') {
-		await putDraft(env.DB, acc, text, 'hxsnap');
-		await addAudit(env.DB, acc, { actor: 'agent', action: 'Filled the Clinical History field', detail: { text } });
-	} else if (!(d.origin === 'hxsnap' && d.text === text)) {
-		await addAudit(env.DB, acc, { actor: 'agent', action: 'Left the radiologist’s Clinical History unchanged and offered the draft' });
-	}
+/** A finished history becomes the study's current one, and a version if its text is new. */
+async function useHistory(env: Env, acc: string, text: string, focus: string | null): Promise<void> {
+	const prev = await getDraft(env.DB, acc);
+	const origin: Version['origin'] = focus ? 'steered' : 'hxsnap';
+	const v = await addVersion(env.DB, acc, text, origin, focus);
+	if (prev?.text === text) return;
+	await putDraft(env.DB, acc, text, origin);
+	await addAudit(env.DB, acc, { actor: 'agent', action: focus ? `Wrote version ${v.n} of the Clinical History, steered: “${focus}”` : `Wrote version ${v.n} of the Clinical History`, stage: 4, detail: { text } });
 }
 
-async function record(env: Env, acc: string, e: AgentEvent): Promise<void> {
+async function record(env: Env, acc: string, e: AgentEvent, focus: string | null): Promise<void> {
 	if (e.event === 'step') {
 		await addAudit(env.DB, acc, { actor: e.data.frm, to: e.data.to, action: e.data.chip, stage: e.data.stage, detail: e.data.payload });
 	} else if (e.event === 'history_draft') {
-		await offerDraft(env, acc, e.data.text);
-	} else if (e.event === 'waiting_for_approval') {
-		await addAudit(env.DB, acc, { actor: 'agent', action: RUN_WAITING, stage: 5 });
+		await useHistory(env, acc, e.data.text, focus);
+	} else if (e.event === 'done') {
+		await addAudit(env.DB, acc, { actor: 'agent', action: RUN_DONE, stage: 5 });
 	} else if (e.event === 'error') {
 		await addAudit(env.DB, acc, { actor: 'agent', action: RUN_FAILED, stage: e.data.stage, detail: e.data });
 	}
 }
 
-/** POST /api/studies/:acc/run: stream the run's events; persist them to the audit trail as they happen. */
-export function runStream(env: Env, ctx: ExecutionContext, acc: string, fresh: boolean, budgetMs?: number): Response {
+/** Standing preferences that apply to this order, as guidance lines. */
+async function preferencesFor(env: Env, acc: string): Promise<string[]> {
+	const profile = getOrder(acc)?.profile;
+	return (await listPreferences(env.DB)).filter((p) => p.scope === 'all' || p.scope === profile).map((p) => p.text);
+}
+
+/** POST /api/studies/:acc/run: stream the run's events; persist them to the audit trail as they happen.
+ * `focus` (from POST /steer) steers this run; standing preferences steer every run. */
+export function runStream(env: Env, ctx: ExecutionContext, acc: string, fresh: boolean, budgetMs?: number, focus: string | null = null, dry = false): Response {
 	const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
 	const writer = writable.getWriter();
 	const encoder = new TextEncoder();
@@ -305,31 +248,36 @@ export function runStream(env: Env, ctx: ExecutionContext, acc: string, fresh: b
 		(async () => {
 			const events: AgentEvent[] = [];
 			let summary: RunSummary | null = null;
+			const preferences = await preferencesFor(env, acc).catch(() => []);
+			const guidance = [...(focus ? [`For this study: ${focus}`] : []), ...preferences.map((p) => `Standing preference: ${p}`)];
 			try {
-				await addAudit(env.DB, acc, { actor: 'agent', action: RUN_STARTED, stage: 1, detail: { fresh } });
+				if (!dry) await addAudit(env.DB, acc, { actor: 'agent', action: RUN_STARTED, stage: 1, detail: { fresh, focus, preferences } });
 				summary = await runAgent(
 					env,
 					acc,
 					async (e) => {
 						events.push(e);
 						write(e.event, e.data);
+						if (dry) return;
 						try {
-							await record(env, acc, e);
+							await record(env, acc, e, focus);
 						} catch (err) {
 							console.error('could not record a run event', err);
 						}
 					},
-					{ fresh, budgetMs },
+					{ fresh, budgetMs, guidance, noCache: dry },
 				);
+				// Evaluation runs get the run's summary (timings, token usage) as a last event.
+				if (dry) write('summary', summary);
 			} catch (err) {
 				const message = err instanceof EhrError ? err.message : 'The run could not start';
 				if (!(err instanceof EhrError)) console.error('run failed before it started', err);
 				const e: AgentEvent = { event: 'error', data: { stage: 1, message, partial: false } };
 				events.push(e);
 				write(e.event, e.data);
-				await record(env, acc, e).catch(() => {});
+				if (!dry) await record(env, acc, e, focus).catch(() => {});
 			} finally {
-				await env.RUNS.put(latestKey(acc), JSON.stringify({ events, summary, finishedAt: Date.now() } satisfies LatestRun)).catch(() => {});
+				if (!dry) await env.RUNS.put(latestKey(acc), JSON.stringify({ events, summary, finishedAt: Date.now(), steering: { focus, preferences } } satisfies LatestRun)).catch(() => {});
 				await writer.close().catch(() => {});
 			}
 		})(),
@@ -337,4 +285,97 @@ export function runStream(env: Env, ctx: ExecutionContext, acc: string, fresh: b
 	return new Response(readable, {
 		headers: { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache, no-transform' },
 	});
+}
+
+// ------------------------------------------------------------------ steering
+
+const FOCUS_MAX = 300;
+
+/** POST /api/studies/:acc/steer {focus}: run again with the radiologist's focus; streams like /run. */
+export async function steer(env: Env, ctx: ExecutionContext, acc: string, request: Request): Promise<Response> {
+	const body = await readJson(request);
+	const focus = str(body, 'focus', { max: FOCUS_MAX, required: true })!.trim();
+	await addAudit(env.DB, acc, { actor: 'clinician', action: `Steered the Clinical History: “${focus}”`, stage: 4, detail: { focus } });
+	return runStream(env, ctx, acc, false, undefined, focus);
+}
+
+/** POST /api/studies/:acc/ask {question}: an answer from the latest run's verified facts. */
+export async function ask(env: Env, acc: string, request: Request, fetcher?: typeof fetch): Promise<Response> {
+	const body = await readJson(request);
+	const question = str(body, 'question', { max: FOCUS_MAX, required: true })!.trim();
+	const latest = await env.RUNS.get<LatestRun>(latestKey(acc), 'json');
+	const briefing = latest?.events.findLast((e) => e.event === 'briefing')?.data as Briefing | undefined;
+	if (!briefing) throw new HttpError(409, 'not_ready', 'HxSnap has not read this chart yet');
+	try {
+		const answer = await askChart(env, acc, question, briefing, { fetcher });
+		await addAudit(env.DB, acc, { actor: 'clinician', action: `Asked the chart: “${question}”`, stage: 4, detail: answer });
+		return json(answer);
+	} catch (err) {
+		if (err instanceof AgentError || err instanceof ClaudeError) {
+			const rejected = (err as { rejected?: string[] }).rejected ?? [];
+			await addAudit(env.DB, acc, { actor: 'clinician', action: `Asked the chart: “${question}” (no verified answer)`, stage: 4, detail: { message: err.message, rejected } });
+			throw new HttpError(502, 'no_answer', err.message);
+		}
+		throw err;
+	}
+}
+
+// ------------------------------------------------------------------ delivery
+
+/** POST /api/studies/:acc/delivery {text, powerscribe?, dragon?}: the interface engine reports a delivery. */
+export async function delivery(env: Env, acc: string, request: Request): Promise<Response> {
+	const body = await readJson(request);
+	const text = str(body, 'text', { max: MAX_TEXT, required: true })!;
+	const powerscribe = str(body, 'powerscribe', { max: 200 }) ?? null;
+	const dragon = str(body, 'dragon', { max: 200 }) ?? null;
+	await addDelivery(env.DB, acc, { text, powerscribe, dragon });
+	await addAudit(env.DB, acc, {
+		actor: 'agent',
+		action: `Sent the Clinical History to the dictation system (PowerScribe: ${powerscribe ?? 'not sent'}; Dragon Copilot: ${dragon ?? 'not sent'})`,
+		stage: 5,
+		detail: { text },
+	});
+	return json({ delivery: await latestDelivery(env.DB, acc) }, 201);
+}
+
+// ------------------------------------------------------------------ preferences and feedback
+
+export async function preferences(env: Env): Promise<Response> {
+	return json({ preferences: await listPreferences(env.DB) });
+}
+
+/** POST /api/preferences {scope, text, by?}: scope is "all" or an exam profile key. */
+export async function addPreferenceRoute(env: Env, request: Request, profiles: string[]): Promise<Response> {
+	const body = await readJson(request);
+	const scope = str(body, 'scope', { max: 40, required: true })!;
+	if (scope !== 'all' && !profiles.includes(scope)) throw new HttpError(400, 'invalid_argument', `scope must be all or one of: ${profiles.join(', ')}`);
+	const text = str(body, 'text', { max: FOCUS_MAX, required: true })!.trim();
+	const by = str(body, 'by', { max: 100 })?.trim() || null;
+	const id = await addPreference(env.DB, scope, text, by);
+	return json({ id, preferences: await listPreferences(env.DB) }, 201);
+}
+
+export async function deletePreferenceRoute(env: Env, id: string): Promise<Response> {
+	if (!(await deletePreference(env.DB, Number(id)))) return json({ error: 'not_found' }, 404);
+	return json({ preferences: await listPreferences(env.DB) });
+}
+
+const FEEDBACK_KINDS = ['wrong', 'missing', 'good'];
+
+/** POST /api/studies/:acc/feedback {kind, note, by?}: about the current history. */
+export async function feedback(env: Env, acc: string, request: Request): Promise<Response> {
+	const body = await readJson(request);
+	const kind = str(body, 'kind', { max: 20, required: true })!;
+	if (!FEEDBACK_KINDS.includes(kind)) throw new HttpError(400, 'invalid_argument', `kind must be one of: ${FEEDBACK_KINDS.join(', ')}`);
+	const note = str(body, 'note', { max: 1000, allowEmpty: true }) ?? '';
+	if (kind !== 'good' && !note.trim()) throw new HttpError(400, 'invalid_argument', 'say what was wrong or missing in note');
+	const by = str(body, 'by', { max: 100 })?.trim() || null;
+	const text = (await getDraft(env.DB, acc))?.text ?? '';
+	const id = await addFeedback(env.DB, { acc, kind, note: note.trim(), text, by });
+	await addAudit(env.DB, acc, { actor: 'clinician', action: `Feedback on the Clinical History: ${kind}`, detail: { note, text } });
+	return json({ id }, 201);
+}
+
+export async function feedbackList(env: Env): Promise<Response> {
+	return json({ feedback: await listFeedback(env.DB) });
 }
