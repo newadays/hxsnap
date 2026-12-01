@@ -848,7 +848,7 @@ function showSource(r, ref, refs, fact, warning) {
         return 'Page ' + p.n + ': ' + Math.round(p.conf) + '%' + (p.engine === 'tesseract' ? '' : ' (re-read by ' + esc(p.engine) + ')');
       }).join(' · ') + (low.length ? '. Some text may be misread: check it against the page image.' : '. Check anything that matters against the page image.') + '</div>' +
       '<div class="scanview"><div class="scanpages">' + pages.map(function (p) {
-        var src = '/api/scans/' + esc(r.id) + '/' + p.n + '.png';
+        var src = API_BASE + '/api/scans/' + esc(r.id) + '/' + p.n + '.png';
         return '<figure><a href="' + src + '" target="_blank" rel="noopener"><img src="' + src + '" alt="Page ' + p.n + ' of ' + pages.length + ' as scanned" loading="lazy"></a><figcaption>Page ' + p.n + ' of ' + pages.length + ' · OCR ' + Math.round(p.conf) + '%</figcaption></figure>';
       }).join('') + '</div>' +
       '<div><p class="eyebrow" style="margin-bottom:6px">OCR text' + (noteCites.length ? ' · cited words highlighted' : '') + '</p><div class="notetext">' + marked.html + '</div></div></div>';
