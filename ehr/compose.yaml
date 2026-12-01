@@ -53,5 +53,68 @@ services:
       hapi.fhir.default_page_size: "50"
       hapi.fhir.max_page_size: "500"
 
+  # Scanned documents: pgvector for the index, and the service that OCRs, chunks, embeds and
+  # searches them (docindex/app.py). Both listen on localhost only.
+  vecdb:
+    image: pgvector/pgvector:0.8.7-pg17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: docindex
+      POSTGRES_USER: docindex
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    # Localhost only, for the docindex service (which runs on the host's network).
+    ports:
+      - "127.0.0.1:${VECDB_PORT:-5433}:5432"
+    volumes:
+      - vecdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docindex -d docindex"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  docindex:
+    build: docindex
+    restart: unless-stopped
+    depends_on:
+      vecdb:
+        condition: service_healthy
+      hapi:
+        condition: service_started
+    # On the host's network, like HxSnap itself: it reaches HAPI and pgvector on localhost (the
+    # firewall admits HAPI from the LAN and localhost only) and listens on 127.0.0.1 alone.
+    network_mode: host
+    environment:
+      DATABASE_URL: postgresql://docindex:${POSTGRES_PASSWORD}@127.0.0.1:${VECDB_PORT:-5433}/docindex
+      FHIR_URL: http://127.0.0.1:${HAPI_PORT:-8080}/fhir
+      LISTEN: 127.0.0.1:${DOCINDEX_PORT:-8793}
+      # "claude" re-reads pages Tesseract reads poorly with a vision model (needs the API key in
+      # worker/.dev.vars); "none" keeps OCR entirely on this machine.
+      OCR_FALLBACK: ${OCR_FALLBACK:-claude}
+      OCR_MIN_CONF: ${OCR_MIN_CONF:-80}
+    env_file:
+      - path: ../worker/.dev.vars
+        required: false
+    volumes:
+      - models:/models
+      - ./scans:/scans:ro
+      - ./.cache/scans:/out
+
+  # A local model server for trying HxSnap's local-model setting (Settings drawer): Ollama, on
+  # localhost only. Off by default: `docker compose --profile local-model up -d ollama`, then
+  # `docker compose exec ollama ollama pull <model>`. This machine has no GPU, so only a tiny
+  # model runs here, for testing the connection; a real deployment serves a larger model on a GPU.
+  ollama:
+    image: ollama/ollama:0.40.15
+    profiles: ["local-model"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${OLLAMA_PORT:-11434}:11434"
+    volumes:
+      - ollama:/root/.ollama
+
 volumes:
   pgdata:
+  vecdata:
+  models:
+  ollama:

@@ -86,9 +86,19 @@ sent again. Open `/powerscribe.html` on
 HxSnap's URL to see the report templates fill. Method and hospital steps:
 [docs/integration/automatic-delivery.md](../docs/integration/automatic-delivery.md).
 
+## Scanned documents (OCR, pgvector)
+
+`docindex/` (the `docindex` and `vecdb` services in `compose.yaml`, localhost only) indexes
+scanned DocumentReferences: Tesseract OCR per page (Claude's vision re-reads poor pages when
+`OCR_FALLBACK=claude`), chunks embedded on CPU, PostgreSQL with pgvector, hybrid search.
+HxSnap's `read_notes` reads them as OCR text and searches them by meaning (`about`); the
+source drawer shows the page beside the text. Render the synthetic scans with
+`docker compose run --rm docindex python make_scans.py` before `scenarios.py load`. Design and
+findings: [docs/integration/scanned-documents.md](../docs/integration/scanned-documents.md).
+
 ## Hard test patients
 
-`scenarios.py` adds 39 hand-built patients with tricky histories, each with an order on the
+`scenarios.py` adds 42 hand-built patients with tricky histories, each with an order on the
 demo day (ACC-8331xx) and an answer key. In twelve of them the history that matters is only in
 free text: messy notes (abbreviations, copied-forward text, scanned outside records) and report
 text filed from HL7 results. Those notes were written once from a brief by

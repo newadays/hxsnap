@@ -19,6 +19,7 @@ import {
 	mainCoding,
 	MINOR_CONDITION,
 	type NoteListing,
+	type ScanSource,
 	prettyUnit,
 	pyRound,
 	resourceDate,
@@ -63,7 +64,7 @@ const pyFloat = (x: number) => (Number.isInteger(x) ? x.toFixed(1) : String(x));
 const cache = new Map<string, { sha: string; record: PatientRecord }>();
 
 /** The patient record, or null for a patient that is not in the cohort. */
-export async function getPatientRecord(bucket: R2Bucket, patientId: string): Promise<PatientRecord | null> {
+export async function getPatientRecord(bucket: R2Bucket, patientId: string, scans?: ScanSource): Promise<PatientRecord | null> {
 	if (!ORDERS.some((o) => o.patientId === patientId)) return null;
 	const manifest = await getPatientManifest(bucket, patientId);
 	const hit = cache.get(patientId);
@@ -71,7 +72,7 @@ export async function getPatientRecord(bucket: R2Bucket, patientId: string): Pro
 
 	const [[conds, procs, obs, meds, encs], notes] = await Promise.all([
 		Promise.all(['Condition', 'Procedure', 'Observation', 'MedicationRequest', 'Encounter'].map((t) => loadResources(bucket, patientId, t))),
-		listNotes(bucket, patientId),
+		listNotes(bucket, patientId, scans),
 	]);
 	const p = manifest.patient;
 	const record: PatientRecord = {

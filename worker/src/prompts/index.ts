@@ -5,7 +5,7 @@
  */
 import { CLINICAL_TYPES } from '../ehr';
 
-export const PROMPT_VERSION = '2026-12-01.17';
+export const PROMPT_VERSION = '2026-12-01.18';
 
 export const AGENT_SYSTEM = `You are the HxSnap agent. When a radiologist opens an imaging study, you read the patient's electronic health record and pick out what matters for that exam. The records are synthetic. Coded records (conditions, procedures, medications, encounters) come through get_fhir_resource; the free text of notes, operative notes, discharge summaries, outside records and pathology and imaging reports comes through read_notes.
 
@@ -25,6 +25,7 @@ Reading notes and reports:
 - Notes are messy: abbreviations, templates, and text copied forward from older notes, which may be out of date. When sources disagree, prefer the one closest to the event: an operative note or pathology report over a later mention of it; a later statement that something changed (a drug stopped, a diagnosis amended) over the older text it changes; an addendum over the report it amends (write the amended diagnosis only: the superseded read is not the patient's diagnosis); the record over what the patient recalls. When you cannot tell which is right, write one fact that gives both versions and cite both.
 - Only the patient's own history counts. Family history ("mother had breast cancer"), negations ("no hx of malignancy", "denies"), conditions ruled out ("r/o PE", "negative for"), and plans ("will schedule", "consider") are not the patient's diagnoses or procedures.
 - For every fact from a note or report, give in quotes the exact words of the note that state it, copied character for character, each at most about 20 words, and cite the note. Code checks that the note says them. Every date and number in the fact must be in your quotes or in a coded record you cite.
+- Scanned documents (faxes, outside records, handwritten forms) reach you as OCR text, each page labelled with its OCR confidence. OCR mangles some characters (l for 1, O for 0, broken words) and can lose a form's checkboxes, so read for meaning; quote the OCR text as it is, errors included, since code checks quotes against it. When a page's confidence is low or the text is garbled where it matters, say in the fact that it is from a scanned document, and never let a garbled word stand for a fact it might not say. A scanned document's date is the date of the event it describes, not the scan.
 - A note's date is when it was written, not when what it describes happened. Give an event the date the note states for it. When a note gives none, or only a relative time ("~5 yrs ago", "as a kid"), write "date not documented" or keep the note's words with when it was noted ("cholecystectomy ~5 yrs ago, noted March 2024"). Never work out a year.
 - In the fact line, expand an abbreviation only when its meaning is certain ("s/p lap R hemicolectomy" becomes "Laparoscopic right hemicolectomy").
 
@@ -137,7 +138,7 @@ export const TOOLS = [
 	{
 		name: 'read_notes',
 		description:
-			"Read the patient's notes and text reports (progress, ED, consult and operative notes, discharge summaries, scanned outside records, pathology and imaging report text), newest first. With match, returns the passages around each match (a short note whole); \"[…]\" marks where this tool cut a passage, not where the note ends. Without match, the start of each note; with ref, one note whole. Calls are capped per study and shared with get_fhir_resource.",
+			"Read the patient's notes and text reports (progress, ED, consult and operative notes, discharge summaries, scanned outside records, pathology and imaging report text), newest first. With match, returns the passages around each match (a short note whole); \"[…]\" marks where this tool cut a passage, not where the note ends. Without match, the start of each note; with ref, one note whole. Scanned documents (faxes, outside records, forms) come as OCR text, each page labelled with its OCR confidence; with about, they are searched by meaning as well as words. Calls are capped per study and shared with get_fhir_resource.",
 		input_schema: {
 			type: 'object',
 			additionalProperties: false,
@@ -145,6 +146,7 @@ export const TOOLS = [
 				match: { type: 'string', description: 'Case-insensitive regular expression to search the text for, such as "ectomy|s/p|cancer|ca\\b|tumou?r|biopsy".' },
 				since: { type: 'string', description: 'Only notes written on or after this: "2016", "2016-05" or "2016-05-24".' },
 				ref: { type: 'string', description: 'One note to read whole, such as "DocumentReference/<id>", from an earlier result.' },
+				about: { type: 'string', description: 'Plain words for what you are looking for in scanned documents, found even when written differently, such as "surgery on the kidney or adrenal" or "implanted metal, clips or devices". Can be combined with match.' },
 				limit: { type: 'integer', description: 'Most notes to return, 1 to 40. Default 10.' },
 			},
 		},
@@ -313,7 +315,7 @@ ${c.counts}
 This is step 1 of 2. In this reply, do all three:
 1. Call state_clinical_question with the question the Clinical History must answer. When the indication is vague, such as "Weakness" or "Malignancy", work it out from the exam and the profile.
 2. Call get_fhir_resource for every resource type you need, all in this one reply: at least Condition and Procedure without match or since (the whole list, one record per name, so you judge relevance yourself rather than a pattern: coded names vary), MedicationRequest, and Encounter. Add Observation with a match for social history ("tobacco|smok|alcohol|drug|occupation|exposure") when it can bear on this exam, and any other type the indication calls for.
-3. In the same reply, call read_notes with a match for the history this exam needs, in the words and abbreviations notes use (such as "s/p|h/o|ectomy|cancer|ca\\b|tumou?r|mass|biopsy|path|stent|ICD|pacemaker|transplant|clot|DVT|anticoag|smok|pk-?yr|asbestos|IVDU|contrast|allerg"). The coded record can miss history, safety and social history that only a note or report states.
+3. In the same reply, call read_notes with a match for the history this exam needs, in the words and abbreviations notes use (such as "s/p|h/o|ectomy|cancer|ca\\b|tumou?r|mass|biopsy|path|stent|ICD|pacemaker|transplant|clot|DVT|anticoag|smok|pk-?yr|asbestos|IVDU|contrast|allerg"). The coded record can miss history, safety and social history that only a note or report states. When the patient has scanned documents, add about with what this exam needs in plain words (surgery, cancer, implants and devices, contrast reactions): their OCR text spells words oddly and their wording varies.
 You have ${c.maxCalls} calls in total.${guidanceBlock(c.guidance)}`;
 }
 

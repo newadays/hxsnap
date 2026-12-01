@@ -97,7 +97,7 @@ Three layers, all on synthetic data:
 
 1. **Tests** (`worker/test/`, in CI): every check, the API and the history rules, against a
    scripted fake model.
-2. **Scenario patients** (`python3 ehr/scenarios.py eval`): 39 hand-built patients, each a trap
+2. **Scenario patients** (`python3 ehr/scenarios.py eval`): 42 hand-built patients, each a trap
    (results from before surgery, outdated kidney function, a suspected diagnosis, two primaries,
    conflicting labs), with answer keys for the history and the briefing.
 3. **The battery** (`ehr/scripts/battery.sh --rounds 10 --budget 40`): every order on the
@@ -116,8 +116,9 @@ median of 30 words on the final prompt. All reports: [eval/](eval/).
 Working prototype on the simulated EHR, built for the RSNA 2026 hackathon. What is not done:
 real charts (mostly free text) instead of Synthea; a real PowerScribe, Dragon Copilot tenant
 or PACS (all simulated; the formats follow the published specifications); single sign-on and
-FHIRcast authorization; scanned documents (the Media tab) are not read yet
-([proposal](docs/integration/scanned-documents.md)); review of the prompts and the judge by a
+FHIRcast authorization; scanned documents (the Media tab) are read by OCR on the simulated EHR
+only, with no MDM^T02 delivery or document-imaging connector
+([prototype](docs/integration/scanned-documents.md)); review of the prompts and the judge by a
 panel of radiologists.
 Integration research and open questions for vendors: [docs/integration/](docs/integration/README.md).
 

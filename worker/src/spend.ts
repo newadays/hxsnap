@@ -24,6 +24,7 @@ const FALLBACK = PRICES['claude-opus-5-5']; // an unlisted model is priced high,
 
 /** What a model call (or a run's summed usage) cost, in dollars. */
 export function costOf(usage: Usage, model: string): number {
+	if (model.startsWith('local:')) return 0; // the hospital's own hardware
 	const [inp, out, write, read] = PRICES[model] ?? FALLBACK;
 	return (
 		(usage.input_tokens * inp + usage.output_tokens * out + (usage.cache_creation_input_tokens ?? 0) * write + (usage.cache_read_input_tokens ?? 0) * read) /

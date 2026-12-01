@@ -42,6 +42,8 @@ echo " up at $base"
 fhir="$EHR/.cache/synthea-p$POP-s$SEED/fhir"
 python3 "$EHR/scripts/load.py" "$fhir" --base "$base"
 python3 "$EHR/scripts/orders.py" "$fhir" --count "$ORDERS" --seed "$SEED" --base "$base"
+# Scanned documents: render the synthetic scans before the scenario patients that attach them.
+(cd "$EHR" && docker compose run --rm docindex python make_scans.py)
 python3 "$EHR/scenarios.py" load --base "$base"
 "$EHR/scripts/app.sh"
 "$EHR/scripts/measure.sh" "$fhir"

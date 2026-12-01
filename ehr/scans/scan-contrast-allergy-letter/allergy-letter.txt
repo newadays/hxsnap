@@ -1,0 +1,33 @@
+style: letter
+stamp: RECEIVED  NOV 03 2026  HIM DEPT
+pages: 1
+
+NORTHGATE ALLERGY & IMMUNOLOGY (fictional)
+44 Elm Crossing, Suite 210
+
+October 28, 2026
+
+Re: Beatrix Okonkwo-Lindqvist   DOB 04/09/1956
+
+Dear Dr. Haverford,
+
+I saw Mrs. Okonkwo-Lindqvist in consultation regarding her reaction
+to iodinated contrast. In June 2020, within minutes of IV iopamidol
+for a CT abdomen at an outside hospital, she developed generalized
+urticaria, wheezing and hypotension (BP 78/40) requiring IM
+epinephrine and an ED observation stay. This was a severe
+immediate hypersensitivity reaction (anaphylaxis).
+
+Skin testing to iopamidol was positive; iohexol was negative, but
+testing does not exclude reaction to other agents.
+
+Recommendations:
+1. Avoid iodinated contrast when another test will answer the question.
+2. If iodinated contrast is essential: use a different agent
+   (iohexol), premedicate per your protocol, and give it where
+   anaphylaxis can be treated.
+3. Please add "iodinated contrast (iopamidol) - anaphylaxis" to
+   her allergy list. It does not appear on the list you sent.
+
+Sincerely,
+Calloway Brandt-Osei, MD, Allergy and Immunology

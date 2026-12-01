@@ -13,7 +13,8 @@ Never load, paste or log real patient data (PHI), and never copy anything from a
 |---|---|---|
 | EHR | **HAPI FHIR R4** server (`hapiproject/hapi:v8.12.0-2`) on **Postgres 17.6**, in Docker | `http://<host>:8080/fhir`, LAN only, **no authentication** |
 | Cohort | **Synthea v4.0.0**, Massachusetts, reference date 2026-11-27, last 10 years of history | about 1,000 generated patients |
-| Hard test patients | 39 hand-built patients with answer keys (`scenarios.py`); messy notes, scanned outside records, pathology text | accessions `ACC-833101` to `ACC-833139` |
+| Hard test patients | 42 hand-built patients with answer keys (`scenarios.py`); messy notes, scanned outside records, pathology text, three image-only scans | accessions `ACC-833101` to `ACC-833142` |
+| Scanned documents | `docindex`: OCR (Tesseract, Claude vision fallback), chunks and embeddings in **PostgreSQL + pgvector**, hybrid search | `127.0.0.1:8793`, localhost only |
 | Worklist | One day of imaging orders (`ServiceRequest`) on **2026-11-27** | `scripts/orders.py`; demo orders `ACC-8332nn` |
 | HxSnap | The app: page and API (`wrangler dev`), reads HAPI through `FHIR_BASE_URL` | `:8787`, behind the reverse proxy's login |
 | FHIRcast hub | The reading room's context hub (`fhircast/hub.mjs`) | `127.0.0.1:8792`, reached as `/api/hub` on HxSnap |
@@ -69,6 +70,19 @@ On HxSnap's origin (`:8787`, or the proxy's URL):
 
 The full route list is in the header of `worker/src/index.ts`.
 
+## Scanned documents
+
+Three test patients have history only in an image-only PDF (a DocumentReference with
+`application/pdf` and no text), as Epic's Media tab holds scans. The `docindex` service OCRs,
+chunks, embeds and indexes them (docs/integration/scanned-documents.md):
+
+```bash
+cd ehr && docker compose run --rm docindex python make_scans.py   # render ehr/scans/ as PDFs
+python3 ehr/scenarios.py load                                      # attach them to the patients
+curl -X POST localhost:8793/ingest -d '{}'                          # index now (also every minute)
+curl -X POST localhost:8793/search -d '{"patient":"<id>","query":"metal implant in the head"}'
+```
+
 ## FHIRcast
 
 The hub follows FHIRcast STU2:
@@ -81,7 +95,7 @@ The hub follows FHIRcast STU2:
 ## Test patients and scoring
 
 ```bash
-python3 ehr/scenarios.py load                       # (re)load the 39 test patients and their orders
+python3 ehr/scenarios.py load                       # (re)load the 42 test patients and their orders
 python3 ehr/scenarios.py eval --api http://127.0.0.1:8787 --only empty-chart --out /tmp/x.md
 python3 ehr/scenarios.py demo-order prostate-preop-psa   # a new order, as if just placed
 ```
