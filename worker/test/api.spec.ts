@@ -363,9 +363,9 @@ describe('PACS integration routes', () => {
 		expect((await api('/launch', { redirect: 'manual' })).headers.get('Location')).toBe('/#reading');
 	});
 
-	it('has no FHIRcast hub unless one is configured', async () => {
+	it("serves the API's own FHIRcast hub where the simulated EHR's is not configured (test/hub.spec.ts)", async () => {
 		const res = await api('/api/hub', { method: 'POST' });
-		expect(res.status).toBe(404);
+		expect(res.status).toBe(400); // an empty subscription, refused by the hub rather than a 404
 	});
 });
 

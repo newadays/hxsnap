@@ -23,7 +23,8 @@
  *   POST /api/demo/order                {key} order one now (simulated EHR or localhost; budget)
  *   GET  /api/interface/inbox           what the simulated PowerScribe and Dragon Copilot ends
  *                                       received from the interface engine (INTERFACE_URL only)
- *   *    /api/hub...                    the FHIRcast hub (FHIRCAST_URL only), WebSockets included
+ *   *    /api/hub...                    the FHIRcast hub, WebSockets included: the simulated EHR's
+ *                                       (FHIRCAST_URL) or the API's own (src/hub.ts)
  *   GET  /launch?accession=            URL launch from a PACS: opens that study in HxSnap
  *
  * With FHIR_BASE_URL set (the simulated EHR, ehr/README.md), records and the day's orders come
@@ -32,6 +33,7 @@
  *
  * Local dev: `npx wrangler dev < /dev/null` (http://localhost:8787). Tests: `npm test`.
  */
+import { hubRoute } from './hub';
 import {
 	addPreferenceRoute,
 	ask,
@@ -74,7 +76,8 @@ export default {
 				res = json({ error: 'internal_error' }, 500);
 			}
 		}
-		return withCors(res, origin);
+		// A WebSocket upgrade passes as it is (CORS does not apply to it).
+		return res.status === 101 ? res : withCors(res, origin);
 	},
 } satisfies ExportedHandler<Env>;
 
@@ -141,6 +144,9 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
 			return new Response(await pageData(server), { headers: { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' } });
 		}
 	}
+	// Without the simulated EHR's hub, the API's own (a Durable Object per reading room).
+	const hub = await hubRoute(request, env, url);
+	if (hub) return hub;
 	if (url.pathname === '/launch' && request.method === 'GET') return launch(url);
 	for (const [pattern, methods] of ROUTES) {
 		const m = pattern.exec(url.pathname);
@@ -205,3 +211,5 @@ function launch(url: URL): Response {
 	const to = known ? `/#reading-${acc}` : `/${acc ? `?notfound=${encodeURIComponent(acc)}` : ''}#reading`;
 	return new Response(null, { status: 302, headers: { Location: to, 'Cache-Control': 'no-store' } });
 }
+
+export { FhircastHub } from './hub';

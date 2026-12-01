@@ -73,7 +73,8 @@ only in the workspace (the landing and sign-in pages stay put). `GET /api/hub/st
 is subscribed; `node ehr/fhircast/check.mjs [api]` checks the hub end to end (subscribe, opens,
 a close) on a private topic. The page's behaviour was checked in a headless browser with the
 simulated PowerScribe driving it (2026-12-01). Without FHIRcast a PACS can open
-`/launch?accession=...` instead. Details: docs/integration/pacs-integration.md.
+`/launch?accession=...` instead. Away from this machine (hxsnap.pages.dev), the API serves its own hub
+(`worker/src/hub.ts`, a Durable Object), with a topic per browser (`public/room.js`). Details: docs/integration/pacs-integration.md.
 
 ## Histories into the report, automatically
 

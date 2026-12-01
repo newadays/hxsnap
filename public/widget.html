@@ -52,13 +52,14 @@ details summary{cursor:pointer;color:var(--muted);font-size:12px}
 <body>
 <header><span class="mark" aria-hidden="true">H</span><b>HxSnap</b><span class="mode" id="mode"><span class="dot"></span>Starting…</span></header>
 <main id="main" aria-live="polite"><p class="empty">Loading…</p></main>
+<script src="room.js"></script>
 <script>
 (function () {
   'use strict';
-  var q = new URLSearchParams(location.search);
+  var q = new URLSearchParams(location.search), API = HxRoom.api;
   var theme = q.get('theme'); if (theme === 'dark' || theme === 'light') document.documentElement.setAttribute('data-theme', theme);
   var fixed = q.get('acc');              // PACS plugin mode: the PACS names the study
-  var topic = q.get('topic') || 'hxsnap-reading-room';
+  var topic = HxRoom.topic;
   var cur = fixed, data = null, ws = null, retry = 0, poller = null;
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -68,7 +69,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:12px}
     var m = $('main');
     if (!cur) { m.innerHTML = '<p class="empty">Open a study in the PACS or the dictation system: HxSnap shows its history here.</p>'; return; }
     if (!data) { m.innerHTML = '<p class="empty">Loading ' + esc(cur) + '…</p>'; return; }
-    if (data.error === 'not_found') { m.innerHTML = '<p class="empty">' + esc(cur) + ' is not on HxSnap’s worklist.</p>'; return; }
+    if (data.error === 'not_found') { m.innerHTML = '<p class="empty">' + esc(cur) + ': ' + esc(data.message || 'not on HxSnap’s worklist') + '.</p>'; return; }
     var o = data.order || {}, p = data.patient || {}, b = data.briefing, text = (data.draft && data.draft.text) || (data.history && data.history.text) || '';
     var sex = p.sex === 'female' ? 'F' : p.sex === 'male' ? 'M' : '';
     var html = '<div><div class="who">' + esc(p.name) + (p.age != null ? ', ' + esc(p.age) + ' ' + sex : '') + '</div>' +
@@ -95,7 +96,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:12px}
   function load() {
     if (!cur) { data = null; render(); return; }
     var acc = cur;
-    fetch('api/studies/' + encodeURIComponent(acc), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+    fetch(API + '/api/studies/' + encodeURIComponent(acc), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
       if (acc !== cur) return;
       data = j; render();
       // While HxSnap is still reading the chart, check again.
@@ -113,7 +114,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:12px}
     }
     if (ev.target.id === 'run') {
       ev.target.disabled = true; ev.target.textContent = 'Reading the chart…';
-      fetch('api/studies/' + encodeURIComponent(cur) + '/run', { method: 'POST' }).catch(function () {});
+      fetch(API + '/api/studies/' + encodeURIComponent(cur) + '/run', { method: 'POST' }).catch(function () {});
       setTimeout(load, 3000);
     }
   });
@@ -123,11 +124,10 @@ details summary{cursor:pointer;color:var(--muted);font-size:12px}
     mode(false, 'Connecting to the reading room…');
     var form = new URLSearchParams({ 'hub.mode': 'subscribe', 'hub.channel.type': 'websocket', 'hub.topic': topic,
       'hub.events': 'DiagnosticReport-open,DiagnosticReport-close,ImagingStudy-open,ImagingStudy-close', 'hub.lease_seconds': '28800', 'subscriber.name': 'HxSnap widget' });
-    fetch('api/hub', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form.toString() })
+    fetch(HxRoom.hub, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form.toString() })
       .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
       .then(function (j) {
-        var path = new URL(j['hub.channel.endpoint']).pathname;
-        ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + path);
+        ws = new WebSocket(HxRoom.socket(j['hub.channel.endpoint']));
         ws.onmessage = function (m) {
           var d; try { d = JSON.parse(m.data); } catch (e) { return; }
           if (d['hub.mode'] === 'subscribe') { retry = 0; mode(true, 'Following the open study'); return; }
@@ -149,12 +149,8 @@ details summary{cursor:pointer;color:var(--muted);font-size:12px}
 
   if (fixed) { mode(true, 'PACS plugin'); render(); load(); }
   else {
+    // The hub sends the study already open as soon as the widget subscribes.
     render();
-    // The hub knows which study is open now, so a widget opened mid-session starts on it.
-    fetch('api/hub/status', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (s) {
-      var t = s && s.topics && s.topics[topic];
-      if (t && t.current && /-open$/.test(t.event || '')) show(t.current);
-    }).catch(function () {});
     if (window.WebSocket) connect(); else mode(false, 'This browser cannot follow the reading room');
   }
 })();

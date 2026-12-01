@@ -142,8 +142,8 @@
      Opening a report publishes DiagnosticReport-open (report, patient and study, matched by
      accession number) to the reading room's hub; leaving it publishes DiagnosticReport-close.
      Subscribers such as HxSnap follow. Spec: FHIRcast 3.0, IHE Integrated Reporting Applications.
-     The topic would come from the session's sign-in; the demo uses one shared topic, or ?topic=. */
-  var TOPIC = new URLSearchParams(location.search).get('topic') || 'hxsnap-reading-room';
+     The topic would come from the session's sign-in; the demo's comes from room.js (?topic=). */
+  var TOPIC = HxRoom.topic;
   var casting = null, hubOk = null;
   function castContext(acc) {
     var p = orders[acc].parsed;
@@ -158,7 +158,7 @@
   }
   function publish(name, acc) {
     var ctx = castContext(acc);
-    return fetch('/api/hub', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    return fetch(HxRoom.hub, { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ timestamp: new Date().toISOString(), id: 'ps-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
         event: { 'hub.topic': TOPIC, 'hub.event': name, context: ctx } }) })
       .then(function (r) { hubOk = r.ok; showCast(); }, function () { hubOk = false; showCast(); });
@@ -178,9 +178,12 @@
       (hubOk ? 'FHIRcast: ' + (casting ? 'sharing ' + esc(casting) : 'no report open') : 'FHIRcast hub unreachable');
   }
   window.addEventListener('pagehide', function () {
-    if (casting && orders[casting] && navigator.sendBeacon) {
-      navigator.sendBeacon('/api/hub', new Blob([JSON.stringify({ timestamp: new Date().toISOString(), id: 'ps-' + Date.now(),
-        event: { 'hub.topic': TOPIC, 'hub.event': 'DiagnosticReport-close', context: castContext(casting) } })], { type: 'application/json' }));
+    // keepalive lets the close reach the hub as the page goes (a beacon cannot send JSON across origins).
+    if (casting && orders[casting]) {
+      try {
+        fetch(HxRoom.hub, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ timestamp: new Date().toISOString(), id: 'ps-' + Date.now(),
+          event: { 'hub.topic': TOPIC, 'hub.event': 'DiagnosticReport-close', context: castContext(casting) } }) });
+      } catch (e) { /* leaving anyway */ }
     }
   });
 
