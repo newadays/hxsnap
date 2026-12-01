@@ -1,0 +1,20 @@
+style: form
+title: MRI SAFETY SCREENING QUESTIONNAIRE
+facility: Springfield Imaging Center (fictional)
+pages: 1
+
+Name :: Marisol Thibodeaux-Kane
+Date of birth :: 07/22/1979
+Date :: 11/20/2026
+Weight :: 142 lb
+[ ] Cardiac pacemaker or defibrillator :: no
+[x] Aneurysm clip(s) :: YES - brain aneurysm clipped 2014 Mercy (R side)
+[ ] Neurostimulator or implanted pump :: no
+[ ] Cochlear implant :: no
+[ ] Metal fragments in eyes or body :: no
+[x] Prior surgery :: brain surgery 2014 (clip), c-section 2010
+[ ] Kidney disease or dialysis :: no
+[ ] Pregnant or possibly pregnant :: no
+[x] Allergies :: shellfish - hives
+[ ] Claustrophobia :: a little
+Patient signature :: M. Thibodeaux-Kane

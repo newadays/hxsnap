@@ -245,7 +245,7 @@ function bar() {
     : '<a class="btn small" href="#login" title="Add your name: it labels your feedback and preferences">Demo user</a>';
   return '<header class="bar"><div class="wrap"><a class="logo" href="#home">' + LOGO + 'HxSnap</a>' +
     '<span class="spacer"></span><span class="note">Synthetic data</span>' +
-    '<a class="btn small dictlink" href="powerscribe.html" target="hxsnap-dictation" aria-label="Open the dictation system" title="The simulated PowerScribe One report template, where HxSnap\u2019s history arrives. Opens in its own window.">' + IC.doc + '<span>Dictation system</span></a>' + right + '</div></header>';
+    '<a class="btn small dictlink" href="powerscribe.html" target="hxsnap-dictation" aria-label="Open the dictation system" title="The simulated PowerScribe One report template, where HxSnap\u2019s history arrives. Opens in its own window.">' + IC.doc + '<span>Dictation system</span></a><button type="button" class="btn small" data-act="settings" title="Which AI model writes the histories: Claude, or a model on your own servers">Settings</button>' + right + '</div></header>';
 }
 
 /* ---------- background run: no steps on screen, everything goes to the activity log ---------- */
@@ -600,7 +600,7 @@ function ctxHtml(acc) {
   }
   return '<div class="ctx-head"><h2>Clinical context</h2><span class="ctxstat ok">' + IC.check + e.kept + ' facts, all cited</span></div>' + ident + ctxFacts(e) + ctxFoot();
 }
-function ctxFoot() { return '<div class="ctx-foot"><button type="button" class="linkbtn" data-act="chart">Full chart</button><button type="button" class="linkbtn" data-act="log">Activity log</button><button type="button" class="linkbtn" data-act="export">What was sent</button><button type="button" class="linkbtn" data-act="prefs">Preferences</button></div>'; }
+function ctxFoot() { return '<div class="ctx-foot"><button type="button" class="linkbtn" data-act="chart">Full chart</button><button type="button" class="linkbtn" data-act="notes">Notes</button><button type="button" class="linkbtn" data-act="log">Activity log</button><button type="button" class="linkbtn" data-act="export">What was sent</button><button type="button" class="linkbtn" data-act="prefs">Preferences</button></div>'; }
 
 /* ---------- Sending the history to the dictation system (export.js, powerscribe.html) ----------
    The history goes out as an HL7 ORM^O01, the way an interface engine carries it into PowerScribe
@@ -688,6 +688,58 @@ function ctxFacts(e) {
     '<details class="leftout"><summary>' + plural(e.leftOutCount, 'condition') + ' left out as not relevant' + '</summary><ul>' + e.leftOut.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>';
 }
 
+/* ---------- settings: which model runs ---------- */
+function openSettings() {
+  if (!live()) { drawer('Settings', 'AI model', '<p class="none">Settings apply to the live API. Switch to Live (the simulated EHR or a local API) to choose the model.</p>', true); return; }
+  drawer('Settings', 'AI model', '<div class="skeleton" aria-label="Loading settings"><span style="width:80%"></span><span style="width:60%"></span></div>', true);
+  api('GET', '/api/settings').then(settingsDrawer).catch(function (err) { if ($('.drawer')) drawer('Settings', 'AI model', '<p class="err" role="alert">' + esc(err.message) + '</p>', true); });
+}
+function settingsDrawer(j) {
+  if (!$('.drawer')) return;
+  S.settings = j;
+  var m = j.model, local = m.provider === 'local', edit = canSteer();
+  var rows = j.suggested.map(function (x) {
+    return '<tr><td><b>' + esc(x.name) + '</b><br><span class="muted">' + esc(x.maker) + '</span></td><td>' + esc(x.params) + '</td><td>' + esc(x.memory) + '<br><span class="muted">' + esc(x.hardware) + '</span></td><td class="num">' + esc(x.speed) + '</td><td>' + esc(x.note) + '</td></tr>';
+  }).join('');
+  drawer('Settings', 'AI model',
+    '<form id="setForm" class="field" autocomplete="off">' +
+    '<fieldset class="choices"' + (edit ? '' : ' disabled') + '><legend class="eyebrow">Model that reads the chart and writes the history</legend>' +
+    '<label class="choice"><input type="radio" name="prov" value="anthropic"' + (local ? '' : ' checked') + '><span><b>Claude</b> through Anthropic’s API · <code>' + esc(j.claudeModel) + '</code>' +
+      '<span class="hint">The default. For use with patient data, Claude is offered under a Business Associate Agreement (HIPAA) by Anthropic, and through AWS Bedrock and Google Cloud Vertex AI under those clouds’ agreements; confirm that the agreement covers your use.</span></span></label>' +
+    '<label class="choice"><input type="radio" name="prov" value="local"' + (local ? ' checked' : '') + '><span><b>Local model</b> on your own servers' +
+      '<span class="hint">Nothing leaves your network. Any server with an OpenAI-compatible API: vLLM, llama.cpp, Ollama or LM Studio. Costs nothing on the daily model budget.</span></span></label></fieldset>' +
+    '<div id="localBox"' + (local ? '' : ' hidden') + '>' +
+      '<label for="lmUrl">Server URL</label><input id="lmUrl" class="input" value="' + esc(m.local.baseUrl) + '" placeholder="http://127.0.0.1:11434/v1 (Ollama) or http://gpu-1:8000/v1 (vLLM)"' + (edit ? '' : ' disabled') + '>' +
+      '<label for="lmModel">Model</label><input id="lmModel" class="input" list="lmModels" value="' + esc(m.local.model) + '" placeholder="The name your server uses, such as gpt-oss-120b"' + (edit ? '' : ' disabled') + '><datalist id="lmModels"></datalist>' +
+      '<div class="row"><button type="button" class="btn small" data-act="lm-test"' + (edit ? '' : ' disabled') + '>Test connection and speed</button></div>' +
+      '<p id="lmResult" class="hint" role="status"></p></div>' +
+    '<p class="hint">Whichever model runs, code checks every fact against the record and every quote against its note, and a second pass reviews the history. A smaller model leaves more out, or has a history held back; it cannot add an uncited fact.</p>' +
+    (edit ? '<div class="row"><button type="submit" class="btn primary small">Save</button></div>' : '<p class="hint">The model is chosen on the simulated EHR or with a local API.</p>') +
+    '<p class="err" id="setErr" role="alert" hidden></p></form>' +
+    '<section><h3 class="dh">Suggested local models</h3><div class="tablewrap"><table class="lmtable"><thead><tr><th>Model</th><th>Parameters</th><th>Memory and hardware</th><th>Speed</th><th>Notes</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+    '<p class="hint">Speeds are rough estimates for one request at a time, at 4-bit (or the model’s native) quantization and a short context. Real speed depends on the GPU, the server (vLLM is fastest under load), how many people use it at once and the chart’s length. Test measures yours. A run reads the chart in about 6 model calls and writes 1,500 to 3,000 tokens, so at 30 tok/s expect about a minute or two. Suggestions as of 2026: check for newer releases.</p></section>', true);
+}
+function lmTest() {
+  var out = $('#lmResult'), url = $('#lmUrl').value.trim(), model = $('#lmModel').value.trim();
+  out.className = 'hint'; out.textContent = model ? 'Testing ' + model + '… (a 200-token answer; a slow server can take a minute)' : 'Listing the server’s models…';
+  api('POST', '/api/settings/test', { baseUrl: url, model: model }).then(function (r) {
+    var list = $('#lmModels'); if (list) list.innerHTML = r.models.map(function (x) { return '<option value="' + esc(x) + '">'; }).join('');
+    out.textContent = (r.models.length ? 'Connected: ' + plural(r.models.length, 'model') + ' on this server (' + r.models.slice(0, 6).join(', ') + (r.models.length > 6 ? ', …' : '') + '). ' : 'Connected. ') +
+      (r.tokensPerSec != null ? model + ': ' + r.tokensPerSec + ' tokens/s (' + r.outputTokens + ' tokens in ' + r.seconds + ' s, including reading the prompt).' : model ? '' : 'Choose a model and test again to measure its speed.');
+  }).catch(function (err) { out.className = 'err'; out.textContent = err.message; });
+}
+function saveSettings() {
+  var prov = ($('input[name="prov"]:checked') || {}).value, err = $('#setErr');
+  var body = { provider: prov, by: S.user ? S.user.name : undefined };
+  if (prov === 'local') body.local = { baseUrl: $('#lmUrl').value.trim(), model: $('#lmModel').value.trim() };
+  api('PUT', '/api/settings', body).then(function (j) {
+    err.hidden = true;
+    if (S.cur) audit(S.cur, 'clinician', 'Changed the AI model: ' + (j.model.provider === 'local' ? 'local, ' + j.model.local.model : 'Claude'), j.model);
+    settingsDrawer({ model: j.model, claudeModel: S.settings.claudeModel, suggested: S.settings.suggested });
+    var r = $('#lmResult') || $('#setErr'); if (r) { r.hidden = false; r.className = 'hint'; r.textContent = 'Saved: new runs use ' + (j.model.provider === 'local' ? j.model.local.model + ' on your server' : 'Claude') + '. Stored histories stay as they are; rerun a study to use the new model.'; }
+  }).catch(function (e) { err.hidden = false; err.textContent = e.message; });
+}
+
 /* ---------- drawers: source record, full chart, activity log ---------- */
 function drawer(title, eyebrow, body, wide) {
   drawerRoot.innerHTML = '<div class="drawer-bg" data-act="closeDrawer"></div><aside class="drawer' + (wide ? ' wide' : '') + '" role="dialog" aria-modal="true" aria-labelledby="dTitle">' +
@@ -705,7 +757,7 @@ function openSource(ref, all, fact) {
   var p = S.cur ? patient(recorded(S.cur).patient) : null;
   api('GET', '/api/sources/' + ref + (p ? '?patient=' + p.fhirId : '')).then(function (doc) {
     if (!$('.drawer')) return; // closed while loading
-    var rec = { type: type, id: ref.split('/')[1], text: doc.text, resource: doc.resource };
+    var rec = { type: type, id: ref.split('/')[1], text: doc.text, resource: doc.resource, scan: doc.scan };
     Object.keys(doc.record).forEach(function (k) { if (rec[k] === undefined) rec[k] = doc.record[k]; });
     showSource(rec, ref, refs, fact, '');
   }).catch(function (err) {
@@ -729,13 +781,41 @@ function cites(fact, kind, r) {
   }
   return false;
 }
-/* Note text with the cited phrase marked: the line's name, its text before " · ". */
-function markNote(text, fact) {
-  var html = esc(text);
-  if (!fact) return html;
-  var key = esc(fact.split(' · ')[0].trim());
-  if (key.length < 4) return html;
-  return html.replace(new RegExp(key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), function (m) { return '<mark class="cite">' + m + '</mark>'; });
+/* The briefing lines that cite this record, each with the note's words it stands on. */
+function citesOf(ref) {
+  var out = [], e;
+  try { e = S.cur && exam(S.cur); } catch (err) { e = null; }
+  if (!e || !e.sections) return out;
+  function add(it, text) { if (it.src && it.src.indexOf(ref) > -1 && !out.some(function (c) { return c.text === text; })) out.push({ text: text, quote: it.quote || '' }); }
+  e.sections.forEach(function (s) { s.items.forEach(function (it) { add(it, s.key === 'labs' ? it.lab : it.text); }); });
+  (e.discrepancies || []).forEach(function (d) { add(d, d.text); });
+  return out;
+}
+/* Note text with every cited passage marked (public/cites.js finds them); the line opened from
+   is marked "cur". A mark lists every line that cites its words. Returns which lines were found. */
+function markNote(text, cites, current) {
+  var r = HxCites.marks(text, cites), html = '', at = 0;
+  r.marks.forEach(function (mk) {
+    var cur = mk.lines.some(function (i) { return cites[i].text === current; });
+    html += esc(text.slice(at, mk.a)) + '<mark class="cite' + (cur ? ' cur' : '') + '" data-n="' + mk.lines.join(' ') + '" title="' + esc('Cited for: ' + mk.lines.map(function (i) { return cites[i].text; }).join('; ')) + '">' + esc(text.slice(mk.a, mk.b)) + '</mark>';
+    at = mk.b;
+  });
+  return { html: html + esc(text.slice(at)), found: r.found };
+}
+/* What this note was cited for, each line a button that jumps to its highlighted words. */
+function citeList(cites, found, current) {
+  if (!cites.length) return '<p class="hint">Nothing in this briefing cites this note.</p>';
+  return '<div class="citelist"><p class="eyebrow" style="margin-bottom:6px">Cited in this briefing · ' + plural(cites.length, 'line') + '</p>' + cites.map(function (c, i) {
+    return '<button type="button" class="citeline' + (c.text === current ? ' cur' : '') + '"' + (found[i] ? ' data-act="jump" data-n="' + i + '"' : ' disabled') + '>' +
+      '<span class="t">' + esc(c.text) + '</span>' + (c.quote ? '<span class="quote">“' + esc(c.quote) + '”</span>' : '') +
+      (found[i] ? '' : '<span class="hint">These words are not in this note’s text.</span>') + '</button>';
+  }).join('') + '</div>';
+}
+function jumpTo(n) {
+  var all = document.querySelectorAll('.drawer mark.cite'), first = null;
+  Array.prototype.forEach.call(all, function (m) { var on = m.getAttribute('data-n').split(' ').indexOf(String(n)) > -1; m.classList.toggle('cur', on); if (on && !first) first = m; });
+  Array.prototype.forEach.call(document.querySelectorAll('.drawer .citeline'), function (b) { b.classList.toggle('cur', b.getAttribute('data-n') === String(n)); });
+  if (first) { first.scrollIntoView({ block: 'center', behavior: 'smooth' }); first.classList.remove('flash'); void first.offsetWidth; first.classList.add('flash'); }
 }
 function showSource(r, ref, refs, fact, warning) {
   var title = SOURCE_TITLE[r.type] || r.type;
@@ -756,13 +836,30 @@ function showSource(r, ref, refs, fact, warning) {
     if (r.value != null) raw.valueQuantity = { value: r.value, unit: r.unit };
     if (r.status) raw.status = r.status;
   }
-  drawer(title, 'Source record · Synthea FHIR',
+  // A note shows every line the briefing cites it for, its words highlighted in the text.
+  var noteCites = r.text ? citesOf(ref) : [];
+  if (r.text && fact && !noteCites.some(function (c) { return c.text === fact; })) noteCites.unshift({ text: fact, quote: '' });
+  var marked = r.text ? markNote(r.text, noteCites, fact) : null;
+  var noteBody = r.text ? '<div><p class="eyebrow" style="margin-bottom:6px">Note text' + (noteCites.length ? ' · cited words highlighted' : '') + '</p><div class="notetext">' + marked.html + '</div></div>' : '';
+  if (r.scan) {
+    // A scanned document: its page images beside the OCR text, so the reader can check the OCR.
+    var pages = r.scan.pages, low = pages.filter(function (p) { return p.conf < 80; });
+    noteBody = '<div class="notice' + (low.length ? ' warn' : '') + '" role="status"><b>Scanned document, read by OCR.</b> ' + pages.map(function (p) {
+        return 'Page ' + p.n + ': ' + Math.round(p.conf) + '%' + (p.engine === 'tesseract' ? '' : ' (re-read by ' + esc(p.engine) + ')');
+      }).join(' · ') + (low.length ? '. Some text may be misread: check it against the page image.' : '. Check anything that matters against the page image.') + '</div>' +
+      '<div class="scanview"><div class="scanpages">' + pages.map(function (p) {
+        var src = API_BASE + '/api/scans/' + esc(r.id) + '/' + p.n + '.png';
+        return '<figure><a href="' + src + '" target="_blank" rel="noopener"><img src="' + src + '" alt="Page ' + p.n + ' of ' + pages.length + ' as scanned" loading="lazy"></a><figcaption>Page ' + p.n + ' of ' + pages.length + ' · OCR ' + Math.round(p.conf) + '%</figcaption></figure>';
+      }).join('') + '</div>' +
+      '<div><p class="eyebrow" style="margin-bottom:6px">OCR text' + (noteCites.length ? ' · cited words highlighted' : '') + '</p><div class="notetext">' + marked.html + '</div></div></div>';
+  }
+  drawer(r.scan ? 'Scanned document' : title, r.scan ? 'Source record · scanned document' : 'Source record · Synthea FHIR',
     (warning ? '<div class="notice" role="status">' + esc(warning) + '</div>' : '') +
-    (fact ? '<div class="citefor"><p class="eyebrow" style="margin-bottom:4px">Cited for</p><p>“' + esc(fact) + '”</p></div>' : '') +
+    (r.text ? citeList(noteCites, marked.found, fact) : fact ? '<div class="citefor"><p class="eyebrow" style="margin-bottom:4px">Cited for</p><p>“' + esc(fact) + '”</p></div>' : '') +
     '<dl>' + rows.map(function (x) { return '<dt>' + esc(x[0]) + '</dt><dd' + (cites(fact, x[0], r) ? ' class="cite"' : '') + '>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>' +
-    (r.text ? '<div><p class="eyebrow" style="margin-bottom:6px">Note text</p><div class="notetext">' + markNote(r.text, fact) + '</div></div>' : '') + others +
-    '<div><p class="eyebrow" style="margin-bottom:6px">' + (r.resource ? 'FHIR resource' : 'Resource (abridged)') + '</p><pre class="raw" style="max-height:340px">' + hl(raw) + '</pre></div>');
-  var m = $('.drawer mark.cite'); if (m) m.scrollIntoView({ block: 'center' });
+    noteBody + others +
+    '<div><p class="eyebrow" style="margin-bottom:6px">' + (r.resource ? 'FHIR resource' : 'Resource (abridged)') + '</p><pre class="raw" style="max-height:340px">' + hl(raw) + '</pre></div>', !!r.scan);
+  var m = $('.drawer mark.cite.cur') || $('.drawer mark.cite'); if (m) m.scrollIntoView({ block: 'center' });
 }
 function openChart() {
   var e = exam(S.cur), p = patient(e.patient);
@@ -770,7 +867,27 @@ function openChart() {
   var active = p.problems.filter(function (x) { return x.kind === 'major' && x.status === 'active'; });
   drawer(p.name + ', ' + p.age + ' ' + sexShort(p), 'Full chart · ' + p.mrn,
     '<section><h3 class="dh">Active problems</h3><div class="items">' + active.map(probRow).join('') + '</div></section>' +
+    notesSection(p) +
     '<section><h3 class="dh">Lab trends</h3><div class="labgrid">' + labCards(p) + '</div></section>' + pTimeline(p), true);
+  if (S.chartAt) { var at = document.getElementById(S.chartAt); S.chartAt = null; if (at) at.scrollIntoView({ block: 'start' }); }
+}
+var NOTES_SHOWN = 25;
+/* Every note and text report, newest first; the ones this briefing cites come first, marked. */
+function notesSection(p) {
+  if (!p.notes) return '';
+  var cited = [], rest = [];
+  p.notes.forEach(function (n) { var c = citesOf(n.ref).length; (c ? cited : rest).push({ n: n, c: c }); });
+  function row(x) {
+    return '<div class="it"><span class="t">' + esc(fdate(x.n.date)) + ' · ' + esc(x.n.type) +
+      (x.c ? ' <span class="badge cited">Cited for ' + plural(x.c, 'line') + '</span>' : '') + '</span>' +
+      '<button type="button" class="src" data-src="' + esc(x.n.ref) + '">' + (x.c ? 'Open, highlighted' : 'Open') + '</button></div>';
+  }
+  var more = S.notesAll ? rest : rest.slice(0, NOTES_SHOWN);
+  return '<section id="chartNotes"><h3 class="dh">Notes and reports <span class="cnt">' + p.notes.length + '</span></h3>' +
+    (cited.length ? '<p class="eyebrow" style="margin:4px 0 6px">Cited in this briefing</p><div class="items">' + cited.map(row).join('') + '</div>' : '<p class="hint">No note is cited in this briefing.</p>') +
+    (rest.length ? '<p class="eyebrow" style="margin:12px 0 6px">' + (cited.length ? 'Other notes and reports' : 'All notes and reports') + ', newest first</p><div class="items">' + more.map(row).join('') + '</div>' +
+      (more.length < rest.length ? '<div class="row"><button type="button" class="btn small" data-act="notes-all">Show all ' + rest.length + '</button></div>' : '') : '') +
+    '</section>';
 }
 /* Served by the simulated EHR, data.js holds demographics only: the full chart comes from the API. */
 function loadChart(p) {
@@ -963,15 +1080,14 @@ function render() {
 window.addEventListener('hashchange', render);
 
 /* ---------- FHIRcast: follow the study open in the PACS or dictation system ----------
-   On the simulated EHR, HxSnap subscribes to the reading room's FHIRcast hub (ehr/fhircast,
-   through /api/hub). When the driving application opens a report or study, HxSnap opens the
+   HxSnap subscribes to the reading room's FHIRcast hub (/api/hub: the simulated EHR's
+   ehr/fhircast, or the API's own, src/hub.ts; room.js picks the topic). When the driving application opens a report or study, HxSnap opens the
    same accession, so it can sit on a second monitor with no clicks. FHIRcast 3.0: subscribe
    with a form POST, then events arrive on a WebSocket and are acknowledged. */
-var FC = { topic: (function () { try { return new URLSearchParams(location.search).get('topic'); } catch (e) { return null; } })() || 'hxsnap-reading-room',
+var FC = { topic: HxRoom.topicOf(API_BASE),
   want: load('fc', true), state: 'off', last: null, ws: null, retry: 0, timer: null };
 var FC_EVENTS = 'DiagnosticReport-open,DiagnosticReport-close,ImagingStudy-open,ImagingStudy-close';
 function fcBar() {
-  if (!D.ehr) return '';
   var head = { off: 'Not following the reading session', connecting: 'Connecting to the reading session\u2026', on: 'Following the reading session', down: 'Reading session unavailable' }[FC.state];
   var sub = FC.state === 'on' ? (FC.last || 'Opens whatever study is open in the dictation system') : FC.state === 'down' ? 'FHIRcast hub unreachable; retrying' : FC.state === 'off' ? 'Turn on to follow the open study (FHIRcast)' : 'FHIRcast';
   return '<button type="button" class="fcbar ' + FC.state + '" data-act="fc" aria-pressed="' + (FC.want ? 'true' : 'false') + '" title="FHIRcast topic: ' + esc(FC.topic) + '. Click to turn ' + (FC.want ? 'off' : 'on') + '.">' +
@@ -995,16 +1111,14 @@ function fcRetry() {
   FC.timer = setTimeout(fcStart, Math.min(30000, 2000 * Math.pow(2, FC.retry++)));
 }
 function fcStart() {
-  if (!D.ehr || !FC.want || FC.ws || !window.WebSocket) return;
+  if (!FC.want || FC.ws || !window.WebSocket) return;
   FC.state = 'connecting'; fcPaint();
   var form = new URLSearchParams({ 'hub.mode': 'subscribe', 'hub.channel.type': 'websocket', 'hub.topic': FC.topic, 'hub.events': FC_EVENTS,
     'hub.lease_seconds': '28800', 'subscriber.name': 'HxSnap' });
-  fetch('/api/hub', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form.toString() })
+  fetch(API_BASE + '/api/hub', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form.toString() })
     .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
     .then(function (j) {
-      // The hub's WebSocket, reached through this page's own origin (and its reverse proxy).
-      var path = new URL(j['hub.channel.endpoint']).pathname;
-      var ws = FC.ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + path);
+      var ws = FC.ws = new WebSocket(HxRoom.socket(j['hub.channel.endpoint'], API_BASE));
       ws.onmessage = function (m) { fcMessage(ws, m.data); };
       ws.onclose = function () { if (FC.ws === ws) fcRetry(); };
     })
@@ -1059,6 +1173,7 @@ document.addEventListener('submit', function (ev) {
   ev.preventDefault();
   if (ev.target.id === 'steerForm') { steerFromField(); return; }
   if (ev.target.id === 'prefForm') { addPref(); return; }
+  if (ev.target.id === 'setForm') { saveSettings(); return; }
   if (ev.target.id !== 'loginForm') return;
   var name = $('#nm').value.trim();
   if (!name) { $('#err').textContent = 'Type your name to continue.'; $('#nm').focus(); return; }
@@ -1075,10 +1190,15 @@ document.addEventListener('click', function (ev) {
   if (a === 'closeDrawer') { closeDrawer(); return; }
   if (a === 'fc') { fcToggle(); return; }
   if (a === 'demo-order') { placeDemo(); return; }
-  if (a === 'chart') { openChart(); return; }
+  if (a === 'chart') { S.notesAll = false; openChart(); return; }
+  if (a === 'notes') { S.notesAll = false; S.chartAt = 'chartNotes'; openChart(); return; }
+  if (a === 'notes-all') { S.notesAll = true; S.chartAt = 'chartNotes'; openChart(); return; }
+  if (a === 'jump') { jumpTo(t.getAttribute('data-n')); return; }
   if (a === 'log') { openLog(); return; }
   if (a === 'export') { openExport(); return; }
   if (a === 'prefs') { openPrefs(); return; }
+  if (a === 'settings') { openSettings(); return; }
+  if (a === 'lm-test') { lmTest(); return; }
   if (a === 'pref-del') { api('DELETE', '/api/preferences/' + t.getAttribute('data-id')).then(prefsDrawer).catch(function (err) { var e = $('#prefErr'); if (e) { e.textContent = err.message; e.hidden = false; } }); return; }
   if (a === 'mode-live' || a === 'mode-replay') {
     var want = a === 'mode-live' ? 'live' : 'replay';
@@ -1146,6 +1266,9 @@ function addPref() {
   api('POST', '/api/preferences', { scope: scope, text: text, by: clinicianName() }).then(prefsDrawer).catch(function (err) { e.textContent = err.message; e.hidden = false; });
 }
 document.addEventListener('input', function (ev) { if (ev.target.id === 'steerField') steerLabel(); });
+document.addEventListener('change', function (ev) {
+  if (ev.target.name === 'prov') { var box = $('#localBox'); if (box) box.hidden = ev.target.value !== 'local'; }
+});
 document.addEventListener('keydown', function (ev) {
   if (ev.key === 'Escape' && drawerRoot.innerHTML) closeDrawer();
   // Alt+D (Option+D on a Mac) starts or stops dictation into the steering box.

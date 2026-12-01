@@ -3,6 +3,7 @@
 HAPI FHIR R4 on Postgres in Docker, loaded with a Synthea cohort and a day of imaging orders,
 with the HxSnap page and API running on top of it. **Synthetic data only.**
 Plan and status: [docs/integration/simulated-ehr.md](../docs/integration/simulated-ehr.md).
+Handing it to another AI agent: [HANDOFF.md](HANDOFF.md).
 
 ```
 browser → reverse proxy (login) → :8787 HxSnap page + API (wrangler dev) → :8080 HAPI FHIR → Postgres
@@ -73,7 +74,8 @@ only in the workspace (the landing and sign-in pages stay put). `GET /api/hub/st
 is subscribed; `node ehr/fhircast/check.mjs [api]` checks the hub end to end (subscribe, opens,
 a close) on a private topic. The page's behaviour was checked in a headless browser with the
 simulated PowerScribe driving it (2026-12-01). Without FHIRcast a PACS can open
-`/launch?accession=...` instead. Details: docs/integration/pacs-integration.md.
+`/launch?accession=...` instead. Away from this machine (hxsnap.pages.dev), the API serves its own hub
+(`worker/src/hub.ts`, a Durable Object), with a topic per browser (`public/room.js`). Details: docs/integration/pacs-integration.md.
 
 ## Histories into the report, automatically
 
@@ -85,9 +87,19 @@ sent again. Open `/powerscribe.html` on
 HxSnap's URL to see the report templates fill. Method and hospital steps:
 [docs/integration/automatic-delivery.md](../docs/integration/automatic-delivery.md).
 
+## Scanned documents (OCR, pgvector)
+
+`docindex/` (the `docindex` and `vecdb` services in `compose.yaml`, localhost only) indexes
+scanned DocumentReferences: Tesseract OCR per page (Claude's vision re-reads poor pages when
+`OCR_FALLBACK=claude`), chunks embedded on CPU, PostgreSQL with pgvector, hybrid search.
+HxSnap's `read_notes` reads them as OCR text and searches them by meaning (`about`); the
+source drawer shows the page beside the text. Render the synthetic scans with
+`docker compose run --rm docindex python make_scans.py` before `scenarios.py load`. Design and
+findings: [docs/integration/scanned-documents.md](../docs/integration/scanned-documents.md).
+
 ## Hard test patients
 
-`scenarios.py` adds 39 hand-built patients with tricky histories, each with an order on the
+`scenarios.py` adds 42 hand-built patients with tricky histories, each with an order on the
 demo day (ACC-8331xx) and an answer key. In twelve of them the history that matters is only in
 free text: messy notes (abbreviations, copied-forward text, scanned outside records) and report
 text filed from HL7 results. Those notes were written once from a brief by

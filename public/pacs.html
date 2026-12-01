@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulated web PACS</title>
+<meta name="description" content="A simulated web PACS viewer with HxSnap's widget as a plugin panel: the PACS passes the open study's accession to the widget.">
+<style>
+/* A simulated web PACS, only to show HxSnap's widget as a PACS plugin: a worklist, a viewer
+   with no images, and the widget in a side panel that the PACS points at the open study
+   (widget.html?acc=...). Optionally it also tells the reading room which study is open
+   (FHIRcast ImagingStudy-open), as a PACS that drives the dictation system does.
+   Not a real PACS and not any vendor's design. Synthetic data only. */
+:root{--bg:#0e1013;--panel:#171a1f;--line:#2a2f36;--text:#dde2e8;--muted:#8a939e;--accent:#8fc6f5;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr)}
+header{display:flex;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+header b{font-size:14px}
+.chip{font-size:11px;color:#f0b46a;border:1px solid #5a4528;border-radius:999px;padding:1px 8px}
+header label{margin-left:auto;color:var(--muted);font-size:12px;display:flex;gap:6px;align-items:center}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr) 360px;min-height:0}
+.list{border-right:1px solid var(--line);overflow:auto;background:var(--panel)}
+.list h2,.plugin h2{margin:0;padding:10px 12px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line)}
+.list button{display:block;width:100%;text-align:left;padding:8px 12px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--text);font:inherit;cursor:pointer}
+.list button:hover{background:#1f242a}
+.list button[aria-current="true"]{background:#1b2a3a;box-shadow:inset 3px 0 0 var(--accent)}
+.list small{display:block;color:var(--muted)}
+.viewer{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2px;background:#000;min-height:0}
+.vp{position:relative;background:radial-gradient(ellipse at 50% 45%,#2b2f34 0,#121416 55%,#000 75%);display:grid;place-items:center;color:#5d646c;font-size:12px}
+.vp span{position:absolute;left:8px;top:6px;color:#9aa3ad;font-size:11px;line-height:1.35;white-space:pre}
+.plugin{border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:var(--panel)}
+.plugin iframe{flex:1;border:0;width:100%;min-height:0;background:var(--bg)}
+@media (max-width:900px){.app{grid-template-columns:1fr}.viewer{min-height:40vh}.plugin{min-height:70vh}}
+</style>
+</head>
+<body>
+<header><b>Web PACS</b><span class="chip">Simulated · synthetic data · no images</span>
+  <label><input type="checkbox" id="cast"> Tell the reading room (FHIRcast) which study is open</label></header>
+<div class="app">
+  <nav class="list" aria-label="Worklist"><h2>Worklist</h2><div id="list">Loading…</div></nav>
+  <section class="viewer" aria-label="Image viewer (simulated)" id="viewer"></section>
+  <aside class="plugin" aria-label="HxSnap plugin"><h2>HxSnap plugin</h2><iframe id="plugin" title="HxSnap: clinical history for the open study" src="widget.html?theme=dark&amp;acc="></iframe></aside>
+</div>
+<script src="room.js"></script>
+<script>
+(function () {
+  'use strict';
+  var API = HxRoom.api;
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var orders = [], open = null;
+
+  function viewer(o) {
+    $('viewer').innerHTML = ['Axial', 'Coronal', 'Sagittal', 'Scout'].map(function (v, i) {
+      return '<div class="vp"><span>' + (o ? esc(o.patient && o.patient.name || '') + '\n' + esc(o.exam) + '\n' + esc(o.acc) + '\nSeries ' + (i + 1) + ' · ' + v : '') + '</span>' + (o ? 'No images in this simulation' : 'Select a study') + '</div>';
+    }).join('');
+  }
+
+  function cast(event, acc) {
+    if (!$('cast').checked || !acc) return;
+    var ctx = [{ key: 'study', resource: { resourceType: 'ImagingStudy', id: 'pacs-' + acc,
+      identifier: [{ type: { coding: [{ system: 'http://terminology.hl7.org/CodeSystem/v2-0203', code: 'ACSN' }] }, value: acc }] } }];
+    fetch(HxRoom.hub, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ timestamp: new Date().toISOString(), id: 'pacs-' + Date.now(), event: { 'hub.topic': HxRoom.topic, 'hub.event': event, context: ctx } }) }).catch(function () {});
+  }
+
+  function select(acc) {
+    if (open && open !== acc) cast('ImagingStudy-close', open);
+    open = acc;
+    var o = orders.filter(function (x) { return x.acc === acc; })[0];
+    Array.prototype.forEach.call(document.querySelectorAll('.list button'), function (b) { b.setAttribute('aria-current', b.getAttribute('data-acc') === acc ? 'true' : 'false'); });
+    viewer(o);
+    // The plugin contract: the PACS puts the open study's accession in the widget's URL.
+    $('plugin').src = 'widget.html?theme=dark&acc=' + encodeURIComponent(acc);
+    cast('ImagingStudy-open', acc);
+  }
+
+  document.addEventListener('click', function (ev) { var b = ev.target.closest('[data-acc]'); if (b) select(b.getAttribute('data-acc')); });
+
+  viewer(null);
+  fetch(API + '/api/worklist', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (j) {
+    orders = j.orders || [];
+    $('list').innerHTML = orders.map(function (o) {
+      return '<button type="button" data-acc="' + esc(o.acc) + '">' + esc(o.patient && o.patient.name) + '<small>' + esc(o.exam) + '</small><small>' + esc(o.acc) + ' · ' + esc(o.priority) + '</small></button>';
+    }).join('') || '<p style="padding:12px;color:var(--muted)">No orders.</p>';
+    var want = new URLSearchParams(location.search).get('acc');
+    if (want) select(want);
+  }).catch(function () { $('list').innerHTML = '<p style="padding:12px;color:var(--muted)">The worklist needs HxSnap’s API (the simulated EHR or a local API).</p>'; });
+})();
+</script>
+</body>
+</html>

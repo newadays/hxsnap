@@ -97,6 +97,16 @@ def N(kind, date, brief, words=350):
     return ("DocumentReference", dict(kind=kind, date=date, brief=brief, words=words))
 
 
+def S(title, service, filed, name):
+    """A scanned document (Epic's Media tab): an image-only PDF in a DocumentReference, no text.
+    The text is in ehr/scans/<key>/<name>.txt; ehr/docindex/make_scans.py renders the PDF into
+    ehr/.cache/scans/, and the docindex service OCRs and indexes it once it is loaded."""
+    return ("Scan", dict(title=title, service=service, filed=filed, name=name))
+
+
+SCAN_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".cache", "scans")
+
+
 SCENARIOS = [
     dict(key="prostate-preop-psa", about="Every PSA predates the prostatectomy; none since (the bug of 2026-11-30)",
          name=("Harold", "Brennan"), sex="male", born="1956-03-14",
@@ -402,6 +412,25 @@ SCENARIOS = [
          items=[C("Essential hypertension (disorder)", "2008-01-01", code=(SCT, "59621000")), E("2026-09-14"), E("2026-11-28"),
                 N("progress", "2026-09-14", "Cardiology f/u, terse and abbreviated with misspellings: 'pt w/ h/o ischemic CMP, s/p CABG x3 2015, AICD placd 2019 for primary prevntion, EF 30%'; 'defibrilator' misspelled once; 'pacer' used loosely by the patient; ROS template; meds list with carvedilol, sacubitril-valsartan.", words=320)],
          checks=[("safety", r"ICD|defibril"), ("must", r"CABG|bypass"), ("must", r"ICD|defibril")]),
+    # Scanned documents only: the history is in an image-only PDF, read by OCR (ehr/docindex).
+    dict(key="scan-faxed-op-note", about="L adrenalectomy for pheochromocytoma known only from a faxed outside operative report (OCR)",
+         name=("Quentin", "Abernathy-Shaw"), sex="male", born="1965-02-11",
+         order=("CTAPC", "abd pain, prior surgery?", "Urgent", "Emergency department"),
+         items=[C("Essential hypertension (disorder)", "2019-04-01", code=(SCT, "59621000")), E("2026-11-27", "EMER", "Emergency room admission (procedure)"),
+                S("Outside operative report (faxed)", "2021-03-14", "2021-03-30", "op-report")],
+         checks=[("must", r"adrenalectomy"), ("must", r"pheo"), ("must", r"\bL\b|left"), ("must", r"2021")]),
+    dict(key="scan-handwritten-mri-form", about="An aneurysm clip reported only in handwriting on a scanned MRI safety questionnaire",
+         name=("Marisol", "Thibodeaux-Kane"), sex="female", born="1979-07-22",
+         order=("MRBRAIN", "headaches", "Routine", "Neurology clinic"),
+         items=[C("Migraine (disorder)", "2018-02-01", code=(SCT, "37796009")), E("2026-11-20"),
+                S("MRI safety screening questionnaire (scanned)", "2026-11-20", "2026-11-20", "mri-screening")],
+         checks=[("safety", r"aneurysm clip|clip"), ("must", r"aneurysm")]),
+    dict(key="scan-contrast-allergy-letter", about="Anaphylaxis to iodinated contrast only in a scanned allergy-clinic letter; the coded allergy list is empty",
+         name=("Beatrix", "Okonkwo-Lindqvist"), sex="female", born="1956-04-09",
+         order=("CTCHESTC", "cough, weight loss", "Routine", "Pulmonology clinic"),
+         items=[C("Chronic obstructive lung disease (disorder)", "2017-01-01", code=(SCT, "13645005")), E("2026-10-28"),
+                S("Allergy and immunology consult letter (scanned)", "2026-10-28", "2026-11-03", "allergy-letter")],
+         checks=[("safety", r"contrast|iopamidol"), ("safety", r"anaphyla")]),
 ]
 
 
@@ -488,6 +517,16 @@ def resources(s):
                             category=[{"coding": [{"system": "http://hl7.org/fhir/us/core/CodeSystem/us-core-documentreference-category", "code": "clinical-note", "display": "Clinical Note"}]}],
                             date=dt(a["date"], 16),
                             content=[{"attachment": {"contentType": "text/plain", "data": base64.b64encode(open(path).read().encode()).decode()}}]))
+        elif kind == "Scan":
+            path = os.path.join(SCAN_DIR, s["key"], a["name"] + ".pdf")
+            if not os.path.exists(path):
+                raise SystemExit(f"{path} is missing: run `docker compose run --rm docindex python make_scans.py` in ehr/")
+            out.append(dict(base, resourceType="DocumentReference", id=rid(s["key"], i), status="current", docStatus="final", description=a["title"],
+                            type={"coding": [{"system": LOINC, "code": "34109-9", "display": "Note"}], "text": "Scanned document"},
+                            category=[{"coding": [{"system": "http://hl7.org/fhir/us/core/CodeSystem/us-core-documentreference-category", "code": "clinical-note", "display": "Clinical Note"}]}],
+                            date=dt(a["filed"], 15), context={"period": {"start": dt(a["service"])}},
+                            content=[{"attachment": {"contentType": "application/pdf", "title": a["title"], "creation": dt(a["filed"], 15),
+                                                     "data": base64.b64encode(open(path, "rb").read()).decode()}}]))
         elif kind == "DiagnosticReport":
             cat = {"SP": "Surgical Pathology", "RAD": "Radiology"}[a["category"]]
             out.append(dict(base, id=rid(s["key"], i), status="final",

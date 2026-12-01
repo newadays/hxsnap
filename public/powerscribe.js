@@ -16,7 +16,6 @@
   var OUTBOX = 'hxsnap.interface.outbox';
   var CHANNEL = 'hxsnap-interface';
   var orders = {};   // acc -> {msg, parsed, at, seen}
-  var drafts = {};   // acc -> Dragon Copilot pre-draft body, from the interface engine
   var current = null;
 
   function $(id) { return document.getElementById(id); }
@@ -81,7 +80,6 @@
       $('custom').textContent = 'None';
       $('launch').hidden = true;
       renderList();
-      tellPanel();
       return;
     }
     closedMsg = '';
@@ -107,7 +105,6 @@
     $('launch').hidden = false;
     $('launch').innerHTML = '<svg width="16" height="16" aria-hidden="true"><use href="#i-hx"/></svg><span class="teach">Without FHIRcast:&nbsp;</span><a href="/launch?accession=' + encodeURIComponent(acc) + '" target="hxsnap">Open in HxSnap</a><span class="teach">&nbsp;(a PACS URL-launch button)</span>';
     renderList();
-    tellPanel();
   }
 
   /* ---------- the ribbon: report actions (Home), tools, review ---------- */
@@ -145,8 +142,8 @@
      Opening a report publishes DiagnosticReport-open (report, patient and study, matched by
      accession number) to the reading room's hub; leaving it publishes DiagnosticReport-close.
      Subscribers such as HxSnap follow. Spec: FHIRcast 3.0, IHE Integrated Reporting Applications.
-     The topic would come from the session's sign-in; the demo uses one shared topic, or ?topic=. */
-  var TOPIC = new URLSearchParams(location.search).get('topic') || 'hxsnap-reading-room';
+     The topic would come from the session's sign-in; the demo's comes from room.js (?topic=). */
+  var TOPIC = HxRoom.topic;
   var casting = null, hubOk = null;
   function castContext(acc) {
     var p = orders[acc].parsed;
@@ -161,7 +158,7 @@
   }
   function publish(name, acc) {
     var ctx = castContext(acc);
-    return fetch('/api/hub', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    return fetch(HxRoom.hub, { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ timestamp: new Date().toISOString(), id: 'ps-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
         event: { 'hub.topic': TOPIC, 'hub.event': name, context: ctx } }) })
       .then(function (r) { hubOk = r.ok; showCast(); }, function () { hubOk = false; showCast(); });
@@ -181,18 +178,14 @@
       (hubOk ? 'FHIRcast: ' + (casting ? 'sharing ' + esc(casting) : 'no report open') : 'FHIRcast hub unreachable');
   }
   window.addEventListener('pagehide', function () {
-    if (casting && orders[casting] && navigator.sendBeacon) {
-      navigator.sendBeacon('/api/hub', new Blob([JSON.stringify({ timestamp: new Date().toISOString(), id: 'ps-' + Date.now(),
-        event: { 'hub.topic': TOPIC, 'hub.event': 'DiagnosticReport-close', context: castContext(casting) } })], { type: 'application/json' }));
+    // keepalive lets the close reach the hub as the page goes (a beacon cannot send JSON across origins).
+    if (casting && orders[casting]) {
+      try {
+        fetch(HxRoom.hub, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ timestamp: new Date().toISOString(), id: 'ps-' + Date.now(),
+          event: { 'hub.topic': TOPIC, 'hub.event': 'DiagnosticReport-close', context: castContext(casting) } }) });
+      } catch (e) { /* leaving anyway */ }
     }
   });
-
-  /* The simulated Dragon Copilot panel (dragon.js) follows the open study and the pre-drafts the
-     interface engine sent it, as the real one stays synchronized with the open study. */
-  function tellPanel() {
-    var o = current && orders[current];
-    document.dispatchEvent(new CustomEvent('ps:study', { detail: o ? { acc: current, order: o.parsed, draft: drafts[current] || null } : null }));
-  }
 
   function showErr(msg) { var e = $('err'); e.textContent = msg || ''; e.hidden = !msg; }
 
@@ -263,8 +256,6 @@
     }).then(function (box) {
       if (!box) return;
       $('conn').innerHTML = '<span class="dot" aria-hidden="true"></span>HL7 interface listening (MLLP)';
-      var newDraft = (box.dragon || []).some(function (d) { var was = JSON.stringify(drafts[d.acc]); drafts[d.acc] = d.body; return d.acc === current && was !== JSON.stringify(d.body); });
-      if (newDraft) tellPanel();
       (box.hl7 || []).forEach(function (m) { try { receive(m.msg, m.at); } catch (e) { /* skip */ } });
       setTimeout(poll, 5000);
     }).catch(function (e) { $('conn').textContent = 'HL7 interface: ' + e.message; setTimeout(poll, 15000); });

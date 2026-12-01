@@ -18,12 +18,16 @@
  *   GET  /api/studies/:acc/audit        the audit trail, newest first
  *   POST /api/studies/:acc/events       {action, detail?, stage?} a clinician event from the UI
  *   GET  /api/sources/:type/:id         one source record for the drawer (`?patient=` optional)
+ *   GET  /api/settings                  which model runs (Claude or local), suggested local models; PUT to choose
+ *   POST /api/settings/test             {baseUrl, model?} a local server's models and measured speed
+ *   GET  /api/scans/:id/:n.png          a scanned document's page image (SCANS_URL only)
  *   GET  /api/budget                    today's model spend and the daily cap (DAILY_BUDGET_USD)
  *   GET  /api/demo/scenarios            the test patients a demo order can be placed for
  *   POST /api/demo/order                {key} order one now (simulated EHR or localhost; budget)
  *   GET  /api/interface/inbox           what the simulated PowerScribe and Dragon Copilot ends
  *                                       received from the interface engine (INTERFACE_URL only)
- *   *    /api/hub...                    the FHIRcast hub (FHIRCAST_URL only), WebSockets included
+ *   *    /api/hub...                    the FHIRcast hub, WebSockets included: the simulated EHR's
+ *                                       (FHIRCAST_URL) or the API's own (src/hub.ts)
  *   GET  /launch?accession=            URL launch from a PACS: opens that study in HxSnap
  *
  * With FHIR_BASE_URL set (the simulated EHR, ehr/README.md), records and the day's orders come
@@ -32,6 +36,7 @@
  *
  * Local dev: `npx wrangler dev < /dev/null` (http://localhost:8787). Tests: `npm test`.
  */
+import { hubRoute } from './hub';
 import {
 	addPreferenceRoute,
 	ask,
@@ -46,6 +51,7 @@ import {
 	preferences,
 	readJson,
 	runStream,
+	scanPage,
 	source,
 	steer,
 	str,
@@ -56,6 +62,7 @@ import { getOrder, PROFILES } from './config';
 import { EhrError } from './ehr';
 import { fhirServer, pageData, syncOrders } from './fhirserver';
 import { json, preflight, withCors } from './http';
+import { saveSettingsRoute, settingsRoute, testSettingsRoute } from './settings';
 import { budget, BudgetError, checkBudget } from './spend';
 
 export default {
@@ -74,7 +81,8 @@ export default {
 				res = json({ error: 'internal_error' }, 500);
 			}
 		}
-		return withCors(res, origin);
+		// A WebSocket upgrade passes as it is (CORS does not apply to it).
+		return res.status === 101 ? res : withCors(res, origin);
 	},
 } satisfies ExportedHandler<Env>;
 
@@ -114,6 +122,9 @@ const ROUTES: [RegExp, Record<string, Handler>][] = [
 	[new RegExp(`^/api/studies/(${ACC})/audit$`), { GET: (_r, env, _c, [acc]) => audit(env, acc) }],
 	[new RegExp(`^/api/studies/(${ACC})/events$`), { POST: (r, env, _c, [acc]) => clinicianEvent(env, acc, r) }],
 	[/^\/api\/sources\/([A-Za-z]+)\/([0-9a-f-]{36})$/, { GET: (_r, env, _c, [type, id], url) => source(env, type, id, url.searchParams.get('patient')) }],
+	[/^\/api\/settings$/, { GET: (_r, env) => settingsRoute(env), PUT: (r, env, _c, _m, url) => (canSteer(env, url), saveSettingsRoute(env, r)) }],
+	[/^\/api\/settings\/test$/, { POST: (r, env, _c, _m, url) => (canSteer(env, url), testSettingsRoute(env, r)) }],
+	[/^\/api\/scans\/([0-9a-f-]{36})\/(\d{1,3})\.png$/, { GET: (_r, env, _c, [id, n]) => scanPage(env, id, n) }],
 ];
 
 const isLocal = (url: URL) => url.hostname === 'localhost' || url.hostname === '127.0.0.1';
@@ -141,6 +152,9 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
 			return new Response(await pageData(server), { headers: { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' } });
 		}
 	}
+	// Without the simulated EHR's hub, the API's own (a Durable Object per reading room).
+	const hub = await hubRoute(request, env, url);
+	if (hub) return hub;
 	if (url.pathname === '/launch' && request.method === 'GET') return launch(url);
 	for (const [pattern, methods] of ROUTES) {
 		const m = pattern.exec(url.pathname);
@@ -205,3 +219,5 @@ function launch(url: URL): Response {
 	const to = known ? `/#reading-${acc}` : `/${acc ? `?notfound=${encodeURIComponent(acc)}` : ''}#reading`;
 	return new Response(null, { status: 302, headers: { Location: to, 'Cache-Control': 'no-store' } });
 }
+
+export { FhircastHub } from './hub';

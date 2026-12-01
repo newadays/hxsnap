@@ -9,12 +9,17 @@
  * The API key is sent only in the x-api-key header and never logged or returned.
  */
 
+import { callLocal, isLocal } from './local';
+
 export const API_URL = 'https://api.anthropic.com/v1/messages';
 export const API_VERSION = '2026-10-21';
 
 export interface ClaudeConfig {
 	apiKey: string;
+	/** A Claude model, or "local:<name>" for a model on the hospital's own server (src/local.ts). */
 	model: string;
+	/** The local model server's OpenAI-compatible base URL, such as http://gpu-1:8000/v1. */
+	baseUrl?: string;
 	effort: 'low' | 'medium' | 'high';
 	/** Injected in tests; defaults to the global fetch. */
 	fetcher?: typeof fetch;
@@ -98,6 +103,7 @@ export function requestBody(cfg: ClaudeConfig, req: ClaudeRequest): Record<strin
 }
 
 export async function callClaude(cfg: ClaudeConfig, req: ClaudeRequest): Promise<ClaudeResponse> {
+	if (isLocal(cfg.model)) return callLocal(cfg, req);
 	const fetcher = cfg.fetcher ?? fetch;
 	const body = JSON.stringify(requestBody(cfg, req));
 	for (let attempt = 0; ; attempt++) {

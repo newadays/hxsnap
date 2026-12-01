@@ -132,12 +132,41 @@ network. *To decide* with the site's security team.
 - PHI: documents, text and embeddings are PHI. Encrypt at rest, log every read, keep the index
   inside the hospital network, and use model and embedding providers only under a BAA.
 
-## Prototype on the simulated EHR (next step)
+## Prototype on the simulated EHR (built 2026-12-01)
 
-1. Render some of `ehr/notes/` as scanned PDFs (skewed, faxed, a stamp, one handwritten
-   page), synthetic as always, and send them as MDM^T02 through `ehr/interface/engine.mjs`.
-2. An ingest worker in `ehr/` (transcribe with Claude, chunk, embed) writing to the HAPI
-   Postgres with pgvector enabled.
-3. `readNotes` in `worker/src/ehr.ts` gains the hybrid search behind the same tool; the quote
-   check and the scenarios' answer keys stay as they are, plus a scenario whose history is
-   only in a scanned outside operative note.
+What runs, all synthetic and all on the Proxmox machine (`ehr/compose.yaml`):
+
+- **Scans.** `ehr/scans/<scenario>/*.txt` are hand-written documents (invented people and
+  facilities). `ehr/docindex/make_scans.py` renders them as image-only PDFs with no text
+  layer: a faxed two-page outside operative report (fax header, 100 dpi vertical, speckle, 1-bit,
+  skew), a handwritten MRI safety questionnaire (printed form, script-font answers and ticks),
+  and a skewed allergy-clinic letter with a received stamp. `scenarios.py` attaches each to a
+  test patient as a DocumentReference (`application/pdf`, no text), as a Media-tab scan
+  arrives through FHIR. Delivery as HL7 MDM^T02 is not built.
+- **Index** (`ehr/docindex/app.py`, the `docindex` service, 127.0.0.1:8793): every minute, and
+  on `POST /ingest`, it finds scanned DocumentReferences not indexed yet, renders each page at
+  200 dpi (poppler), OCRs it with Tesseract (`--psm 4`, which keeps a form's question and answer
+  on one line), and re-reads a page whose mean word confidence is under 80% with Claude's vision
+  (`OCR_FALLBACK=claude`; `none` keeps OCR on the machine). Pages are split into ~120-word
+  chunks, embedded with BAAI/bge-small-en-v1.5 (fastembed, on CPU, local) and stored in
+  PostgreSQL 17 with pgvector 0.8.7 (`vecdb`): a GIN full-text index and an HNSW vector index,
+  per patient. Search runs both and merges them by reciprocal rank.
+- **HxSnap.** `read_notes` returns scanned documents as OCR text with each page labelled with its
+  confidence, so `match` and the quote check work on them unchanged; its new `about` argument
+  searches them by meaning (the index's hybrid search). The prompt says OCR mangles characters
+  and loses checkboxes, to quote the OCR text as it is, and to say when a fact rests on a poor
+  page. The source drawer shows the page images beside the OCR text with the cited words
+  highlighted, and each page's confidence.
+- **Tests.** Three scenario patients have their history only in a scan
+  (`scan-faxed-op-note`, `scan-handwritten-mri-form`, `scan-contrast-allergy-letter`); all three
+  passed on their first run. `worker/test/notes.spec.ts` covers the tool side with a fake index.
+
+What it showed: Tesseract read the fax and letter well (83 to 95%), and read the handwriting
+too, but in its default layout mode it split the form into a column of questions and a column of
+answers, at 88% confidence. A confidence score does not catch a lost layout; line-by-line mode
+fixed it, and checkboxes still come out as noise ("kA", "oO"). On real forms, use the vision
+model for form pages, not only for low-confidence ones.
+
+Not built: MDM^T02 delivery; OnBase and Oracle Health Document Imaging connectors; indexing
+typed notes in the same store (they are searched by pattern today); duplicate faxes by content
+hash (stored, not yet used).

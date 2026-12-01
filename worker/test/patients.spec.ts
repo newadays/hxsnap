@@ -29,9 +29,18 @@ describe('getPatientRecord', () => {
 			problems: rest.problems.filter((p) => replayListed(p.name, { minor: true })),
 			procedures: rest.procedures.filter((p) => !REPLAY_ADMIN_PROCEDURE.test(p.name)),
 			encounters: rest.encounters.map((e) => ({ ...e, reason: SOCIAL.test(e.reason) ? '' : e.reason })),
+			// The replay lists the last 10 clinical notes; the live record lists every note and
+			// text report, with its length.
+			notes: rest.notes
+				.filter((n) => n.ref.startsWith('DocumentReference/'))
+				.slice(0, 10)
+				.map(({ date, type, ref }) => ({ date, type, ref })),
 		};
 		expect(withoutSocial).toEqual(want);
 		expect(rest.problems.map((p) => p.name)).toContain('Victim of intimate partner abuse');
+		expect(rest.notes.length).toBeGreaterThan(10);
+		for (const n of rest.notes) expect(n.length).toBeGreaterThan(0);
+		expect(rest.notes.map((n) => n.date)).toEqual([...rest.notes.map((n) => n.date)].sort().reverse());
 	});
 
 	it('returns null for a patient outside the cohort', async () => {

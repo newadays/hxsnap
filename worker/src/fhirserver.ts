@@ -26,6 +26,8 @@ declare global {
 		INTERFACE_URL?: string;
 		/** The FHIRcast hub of the simulated reading room (ehr/fhircast/hub.mjs). */
 		FHIRCAST_URL?: string;
+		/** The scanned-document index (ehr/docindex): OCR text, hybrid search, page images. */
+		SCANS_URL?: string;
 	}
 }
 

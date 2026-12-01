@@ -25,8 +25,11 @@ sends a short Clinical History to the dictation system:
 
 - **In the report, no click:** PowerScribe One's `{History}` merge field (HL7 ORM^O01) and a
   Dragon Copilot pre-draft, before the radiologist opens the study. They review and sign it
-  there; HxSnap never changes an open report. The simulated dictation system has a simulated
-  Dragon Copilot panel docked on the right (Chat, Summary, AI draft), fed by HxSnap.
+  there; HxSnap never changes an open report.
+- **A widget beside the images:** `widget.html` is HxSnap's compact panel (the history, safety
+  lines, conflicts and gaps). Opened as a small background window it follows the study open in
+  the PACS or dictation system over FHIRcast; inside a web PACS it is a plugin the PACS points at
+  the open study (`widget.html?acc=...`), as `pacs.html`, a simulated web PACS, shows.
 - **Every fact cited:** beside the PACS, HxSnap's page shows the briefing (history, labs,
   pathology, procedures, medications, safety, gaps and conflicts), each line linked to its
   record. It follows the study open in the dictation system over FHIRcast.
@@ -59,9 +62,10 @@ worker/          hxsnap-api, a Cloudflare Worker (TypeScript): the agent and its
   src/prompts/       prompts: clinical judgement, the history rules, the review pass
   src/fhirserver.ts  orders and records from HAPI   src/index.ts     API routes
   scripts/battery.mjs  the long-running evaluation
-public/          the page (no build step): app.js workspace, powerscribe.html simulated
-                 dictation system, dragon.js its simulated Dragon Copilot panel,
-                 export.js HL7 and Dragon Copilot formats
+public/          the page (no build step): app.js workspace, widget.html the compact panel
+                 (background window or PACS plugin), pacs.html a simulated web PACS,
+                 powerscribe.html simulated dictation system, export.js HL7 and Dragon
+                 Copilot formats
 ehr/             the simulated EHR: HAPI + Postgres, Synthea cohort, order generator,
                  interface/ engine, fhircast/ hub, scenarios.py test patients, demo-video/
 data-pipeline/   Synthea bundles to the prototype's data.js and the Worker's R2 records
@@ -93,7 +97,7 @@ Three layers, all on synthetic data:
 
 1. **Tests** (`worker/test/`, in CI): every check, the API and the history rules, against a
    scripted fake model.
-2. **Scenario patients** (`python3 ehr/scenarios.py eval`): 39 hand-built patients, each a trap
+2. **Scenario patients** (`python3 ehr/scenarios.py eval`): 42 hand-built patients, each a trap
    (results from before surgery, outdated kidney function, a suspected diagnosis, two primaries,
    conflicting labs), with answer keys for the history and the briefing.
 3. **The battery** (`ehr/scripts/battery.sh --rounds 10 --budget 40`): every order on the
@@ -112,8 +116,9 @@ median of 30 words on the final prompt. All reports: [eval/](eval/).
 Working prototype on the simulated EHR, built for the RSNA 2026 hackathon. What is not done:
 real charts (mostly free text) instead of Synthea; a real PowerScribe, Dragon Copilot tenant
 or PACS (all simulated; the formats follow the published specifications); single sign-on and
-FHIRcast authorization; scanned documents (the Media tab) are not read yet
-([proposal](docs/integration/scanned-documents.md)); review of the prompts and the judge by a
+FHIRcast authorization; scanned documents (the Media tab) are read by OCR on the simulated EHR
+only, with no MDM^T02 delivery or document-imaging connector
+([prototype](docs/integration/scanned-documents.md)); review of the prompts and the judge by a
 panel of radiologists.
 Integration research and open questions for vendors: [docs/integration/](docs/integration/README.md).
 
