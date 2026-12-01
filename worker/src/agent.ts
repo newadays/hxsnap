@@ -232,7 +232,9 @@ class Run {
 	) {
 		this.profile = PROFILES[order.profile];
 		const effort = ['low', 'medium', 'high'].includes(env.EFFORT) ? (env.EFFORT as ClaudeConfig['effort']) : 'medium';
-		this.claudeCfg = { apiKey: env.ANTHROPIC_API_KEY, model: env.MODEL, effort, fetcher: opts.fetcher, timeoutMs: opts.timeoutMs };
+		// Usage is counted as each call returns, so a call that then fails (refusal, max_tokens)
+		// is still in the run's usage and the day's spend.
+		this.claudeCfg = { apiKey: env.ANTHROPIC_API_KEY, model: env.MODEL, effort, fetcher: opts.fetcher, timeoutMs: opts.timeoutMs, onUsage: (u) => addUsage(this.usage, u) };
 		this.deadline = Date.now() + (opts.budgetMs ?? 90_000);
 		this.guidance = opts.guidance ?? [];
 	}
@@ -260,7 +262,6 @@ class Run {
 			tools: extra.tools ? TOOLS : undefined,
 			schema: extra.schema,
 		});
-		addUsage(this.usage, res.usage);
 		return res;
 	}
 

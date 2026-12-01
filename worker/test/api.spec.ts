@@ -406,6 +406,22 @@ describe('daily spending cap', () => {
 		await run.done();
 		expect(events.at(-1)).toMatchObject({ event: 'error', data: { message: expect.stringMatching(/budget for today is used up/) } });
 		expect(fake.calls?.length ?? 0).toBe(0);
-		expect((await call(`/api/studies/${ACC}/run?fresh=1`, { method: 'POST' }, capped('0'))).res.status).toBe(200); // no cap: runs
+		const open = await call(`/api/studies/${ACC}/run?fresh=1`, { method: 'POST' }, capped('0')); // no cap: runs
+		expect(open.res.status).toBe(200);
+		await readSse(open.res);
+		await open.done();
+	});
+});
+
+describe('daily spending cap: failed calls', () => {
+	it('counts a call that ends in max_tokens in the run usage', async () => {
+		const fake = fakeClaude({ ...SCRIPT, history: () => ({ stop_reason: 'max_tokens', content: [{ type: 'text', text: '' }] }) });
+		vi.stubGlobal('fetch', fake.fetcher);
+		const events = await readSse(await local(`/api/studies/${ACC}/run?dry=1`, { method: 'POST' }));
+		const summary = events.at(-1)!.data as { ok: boolean; usage: { input_tokens: number } };
+		expect(summary.ok).toBe(false);
+		// every call the fake answered, the failed one included, is in the usage
+		expect(fake.calls).toEqual(['retrieve', 'facts', 'history']);
+		expect(summary.usage.input_tokens).toBe(300); // the failed history call included
 	});
 });
