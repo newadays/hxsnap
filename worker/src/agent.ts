@@ -529,7 +529,7 @@ class Run {
 					if (rec.firstRef && rec.first && rec.first !== rec.date && mentionsDate(text, rec.first) && !src.includes(rec.firstRef)) src.push(rec.firstRef);
 				}
 				const flag =
-					section.key === 'medications' && this.profile.contrast === 'iodinated' && src.some((r) => /metformin/i.test(this.seen.get(r)!.display));
+					section.key === 'medications' && this.profile.contrast === 'iodinated' && src.some((r) => /metformin/i.test(this.seen.get(r)?.display ?? '')); // firstRef may not be among the records seen
 				kept[section.key as SectionKey].push({ text, src, flag });
 			}
 		}

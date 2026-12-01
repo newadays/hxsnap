@@ -31,6 +31,8 @@ describe('facts the history writer sees', () => {
 		expect(leftOut(lab('L1', 'Platelets'), chest)).toMatch(/routine/);
 		expect(leftOut(lab('L1', 'WBC', { abnormal: true, timing: { lab: 'WBC', outdated: true } }), chest)).toMatch(/routine/);
 		expect(leftOut(lab('L1', 'WBC', { abnormal: true }), chest)).toBeNull();
+		expect(leftOut(lab('L1', 'Hemoglobin A1c', { abnormal: true }), chest)).toMatch(/risk-factor/);
+		expect(leftOut(lab('L1', 'LDL cholesterol', { abnormal: true }), chest)).toMatch(/risk-factor/);
 		expect(leftOut(lab('L1', 'PSA', { timing: { lab: 'PSA', outdated: true } }), { profile: 'onc_prostate' })).toBeNull();
 	});
 

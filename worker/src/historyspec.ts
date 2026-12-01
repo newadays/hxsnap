@@ -23,6 +23,8 @@ export const MAX_WORDS = 40;
 const KIDNEY_LAB = /^(eGFR|Creatinine)$/;
 /** Labs that rarely change how an image is read unless they are abnormal and current. */
 const ROUTINE_LAB = /^(Hemoglobin|WBC|Platelets|Glucose|Hemoglobin A1c|LDL cholesterol|Fecal occult blood)$/;
+/** Risk-factor labs: the condition (diabetes, hyperlipidaemia) is the history, the value never is. */
+const RISK_LAB = /^(Glucose|Hemoglobin A1c|LDL cholesterol)$/;
 const KIDNEY_TEXT = /\b(eGFR|creatinine|kidney function|renal function)\b/i;
 const SMOKING = /^Smoking status:/;
 
@@ -72,6 +74,7 @@ export function leftOut(f: Fact, scope: HistoryScope): string | null {
 			return SMOKING.test(f.text) && !smokingMatters(scope) && !asked(scope, 'smoking') ? 'smoking status: chest CT only, not PE angiography' : null;
 		case 'L':
 			if (KIDNEY_LAB.test(lab)) return asked(scope, 'kidney') ? null : 'kidney function: shown in the briefing';
+			if (RISK_LAB.test(lab) && !asked(scope, 'labs')) return 'risk-factor lab: the condition is the history';
 			if (ROUTINE_LAB.test(lab) && (!f.abnormal || f.timing?.outdated) && !asked(scope, 'labs')) return 'routine lab, normal or outdated';
 			return null;
 		default:
