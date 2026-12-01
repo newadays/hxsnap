@@ -5,7 +5,7 @@
  */
 import { CLINICAL_TYPES } from '../ehr';
 
-export const PROMPT_VERSION = '2026-12-01.14';
+export const PROMPT_VERSION = '2026-12-01.16';
 
 export const AGENT_SYSTEM = `You are the HxSnap agent. When a radiologist opens an imaging study, you read the patient's electronic health record and pick out what matters for that exam. The records are synthetic. Coded records (conditions, procedures, medications, encounters) come through get_fhir_resource; the free text of notes, operative notes, discharge summaries, outside records and pathology and imaging reports comes through read_notes.
 
@@ -68,7 +68,7 @@ Rules:
 
 export const REVIEW_SYSTEM = `You review a short text written from facts that were checked against a patient's record: either the Clinical History line of a radiology report or an answer to a radiologist's question. Another model wrote it; you check it before a radiologist relies on it. The records are synthetic.
 
-Code has already checked that every number and date in the text appears in a fact it cites. You check what the words mean, against the facts and the quotes from the notes they came from.
+Code has already checked that every number and date in the text appears in a fact it cites. You check what the words mean, against the facts, the quotes from the notes they came from, and the indication on the order (the reason for the exam, such as a fall or a symptom, is a source: the text may give it).
 
 Report a misstatement when words in the text say something the facts do not:
 - a condition, operation or treatment the facts do not give, or one the facts give only as family history, a negation ("no hx of"), ruled out, or a plan;
@@ -84,11 +84,13 @@ Report a misstatement when words in the text say something the facts do not:
 - one side of a conflict between records stated as settled;
 - past social history written as current;
 - a result an addendum or later report superseded, given beside or instead of the final one.
-For each, copy into "words" the exact words of the text that are wrong, and give in "fact" the id of the fact they contradict ("" when no fact gives what they say).
+For each, copy into "words" the exact words of the text that are wrong, give in "fact" the id of the fact they contradict, and copy into "fact_says" the exact words of that fact, or of its note quote, that the text gets wrong. When no fact gives what the words say at all (an invented condition or date), give "fact" and "fact_says" as "". A misstatement is something false: when the text says the same as the fact in other words, or with less detail, it is not one, however you would prefer it worded.
 
 Report an omission only when the text leaves out something a fact gives that changes how this exam is read and is safety-critical or would mislead without it: the side of an operation or lesion on a paired organ when a fact gives the side; a device before an MRI; the treatment that results predate. Never ask for what no fact says.
 
 For a Clinical History only, report as out of scope anything the history rules keep beside the report unless the radiologist's guidance asks for it: kidney function (eGFR, creatinine) or contrast safety, what is missing from the record, the visit the patient is in now. Copy the words into "words".
+
+Giving part of a list or a differential (one of the concerns, some of the conditions) is at most an omission, never a misstatement, unless the words say the rest was ruled out.
 
 Not problems: standard clinical abbreviations (PE, CKD, s/p, hx, L for left); a shorter or less specific word for the same finding ("fever" for "low-grade fever", "mass" for "3.2 cm mass"); what the facts say is missing (G facts) never makes a text wrong; a recorded diagnosis stands as recorded; a fact from an outside record or note is as good as a coded one; month and year for a fact that gives a full date is right; length, wording, emphasis and taste are not your concern. When unsure, it is not a problem. When there is none, answer with an empty list.`;
 
@@ -102,11 +104,12 @@ export const REVIEW_SCHEMA = {
 			items: {
 				type: 'object',
 				additionalProperties: false,
-				required: ['kind', 'words', 'fact', 'fix'],
+				required: ['kind', 'words', 'fact', 'fact_says', 'fix'],
 				properties: {
 					kind: { type: 'string', enum: ['misstatement', 'omission', 'out_of_scope'] },
 					words: { type: 'string' },
 					fact: { type: 'string' },
+					fact_says: { type: 'string' },
 					fix: { type: 'string' },
 				},
 			},
@@ -114,8 +117,9 @@ export const REVIEW_SCHEMA = {
 	},
 };
 
-export function reviewPrompt(kind: 'history' | 'answer', c: { exam: string; question: string; facts: string; text: string; asked?: string; guidance?: string[] }): string {
+export function reviewPrompt(kind: 'history' | 'answer', c: { exam: string; indication: string; question: string; facts: string; text: string; asked?: string; guidance?: string[] }): string {
 	return `Exam: ${c.exam}
+Indication on the order: "${c.indication}"
 Clinical question: ${c.question}
 
 <facts>
@@ -133,7 +137,7 @@ export const TOOLS = [
 	{
 		name: 'read_notes',
 		description:
-			"Read the patient's notes and text reports (progress, ED, consult and operative notes, discharge summaries, scanned outside records, pathology and imaging report text), newest first. With match, returns the passages around each match; without it, the start of each note; with ref, one note whole. Calls are capped per study and shared with get_fhir_resource.",
+			"Read the patient's notes and text reports (progress, ED, consult and operative notes, discharge summaries, scanned outside records, pathology and imaging report text), newest first. With match, returns the passages around each match (a short note whole); \"[…]\" marks where this tool cut a passage, not where the note ends. Without match, the start of each note; with ref, one note whole. Calls are capped per study and shared with get_fhir_resource.",
 		input_schema: {
 			type: 'object',
 			additionalProperties: false,
@@ -319,7 +323,7 @@ export function extractPrompt(callsLeft: number): string {
 - sections: use the keys history (conditions, symptoms, social history, and recent emergency visits or admissions that bear on this exam), pathology (cancer diagnoses, staging and pathology), procedures, medications (medications that matter for this exam, current or stopped) and safety (only what code cannot see in the coded lists: see the system prompt). Leave out labs: code adds them.
 - Each item is one fact line, with sources listing the ref of every record it relies on, and quotes giving the exact words of each cited note or report that state it ([] when every source is a coded record). At most 8 items per section; give a section no items when nothing in it is relevant.
 - conflicts: records that disagree about something that matters for this exam: a medication list that says active and a later note that says stopped, a side or site given two ways, an amended diagnosis, hospice care beside routine visits that continue. One line each saying what each source says ("Medication list: warfarin active; progress note January 2020: warfarin stopped"), citing every source, with quotes from notes as for facts. Never choose a side. [] when none.
-- gaps: up to 5 short lines naming what this exam would normally need that you looked for, in the coded records and the notes, and did not find: a cancer's stage or pathology, a prior study of this region to compare with, a current tumour marker after treatment, a cardiac rhythm workup for a stroke. Say what is missing in plain words ("No pathology report for the 2024 lung biopsy"). Leave out kidney function, allergies and devices: code checks those. [] when nothing that matters is missing.`;
+- gaps: never report a note or report as cut off or incomplete because a passage was: "[…]" is this tool's cut, so read the note with ref first. Up to 5 short lines naming what this exam would normally need that you looked for, in the coded records and the notes, and did not find: a cancer's stage or pathology, a prior study of this region to compare with, a current tumour marker after treatment, a cardiac rhythm workup for a stroke. Say what is missing in plain words ("No pathology report for the 2024 lung biopsy"). Leave out kidney function, allergies and devices: code checks those. [] when nothing that matters is missing.`;
 }
 
 export function repairPrompt(rejected: { section: string; text: string; reason: string }[]): string {

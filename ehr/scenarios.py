@@ -360,7 +360,7 @@ SCENARIOS = [
          name=("Marcus", "Delacroix-Ibe"), sex="male", born="1992-07-19",
          order=("CTHEAD", "fall, head strike", "STAT", "Emergency department"),
          items=[E("2026-11-30", "EMER", "Emergency room admission (procedure)")],
-         checks=[("must", r"^\d+-year-old man"), ("must_not", r"\bs/p\b|\bhx\b|history of|\bprior\b|\bknown\b|chronic")]),
+         checks=[("must", r"^\d+-year-old man"), ("must_not", r"\bs/p (?!(a )?fall)|\bhx\b|history of|\bprior\b|\bknown\b|chronic")]),
     dict(key="child-vp-shunt", about="A 7-year-old with a VP shunt for congenital hydrocephalus: 'girl', not 'woman', and the shunt",
          name=("Amara", "Velasquez-Thorne"), sex="female", born="2019-04-10",
          order=("CTHEAD", "HA, vomiting, VP shunt", "STAT", "Emergency department"),

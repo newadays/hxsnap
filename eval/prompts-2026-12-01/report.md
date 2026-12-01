@@ -109,3 +109,32 @@ and a late arrival could override a newer open (now waits up to a minute, latest
 
 Scenario reports: [round 6](scenarios-round6.md), [round 7](scenarios-round7.md),
 [round 7 fixes](scenarios-round7-fixes.md).
+
+## Stability and edge cases (later on 2026-12-01)
+
+Seven edge-case patients were added: an empty chart, a 7-year-old with a VP shunt, an
+8-month-old, ESRD on hemodialysis before contrast, metformin only as a brand (Janumet), a
+lobectomy among eighteen unrelated conditions, and CABG and an AICD only in an abbreviated,
+misspelled note. All passed on their first run. The patient fact had said "7-year-old woman" and
+"0-year-old" for children; it says "7-year-old girl" and "8-month-old boy" now.
+
+**Stability: all 39 patients, three fresh runs each: 112 of 117 passed (96%).** No wrong history
+was sent. The five that did not pass:
+- three false blocks by the review: twice it objected to "Mar 2026" for a fact dated March 15,
+  2026 (which its own rules allow); once it treated part of a differential as a misstatement;
+- one false gap: read_notes cut a pathology addendum mid-word, and the model reported the report
+  as cut off instead of reading it whole;
+- one answer-key bug ("s/p fall" is ordinary shorthand, not invented history).
+
+Fixes, each general rather than about the case:
+- **A history is withheld only when two independent reviews find the same error.** The second
+  review runs only on the last attempt, when a block is about to happen. A real misstatement is
+  found twice; one reviewer's misreading rarely is.
+- A misstatement must quote the words of the fact it contradicts, and code finds them in that
+  fact or its note; the review sees the order's indication (a fall in the order is a source);
+  part of a differential is an omission, never a misstatement.
+- read_notes returns a short matching note whole and marks every cut with "[…]", and the prompt
+  says a cut is the tool's, not the record's.
+
+The seven patients these touched, three runs each after the fixes: **21 of 21 passed.**
+Reports: [run 1](stability-run1.md), [run 2](stability-run2.md), [run 3](stability-run3.md).

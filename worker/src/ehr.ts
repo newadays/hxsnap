@@ -637,6 +637,7 @@ export interface NoteQuery {
 const NOTE_TYPES = ['DocumentReference', 'DiagnosticReport'] as const;
 const PASSAGE = 300; // characters of context each side of a match
 const NOTE_CHARS = 1500; // a note listed without a search: its first characters
+const SHORT_NOTE = 1200; // a matching note this short comes whole, not as passages
 const WHOLE_CHARS = 12_000; // a note asked for by ref
 const CALL_CHARS = 24_000; // all notes in one reply
 
@@ -687,6 +688,10 @@ export async function readNotes(
 		let text: string;
 		if (query.ref) {
 			text = d.text.length > WHOLE_CHARS ? `${d.text.slice(0, WHOLE_CHARS)} [… ${d.text.length - WHOLE_CHARS} more characters]` : d.text;
+		} else if (re && d.text.length <= SHORT_NOTE) {
+			// A short note or report (a pathology result, an addendum) comes whole when it matches.
+			if (!new RegExp(re.source, 'i').test(d.text)) continue;
+			text = d.text;
 		} else if (re) {
 			const spans: [number, number][] = [];
 			for (const m of d.text.matchAll(re)) {
@@ -697,7 +702,12 @@ export async function readNotes(
 				if (!m[0].length) break;
 			}
 			if (!spans.length) continue;
-			text = spans.slice(0, 4).map(([a, b]) => d.text.slice(a, b).trim()).join(' … ');
+			// "[…]" marks where the tool cut the note, so a passage that stops mid-word is never read
+			// as a record that does.
+			text = spans
+				.slice(0, 4)
+				.map(([a, b]) => `${a > 0 ? '[…] ' : ''}${d.text.slice(a, b).trim()}${b < d.text.length ? ' […]' : ''}`)
+				.join(' ');
 		} else {
 			text = d.text.length > NOTE_CHARS ? `${d.text.slice(0, NOTE_CHARS)} [… ${d.text.length - NOTE_CHARS} more characters]` : d.text;
 		}

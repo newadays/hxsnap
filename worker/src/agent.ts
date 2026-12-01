@@ -13,7 +13,8 @@
  *   4. Generate the clinical history from the verified facts; the prompt says what belongs in
  *      it. A draft with a number or date not in the facts it cites is rejected in code; then a
  *      second model pass (REVIEW_SYSTEM) checks what it says against the facts and their quotes.
- *      Errors are rewritten and block the history; a draft over MAX_WORDS gets one rewrite.
+ *      Errors are rewritten; one still there on the last attempt blocks the history only when a
+ *      second, independent review finds it too. A draft over MAX_WORDS gets one rewrite.
  *   5. Ready to send to the report. No model call: the interface engine delivers it.
  *
  * Events, sent as server-sent events: step, stage, briefing, history_draft, done, error.
@@ -740,8 +741,18 @@ class Run {
 				if (words > MAX_WORDS) style = `it has ${words} words; keep it under ${MAX_WORDS} by dropping what does not bear on the clinical question.`;
 				// A draft that will be rewritten for length anyway is not reviewed yet.
 				if (!style || last) {
-					const { errors, omissions, ignored } = await this.review('history', candidate.text, facts);
+					const first = await this.review('history', candidate.text, facts);
+					let { errors } = first;
+					const { omissions, ignored } = first;
 					await this.step('model', 'agent', errors.length ? 'Review: the draft misstates the facts' : omissions.length ? 'Review: a rewrite is suggested' : 'Review: the draft matches the facts', { errors, omissions, ignored }, 4);
+					// Before a history is withheld, a second, independent review must find the same
+					// error. A real misstatement is found twice; one reviewer's misreading rarely is.
+					if (errors.length && last) {
+						const second = await this.review('history', candidate.text, facts);
+						const confirmed = first.found.filter((a) => second.found.some((b) => sameWords(a.words, b.words))).map((a) => a.error);
+						await this.step('model', 'agent', confirmed.length ? 'Second review: the error is confirmed' : 'Second review: no error confirmed; draft accepted', { first: errors, second: second.errors, confirmed }, 4);
+						errors = confirmed;
+					}
 					if (errors.length) reason = errors.join(' ');
 					else if (omissions.length) style = omissions.join(' ');
 				}
@@ -767,7 +778,7 @@ class Run {
 
 	/** The second model pass: what the text says, checked against the facts and their quotes. */
 	private async review(kind: 'history' | 'answer', text: string, facts: Fact[]): Promise<Review> {
-		const res = await this.claude(REVIEW_SYSTEM, [{ role: 'user', content: reviewPrompt(kind, { exam: this.order.exam, question: this.finalQuestion(), facts: factLines(facts, true), text, guidance: this.guidance }) }], { schema: REVIEW_SCHEMA, maxTokens: 1500 });
+		const res = await this.claude(REVIEW_SYSTEM, [{ role: 'user', content: reviewPrompt(kind, { exam: this.order.exam, indication: this.order.indication, question: this.finalQuestion(), facts: factLines(facts, true), text, guidance: this.guidance }) }], { schema: REVIEW_SCHEMA, maxTokens: 1500 });
 		return parseReview(textOf(res), text, facts);
 	}
 }
@@ -796,6 +807,8 @@ function factLines(facts: Fact[], quotes: boolean): string {
 export interface Review {
 	/** Misstatements whose quoted words are in the text: these block it. */
 	errors: string[];
+	/** The same misstatements with the words they quote, to compare two reviews. */
+	found: { words: string; error: string }[];
 	/** Key facts left out, or what the history rules keep beside it: a rewrite is asked for, never required. */
 	omissions: string[];
 	/** Misstatements whose words the text does not contain, or that name an unknown fact. */
@@ -804,11 +817,12 @@ export interface Review {
 
 /**
  * The review's problems, held to evidence: a misstatement counts only when the words it
- * quotes are in the text and the fact it names exists (or it names none: "no fact says this").
+ * quotes are in the text, and either the words of the fact it contradicts are in that fact (or
+ * its note quote), or it names no fact at all ("no fact says this").
  * A review that cannot be read counts as no review, never as approval: the text is rewritten.
  */
 export function parseReview(raw: string, text: string, facts: Fact[]): Review {
-	const out: Review = { errors: [], omissions: [], ignored: [] };
+	const out: Review = { errors: [], found: [], omissions: [], ignored: [] };
 	let problems: unknown;
 	try {
 		problems = (JSON.parse(raw) as { problems?: unknown }).problems;
@@ -816,8 +830,8 @@ export function parseReview(raw: string, text: string, facts: Fact[]): Review {
 		problems = undefined;
 	}
 	if (!Array.isArray(problems)) return { ...out, errors: ['The review could not be read; write the text again following the rules.'] };
-	const ids = new Set(facts.map((f) => f.id));
-	for (const p of problems as { kind?: unknown; words?: unknown; fact?: unknown; fix?: unknown }[]) {
+	const byId = new Map(facts.map((f) => [f.id, f]));
+	for (const p of problems as { kind?: unknown; words?: unknown; fact?: unknown; fact_says?: unknown; fix?: unknown }[]) {
 		if (!p || typeof p.fix !== 'string' || !p.fix.trim()) continue;
 		const fix = p.fix.trim();
 		if (p.kind === 'omission' || p.kind === 'out_of_scope') {
@@ -828,11 +842,30 @@ export function parseReview(raw: string, text: string, facts: Fact[]): Review {
 		}
 		const words = typeof p.words === 'string' ? p.words.trim() : '';
 		const fact = typeof p.fact === 'string' ? p.fact.trim() : '';
+		const factSays = typeof p.fact_says === 'string' ? p.fact_says.trim() : '';
 		const said = words.length >= 3 && quoteIn(words, text);
-		if (p.kind === 'misstatement' && said && (!fact || ids.has(fact))) out.errors.push(`"${words}": ${fix}`);
+		// A contradiction must quote the fact it contradicts, and code finds the quote in that
+		// fact or its note: a reviewer that agrees with the fact (and would only word it
+		// differently) has nothing to quote. "No fact says this" names no fact and quotes nothing.
+		const f = byId.get(fact);
+		const grounded = fact ? !!f && factSays.length >= 3 && quoteIn(factSays, `${f.text} ${f.quote ?? ''}`) : !factSays;
+		if (p.kind === 'misstatement' && said && grounded) {
+			out.errors.push(`"${words}": ${fix}`);
+			out.found.push({ words, error: `"${words}": ${fix}` });
+		}
 		else out.ignored.push(`${words ? `"${words}": ` : ''}${fix}`);
 	}
 	return out;
+}
+
+/** Whether two reviews point at the same words: one quote inside the other, or a shared word of five letters or more. */
+export function sameWords(a: string, b: string): boolean {
+	const norm = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+	const x = norm(a), y = norm(b);
+	if (!x || !y) return false;
+	if (x.includes(y) || y.includes(x)) return true;
+	const long = new Set(x.split(' ').filter((w) => w.length >= 5));
+	return y.split(' ').some((w) => w.length >= 5 && long.has(w));
 }
 
 // ------------------------------------------------------------------ facts from a briefing
@@ -913,7 +946,7 @@ export async function askChart(
 			if (!reason) {
 				const review = await callClaude(cfg, {
 					system: REVIEW_SYSTEM,
-					messages: [{ role: 'user', content: reviewPrompt('answer', { exam: order.exam, question: briefing.question, facts: factLines(facts, true), text: j.answer, asked: question }) }],
+					messages: [{ role: 'user', content: reviewPrompt('answer', { exam: order.exam, indication: order.indication, question: briefing.question, facts: factLines(facts, true), text: j.answer, asked: question }) }],
 					maxTokens: 1500,
 					schema: REVIEW_SCHEMA,
 				});
