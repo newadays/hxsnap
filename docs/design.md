@@ -33,11 +33,13 @@ date or an invented diagnosis in it is worse than no history at all.
 3. **Verify** (`verify.ts`, `rules.ts`), code only. A fact is dropped if it cites a record the
    model was not shown, or names a date, number or condition its records do not hold. Code adds
    what a model should not judge: outdated results, results that predate a treatment (a PSA
-   before a prostatectomy), conflicting same-day labs, contrast safety, gaps in the record.
+   before a prostatectomy, including one drawn the same day), conflicting same-day labs,
+   contrast safety, gaps in the record.
 4. **Write** (`historyspec.ts`, `prompts/`). The history writer sees only the verified facts
    that belong in a report (below). Its draft is checked again: every date and number must be
-   in a fact it cites, timing and qualifiers ("suspected") must survive. A draft that fails is
-   rewritten; one that still fails is not sent.
+   in a fact it cites; timing, qualifiers ("suspected") and status (a completed medication is
+   not "on") must survive; results that predate a treatment come with it. A draft that fails
+   is rewritten; one that still fails is not sent.
 5. **Send** (`ehr/interface/engine.mjs`). The history goes out as an HL7 ORM^O01 into
    PowerScribe One's `{History}` merge field and as a Dragon Copilot pre-draft. HxSnap never
    changes an open report; the radiologist reviews the history there and signs.
@@ -55,7 +57,7 @@ choose.
 | Diagnoses, operations, treatments that bear on the question, with month and year | Kidney function and contrast safety (protocoling) |
 | Results that change the read (PSA, tumour markers), with their timing | Gaps in the record ("no prior imaging") |
 | Abnormal, current routine labs | Normal or outdated routine labs |
-| Smoking status for a nodule or known cancer | Smoking status otherwise; conflicts; the full source list |
+| Smoking status for chest CT (a nodule, a cough, a pneumonia) | Smoking status otherwise; conflicts; the full source list |
 
 The radiologist can steer any history ("include the eGFR") or set a standing preference per
 exam type; steering changes emphasis, never the checks. Questions ("when was the last PSA?")

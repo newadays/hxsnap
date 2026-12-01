@@ -50,7 +50,7 @@ A laptop, a cloud Claude project and a Proxmox VM all work on it. To keep them f
 - The model decides relevance; **code checks every fact** against its cited sources. Never let
   the model calculate or write an uncited fact.
 - Social history is never shown to the model, except smoking status, which code adds for
-  oncologic chest exams.
+  chest CT (not PE angiography).
 - The history says only what changes how the exam is read (historyspec.ts): kidney function,
   gaps and routine labs stay in the briefing unless the radiologist steers for them.
 - The radiologist's own text is never overwritten: HxSnap never changes an open report. The
