@@ -405,6 +405,31 @@ describe('facts from notes', () => {
 		expect((step!.data as { payload: { sent_back: { text: string }[] } }).payload.sent_back[0].text).toMatch(/since \d{4}/);
 	});
 
+	it('counts only new facts as repaired, and a kept fact given again is not dropped from a full section', async () => {
+		// Seven history facts kept and one rejected; the repair gives the fixed one first, which
+		// fills the section to its cap of 8, then repeats every kept fact, as models often do.
+		const keptHistory = [...hist.map((i) => ({ text: i.text, sources: i.src })), ...hist.slice(0, 3).map((i) => ({ text: i.text.split(' · ')[0], sources: i.src }))];
+		const keptMeds = meds.map((i) => ({ text: i.text, sources: i.src }));
+		const facts = (_b: Body, n: number) =>
+			text({
+				clinical_question: 'Evaluate for acute infarct.',
+				sections: [
+					{ key: 'history', items: n === 1 ? [...keptHistory, { text: 'Essential hypertension · since 2011', sources: hist[1].src }] : [{ text: 'Essential hypertension · since November 2015', sources: hist[1].src }, ...keptHistory] },
+					{ key: 'medications', items: keptMeds },
+				],
+				conflicts: [],
+				gaps: [],
+			});
+		const { briefing, summary, calls, events } = await run({ retrieve: () => RETRIEVE, facts, history: () => text(GOOD_HISTORY) });
+		expect(calls.filter((c) => c.kind === 'facts')).toHaveLength(2);
+		expect(section(briefing!, 'history')).toHaveLength(8);
+		expect(summary.dropped).toEqual([]);
+		const chips = events.filter((e) => e.event === 'step').map((e) => (e.data as { chip: string }).chip);
+		expect(chips).toContain('1 rejected fact sent back: 1 repaired');
+		const done = events.find((e) => e.event === 'stage' && e.data.stage === 3 && e.data.status === 'complete')!;
+		expect((done.data as { detail: string }).detail).toMatch(/^12 facts checked: 12 kept, 0 dropped/);
+	});
+
 	it('accepts the cited note’s own date, and no date the note does not give', async () => {
 		const facts = (b: Body) => {
 			const note = notesShown(b)[0];

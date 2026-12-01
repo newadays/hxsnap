@@ -567,10 +567,12 @@ class Run {
 			const repaired = await this.repair(messages, fixable);
 			if (repaired) {
 				repairedRun = true;
+				// Repaired: the facts this round added, not every fact the model gave again.
+				const size = () => MODEL_SECTIONS.reduce((n, k) => n + kept[k].length, 0) + this.conflicts.length;
+				const before = size();
 				const again = check(repaired, false);
 				record(again);
-				const resent = [...repaired.sections, { items: repaired.conflicts ?? [] }].reduce((n, sec) => n + sec.items.length, 0);
-				await this.step('model', 'agent', `${plural(fixable.length, 'rejected fact')} sent back: ${resent - again.length} repaired`, { sent_back: fixable, still_rejected: again }, 3);
+				await this.step('model', 'agent', `${plural(fixable.length, 'rejected fact')} sent back: ${size() - before} repaired`, { sent_back: fixable, still_rejected: again }, 3);
 			}
 		}
 		if (!repairedRun) record(fixable);
@@ -606,11 +608,13 @@ class Run {
 	/** Checks one fact and adds it to `kept`; returns why it was rejected, or null. */
 	private keep(key: string, item: FactItem, kept: Record<SectionKey, Item[]>, texts: Set<string>): string | null {
 		const text = item.text.replace(/\s+/g, ' ').trim();
+		// A fact already kept, given again (the repair round often repeats what was kept), is not
+		// checked again: a full section would otherwise reject it as one item too many.
+		if (texts.has(text.toLowerCase())) return null;
 		const src = [...new Set(item.sources.map((s) => s.trim()))];
 		const quotes = (item.quotes ?? []).map((q) => q.replace(/\s+/g, ' ').trim()).filter(Boolean);
 		const reason = this.rejection(key, text, src, kept, quotes);
 		if (reason) return reason;
-		if (texts.has(text.toLowerCase())) return null;
 		texts.add(text.toLowerCase());
 		// A fact that names the first of repeated records also cites that record.
 		for (const r of [...src]) {
