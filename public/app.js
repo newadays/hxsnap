@@ -64,7 +64,7 @@ function patient(id) { return D.patients.filter(function (p) { return p.id === i
 function recorded(acc) { return D.exams.filter(function (e) { return e.acc === acc; })[0]; }
 function exam(acc) { return live() && L[acc] ? L[acc] : recorded(acc); }
 function sexShort(p) { return p.sex === 'female' ? 'F' : 'M'; }
-function avatarColor(id) { return ['#2462D8', '#0E7C86', '#7A4CC2', '#B4322A', '#D9650B'][(+String(id).replace(/\D/g, '') || 1) % 5]; }
+function avatarColor(id) { return ['#1F4E8C', '#3D6C99', '#5E7FA6', '#2C3E5C', '#6A86A8'][(+String(id).replace(/\D/g, '') || 1) % 5]; }
 function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
 function clinicianName() { return S.user ? S.user.name : 'Guest'; }
 
@@ -107,12 +107,12 @@ function modeSwitch() {
 }
 
 /* ---------- icons (drawn for this demo) ---------- */
-var LOGO = '<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#2462D8"/><path d="M9 9v14M23 9v14M9 16h14" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="23" cy="9" r="3" fill="#FDEFE2" stroke="#2462D8" stroke-width="1.5"/></svg>';
+var LOGO = '<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#1F4E8C"/><path d="M9 9v14M23 9v14M9 16h14" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="23" cy="9" r="3" fill="#F6EDE5" stroke="#1F4E8C" stroke-width="1.5"/></svg>';
 function sized(svg, px) { return svg.replace(/width="\d+" height="\d+"/, 'width="' + px + '" height="' + px + '"'); }
 var IC = {
-  agent: '<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke-width="2.4" stroke-linejoin="round"><path d="M20 5l6 6-6 6-6-6z" stroke="#2462D8"/><path d="M29 14l6 6-6 6-6-6z" stroke="#2462D8"/><path d="M11 14l6 6-6 6-6-6z" stroke="#7EA6EE"/><path d="M20 23l6 6-6 6-6-6z" stroke="#7EA6EE"/></g><circle cx="20" cy="20" r="2.6" fill="#2462D8"/></svg>',
-  model: '<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4c1.6 8 4 10.4 12 12-8 1.6-10.4 4-12 12-1.6-8-4-10.4-12-12 8-1.6 10.4-4 12-12z" fill="#E8F0FD" stroke="#2462D8" stroke-width="2.2" stroke-linejoin="round"/><path d="M31 25c.6 3 1.6 4 4.6 4.6-3 .6-4 1.6-4.6 4.6-.6-3-1.6-4-4.6-4.6 3-.6 4-1.6 4.6-4.6z" fill="#7EA6EE"/></svg>',
-  ehr: '<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="9" rx="12" ry="4.5" fill="#FDEFE2" stroke="#D9650B" stroke-width="2.2"/><path d="M8 9v20c0 2.5 5.4 4.5 12 4.5s12-2 12-4.5V9" fill="none" stroke="#D9650B" stroke-width="2.2"/><path d="M8 19c0 2.5 5.4 4.5 12 4.5s12-2 12-4.5" fill="none" stroke="#D9650B" stroke-width="2.2"/><path d="M20 25.5v6M17 28.5h6" stroke="#D9650B" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  agent: '<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke-width="2.4" stroke-linejoin="round"><path d="M20 5l6 6-6 6-6-6z" stroke="#1F4E8C"/><path d="M29 14l6 6-6 6-6-6z" stroke="#1F4E8C"/><path d="M11 14l6 6-6 6-6-6z" stroke="#8AA6C8"/><path d="M20 23l6 6-6 6-6-6z" stroke="#8AA6C8"/></g><circle cx="20" cy="20" r="2.6" fill="#1F4E8C"/></svg>',
+  model: '<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4c1.6 8 4 10.4 12 12-8 1.6-10.4 4-12 12-1.6-8-4-10.4-12-12 8-1.6 10.4-4 12-12z" fill="#EEF3F9" stroke="#1F4E8C" stroke-width="2.2" stroke-linejoin="round"/><path d="M31 25c.6 3 1.6 4 4.6 4.6-3 .6-4 1.6-4.6 4.6-.6-3-1.6-4-4.6-4.6 3-.6 4-1.6 4.6-4.6z" fill="#8AA6C8"/></svg>',
+  ehr: '<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="9" rx="12" ry="4.5" fill="#F6EDE5" stroke="#A8643A" stroke-width="2.2"/><path d="M8 9v20c0 2.5 5.4 4.5 12 4.5s12-2 12-4.5V9" fill="none" stroke="#A8643A" stroke-width="2.2"/><path d="M8 19c0 2.5 5.4 4.5 12 4.5s12-2 12-4.5" fill="none" stroke="#A8643A" stroke-width="2.2"/><path d="M20 25.5v6M17 28.5h6" stroke="#A8643A" stroke-width="2.2" stroke-linecap="round"/></svg>',
   doc: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>',
   filter: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg>',
   check: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>',
@@ -131,17 +131,17 @@ function viewHome() {
   return bar() + '<main class="wrap">' +
     '<section class="hero"><div>' +
       '<p class="eyebrow">Radiology workflow agent</p>' +
-      '<h1 style="margin-top:10px">The right history for the right exam.</h1>' +
+      '<h1 style="margin-top:10px">The right history for <em>the right exam.</em></h1>' +
       '<p class="lead">When a study opens, HxSnap reads the chart, keeps only what matters for that exam, and writes a report-ready clinical history you can check line by line.</p>' +
       '<div class="cta"><a class="btn primary" href="#reading">Start the demo</a><a class="btn" href="powerscribe.html" target="hxsnap-dictation">' + IC.doc + 'Open the dictation system</a><a class="btn" href="#how">How the agent works</a></div>' +
       '<p class="ctanote">Open both side by side: the history arrives in the dictation system’s report on its own' + (D.ehr ? ', and HxSnap follows the report open there.' : '.') + '</p>' +
     '</div>' +
     '<div class="card flowcard" aria-label="What happens when a study opens"><div class="flow">' +
-      flowRow('#E8F0FD', IC.doc, 'Accession opens in PACS', 'CT chest with IV contrast. Indication on the order: “Malignancy”.') +
+      flowRow('#EEF3F9', IC.doc, 'Accession opens in PACS', 'CT chest with IV contrast. Indication on the order: “Malignancy”.') +
       '<div class="flow-line"></div>' +
-      flowRow('#FDEFE2', sized(IC.ehr, 22), 'Agent searches the EHR', 'Conditions, labs, procedures, medications and notes, filtered for this exam.') +
+      flowRow('#F6EDE5', sized(IC.ehr, 22), 'Agent searches the EHR', 'Conditions, labs, procedures, medications and notes, filtered for this exam.') +
       '<div class="flow-line"></div>' +
-      flowRow('#E4F4EA', IC.check, 'Briefing and Clinical History', 'Every line cites its source. Gaps and conflicts are flagged.') +
+      flowRow('#E8F2EC', IC.check, 'Briefing and Clinical History', 'Every line cites its source. Gaps and conflicts are flagged.') +
     '</div>' + (exam('ACC-260415') ? '<div class="sample"><b>CLINICAL HISTORY · drafted by HxSnap</b>' + esc(exam('ACC-260415').macro) + '</div>' : '') + '</div></section>' +
     '<section class="section"><h2>What radiologists get</h2><p>Orders often say little more than “abd pain” or “Malignancy”. HxSnap adds the history that changes how you read the study.</p><div class="grid4">' +
       feat(IC.filter, 'Made for the exam', 'A stroke MRI and a staging CT on the same patient get different histories.') +
@@ -159,7 +159,7 @@ function viewHome() {
     '<div class="cta" style="margin-top:22px"><a class="btn primary" href="#reading">Start the demo</a><a class="btn" href="powerscribe.html" target="hxsnap-dictation">' + IC.doc + 'Open the dictation system</a></div></section>' +
     '</main>' + foot();
 }
-function flowRow(bg, ic, h, p) { return '<div class="flow-row"><span class="flow-ic" style="background:' + bg + ';color:#2462D8">' + ic + '</span><div><h3>' + esc(h) + '</h3><p>' + esc(p) + '</p></div></div>'; }
+function flowRow(bg, ic, h, p) { return '<div class="flow-row"><span class="flow-ic" style="background:' + bg + ';color:#1F4E8C">' + ic + '</span><div><h3>' + esc(h) + '</h3><p>' + esc(p) + '</p></div></div>'; }
 function feat(ic, h, p) { return '<div class="card feat"><span class="flow-ic" style="background:var(--blue-soft);color:var(--blue)">' + ic + '</span><h3>' + esc(h) + '</h3><p>' + esc(p) + '</p></div>'; }
 function step(n, h, p) { return '<div class="step6"><span class="n">0' + n + '</span><h3>' + esc(h) + '</h3><p>' + esc(p) + '</p></div>'; }
 
@@ -200,14 +200,14 @@ function spark(points, ref, w, h) {
   var band = '';
   if (ref && (ref[0] != null || ref[1] != null)) {
     var y1 = y(ref[1] != null ? ref[1] : hi), y2 = y(ref[0] != null ? ref[0] : lo);
-    band = '<rect x="0" y="' + Math.min(y1, y2).toFixed(1) + '" width="' + w + '" height="' + Math.abs(y2 - y1).toFixed(1) + '" fill="#1E3A2A"/>';
+    band = '<rect x="0" y="' + Math.min(y1, y2).toFixed(1) + '" width="' + w + '" height="' + Math.abs(y2 - y1).toFixed(1) + '" fill="#E8F2EC"/>';
   }
   var d = points.map(function (p, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(p[1]).toFixed(1); }).join(' ');
   var last = points[points.length - 1];
   var off = ref && ((ref[0] != null && last[1] < ref[0]) || (ref[1] != null && last[1] > ref[1]));
   return '<svg class="spark" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Trend ' + esc(points.map(function (p) { return p[1]; }).join(', ')) + '">' + band +
-    '<path d="' + d + '" fill="none" stroke="#9BA1A6" stroke-width="1.6" stroke-linejoin="round"/>' +
-    '<circle cx="' + x(points.length - 1).toFixed(1) + '" cy="' + y(last[1]).toFixed(1) + '" r="3.2" fill="' + (off ? '#F5B759' : '#9CC7FF') + '"/></svg>';
+    '<path d="' + d + '" fill="none" stroke="#8994A3" stroke-width="1.6" stroke-linejoin="round"/>' +
+    '<circle cx="' + x(points.length - 1).toFixed(1) + '" cy="' + y(last[1]).toFixed(1) + '" r="3.2" fill="' + (off ? '#B07A14' : '#1F4E8C') + '"/></svg>';
 }
 function probRow(x) { return '<div class="it"><span class="t">' + esc(x.name) + ' <span class="muted">· ' + esc(fmy(x.onset)) + (x.status !== 'active' && x.abated ? ' to ' + esc(fmy(x.abated)) : '') + '</span></span>' + srcChips([x.ref]) + '</div>'; }
 function labCards(p, max) {
