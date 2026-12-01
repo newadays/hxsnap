@@ -277,7 +277,7 @@ export const OUTDATED_EGFR = 'eGFR is not current:';
  * loop recorder. A wrong flag costs a glance; a missed device can injure the patient.
  */
 const EXTERNAL_DEVICE =
-	/glucose meter|wheelchair|nebuli[sz]er|positive airway pressure|cpap|humidifier|hospital bed|walker|crutch|cane\b|commode|lifting|oxygen|apnea monitor|polysomnograph|analy[sz]er|appliance for sleep apnea|x-ray system|operating room|laryngoscope|mechanical ventilator|hearing aid|denture|spectacles|glasses|thermometer|blood pressure cuff|sphygmomanometer/i;
+	/glucose meter|wheelchair|nebuli[sz]er|positive airway pressure|cpap|humidifier|hospital bed|walker|crutch|cane\b|commode|lifting|oxygen|apnea monitor|polysomnograph|analy[sz]er|appliance for sleep apnea|x-ray system|operating room|laryngoscope|mechanical ventilator|denture|spectacles|glasses|thermometer|blood pressure cuff|sphygmomanometer/i;
 /** How many devices a safety line names and cites. Allergies are all named: no word list can
  * tell a contrast agent from its brand name ("Omnipaque", "Visipaque"), and the reader can. */
 const NAMED = 6;
@@ -288,9 +288,12 @@ export const NO_DEVICES = 'No implanted devices on the coded device list';
 
 const names = (recs: CompactRecord[]) => recs.slice(0, NAMED).map((r) => r.display).join(', ') + (recs.length > NAMED ? ` and ${recs.length - NAMED} more` : '');
 
+/** Names that say a device is implanted, whatever else they say ("implantable hearing aid"). */
+const IMPLANTED = /implant|bone-anchored|cochlear|subcutaneous|intracardiac|intracranial|intravascular|indwelling/i;
+
 /** Devices that may be in or on the patient during an MRI: active, and not known equipment. */
 export function mriDevices(chart: Chart): CompactRecord[] {
-	return chart.devices.filter((d) => d.status !== 'inactive' && d.status !== 'entered-in-error' && !EXTERNAL_DEVICE.test(d.display));
+	return chart.devices.filter((d) => d.status !== 'inactive' && d.status !== 'entered-in-error' && (IMPLANTED.test(d.display) || !EXTERNAL_DEVICE.test(d.display)));
 }
 
 export interface Checks {
@@ -354,9 +357,12 @@ export function checks(order: Order, profile: Profile, chart: Chart, labs: LabIt
 		}
 	}
 
-	const allergies = chart.allergies.filter((a) => a.status !== 'inactive' && a.status !== 'resolved');
+	// Every coded allergy, inactive or resolved ones labelled: a contrast reaction marked
+	// resolved still matters before contrast.
+	const allergies = chart.allergies;
 	if (allergies.length) {
-		safety.push({ text: `Allergies on the coded list: ${allergies.map((a) => a.display).join(', ')}; review before contrast`, src: allergies.map((a) => a.ref), flag: true });
+		const named = allergies.map((a) => (a.status === 'inactive' || a.status === 'resolved' ? `${a.display} (${a.status})` : a.display));
+		safety.push({ text: `Allergies on the coded list: ${named.join(', ')}; review before contrast`, src: allergies.map((a) => a.ref), flag: true });
 	}
 	const devices = order.modality === 'MR' ? mriDevices(chart) : [];
 	if (devices.length) {

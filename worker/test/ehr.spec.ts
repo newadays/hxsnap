@@ -10,6 +10,7 @@ import replayJs from '../../public/data.js?raw';
 import { PROFILES, SOCIAL, getOrder } from '../src/config';
 import { replayListed } from './helpers';
 import {
+	ADMIN_PROCEDURE,
 	CLINICAL_TYPES,
 	type CompactRecord,
 	EhrError,
@@ -234,4 +235,11 @@ describe('helpers', () => {
 		]);
 	});
 
+});
+
+describe('the administrative procedure filter', () => {
+	it('drops screens and routine dental visits, never clinical prophylaxis or operations', () => {
+		for (const d of ['Depression screening', 'Medication reconciliation', 'Patient referral for dental care', 'prophylaxis  adult', 'Dental prophylaxis']) expect(ADMIN_PROCEDURE.test(d), d).toBe(true);
+		for (const d of ['Venous thromboembolism prophylaxis', 'Antibiotic prophylaxis', 'extraction, erupted tooth or exposed root', 'Dental surgical procedure']) expect(ADMIN_PROCEDURE.test(d), d).toBe(false);
+	});
 });

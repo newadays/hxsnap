@@ -145,7 +145,7 @@ export const MINOR_CONDITION =
  * build.py's list, which also dropped tooth extractions (they matter for jaw and face imaging)
  * and fecal occult blood screening (it matters for the colon). */
 export const ADMIN_PROCEDURE =
-	/\b(depression|anxiety) screening|screening for (drug|domestic|alcohol)|assessment|certification|notifications|reconciliation|care needs|individualized plan|initial patient|fall scale|referral for|fluoride|caries risk|oral health|oral evaluation|plaque|prophylaxis|dental (care|consultation|examination|impression)|examination of (gingivae|teeth)|denture/i;
+	/\b(depression|anxiety) screening|screening for (drug|domestic|alcohol)|assessment|certification|notifications|reconciliation|care needs|individualized plan|initial patient|fall scale|referral for|fluoride|caries risk|oral health|oral evaluation|plaque|dental prophylaxis|prophylaxis\s+(adult|child)|dental (care|consultation|examination|impression)|examination of (gingivae|teeth)|denture/i;
 /** Care reminders recorded as conditions ("Medication review due"): never history. */
 export const CARE_REMINDER = /medication review due/i;
 

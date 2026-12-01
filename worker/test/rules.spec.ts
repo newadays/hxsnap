@@ -122,6 +122,9 @@ describe('safety', () => {
 		const clip = rec('Device', 'Intracranial aneurysm clip', '2015-01-01');
 		expect(run(NEURO, chart({ devices: [clip] })).safety[0].text).toMatch(/aneurysm clip/);
 		expect(run(NEURO, chart({ devices: [dental, cpap] })).missing).toContain(NO_DEVICES);
+		// Implanted, whatever else the name says; an outside hearing aid is flagged too (it comes off).
+		const baha = rec('Device', 'Bone-anchored hearing aid', '2019-01-01');
+		expect(run(NEURO, chart({ devices: [baha] })).safety[0].text).toMatch(/Bone-anchored hearing aid/);
 		expect(run(ABD, chart({ devices: [pacer] })).safety.some((s) => /MRI/.test(s.text))).toBe(false);
 	});
 
@@ -133,7 +136,10 @@ describe('safety', () => {
 			flag: true,
 		});
 		expect(run(ABD, chart()).missing).toContain(NO_ALLERGIES);
-		expect(run(ABD, chart({ allergies: [{ ...list[6], status: 'resolved' }] })).missing).toContain(NO_ALLERGIES);
+		// A resolved contrast reaction still shows, labelled; the list is not "empty".
+		const resolved = run(ABD, chart({ allergies: [{ ...list[6], status: 'resolved' }] }));
+		expect(resolved.safety.map((x) => x.text)).toContain('Allergies on the coded list: Omnipaque (resolved); review before contrast');
+		expect(resolved.missing).not.toContain(NO_ALLERGIES);
 	});
 
 	it('shows a creatinine, flagged, when no eGFR is on record before contrast', () => {
