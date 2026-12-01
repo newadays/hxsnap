@@ -514,6 +514,18 @@ describe('the review pass', () => {
 		expect(events.some((e) => e.event === 'step' && /Second review: the error is confirmed/.test((e.data as { chip: string }).chip))).toBe(true);
 	});
 
+	it('never accepts the last draft when a review cannot be read', async () => {
+		// The first review of every draft is unreadable: no second review can clear it.
+		const unread = await run({ ...happy, history: () => text(GOOD_HISTORY), review: () => text('not json') });
+		expect(unread.summary.ok).toBe(false);
+		expect(unread.events.some((e) => e.event === 'history_draft')).toBe(false);
+		// The last draft's first review objects and its second cannot be read: the objection stands.
+		const objection = { kind: 'misstatement', words: 'a known seizure disorder', fact: '', fact_says: '', fix: 'The seizure disorder is family history.' };
+		const second = await run({ ...happy, history: () => text(GOOD_HISTORY), review: (_b, n) => (n === 4 ? text('not json') : text({ problems: [objection] })) });
+		expect(second.summary.ok).toBe(false);
+		expect(second.events.some((e) => e.event === 'history_draft')).toBe(false);
+	});
+
 	it('accepts the last draft when a second review does not confirm the error', async () => {
 		// Reviews 1 to 3 object; the second review of the last draft (call 4) finds nothing.
 		const objection = { kind: 'misstatement', words: 'a known seizure disorder', fact: '', fact_says: '', fix: 'Write the date exactly.' };

@@ -747,9 +747,10 @@ class Run {
 					await this.step('model', 'agent', errors.length ? 'Review: the draft misstates the facts' : omissions.length ? 'Review: a rewrite is suggested' : 'Review: the draft matches the facts', { errors, omissions, ignored }, 4);
 					// Before a history is withheld, a second, independent review must find the same
 					// error. A real misstatement is found twice; one reviewer's misreading rarely is.
-					if (errors.length && last) {
+					// A review that cannot be read is never approval: the first one's errors stand.
+					if (errors.length && last && !first.unreadable) {
 						const second = await this.review('history', candidate.text, facts);
-						const confirmed = first.found.filter((a) => second.found.some((b) => sameWords(a.words, b.words))).map((a) => a.error);
+						const confirmed = second.unreadable ? errors : first.found.filter((a) => second.found.some((b) => sameWords(a.words, b.words))).map((a) => a.error);
 						await this.step('model', 'agent', confirmed.length ? 'Second review: the error is confirmed' : 'Second review: no error confirmed; draft accepted', { first: errors, second: second.errors, confirmed }, 4);
 						errors = confirmed;
 					}
@@ -811,6 +812,8 @@ export interface Review {
 	found: { words: string; error: string }[];
 	/** Key facts left out, or what the history rules keep beside it: a rewrite is asked for, never required. */
 	omissions: string[];
+	/** The review could not be read: it counts as no review, never as approval. */
+	unreadable: boolean;
 	/** Misstatements whose words the text does not contain, or that name an unknown fact. */
 	ignored: string[];
 }
@@ -822,14 +825,14 @@ export interface Review {
  * A review that cannot be read counts as no review, never as approval: the text is rewritten.
  */
 export function parseReview(raw: string, text: string, facts: Fact[]): Review {
-	const out: Review = { errors: [], found: [], omissions: [], ignored: [] };
+	const out: Review = { errors: [], found: [], omissions: [], unreadable: false, ignored: [] };
 	let problems: unknown;
 	try {
 		problems = (JSON.parse(raw) as { problems?: unknown }).problems;
 	} catch {
 		problems = undefined;
 	}
-	if (!Array.isArray(problems)) return { ...out, errors: ['The review could not be read; write the text again following the rules.'] };
+	if (!Array.isArray(problems)) return { ...out, unreadable: true, errors: ['The review could not be read; write the text again following the rules.'] };
 	const byId = new Map(facts.map((f) => [f.id, f]));
 	for (const p of problems as { kind?: unknown; words?: unknown; fact?: unknown; fact_says?: unknown; fix?: unknown }[]) {
 		if (!p || typeof p.fix !== 'string' || !p.fix.trim()) continue;
