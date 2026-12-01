@@ -98,8 +98,9 @@ const ROUTES: [RegExp, Record<string, Handler>][] = [
 	[new RegExp(`^/api/studies/(${ACC})/delivery$`), { POST: (r, env, _c, [acc], url) => (localOnly(url), delivery(env, acc, r)) }],
 	[new RegExp(`^/api/studies/(${ACC})/feedback$`), { POST: (r, env, _c, [acc]) => feedback(env, acc, r) }],
 	[/^\/api\/feedback$/, { GET: (_r, env) => feedbackList(env) }],
-	[/^\/api\/preferences$/, { GET: (_r, env) => preferences(env), POST: (r, env) => addPreferenceRoute(env, r, Object.keys(PROFILES)) }],
-	[/^\/api\/preferences\/(\d+)$/, { DELETE: (_r, env, _c, [id]) => deletePreferenceRoute(env, id) }],
+	// Preferences steer every run, so adding or removing one is refused where steering is.
+	[/^\/api\/preferences$/, { GET: (_r, env) => preferences(env), POST: (r, env, _c, _m, url) => (canSteer(env, url), addPreferenceRoute(env, r, Object.keys(PROFILES))) }],
+	[/^\/api\/preferences\/(\d+)$/, { DELETE: (_r, env, _c, [id], url) => (canSteer(env, url), deletePreferenceRoute(env, id)) }],
 	[new RegExp(`^/api/studies/(${ACC})/audit$`), { GET: (_r, env, _c, [acc]) => audit(env, acc) }],
 	[new RegExp(`^/api/studies/(${ACC})/events$`), { POST: (r, env, _c, [acc]) => clinicianEvent(env, acc, r) }],
 	[/^\/api\/sources\/([A-Za-z]+)\/([0-9a-f-]{36})$/, { GET: (_r, env, _c, [type, id], url) => source(env, type, id, url.searchParams.get('patient')) }],

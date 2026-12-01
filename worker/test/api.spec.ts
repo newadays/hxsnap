@@ -17,6 +17,8 @@ const api = (path: string, init?: RequestInit) => exports.default.fetch(`https:/
 const local = (path: string, init?: RequestInit) => exports.default.fetch(`http://localhost:8787${path}`, init);
 const send = (path: string, method: string, body: unknown) =>
 	api(path, { method, headers: { 'Content-Type': 'application/json' }, body: typeof body === 'string' ? body : JSON.stringify(body) });
+const sendLocal = (path: string, method: string, body: unknown) =>
+	local(path, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 const getJson = async (path: string) => (await api(path)).json() as Promise<Record<string, any>>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 const HISTORY = {
@@ -213,9 +215,10 @@ describe('steering', () => {
 	});
 
 	it('gives standing preferences to every run of the exam type they name', async () => {
-		let r = await send('/api/preferences', 'POST', { scope: 'neuro', text: 'Always give the date of any prior stroke', by: 'Dr. Test' });
+		expect((await send('/api/preferences', 'POST', { scope: 'neuro', text: 'x' })).status).toBe(403);
+		let r = await sendLocal('/api/preferences', 'POST', { scope: 'neuro', text: 'Always give the date of any prior stroke', by: 'Dr. Test' });
 		expect(r.status).toBe(201);
-		r = await send('/api/preferences', 'POST', { scope: 'onc_chest', text: 'Lead with the cancer' });
+		r = await sendLocal('/api/preferences', 'POST', { scope: 'onc_chest', text: 'Lead with the cancer' });
 		const prefs = (await getJson('/api/preferences')).preferences as { id: number; scope: string }[];
 		expect(prefs.map((p) => p.scope)).toEqual(['neuro', 'onc_chest']);
 		const bodies: string[] = [];
@@ -223,8 +226,9 @@ describe('steering', () => {
 		await readSse(await local(`/api/studies/${ACC}/run`, { method: 'POST' }));
 		expect(bodies[0]).toContain('Standing preference: Always give the date of any prior stroke');
 		expect(bodies[0]).not.toContain('Lead with the cancer');
-		expect((await send('/api/preferences', 'POST', { scope: 'nonsense', text: 'x' })).status).toBe(400);
-		expect((await api(`/api/preferences/${prefs[1].id}`, { method: 'DELETE' })).status).toBe(200);
+		expect((await sendLocal('/api/preferences', 'POST', { scope: 'nonsense', text: 'x' })).status).toBe(400);
+		expect((await api(`/api/preferences/${prefs[1].id}`, { method: 'DELETE' })).status).toBe(403);
+		expect((await local(`/api/preferences/${prefs[1].id}`, { method: 'DELETE' })).status).toBe(200);
 		expect(((await getJson('/api/preferences')).preferences as unknown[]).length).toBe(1);
 	});
 });
