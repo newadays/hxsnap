@@ -13,7 +13,8 @@
       URL, widget.html?acc=ACC-833141 (no FHIRcast needed).
    Either way it shows the history and safety lines, and answers questions about the patient
    ("Oncologic history?") from the facts HxSnap verified, as HxSnap's workspace does.
-   ?theme=light|dark (default: the system's), ?topic= a FHIRcast topic. Synthetic data only. */
+   ?theme=light|dark (default: the system's), ?topic= a FHIRcast topic. Synthetic data only.
+   Signed in first (auth.js). The quick questions are the radiologist's own (settings.html). */
 :root{
   --bg:#F7F6F3;--card:#FFFFFF;--line:#E4E7EC;--text:#1D2530;--muted:#5B6675;
   --blue:#1F4E8C;--blue-soft:#EEF3F9;--flag:#8A4B12;--flag-soft:#FBF1E4;--ok:#1E7A4A;
@@ -60,16 +61,26 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
 .qa .a.none{color:var(--muted)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .note{margin:6px 0 0}
+.who-me{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--blue-soft);color:var(--blue);font-size:10.5px;font-weight:700;text-decoration:none;flex:none}
+.steer{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.steer button{font-size:11.5px;padding:3px 9px;border-radius:999px}
+.fb{display:flex;align-items:center;gap:6px;margin-top:8px;color:var(--muted);font-size:12px}
+.fb button{padding:2px 8px}
+.fb input{flex:1;min-width:0;font:inherit;font-size:12px;padding:4px 7px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
 .qa ol{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--muted)}
 </style>
 </head>
 <body>
-<header><span class="mark" aria-hidden="true">H</span><b>HxSnap</b><span class="mode" id="mode"><span class="dot"></span>Starting…</span></header>
+<header><span class="mark" aria-hidden="true">H</span><b>HxSnap</b><span class="mode" id="mode"><span class="dot"></span>Starting…</span><a class="who-me" id="me" href="settings.html" target="hxsnap-settings" title="Your settings and quick questions"></a></header>
 <main id="main" aria-live="polite"><p class="empty">Loading…</p></main>
 <script src="room.js"></script>
+<script src="auth.js"></script>
 <script>
 (function () {
   'use strict';
+  if (!HxAuth.guard()) return;
+  var ME = HxAuth.user();
+  document.getElementById('me').textContent = ME.name.split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase();
   var q = new URLSearchParams(location.search), API = HxRoom.api;
   var theme = q.get('theme'); if (theme === 'dark' || theme === 'light') document.documentElement.setAttribute('data-theme', theme);
   var fixed = q.get('acc');              // PACS plugin mode: the PACS names the study
@@ -79,7 +90,12 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
   // Questions to the chart, per study: [{q, pending, a, err}]. Answered only from the facts HxSnap
   // verified for the study (POST /api/studies/:acc/ask), as in HxSnap's own workspace.
   var asks = {}, asking = false;
+  // The radiologist's own quick questions (settings.html), or their subspecialty's.
   var PROMPTS = ['Oncologic history?', 'Surgical history?', 'Any implanted device?', 'Kidney function?'];
+  fetch(API + '/api/me/settings').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && j.questions && j.questions.length) { PROMPTS = j.questions; if (data && data.briefing) render(); } }).catch(function () {});
+  // One-tap rewrites (POST /steer), and feedback on the history.
+  var REWRITES = [['Shorter', 'Make it shorter: one or two sentences'], ['Lead with oncologic', 'Lead with the oncologic history: diagnoses, stage, treatments and their dates'], ['Lead with surgical', 'Lead with the surgical history: operations and their dates']];
+  var fb = {};  // acc -> 'good' | 'note' (writing what was wrong) | 'sent'
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function mode(on, text) { $('mode').innerHTML = '<span class="dot' + (on ? ' on' : '') + '"></span>' + esc(text); }
@@ -95,7 +111,9 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
       '<div class="sub">' + esc(o.exam) + ' · ' + esc(o.acc) + (o.indication ? ' · “' + esc(o.indication) + '”' : '') + '</div></div>';
     html += '<section class="card"><h2>Clinical history <span class="status">' + esc(data.status || '') + '</span></h2>' +
       (text ? '<div class="hx" id="hx">' + esc(text) + '</div><div class="row"><button type="button" class="primary" id="copy">Copy</button>' +
-        '<a class="btn" href="index.html#reading-' + encodeURIComponent(o.acc) + '" target="hxsnap" rel="noopener">Open in HxSnap ↗</a></div>'
+        '<a class="btn" href="index.html#reading-' + encodeURIComponent(o.acc) + '" target="hxsnap" rel="noopener">Open in HxSnap ↗</a></div>' +
+        (data.status === 'Agent running' ? '<p class="sub" style="margin:8px 0 0">Rewriting…</p>' : '<div class="steer" role="group" aria-label="Rewrite">' + REWRITES.map(function (r) { return '<button type="button" data-steer="' + esc(r[1]) + '">' + esc(r[0]) + '</button>'; }).join('') + '</div>') +
+        fbHtml(o.acc)
         : '<p class="sub">Not written yet.' + (data.error ? ' ' + esc(data.error.message || '') : '') + '</p><div class="row"><button type="button" id="run">Read the chart</button>' +
           '<a class="btn" href="index.html#reading-' + encodeURIComponent(o.acc) + '" target="hxsnap" rel="noopener">Open in HxSnap ↗</a></div>') + '</section>';
     if (b) html += askHtml(o.acc);
@@ -113,6 +131,13 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
     var box = $('q'), typed = box ? box.value : '', focused = box && document.activeElement === box;
     m.innerHTML = html;
     if (typed && $('q')) { $('q').value = typed; if (focused) $('q').focus(); }
+  }
+
+  function fbHtml(acc) {
+    var st = fb[acc];
+    if (st === 'sent' || st === 'good') return '<div class="fb">Thanks: your feedback is in the activity log.</div>';
+    if (st === 'note') return '<form class="fb" id="fbForm"><label class="sr-only" for="fbNote">What was wrong</label><input id="fbNote" maxlength="300" placeholder="What was wrong or missing?"><button type="submit">Send</button></form>';
+    return '<div class="fb">Right history? <button type="button" data-fb="good" aria-label="Yes">👍</button><button type="button" data-fb="wrong" aria-label="No">👎</button></div>';
   }
 
   function askHtml(acc) {
@@ -147,7 +172,7 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
         if (r.ok) return j;
         var e = new Error(j.message || (j.error && j.error.message) || 'HTTP ' + r.status); e.status = r.status; throw e; }); })
       .then(function (a) { x.a = a; }, function (e) {
-        x.err = e.status === 403 ? 'Questions call the model, so they run on the simulated EHR or a local API. This site shows recorded results only.'
+        x.err = e.status === 429 ? 'Today’s model budget is spent: questions are back tomorrow.'
           : e.status === 409 ? 'HxSnap has not read this chart yet.'
           : e.status ? 'No answer: ' + e.message : 'HxSnap’s API is not reachable.';
       })
@@ -178,6 +203,21 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
     }
     var chip = ev.target.closest && ev.target.closest('[data-ask]');
     if (chip) ask(chip.getAttribute('data-ask'));
+    var st = ev.target.closest && ev.target.closest('[data-steer]');
+    if (st && cur) {
+      // The rewrite streams its run; the widget does not read it, it checks the study again.
+      fetch(API + '/api/studies/' + encodeURIComponent(cur) + '/steer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ focus: st.getAttribute('data-steer') }) })
+        .then(function (r) { if (!r.ok) return r.json().then(function (j) { throw new Error(j.message || 'HTTP ' + r.status); }); })
+        .catch(function (e) { data = Object.assign({}, data, { error: { message: 'Not rewritten: ' + e.message } }); render(); });
+      if (data) data.status = 'Agent running';
+      polls = 0; render(); setTimeout(load, 3000);
+    }
+    var f = ev.target.closest && ev.target.closest('[data-fb]');
+    if (f && cur) {
+      if (f.getAttribute('data-fb') === 'good') { fb[cur] = 'good'; sendFb(cur, 'good', ''); }
+      else fb[cur] = 'note';
+      render(); if ($('fbNote')) $('fbNote').focus();
+    }
     if (ev.target.id === 'run') {
       ev.target.disabled = true; ev.target.textContent = 'Reading the chart…';
       fetch(API + '/api/studies/' + encodeURIComponent(cur) + '/run', { method: 'POST' }).catch(function () {});
@@ -185,8 +225,12 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
     }
   });
 
+  function sendFb(acc, kind, note) {
+    fetch(API + '/api/studies/' + encodeURIComponent(acc) + '/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: kind, note: note, by: ME.name }) }).catch(function () {});
+  }
   document.addEventListener('submit', function (ev) {
     if (ev.target.id === 'askForm') { ev.preventDefault(); ask($('q').value); }
+    if (ev.target.id === 'fbForm') { ev.preventDefault(); var n = $('fbNote').value.trim(); if (!n) { $('fbNote').focus(); return; } sendFb(cur, 'wrong', n); fb[cur] = 'sent'; render(); }
   });
 
   /* Background-page mode: follow the study the PACS or dictation system opens (FHIRcast). */

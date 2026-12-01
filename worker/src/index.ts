@@ -30,12 +30,25 @@
  *                                       (FHIRCAST_URL) or the API's own (src/hub.ts)
  *   GET  /launch?accession=            URL launch from a PACS: opens that study in HxSnap
  *
+ * Sign-in (src/auth.ts): every /api route but /api/auth/* needs a session (Bearer token) except
+ * from localhost (the interface engine). /api/auth/login, /logout, /me, /config; single sign-on
+ * /api/auth/sso/start, /callback, /redeem; the simulated identity provider /api/auth/idp/*.
+ * Administrators only: PUT /api/settings, POST /api/settings/test, preferences, prompt edits and
+ * subspecialty edits.
+ *   GET  /api/me/settings               the signed-in radiologist's settings; PUT to save
+ *   GET  /api/specialties               subspecialty guidance and questions; PUT /:key (admin)
+ *   GET  /api/prompts                   the system prompts as rule cards; PUT /:key, POST
+ *                                       /:key/reset, /:key/revert {id} (admin); GET /:key/versions
+ *   POST /api/prompts/try               {acc, key?, segments?} a history from a draft prompt
+ *   GET  /api/prompts/preview?acc=      the guidance layers and History prompt for a study
+ *
  * With FHIR_BASE_URL set (the simulated EHR, ehr/README.md), records and the day's orders come
  * from that FHIR server instead of R2 and the exported demo orders, and GET /data.js serves the
  * page's data for those orders (the page itself is served alongside, as static assets).
  *
  * Local dev: `npx wrangler dev < /dev/null` (http://localhost:8787). Tests: `npm test`.
  */
+import { authenticate, authRoute, requireAdmin, type User } from './auth';
 import { hubRoute } from './hub';
 import {
 	addPreferenceRoute,
@@ -53,8 +66,10 @@ import {
 	runStream,
 	scanPage,
 	source,
+	previewRoute,
 	steer,
 	str,
+	tryPromptRoute,
 	study,
 	worklist,
 } from './api';
@@ -62,7 +77,9 @@ import { getOrder, PROFILES } from './config';
 import { EhrError } from './ehr';
 import { fhirServer, pageData, syncOrders } from './fhirserver';
 import { json, preflight, withCors } from './http';
+import { promptsRoute, resetPromptRoute, revertPromptRoute, savePromptRoute, versionsRoute } from './promptstore';
 import { saveSettingsRoute, settingsRoute, testSettingsRoute } from './settings';
+import { getSpecialties, mineRoute, saveMineRoute, saveSpecialty } from './specialties';
 import { budget, BudgetError, checkBudget } from './spend';
 
 export default {
@@ -89,7 +106,7 @@ export default {
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 const ACC = '[A-Z]{3}-\\d{6}';
 
-type Handler = (request: Request, env: Env, ctx: ExecutionContext, params: string[], url: URL) => Promise<Response> | Response;
+type Handler = (request: Request, env: Env, ctx: ExecutionContext, params: string[], url: URL, user: User) => Promise<Response> | Response;
 const ROUTES: [RegExp, Record<string, Handler>][] = [
 	[/^\/health$/, { GET: () => json({ ok: true, service: 'hxsnap-api' }) }],
 	[/^\/api\/worklist$/, { GET: (_r, env) => worklist(env) }],
@@ -97,43 +114,47 @@ const ROUTES: [RegExp, Record<string, Handler>][] = [
 	[
 		new RegExp(`^/api/studies/(${ACC})/run$`),
 		{
-			POST: (_r, env, ctx, [acc], url) => {
+			POST: (_r, env, ctx, [acc], url, user) => {
 				// Local only: ?fresh=1 skips the cache; ?dry=1 (evaluation) also records nothing:
 				// no audit, no version, nothing for the interface engine to send. ?focus= steers it.
 				const local = isLocal(url);
 				const dry = local && url.searchParams.get('dry') === '1';
 				const focus = dry ? (url.searchParams.get('focus')?.slice(0, 300) ?? null) : null;
-				return runStream(env, ctx, acc, dry || (local && url.searchParams.get('fresh') === '1'), undefined, focus, dry);
+				return runStream(env, ctx, acc, dry || (local && url.searchParams.get('fresh') === '1'), undefined, focus, dry, user);
 			},
 		},
 	],
 	[new RegExp(`^/api/studies/(${ACC})$`), { GET: (_r, env, _c, [acc]) => study(env, acc) }],
-	[new RegExp(`^/api/studies/(${ACC})/steer$`), { POST: (r, env, ctx, [acc], url) => (canSteer(env, url), steer(env, ctx, acc, r)) }],
-	[new RegExp(`^/api/studies/(${ACC})/ask$`), { POST: (r, env, _c, [acc], url) => (canSteer(env, url), ask(env, acc, r)) }],
+	[new RegExp(`^/api/studies/(${ACC})/steer$`), { POST: (r, env, ctx, [acc], _u, user) => steer(env, ctx, acc, r, user) }],
+	[new RegExp(`^/api/studies/(${ACC})/ask$`), { POST: (r, env, _c, [acc]) => ask(env, acc, r) }],
 	[new RegExp(`^/api/studies/(${ACC})/delivery$`), { POST: (r, env, _c, [acc], url) => (localOnly(url), delivery(env, acc, r)) }],
 	[new RegExp(`^/api/studies/(${ACC})/feedback$`), { POST: (r, env, _c, [acc]) => feedback(env, acc, r) }],
 	[/^\/api\/feedback$/, { GET: (_r, env) => feedbackList(env) }],
 	[/^\/api\/budget$/, { GET: async (_r, env) => json(await budget(env)) }],
 	[/^\/api\/demo\/scenarios$/, { GET: (r, env) => demoOrders(env, r, false) }],
-	[/^\/api\/demo\/order$/, { POST: (r, env, _c, _m, url) => (canSteer(env, url), demoOrders(env, r, true)) }],
-	// Preferences steer every run, so adding or removing one is refused where steering is.
-	[/^\/api\/preferences$/, { GET: (_r, env) => preferences(env), POST: (r, env, _c, _m, url) => (canSteer(env, url), addPreferenceRoute(env, r, Object.keys(PROFILES))) }],
-	[/^\/api\/preferences\/(\d+)$/, { DELETE: (_r, env, _c, [id], url) => (canSteer(env, url), deletePreferenceRoute(env, id)) }],
+	[/^\/api\/demo\/order$/, { POST: (r, env) => demoOrders(env, r, true) }],
+	// Standing preferences steer every run for everyone: the institution's, set by an administrator.
+	[/^\/api\/preferences$/, { GET: (_r, env) => preferences(env), POST: (r, env, _c, _m, _u, user) => (requireAdmin(user), addPreferenceRoute(env, r, Object.keys(PROFILES))) }],
+	[/^\/api\/preferences\/(\d+)$/, { DELETE: (_r, env, _c, [id], _u, user) => (requireAdmin(user), deletePreferenceRoute(env, id)) }],
 	[new RegExp(`^/api/studies/(${ACC})/audit$`), { GET: (_r, env, _c, [acc]) => audit(env, acc) }],
 	[new RegExp(`^/api/studies/(${ACC})/events$`), { POST: (r, env, _c, [acc]) => clinicianEvent(env, acc, r) }],
 	[/^\/api\/sources\/([A-Za-z]+)\/([0-9a-f-]{36})$/, { GET: (_r, env, _c, [type, id], url) => source(env, type, id, url.searchParams.get('patient')) }],
-	[/^\/api\/settings$/, { GET: (_r, env) => settingsRoute(env), PUT: (r, env, _c, _m, url) => (canSteer(env, url), saveSettingsRoute(env, r)) }],
-	[/^\/api\/settings\/test$/, { POST: (r, env, _c, _m, url) => (canSteer(env, url), testSettingsRoute(env, r)) }],
+	[/^\/api\/settings$/, { GET: (_r, env) => settingsRoute(env), PUT: (r, env, _c, _m, _u, user) => (requireAdmin(user), saveSettingsRoute(env, r)) }],
+	[/^\/api\/settings\/test$/, { POST: (r, env, _c, _m, _u, user) => (requireAdmin(user), testSettingsRoute(env, r)) }],
+	[/^\/api\/me\/settings$/, { GET: (_r, env, _c, _m, _u, user) => mineRoute(env, user), PUT: (r, env, _c, _m, _u, user) => saveMineRoute(env, r, user) }],
+	[/^\/api\/specialties$/, { GET: async (_r, env) => json({ specialties: await getSpecialties(env) }) }],
+	[/^\/api\/specialties\/([a-z]+)$/, { PUT: (r, env, _c, [key], _u, user) => saveSpecialty(env, key, r, requireAdmin(user)) }],
+	[/^\/api\/prompts$/, { GET: (_r, env) => promptsRoute(env) }],
+	[/^\/api\/prompts\/try$/, { POST: (r, env, _c, _m, _u, user) => tryPromptRoute(env, r, user) }],
+	[/^\/api\/prompts\/preview$/, { GET: (_r, env, _c, _m, url, user) => previewRoute(env, url.searchParams.get('acc') ?? '', user) }],
+	[/^\/api\/prompts\/(agent|history|review|ask)$/, { PUT: (r, env, _c, [key], _u, user) => savePromptRoute(env, key, r, requireAdmin(user)) }],
+	[/^\/api\/prompts\/(agent|history|review|ask)\/versions$/, { GET: (_r, env, _c, [key]) => versionsRoute(env, key) }],
+	[/^\/api\/prompts\/(agent|history|review|ask)\/reset$/, { POST: (_r, env, _c, [key], _u, user) => resetPromptRoute(env, key, requireAdmin(user)) }],
+	[/^\/api\/prompts\/(agent|history|review|ask)\/revert$/, { POST: (r, env, _c, [key], _u, user) => revertPromptRoute(env, key, r, requireAdmin(user)) }],
 	[/^\/api\/scans\/([0-9a-f-]{36})\/(\d{1,3})\.png$/, { GET: (_r, env, _c, [id, n]) => scanPage(env, id, n) }],
 ];
 
 const isLocal = (url: URL) => url.hostname === 'localhost' || url.hostname === '127.0.0.1';
-
-/** Steering and questions call Claude with free text, so the public prototype API refuses them:
- * they run locally, or on the simulated EHR behind its reverse proxy's login. */
-function canSteer(env: Env, url: URL): void {
-	if (!env.FHIR_BASE_URL && !isLocal(url)) throw new HttpError(403, 'forbidden', 'Steering and questions run on the simulated EHR or a local API only');
-}
 
 /** Delivery reports come from the interface engine on the same machine. */
 function localOnly(url: URL): void {
@@ -142,6 +163,10 @@ function localOnly(url: URL): void {
 
 async function route(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
 	const url = new URL(request.url);
+	const auth = await authRoute(request, env, url);
+	if (auth) return auth;
+	// Throws 401 for an /api route without a session (src/auth.ts).
+	const user = await authenticate(request, env, url);
 	if (env.FHIR_BASE_URL) {
 		const server = fhirServer(env.FHIR_BASE_URL);
 		env = { ...env, FHIR: server.asBucket() };
@@ -163,7 +188,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
 		if (url.pathname.startsWith('/api/studies/') && !getOrder(params[0])) return json({ error: 'not_found' }, 404);
 		const handler = methods[request.method];
 		if (!handler) return json({ error: 'method_not_allowed' }, 405, { Allow: Object.keys(methods).join(', ') });
-		return handler(request, env, ctx, params, url);
+		return handler(request, env, ctx, params, url, user!);
 	}
 	return json({ error: 'not_found' }, 404);
 }

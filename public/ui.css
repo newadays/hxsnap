@@ -1,0 +1,45 @@
+/* Shared look for the sign-in and settings pages: the workspace's tokens (index.html), so the
+   pages read as one product. Light, porcelain ground, clinical blues, Newsreader. */
+:root{
+  color-scheme:light;
+  --bg:#F7F6F3;--surface:#FFFFFF;--sunk:#F1F3F6;--line:#E4E7EC;--line-strong:#CDD3DC;
+  --text:#14233A;--muted:#5A6779;--faint:#8994A3;
+  --blue:#1F4E8C;--blue-strong:#163A6A;--blue-soft:#EEF3F9;--blue-mid:#CCDAEB;
+  --orange:#A8643A;--orange-soft:#F6EDE5;--flag:#8F6210;--flag-soft:#FBF4E3;
+  --ok:#2F6B4F;--ok-soft:#E8F2EC;--red:#A33A30;--red-soft:#F8EAE8;
+  --serif:'Newsreader','Iowan Old Style',Georgia,serif;
+  --code:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  --r:14px;--shadow:0 1px 2px rgba(20,35,58,.04),0 6px 20px rgba(20,35,58,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--text);font:15px/1.5 var(--serif);-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--blue)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 14px;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface);color:var(--text);font-weight:600;font-size:14px;text-decoration:none;line-height:1.2}
+.btn:hover{border-color:var(--blue-mid);background:var(--blue-soft)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover{background:var(--blue-strong)}
+.btn.quiet{border-color:transparent;background:none;color:var(--blue)}
+.btn.quiet:hover{background:var(--blue-soft)}
+.btn.danger{color:var(--red)}
+.btn:disabled{opacity:.5;cursor:default}
+.field{display:block;margin:0 0 14px}
+.field>span{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.input,select.input,textarea.input{width:100%;padding:9px 11px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface)}
+textarea.input{resize:vertical;min-height:70px;line-height:1.45}
+.input:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px var(--blue-soft)}
+.err{color:var(--red);font-size:14px}
+.ok{color:var(--ok);font-size:14px}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;background:var(--blue-soft);color:var(--blue)}
+.tag.orange{background:var(--orange-soft);color:var(--flag)}
+.tag.green{background:var(--ok-soft);color:var(--ok)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;text-decoration:none;color:var(--text)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

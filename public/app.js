@@ -13,6 +13,8 @@
    what was wrong. */
 (function () {
 'use strict';
+// Signed in first (auth.js): a visitor who is not goes to login.html.
+if (!window.HxAuth || !HxAuth.guard()) return;
 
 var D = window.HX_DATA;
 var app = document.getElementById('app');
@@ -29,7 +31,7 @@ var STORE = {
   live: { done: {}, drafts: {}, sent: {}, audit: {} }
 };
 var S = {
-  user: load('user', null),
+  user: HxAuth.user(),           // the signed-in user (auth.js): {user, name, role}
   done: null,                   // acc -> true once HxSnap has finished reading the chart
   drafts: null,                 // acc -> {text, origin}: the current history
   sent: null,                   // acc -> {text, at}: sent by this page (no interface engine)
@@ -163,15 +165,6 @@ function flowRow(bg, ic, h, p) { return '<div class="flow-row"><span class="flow
 function feat(ic, h, p) { return '<div class="card feat"><span class="flow-ic" style="background:var(--blue-soft);color:var(--blue)">' + ic + '</span><h3>' + esc(h) + '</h3><p>' + esc(p) + '</p></div>'; }
 function step(n, h, p) { return '<div class="step6"><span class="n">0' + n + '</span><h3>' + esc(h) + '</h3><p>' + esc(p) + '</p></div>'; }
 
-function viewLogin() {
-  return bar() + '<main class="login"><form class="card" id="loginForm" novalidate>' + sized(LOGO, 40) +
-    '<h1>Who’s reading today?</h1><p>Optional, no password: your name labels your feedback and preferences.</p>' +
-    '<div class="field"><label for="nm">Your name</label><input class="input" id="nm" autocomplete="name" placeholder="e.g. Dr. John Smith" value="' + esc(S.user ? S.user.name : '') + '"></div>' +
-    '<div class="field"><label for="role">Role</label><select class="input" id="role"><option>Radiologist</option><option>Radiology fellow</option><option>Radiology resident</option><option>Referring clinician</option></select></div>' +
-    '<p class="err" id="err" role="alert"></p>' +
-    '<button class="btn primary" type="submit" style="width:100%;margin-top:4px">Sign in</button></form></main>';
-}
-
 function hl(json) {
   var s = esc(JSON.stringify(json, null, 2));
   return s.replace(/(&quot;[^&]*?&quot;)(\s*:)/g, '<span class="k">$1</span>$2')
@@ -239,13 +232,19 @@ function pTimeline(p) {
 }
 
 /* ---------- chrome ---------- */
+/* The header: where you are, the other windows of the reading room, and one menu for you. */
 function bar() {
-  var right = S.user
-    ? '<span class="who"><span class="avatar" style="width:28px;height:28px;font-size:11px">' + esc(initials(S.user.name)) + '</span><span class="whoname">' + esc(S.user.name) + '</span></span><button type="button" class="btn small" data-act="signout">Sign out</button>'
-    : '<a class="btn small" href="#login" title="Add your name: it labels your feedback and preferences">Demo user</a>';
+  var u = S.user, admin = u.role === 'admin';
+  var menu = '<details class="umenu"><summary aria-label="Your account"><span class="avatar" style="width:30px;height:30px;font-size:11px">' + esc(initials(u.name)) + '</span><span class="whoname">' + esc(u.name) + '</span></summary>' +
+    '<div class="umenu-pop" role="menu"><div class="umenu-who"><b>' + esc(u.name) + '</b><span>' + (admin ? 'Administrator' : 'Radiologist') + (u.via === 'sso' ? ' · single sign-on' : '') + '</span></div>' +
+    '<a role="menuitem" href="settings.html">My settings</a><a role="menuitem" href="settings.html#questions">Quick questions</a>' +
+    (admin ? '<a role="menuitem" href="settings.html#prompts">Admin console</a>' : '') +
+    '<button type="button" role="menuitem" data-act="signout">Sign out</button></div></details>';
   return '<header class="bar"><div class="wrap"><a class="logo" href="#home">' + LOGO + 'HxSnap</a>' +
-    '<span class="spacer"></span><span class="note">Synthetic data</span>' +
-    '<a class="btn small dictlink" href="powerscribe.html" target="hxsnap-dictation" aria-label="Open the dictation system" title="The simulated PowerScribe One report template, where HxSnap\u2019s history arrives. Opens in its own window.">' + IC.doc + '<span>Dictation system</span></a><button type="button" class="btn small" data-act="settings" title="Which AI model writes the histories: Claude, or a model on your own servers">Settings</button>' + right + '</div></header>';
+    '<span class="spacer"></span><span class="syn" title="Every patient is synthetic (Synthea)">Synthetic data</span>' +
+    '<a class="btn small dictlink" href="powerscribe.html" target="hxsnap-dictation" title="The simulated PowerScribe One report template, where HxSnap\u2019s history arrives. Opens in its own window.">' + IC.doc + '<span>Dictation</span></a>' +
+    '<a class="btn small" href="widget.html" target="hxsnap-widget" title="HxSnap\u2019s compact panel: follows the open study in its own small window" onclick="window.open(this.href,\'hxsnap-widget\',\'popup,width=400,height=780\');return false;">Widget \u2197</a>' +
+    menu + '</div></header>';
 }
 
 /* ---------- background run: no steps on screen, everything goes to the activity log ---------- */
@@ -468,7 +467,7 @@ function loadMeta(acc) {
   }).catch(function () { /* the card keeps what it has */ });
 }
 /* Steering and questions call the model, so the public prototype API refuses them. */
-function canSteer() { return live() && (D.ehr || /^http:\/\/localhost/.test(API_BASE)); }
+function canSteer() { return live(); } // signed in (auth.js), so the API lets them steer
 var HX_ERR = {};
 function hxError(msg) { if (S.cur) { HX_ERR[S.cur] = msg; refreshHx(S.cur); } }
 function accState(acc) {
@@ -491,7 +490,7 @@ function viewReading() {
   return bar() + '<main class="ws">' +
     '<nav class="acc-col" aria-label="Accessions"><div class="acc-top"><h2 class="label">Open an accession</h2>' + modeSwitch() + '</div>' + notice() + '<div id="fcBar">' + fcBar() + '</div>' + '<div id="demoBox">' + demoBox() + '</div>' + '<div class="acc-list" id="accList">' + accList() + '</div></nav>' +
     '<div class="center">' + (acc ? centerHtml(acc) : emptyCenter()) + '</div>' +
-    '<aside class="card ctx" id="ctx" aria-label="Clinical context" aria-live="polite">' + (acc ? ctxHtml(acc) : '<div class="ctx-empty"><h2>Clinical context</h2><p>Open an accession. HxSnap reads the chart in the background and sends the Clinical History to your report template.</p></div>') + '</aside>' +
+    '<aside class="card ctx' + (S.quotes ? ' showq' : '') + '" id="ctx" aria-label="Clinical context" aria-live="polite">' + (acc ? ctxHtml(acc) : '<div class="ctx-empty"><h2>Clinical context</h2><p>Open an accession. HxSnap reads the chart in the background and sends the Clinical History to your report template.</p></div>') + '</aside>' +
     '</main>' + foot();
 }
 function prio(e) { return { STAT: 0, Urgent: 1, Routine: 2 }[e.priority]; }
@@ -525,7 +524,7 @@ function centerHtml(acc) {
       '<div class="field hx" id="hxBody">' + hxBody(acc) + '</div>' +
       '<form class="field steer" id="steerForm" autocomplete="off">' +
         '<div class="steerbox"><label class="sr-only" for="steerField">Steer the history or ask the chart</label>' +
-        '<textarea id="steerField" rows="1" maxlength="300" placeholder="' + (ok ? 'Steer it, or ask a question…' : 'Steering needs the simulated EHR') + '"' + off + '></textarea>' +
+        '<textarea id="steerField" rows="1" maxlength="300" placeholder="' + (ok ? 'Steer it, or ask a question…' : 'Steering needs Live mode') + '"' + off + '></textarea>' +
         (ok ? micBtn('steerField') : '') + '<button type="submit" class="btn primary small" id="steerGo"' + off + '>Rewrite</button></div>' + (ok ? dictP('steerField') : '') +
         '<div class="qchips" role="group" aria-label="Quick focus">' + CHIPS.map(function (c) { return '<button type="button" class="qchip" data-act="steer" data-focus="' + esc(c[1]) + '"' + off + '>' + esc(c[0]) + '</button>'; }).join('') + '</div>' +
         '<div id="askOut" aria-live="polite">' + askHtml(acc) + '</div>' +
@@ -598,9 +597,9 @@ function ctxHtml(acc) {
     return '<div class="ctx-head"><h2>Clinical context</h2><span class="ctxstat run"><span class="spin" aria-hidden="true"></span>Reading the chart…</span></div>' + ident +
       '<div class="skeleton" aria-hidden="true"><span style="width:90%"></span><span style="width:74%"></span><span style="width:84%"></span><span style="width:60%"></span><span style="width:80%"></span></div>';
   }
-  return '<div class="ctx-head"><h2>Clinical context</h2><span class="ctxstat ok">' + IC.check + e.kept + ' facts, all cited</span></div>' + ident + ctxFacts(e) + ctxFoot();
+  return '<div class="ctx-head"><h2>Clinical context</h2><span class="ctxstat ok">' + IC.check + e.kept + ' facts, all cited</span><button type="button" class="qtoggle" data-act="quotes" aria-pressed="' + !!S.quotes + '">' + (S.quotes ? 'Hide quotes' : 'Show quotes') + '</button></div>' + ident + ctxFacts(e) + ctxFoot();
 }
-function ctxFoot() { return '<div class="ctx-foot"><button type="button" class="linkbtn" data-act="chart">Full chart</button><button type="button" class="linkbtn" data-act="notes">Notes</button><button type="button" class="linkbtn" data-act="log">Activity log</button><button type="button" class="linkbtn" data-act="export">What was sent</button><button type="button" class="linkbtn" data-act="prefs">Preferences</button></div>'; }
+function ctxFoot() { return '<div class="ctx-foot"><button type="button" class="linkbtn" data-act="chart">Full chart</button><button type="button" class="linkbtn" data-act="notes">Notes</button><button type="button" class="linkbtn" data-act="log">Activity log</button><button type="button" class="linkbtn" data-act="export">What was sent</button></div>'; }
 
 /* ---------- Sending the history to the dictation system (export.js, powerscribe.html) ----------
    The history goes out as an HL7 ORM^O01, the way an interface engine carries it into PowerScribe
@@ -636,30 +635,6 @@ function openExport() {
     '<section><h3 class="dh">PowerScribe One · HL7 ORM^O01</h3><p class="muted" style="font-size:13px">The history goes in OBX (value type CE, code H), which fills the template’s {History} merge field when the report opens; the indication goes in OBR-31, {Reason For Study}. Times and control IDs differ in the message actually sent.</p><pre class="raw">' + esc(hl7.replace(/\r/g, '\n')) + '</pre></section>' +
     '<section><h3 class="dh">Dragon Copilot · pre-draft report</h3><p class="muted" style="font-size:13px">The body POSTed as a partnerInitiated tool, matched by accession number. Valid against Microsoft’s published draft-report schema; not yet sent to a real Dragon Copilot tenant.</p><pre class="raw">' + esc(JSON.stringify(dc, null, 2)) + '</pre></section>', true);
 }
-/* Standing preferences: guidance every new run of an exam type gets (or every exam). */
-function profilesOnList() {
-  var seen = {}, out = [];
-  D.exams.forEach(function (e) { if (e.profile && !seen[e.profile]) { seen[e.profile] = 1; out.push([e.profile, e.profileName || e.profile]); } });
-  return out.sort(function (a, b) { return a[1].localeCompare(b[1]); });
-}
-function openPrefs() {
-  if (!canSteer()) { drawer('Preferences', 'Steering', '<p class="none">Standing preferences run on the simulated EHR or with a local API.</p>'); return; }
-  drawer('Preferences', 'Steering · every new run', '<div class="skeleton" aria-label="Loading preferences"><span style="width:80%"></span><span style="width:60%"></span></div>');
-  api('GET', '/api/preferences').then(prefsDrawer).catch(function (err) { if ($('.drawer')) drawer('Preferences', 'Steering', '<p class="err" role="alert">' + esc(err.message) + '</p>'); });
-}
-function prefsDrawer(j) {
-  if (!$('.drawer')) return;
-  var names = {}; profilesOnList().forEach(function (x) { names[x[0]] = x[1]; });
-  drawer('Preferences', 'Steering · every new run',
-    '<p class="muted" style="font-size:13px">HxSnap gives these to every new run of the exam type, as guidance for what to fetch and put first. They never relax the checks: every fact still has to come from the record. Histories already written change when they run again.</p>' +
-    (j.preferences.length ? '<div class="items">' + j.preferences.map(function (p) {
-      return '<div class="it"><span class="t"><b>' + esc(p.scope === 'all' ? 'All exams' : names[p.scope] || p.scope) + ':</b> ' + esc(p.text) + (p.by ? ' <span class="muted">· ' + esc(p.by) + '</span>' : '') + '</span><button type="button" class="src" data-act="pref-del" data-id="' + p.id + '">Remove</button></div>';
-    }).join('') + '</div>' : '<p class="none">None yet.</p>') +
-    '<form id="prefForm" class="field" autocomplete="off"><label for="prefScope">For</label><select id="prefScope" class="input"><option value="all">All exams</option>' +
-    profilesOnList().map(function (x) { return '<option value="' + esc(x[0]) + '"' + (S.cur && exam(S.cur).profile === x[0] ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('') + '</select>' +
-    '<label for="prefText">Preference</label><input id="prefText" class="input" maxlength="300" placeholder="For example “Always give smoking status for chest CT”">' +
-    '<div class="row"><button type="submit" class="btn primary small">Add</button></div><p class="err" id="prefErr" role="alert" hidden></p></form>', true);
-}
 /* The question, conflicts, gaps, cited facts and what was left out. */
 /* Short section names for the panel (the briefing's own titles are longer). */
 var TITLE = { history: 'History', labs: 'Labs', pathology: 'Pathology', procedures: 'Procedures', medications: 'Medications', safety: 'Safety' };
@@ -686,58 +661,6 @@ function ctxFacts(e) {
   }).join('') + (empty.length ? '<p class="none-in">Nothing relevant in ' + esc(empty.join(', ').toLowerCase()) + '.</p>' : '');
   return callouts + secs +
     '<details class="leftout"><summary>' + plural(e.leftOutCount, 'condition') + ' left out as not relevant' + '</summary><ul>' + e.leftOut.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>';
-}
-
-/* ---------- settings: which model runs ---------- */
-function openSettings() {
-  if (!live()) { drawer('Settings', 'AI model', '<p class="none">Settings apply to the live API. Switch to Live (the simulated EHR or a local API) to choose the model.</p>', true); return; }
-  drawer('Settings', 'AI model', '<div class="skeleton" aria-label="Loading settings"><span style="width:80%"></span><span style="width:60%"></span></div>', true);
-  api('GET', '/api/settings').then(settingsDrawer).catch(function (err) { if ($('.drawer')) drawer('Settings', 'AI model', '<p class="err" role="alert">' + esc(err.message) + '</p>', true); });
-}
-function settingsDrawer(j) {
-  if (!$('.drawer')) return;
-  S.settings = j;
-  var m = j.model, local = m.provider === 'local', edit = canSteer();
-  var rows = j.suggested.map(function (x) {
-    return '<tr><td><b>' + esc(x.name) + '</b><br><span class="muted">' + esc(x.maker) + '</span></td><td>' + esc(x.params) + '</td><td>' + esc(x.memory) + '<br><span class="muted">' + esc(x.hardware) + '</span></td><td class="num">' + esc(x.speed) + '</td><td>' + esc(x.note) + '</td></tr>';
-  }).join('');
-  drawer('Settings', 'AI model',
-    '<form id="setForm" class="field" autocomplete="off">' +
-    '<fieldset class="choices"' + (edit ? '' : ' disabled') + '><legend class="eyebrow">Model that reads the chart and writes the history</legend>' +
-    '<label class="choice"><input type="radio" name="prov" value="anthropic"' + (local ? '' : ' checked') + '><span><b>Claude</b> through Anthropic’s API · <code>' + esc(j.claudeModel) + '</code>' +
-      '<span class="hint">The default. For use with patient data, Claude is offered under a Business Associate Agreement (HIPAA) by Anthropic, and through AWS Bedrock and Google Cloud Vertex AI under those clouds’ agreements; confirm that the agreement covers your use.</span></span></label>' +
-    '<label class="choice"><input type="radio" name="prov" value="local"' + (local ? ' checked' : '') + '><span><b>Local model</b> on your own servers' +
-      '<span class="hint">Nothing leaves your network. Any server with an OpenAI-compatible API: vLLM, llama.cpp, Ollama or LM Studio. Costs nothing on the daily model budget.</span></span></label></fieldset>' +
-    '<div id="localBox"' + (local ? '' : ' hidden') + '>' +
-      '<label for="lmUrl">Server URL</label><input id="lmUrl" class="input" value="' + esc(m.local.baseUrl) + '" placeholder="http://127.0.0.1:11434/v1 (Ollama) or http://gpu-1:8000/v1 (vLLM)"' + (edit ? '' : ' disabled') + '>' +
-      '<label for="lmModel">Model</label><input id="lmModel" class="input" list="lmModels" value="' + esc(m.local.model) + '" placeholder="The name your server uses, such as gpt-oss-120b"' + (edit ? '' : ' disabled') + '><datalist id="lmModels"></datalist>' +
-      '<div class="row"><button type="button" class="btn small" data-act="lm-test"' + (edit ? '' : ' disabled') + '>Test connection and speed</button></div>' +
-      '<p id="lmResult" class="hint" role="status"></p></div>' +
-    '<p class="hint">Whichever model runs, code checks every fact against the record and every quote against its note, and a second pass reviews the history. A smaller model leaves more out, or has a history held back; it cannot add an uncited fact.</p>' +
-    (edit ? '<div class="row"><button type="submit" class="btn primary small">Save</button></div>' : '<p class="hint">The model is chosen on the simulated EHR or with a local API.</p>') +
-    '<p class="err" id="setErr" role="alert" hidden></p></form>' +
-    '<section><h3 class="dh">Suggested local models</h3><div class="tablewrap"><table class="lmtable"><thead><tr><th>Model</th><th>Parameters</th><th>Memory and hardware</th><th>Speed</th><th>Notes</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-    '<p class="hint">Speeds are rough estimates for one request at a time, at 4-bit (or the model’s native) quantization and a short context. Real speed depends on the GPU, the server (vLLM is fastest under load), how many people use it at once and the chart’s length. Test measures yours. A run reads the chart in about 6 model calls and writes 1,500 to 3,000 tokens, so at 30 tok/s expect about a minute or two. Suggestions as of 2026: check for newer releases.</p></section>', true);
-}
-function lmTest() {
-  var out = $('#lmResult'), url = $('#lmUrl').value.trim(), model = $('#lmModel').value.trim();
-  out.className = 'hint'; out.textContent = model ? 'Testing ' + model + '… (a 200-token answer; a slow server can take a minute)' : 'Listing the server’s models…';
-  api('POST', '/api/settings/test', { baseUrl: url, model: model }).then(function (r) {
-    var list = $('#lmModels'); if (list) list.innerHTML = r.models.map(function (x) { return '<option value="' + esc(x) + '">'; }).join('');
-    out.textContent = (r.models.length ? 'Connected: ' + plural(r.models.length, 'model') + ' on this server (' + r.models.slice(0, 6).join(', ') + (r.models.length > 6 ? ', …' : '') + '). ' : 'Connected. ') +
-      (r.tokensPerSec != null ? model + ': ' + r.tokensPerSec + ' tokens/s (' + r.outputTokens + ' tokens in ' + r.seconds + ' s, including reading the prompt).' : model ? '' : 'Choose a model and test again to measure its speed.');
-  }).catch(function (err) { out.className = 'err'; out.textContent = err.message; });
-}
-function saveSettings() {
-  var prov = ($('input[name="prov"]:checked') || {}).value, err = $('#setErr');
-  var body = { provider: prov, by: S.user ? S.user.name : undefined };
-  if (prov === 'local') body.local = { baseUrl: $('#lmUrl').value.trim(), model: $('#lmModel').value.trim() };
-  api('PUT', '/api/settings', body).then(function (j) {
-    err.hidden = true;
-    if (S.cur) audit(S.cur, 'clinician', 'Changed the AI model: ' + (j.model.provider === 'local' ? 'local, ' + j.model.local.model : 'Claude'), j.model);
-    settingsDrawer({ model: j.model, claudeModel: S.settings.claudeModel, suggested: S.settings.suggested });
-    var r = $('#lmResult') || $('#setErr'); if (r) { r.hidden = false; r.className = 'hint'; r.textContent = 'Saved: new runs use ' + (j.model.provider === 'local' ? j.model.local.model + ' on your server' : 'Claude') + '. Stored histories stay as they are; rerun a study to use the new model.'; }
-  }).catch(function (e) { err.hidden = false; err.textContent = e.message; });
 }
 
 /* ---------- drawers: source record, full chart, activity log ---------- */
@@ -848,7 +771,7 @@ function showSource(r, ref, refs, fact, warning) {
         return 'Page ' + p.n + ': ' + Math.round(p.conf) + '%' + (p.engine === 'tesseract' ? '' : ' (re-read by ' + esc(p.engine) + ')');
       }).join(' · ') + (low.length ? '. Some text may be misread: check it against the page image.' : '. Check anything that matters against the page image.') + '</div>' +
       '<div class="scanview"><div class="scanpages">' + pages.map(function (p) {
-        var src = API_BASE + '/api/scans/' + esc(r.id) + '/' + p.n + '.png';
+        var src = esc(HxAuth.img(API_BASE + '/api/scans/' + r.id + '/' + p.n + '.png'));
         return '<figure><a href="' + src + '" target="_blank" rel="noopener"><img src="' + src + '" alt="Page ' + p.n + ' of ' + pages.length + ' as scanned" loading="lazy"></a><figcaption>Page ' + p.n + ' of ' + pages.length + ' · OCR ' + Math.round(p.conf) + '%</figcaption></figure>';
       }).join('') + '</div>' +
       '<div><p class="eyebrow" style="margin-bottom:6px">OCR text' + (noteCites.length ? ' · cited words highlighted' : '') + '</p><div class="notetext">' + marked.html + '</div></div></div>';
@@ -1069,13 +992,12 @@ function render() {
   var h = (location.hash || '#home').slice(1), m;
   if (h !== 'login') S.back = h;
   S.fbKind = null; S.fbDone = null;
-  if (h === 'login') app.innerHTML = viewLogin();
-  else if (h === 'reading') { app.innerHTML = viewReading(); if (live()) checkLive(); }
+  if (h === 'login') { location.replace('login.html'); return; }
+  if (h === 'reading') { app.innerHTML = viewReading(); if (live()) checkLive(); }
   else if ((m = h.match(/^reading-(ACC-\d+)$/)) && exam(m[1])) { S.cur = m[1]; save('cur', S.cur); app.innerHTML = viewReading(); startRun(m[1]); refreshHx(m[1]); if (live()) checkLive(); }
   else if (h === 'how') { app.innerHTML = viewHome(); var el = $('#how'); if (el) el.scrollIntoView(); return; }
   else app.innerHTML = viewHome();
   if (!/^reading-/.test(h)) window.scrollTo(0, 0);
-  if (h === 'login') { var nm = $('#nm'); if (nm) nm.focus(); }
 }
 window.addEventListener('hashchange', render);
 
@@ -1172,13 +1094,10 @@ setTimeout(fcStart, 300);
 document.addEventListener('submit', function (ev) {
   ev.preventDefault();
   if (ev.target.id === 'steerForm') { steerFromField(); return; }
-  if (ev.target.id === 'prefForm') { addPref(); return; }
-  if (ev.target.id === 'setForm') { saveSettings(); return; }
-  if (ev.target.id !== 'loginForm') return;
-  var name = $('#nm').value.trim();
-  if (!name) { $('#err').textContent = 'Type your name to continue.'; $('#nm').focus(); return; }
-  S.user = { name: name.slice(0, 40), role: $('#role').value }; save('user', S.user);
-  location.hash = '#' + (/^reading/.test(S.back) ? S.back : 'reading');
+});
+// The account menu closes when you click elsewhere.
+document.addEventListener('click', function (ev) {
+  $$('details.umenu[open]').forEach(function (d) { if (!d.contains(ev.target)) d.open = false; });
 });
 document.addEventListener('click', function (ev) {
   var t = ev.target.closest('[data-act],[data-src],[data-acc]');
@@ -1186,8 +1105,9 @@ document.addEventListener('click', function (ev) {
   if (t.hasAttribute('data-src')) { openSource(t.getAttribute('data-src'), t.getAttribute('data-all'), t.getAttribute('data-fact')); return; }
   if (t.hasAttribute('data-acc')) { location.hash = '#reading-' + t.getAttribute('data-acc'); return; }
   var a = t.getAttribute('data-act'), acc = S.cur;
-  if (a === 'signout') { S.user = null; save('user', null); render(); return; }
+  if (a === 'signout') { HxAuth.signOut(); return; }
   if (a === 'closeDrawer') { closeDrawer(); return; }
+  if (a === 'quotes') { S.quotes = !S.quotes; var cx = $('#ctx'); if (cx) cx.classList.toggle('showq', S.quotes); t.setAttribute('aria-pressed', String(S.quotes)); t.textContent = S.quotes ? 'Hide quotes' : 'Show quotes'; return; }
   if (a === 'fc') { fcToggle(); return; }
   if (a === 'demo-order') { placeDemo(); return; }
   if (a === 'chart') { S.notesAll = false; openChart(); return; }
@@ -1196,10 +1116,6 @@ document.addEventListener('click', function (ev) {
   if (a === 'jump') { jumpTo(t.getAttribute('data-n')); return; }
   if (a === 'log') { openLog(); return; }
   if (a === 'export') { openExport(); return; }
-  if (a === 'prefs') { openPrefs(); return; }
-  if (a === 'settings') { openSettings(); return; }
-  if (a === 'lm-test') { lmTest(); return; }
-  if (a === 'pref-del') { api('DELETE', '/api/preferences/' + t.getAttribute('data-id')).then(prefsDrawer).catch(function (err) { var e = $('#prefErr'); if (e) { e.textContent = err.message; e.hidden = false; } }); return; }
   if (a === 'mode-live' || a === 'mode-replay') {
     var want = a === 'mode-live' ? 'live' : 'replay';
     S.fallback = null;
@@ -1259,11 +1175,6 @@ function sendFeedback(acc, kind, note) {
   var done = function () { S.fbKind = null; S.fbDone = acc; refreshHx(acc); };
   if (!live()) { audit(acc, 'clinician', 'Feedback on the Clinical History: ' + kind, { note: note, text: (S.drafts[acc] || {}).text }); done(); return; }
   api('POST', '/api/studies/' + acc + '/feedback', { kind: kind, note: note, by: clinicianName() }).then(done).catch(function (err) { hxError('Feedback not saved: ' + err.message); });
-}
-function addPref() {
-  var text = $('#prefText').value.trim(), scope = $('#prefScope').value, e = $('#prefErr');
-  if (!text) { $('#prefText').focus(); return; }
-  api('POST', '/api/preferences', { scope: scope, text: text, by: clinicianName() }).then(prefsDrawer).catch(function (err) { e.textContent = err.message; e.hidden = false; });
 }
 document.addEventListener('input', function (ev) { if (ev.target.id === 'steerField') steerLabel(); });
 document.addEventListener('change', function (ev) {

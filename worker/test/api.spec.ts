@@ -211,14 +211,13 @@ describe('steering', () => {
 		expect(audited).toContain('Wrote version 2 of the Clinical History, steered: “focus on stroke history”');
 	});
 
-	it('is refused on the public API and needs a focus', async () => {
-		expect((await send(`/api/studies/${ACC}/steer`, 'POST', { focus: 'x' })).status).toBe(403);
+	// Who may steer (anyone signed in) and who may set preferences (administrators): auth.spec.ts.
+	it('needs a focus', async () => {
 		const r = await local(`/api/studies/${ACC}/steer`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ focus: '  ' }) });
 		expect(r.status).toBe(400);
 	});
 
 	it('gives standing preferences to every run of the exam type they name', async () => {
-		expect((await send('/api/preferences', 'POST', { scope: 'neuro', text: 'x' })).status).toBe(403);
 		let r = await sendLocal('/api/preferences', 'POST', { scope: 'neuro', text: 'Always give the date of any prior stroke', by: 'Dr. Test' });
 		expect(r.status).toBe(201);
 		r = await sendLocal('/api/preferences', 'POST', { scope: 'onc_chest', text: 'Lead with the cancer' });
@@ -230,7 +229,6 @@ describe('steering', () => {
 		expect(bodies[0]).toContain('Standing preference: Always give the date of any prior stroke');
 		expect(bodies[0]).not.toContain('Lead with the cancer');
 		expect((await sendLocal('/api/preferences', 'POST', { scope: 'nonsense', text: 'x' })).status).toBe(400);
-		expect((await api(`/api/preferences/${prefs[1].id}`, { method: 'DELETE' })).status).toBe(403);
 		expect((await local(`/api/preferences/${prefs[1].id}`, { method: 'DELETE' })).status).toBe(200);
 		expect(((await getJson('/api/preferences')).preferences as unknown[]).length).toBe(1);
 	});

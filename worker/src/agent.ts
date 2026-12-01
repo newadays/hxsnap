@@ -24,6 +24,7 @@ import { addUsage, callClaude, type ClaudeConfig, ClaudeError, type ClaudeRespon
 import { getOrder, type Order, type Profile, PROFILES, TODAY } from './config';
 import { isLocal } from './local';
 import { type CompactRecord, EhrError, getFhirResources, getPatientManifest, type Manifest, readNotes } from './ehr';
+import type { SystemPrompts } from './promptstore';
 import { AGENT_SYSTEM, ASK_SCHEMA, ASK_SYSTEM, askPrompt, extractPrompt, FACTS_SCHEMA, HISTORY_SCHEMA, HISTORY_SYSTEM, historyPrompt, PROMPT_VERSION, repairPrompt, retrievePrompt, REVIEW_SCHEMA, REVIEW_SYSTEM, reviewPrompt, TOOLS } from './prompts';
 import { BudgetError } from './spend';
 import { ageOn, ageSex, type Chart, checks, type Checks, type Discrepancy, fmt, type Item, type LabItem, labNames, labSection, SECTION_TITLES, type SectionKey, sinceFor, technique } from './rules';
@@ -125,7 +126,11 @@ export interface RunOptions {
 	noCache?: boolean;
 	/** Serve a cached run only: the day's model budget is spent (spend.ts). */
 	cacheOnly?: boolean;
+	/** The system prompts, as an administrator edited them (promptstore.ts); built-in otherwise. */
+	prompts?: SystemPrompts;
 }
+
+const BUILTIN_PROMPTS: SystemPrompts = { agent: AGENT_SYSTEM, history: HISTORY_SYSTEM, review: REVIEW_SYSTEM, ask: ASK_SYSTEM, tag: '' };
 
 export class AgentError extends Error {
 	constructor(
@@ -137,9 +142,11 @@ export class AgentError extends Error {
 	}
 }
 
-export function cacheKey(acc: string, bundleSha256: string, model: string, guidance: string[] = []): string {
+export function cacheKey(acc: string, bundleSha256: string, model: string, guidance: string[] = [], promptTag = ''): string {
 	const steer = guidance.length ? `:g${hash(guidance.join('\n'))}` : '';
-	return `run:${acc}:${bundleSha256.slice(0, 16)}:${PROMPT_VERSION}:${model}${steer}`;
+	// Prompts an administrator edited (promptstore.ts) are a different prompt version.
+	const edited = promptTag ? `:p${promptTag}` : '';
+	return `run:${acc}:${bundleSha256.slice(0, 16)}:${PROMPT_VERSION}${edited}:${model}${steer}`;
 }
 
 /** FNV-1a, 32 bits, as hex: a short cache-key part, not a security hash. */
@@ -159,7 +166,7 @@ export async function runAgent(env: AgentEnv, acc: string, emit: (e: AgentEvent)
 	const order = getOrder(acc);
 	if (!order) throw new EhrError('not_found', `unknown accession ${acc}`);
 	const manifest = await getPatientManifest(env.FHIR, order.patientId);
-	const key = cacheKey(acc, manifest.source.sha256, env.MODEL, opts.guidance);
+	const key = cacheKey(acc, manifest.source.sha256, env.MODEL, opts.guidance, opts.prompts?.tag);
 	if (!opts.fresh) {
 		const hit = await env.RUNS.get<CachedRun>(key, 'json');
 		if (hit) {
@@ -229,6 +236,7 @@ class Run {
 	private briefing?: Briefing;
 	private readonly deadline: number;
 	private readonly guidance: string[];
+	private readonly sys: SystemPrompts;
 
 	constructor(
 		private readonly env: AgentEnv,
@@ -254,6 +262,7 @@ class Run {
 		};
 		this.deadline = Date.now() + (opts.budgetMs ?? (local ? 600_000 : 90_000));
 		this.guidance = opts.guidance ?? [];
+		this.sys = opts.prompts ?? BUILTIN_PROMPTS;
 	}
 
 	private async send(e: AgentEvent): Promise<void> {
@@ -401,13 +410,13 @@ class Run {
 		}, 1);
 
 		const messages: Message[] = [{ role: 'user', content: prompt }];
-		let res = await this.claude(AGENT_SYSTEM, messages, { tools: true, maxTokens: 2000 });
+		let res = await this.claude(this.sys.agent, messages, { tools: true, maxTokens: 2000 });
 		messages.push({ role: 'assistant', content: res.content });
 		if (!toolUses(res).some((u) => u.name.toLowerCase() === 'get_fhir_resource')) {
 			// Answer any call it did make (such as the question) before nudging it.
 			const answered = await this.runTools(res, 1);
 			messages.push({ role: 'user', content: [...answered, { type: 'text', text: 'Call get_fhir_resource now for the records this exam needs, all in one reply.' }] });
-			res = await this.claude(AGENT_SYSTEM, messages, { tools: true, maxTokens: 2000 });
+			res = await this.claude(this.sys.agent, messages, { tools: true, maxTokens: 2000 });
 			messages.push({ role: 'assistant', content: res.content });
 			if (!toolUses(res).length) throw new AgentError(1, 'The model did not request any records');
 		}
@@ -523,7 +532,7 @@ class Run {
 		}, 2);
 		let retried = false;
 		for (let round = 0; round <= EXTRA_ROUNDS + 1; round++) {
-			const res = await this.claude(AGENT_SYSTEM, messages, { tools: true, schema: FACTS_SCHEMA, maxTokens: 6000 });
+			const res = await this.claude(this.sys.agent, messages, { tools: true, schema: FACTS_SCHEMA, maxTokens: 6000 });
 			messages.push({ role: 'assistant', content: res.content });
 			if (toolUses(res).length) {
 				if (round >= EXTRA_ROUNDS) throw new AgentError(2, 'The model kept requesting records instead of answering');
@@ -614,7 +623,7 @@ class Run {
 	/** Sends the rejected facts back with the reasons; returns the model's corrected facts. */
 	private async repair(messages: Message[], rejected: { section: string; text: string; reason: string }[]): Promise<FactsAnswer | null> {
 		messages.push({ role: 'user', content: repairPrompt(rejected) });
-		const res = await this.claude(AGENT_SYSTEM, messages, { tools: true, schema: FACTS_SCHEMA, maxTokens: 4000 });
+		const res = await this.claude(this.sys.agent, messages, { tools: true, schema: FACTS_SCHEMA, maxTokens: 4000 });
 		messages.push({ role: 'assistant', content: res.content });
 		if (toolUses(res).length) return null; // no more record requests at this point
 		const parsed = parseFacts(textOf(res));
@@ -751,7 +760,7 @@ class Run {
 		// a rewrite and is accepted on the last attempt rather than block the history.
 		for (let attempt = 0; attempt < 3 && !draft; attempt++) {
 			const last = attempt === 2;
-			const res = await this.claude(HISTORY_SYSTEM, messages, { schema: HISTORY_SCHEMA, maxTokens: 1500 });
+			const res = await this.claude(this.sys.history, messages, { schema: HISTORY_SCHEMA, maxTokens: 1500 });
 			messages.push({ role: 'assistant', content: res.content });
 			const candidate = parseHistory(textOf(res));
 			let reason = typeof candidate === 'string' ? candidate : historyProblem(candidate, facts);
@@ -799,7 +808,7 @@ class Run {
 
 	/** The second model pass: what the text says, checked against the facts and their quotes. */
 	private async review(kind: 'history' | 'answer', text: string, facts: Fact[]): Promise<Review> {
-		const res = await this.claude(REVIEW_SYSTEM, [{ role: 'user', content: reviewPrompt(kind, { exam: this.order.exam, indication: this.order.indication, question: this.finalQuestion(), facts: factLines(facts, true), text, guidance: this.guidance }) }], { schema: REVIEW_SCHEMA, maxTokens: 1500 });
+		const res = await this.claude(this.sys.review, [{ role: 'user', content: reviewPrompt(kind, { exam: this.order.exam, indication: this.order.indication, question: this.finalQuestion(), facts: factLines(facts, true), text, guidance: this.guidance }) }], { schema: REVIEW_SCHEMA, maxTokens: 1500 });
 		return parseReview(textOf(res), text, facts);
 	}
 }
@@ -939,8 +948,9 @@ export async function askChart(
 	acc: string,
 	question: string,
 	briefing: Briefing,
-	opts: { fetcher?: typeof fetch; timeoutMs?: number; onUsage?: ClaudeConfig['onUsage'] } = {},
+	opts: { fetcher?: typeof fetch; timeoutMs?: number; onUsage?: ClaudeConfig['onUsage']; prompts?: SystemPrompts } = {},
 ): Promise<Answer> {
+	const sys = opts.prompts ?? BUILTIN_PROMPTS;
 	const order = getOrder(acc);
 	if (!order) throw new EhrError('not_found', `unknown accession ${acc}`);
 	const local = isLocal(env.MODEL);
@@ -962,7 +972,7 @@ export async function askChart(
 	let reason = '';
 	const rejected: string[] = [];
 	for (let attempt = 0; attempt < 2; attempt++) {
-		const res = await callClaude(cfg, { system: ASK_SYSTEM, messages, maxTokens: 800, schema: ASK_SCHEMA });
+		const res = await callClaude(cfg, { system: sys.ask, messages, maxTokens: 800, schema: ASK_SCHEMA });
 		messages.push({ role: 'assistant', content: res.content });
 		let j: { answer?: unknown; fact_refs?: unknown; found?: unknown };
 		try {
@@ -977,7 +987,7 @@ export async function askChart(
 			reason = unsupported(j.answer, mergeEvidence(cited.map((f) => f.evidence))) ?? '';
 			if (!reason) {
 				const review = await callClaude(cfg, {
-					system: REVIEW_SYSTEM,
+					system: sys.review,
 					messages: [{ role: 'user', content: reviewPrompt('answer', { exam: order.exam, indication: order.indication, question: briefing.question, facts: factLines(facts, true), text: j.answer, asked: question }) }],
 					maxTokens: 1500,
 					schema: REVIEW_SCHEMA,
@@ -992,6 +1002,48 @@ export async function askChart(
 		messages.push({ role: 'user', content: `That answer was rejected: ${reason}. Answer again following the rules.` });
 	}
 	throw Object.assign(new AgentError(4, `The answer did not pass verification: ${reason}`), { rejected });
+}
+
+/**
+ * "Try on a study" in the prompt editor: one history written from a finished run's verified
+ * facts with a draft History prompt and guidance. Code checks it as in a run (every number and
+ * date in a cited fact); the review pass and rewrites do not run, and nothing is recorded.
+ */
+export async function tryHistory(
+	env: AgentEnv,
+	acc: string,
+	briefing: Briefing,
+	prompts: SystemPrompts,
+	guidance: string[],
+	opts: { fetcher?: typeof fetch; onUsage?: ClaudeConfig['onUsage'] } = {},
+): Promise<{ text: string; words: number; problem: string | null }> {
+	const order = getOrder(acc);
+	if (!order) throw new EhrError('not_found', `unknown accession ${acc}`);
+	const local = isLocal(env.MODEL);
+	if (!env.ANTHROPIC_API_KEY && !local) throw new AgentError(4, 'ANTHROPIC_API_KEY is not set');
+	const manifest = await getPatientManifest(env.FHIR, order.patientId);
+	const facts = briefingFacts(briefing, manifest.patient);
+	const q0 = /^evaluate\b/i.test(briefing.question ?? '') ? briefing.question : DEFAULT_QUESTION[order.profile];
+	const question = /[.?!]$/.test(q0) ? q0 : `${q0}.`;
+	const effort = ['low', 'medium', 'high'].includes(env.EFFORT) ? (env.EFFORT as ClaudeConfig['effort']) : 'medium';
+	const cfg: ClaudeConfig = {
+		apiKey: local ? (env.LOCAL_MODEL_KEY ?? '') : env.ANTHROPIC_API_KEY,
+		model: env.MODEL,
+		baseUrl: env.LOCAL_BASE_URL,
+		effort,
+		fetcher: opts.fetcher,
+		timeoutMs: local ? 300_000 : 60_000,
+		onUsage: opts.onUsage,
+	};
+	const res = await callClaude(cfg, {
+		system: prompts.history,
+		messages: [{ role: 'user', content: historyPrompt(order.exam, order.indication, question, factLines(facts, false), guidance) }],
+		maxTokens: 1500,
+		schema: HISTORY_SCHEMA,
+	});
+	const draft = parseHistory(textOf(res));
+	if (typeof draft === 'string') return { text: '', words: 0, problem: `The model's answer could not be read (${draft}).` };
+	return { text: draft.text, words: draft.text.split(/\s+/).filter(Boolean).length, problem: historyProblem(draft, facts) };
 }
 
 // ------------------------------------------------------------------ helpers
