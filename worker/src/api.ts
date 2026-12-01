@@ -9,6 +9,7 @@ import { getOrder, ORDERS, type Order, TODAY } from './config';
 import { EhrError, getDocument, getFhirResources, getPatientManifest, parseRef, scannedDocs, scanText } from './ehr';
 import { json } from './http';
 import { getPatientRecord } from './patients';
+import { usesLocal, withModel } from './settings';
 import { ageOn } from './rules';
 import { addSpend, BudgetError, checkBudget } from './spend';
 import {
@@ -250,7 +251,8 @@ async function preferencesFor(env: Env, acc: string): Promise<string[]> {
 
 /** POST /api/studies/:acc/run: stream the run's events; persist them to the audit trail as they happen.
  * `focus` (from POST /steer) steers this run; standing preferences steer every run. */
-export function runStream(env: Env, ctx: ExecutionContext, acc: string, fresh: boolean, budgetMs?: number, focus: string | null = null, dry = false): Response {
+export function runStream(baseEnv: Env, ctx: ExecutionContext, acc: string, fresh: boolean, budgetMs?: number, focus: string | null = null, dry = false): Response {
+	let env = baseEnv;
 	const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
 	const writer = writable.getWriter();
 	const encoder = new TextEncoder();
@@ -264,10 +266,12 @@ export function runStream(env: Env, ctx: ExecutionContext, acc: string, fresh: b
 		(async () => {
 			const events: AgentEvent[] = [];
 			let summary: RunSummary | null = null;
+			// The model chosen in Settings: Claude, or the hospital's own server.
+			env = await withModel(baseEnv);
 			const preferences = await preferencesFor(env, acc).catch(() => []);
 			const guidance = [...(focus ? [`For this study: ${focus}`] : []), ...preferences.map((p) => `Standing preference: ${p}`)];
 			// Past the day's budget a run can still be served from the cache, but calls no model.
-			const cacheOnly = !dry && (await checkBudget(env).then(() => false, (e) => e instanceof BudgetError));
+			const cacheOnly = !dry && !usesLocal(env) && (await checkBudget(env).then(() => false, (e) => e instanceof BudgetError));
 			try {
 				if (!dry) await addAudit(env.DB, acc, { actor: 'agent', action: RUN_STARTED, stage: 1, detail: { fresh, focus, preferences } });
 				summary = await runAgent(
@@ -314,7 +318,7 @@ const FOCUS_MAX = 300;
 export async function steer(env: Env, ctx: ExecutionContext, acc: string, request: Request): Promise<Response> {
 	const body = await readJson(request);
 	const focus = str(body, 'focus', { max: FOCUS_MAX, required: true })!.trim();
-	await checkBudget(env);
+	if (!usesLocal(await withModel(env))) await checkBudget(env);
 	await addAudit(env.DB, acc, { actor: 'clinician', action: `Steered the Clinical History: “${focus}”`, stage: 4, detail: { focus } });
 	return runStream(env, ctx, acc, false, undefined, focus);
 }
@@ -326,9 +330,10 @@ export async function ask(env: Env, acc: string, request: Request, fetcher?: typ
 	const latest = await env.RUNS.get<LatestRun>(latestKey(acc), 'json');
 	const briefing = latest?.events.findLast((e) => e.event === 'briefing')?.data as Briefing | undefined;
 	if (!briefing) throw new HttpError(409, 'not_ready', 'HxSnap has not read this chart yet');
-	await checkBudget(env);
+	const menv = await withModel(env);
+	if (!usesLocal(menv)) await checkBudget(env);
 	try {
-		const answer = await askChart(env, acc, question, briefing, { fetcher, onUsage: (u) => addSpend(env, u, env.MODEL).catch(() => {}) });
+		const answer = await askChart(menv, acc, question, briefing, { fetcher, onUsage: (u) => addSpend(env, u, menv.MODEL).catch(() => {}) });
 		await addAudit(env.DB, acc, { actor: 'clinician', action: `Asked the chart: “${question}”`, stage: 4, detail: answer });
 		return json(answer);
 	} catch (err) {

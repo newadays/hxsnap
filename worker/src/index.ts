@@ -18,6 +18,8 @@
  *   GET  /api/studies/:acc/audit        the audit trail, newest first
  *   POST /api/studies/:acc/events       {action, detail?, stage?} a clinician event from the UI
  *   GET  /api/sources/:type/:id         one source record for the drawer (`?patient=` optional)
+ *   GET  /api/settings                  which model runs (Claude or local), suggested local models; PUT to choose
+ *   POST /api/settings/test             {baseUrl, model?} a local server's models and measured speed
  *   GET  /api/scans/:id/:n.png          a scanned document's page image (SCANS_URL only)
  *   GET  /api/budget                    today's model spend and the daily cap (DAILY_BUDGET_USD)
  *   GET  /api/demo/scenarios            the test patients a demo order can be placed for
@@ -58,6 +60,7 @@ import { getOrder, PROFILES } from './config';
 import { EhrError } from './ehr';
 import { fhirServer, pageData, syncOrders } from './fhirserver';
 import { json, preflight, withCors } from './http';
+import { saveSettingsRoute, settingsRoute, testSettingsRoute } from './settings';
 import { budget, BudgetError, checkBudget } from './spend';
 
 export default {
@@ -116,6 +119,8 @@ const ROUTES: [RegExp, Record<string, Handler>][] = [
 	[new RegExp(`^/api/studies/(${ACC})/audit$`), { GET: (_r, env, _c, [acc]) => audit(env, acc) }],
 	[new RegExp(`^/api/studies/(${ACC})/events$`), { POST: (r, env, _c, [acc]) => clinicianEvent(env, acc, r) }],
 	[/^\/api\/sources\/([A-Za-z]+)\/([0-9a-f-]{36})$/, { GET: (_r, env, _c, [type, id], url) => source(env, type, id, url.searchParams.get('patient')) }],
+	[/^\/api\/settings$/, { GET: (_r, env) => settingsRoute(env), PUT: (r, env, _c, _m, url) => (canSteer(env, url), saveSettingsRoute(env, r)) }],
+	[/^\/api\/settings\/test$/, { POST: (r, env, _c, _m, url) => (canSteer(env, url), testSettingsRoute(env, r)) }],
 	[/^\/api\/scans\/([0-9a-f-]{36})\/(\d{1,3})\.png$/, { GET: (_r, env, _c, [id, n]) => scanPage(env, id, n) }],
 ];
 

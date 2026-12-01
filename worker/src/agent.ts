@@ -22,6 +22,7 @@
  */
 import { addUsage, callClaude, type ClaudeConfig, ClaudeError, type ClaudeResponse, type ContentBlock, type Message, textOf, toolUses, type Usage } from './claude';
 import { getOrder, type Order, type Profile, PROFILES, TODAY } from './config';
+import { isLocal } from './local';
 import { type CompactRecord, EhrError, getFhirResources, getPatientManifest, type Manifest, readNotes } from './ehr';
 import { AGENT_SYSTEM, ASK_SCHEMA, ASK_SYSTEM, askPrompt, extractPrompt, FACTS_SCHEMA, HISTORY_SCHEMA, HISTORY_SYSTEM, historyPrompt, PROMPT_VERSION, repairPrompt, retrievePrompt, REVIEW_SCHEMA, REVIEW_SYSTEM, reviewPrompt, TOOLS } from './prompts';
 import { BudgetError } from './spend';
@@ -58,6 +59,9 @@ export interface AgentEnv {
 	EFFORT: string;
 	/** The scanned-document index (ehr/docindex), on the simulated EHR only. */
 	SCANS_URL?: string;
+	/** A local model's server, when MODEL is "local:<name>" (src/settings.ts). */
+	LOCAL_BASE_URL?: string;
+	LOCAL_MODEL_KEY?: string;
 }
 
 export type Actor = 'agent' | 'model' | 'ehr' | 'clinician';
@@ -237,8 +241,18 @@ class Run {
 		const effort = ['low', 'medium', 'high'].includes(env.EFFORT) ? (env.EFFORT as ClaudeConfig['effort']) : 'medium';
 		// Usage is counted as each call returns, so a call that then fails (refusal, max_tokens)
 		// is still in the run's usage and the day's spend.
-		this.claudeCfg = { apiKey: env.ANTHROPIC_API_KEY, model: env.MODEL, effort, fetcher: opts.fetcher, timeoutMs: opts.timeoutMs, onUsage: (u) => addUsage(this.usage, u) };
-		this.deadline = Date.now() + (opts.budgetMs ?? 90_000);
+		const local = isLocal(env.MODEL);
+		this.claudeCfg = {
+			apiKey: local ? (env.LOCAL_MODEL_KEY ?? '') : env.ANTHROPIC_API_KEY,
+			model: env.MODEL,
+			baseUrl: env.LOCAL_BASE_URL,
+			effort,
+			fetcher: opts.fetcher,
+			// A local model on modest hardware is slower: each call and the run get longer.
+			timeoutMs: opts.timeoutMs ?? (local ? 300_000 : undefined),
+			onUsage: (u) => addUsage(this.usage, u),
+		};
+		this.deadline = Date.now() + (opts.budgetMs ?? (local ? 600_000 : 90_000));
 		this.guidance = opts.guidance ?? [];
 	}
 
@@ -273,7 +287,7 @@ class Run {
 		let stage = 1;
 		let ok = true;
 		try {
-			if (!this.env.ANTHROPIC_API_KEY) throw new AgentError(1, 'ANTHROPIC_API_KEY is not set');
+			if (!this.env.ANTHROPIC_API_KEY && !isLocal(this.env.MODEL)) throw new AgentError(1, 'ANTHROPIC_API_KEY is not set');
 			let t = Date.now();
 			const messages = await this.retrieve();
 			this.ms.retrieve = Date.now() - t;
@@ -929,12 +943,21 @@ export async function askChart(
 ): Promise<Answer> {
 	const order = getOrder(acc);
 	if (!order) throw new EhrError('not_found', `unknown accession ${acc}`);
-	if (!env.ANTHROPIC_API_KEY) throw new AgentError(4, 'ANTHROPIC_API_KEY is not set');
+	const local = isLocal(env.MODEL);
+	if (!env.ANTHROPIC_API_KEY && !local) throw new AgentError(4, 'ANTHROPIC_API_KEY is not set');
 	const manifest = await getPatientManifest(env.FHIR, order.patientId);
 	const facts = briefingFacts(briefing, manifest.patient);
 	const byId = new Map(facts.map((f) => [f.id, f]));
 	const effort = ['low', 'medium', 'high'].includes(env.EFFORT) ? (env.EFFORT as ClaudeConfig['effort']) : 'medium';
-	const cfg: ClaudeConfig = { apiKey: env.ANTHROPIC_API_KEY, model: env.MODEL, effort, fetcher: opts.fetcher, timeoutMs: opts.timeoutMs ?? 30_000, onUsage: opts.onUsage };
+	const cfg: ClaudeConfig = {
+		apiKey: local ? (env.LOCAL_MODEL_KEY ?? '') : env.ANTHROPIC_API_KEY,
+		model: env.MODEL,
+		baseUrl: env.LOCAL_BASE_URL,
+		effort,
+		fetcher: opts.fetcher,
+		timeoutMs: opts.timeoutMs ?? (local ? 300_000 : 30_000),
+		onUsage: opts.onUsage,
+	};
 	const messages: Message[] = [{ role: 'user', content: askPrompt(order.exam, question, facts.map((f) => `${f.id}: ${f.text}`).join('\n')) }];
 	let reason = '';
 	const rejected: string[] = [];

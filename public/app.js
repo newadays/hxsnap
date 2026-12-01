@@ -245,7 +245,7 @@ function bar() {
     : '<a class="btn small" href="#login" title="Add your name: it labels your feedback and preferences">Demo user</a>';
   return '<header class="bar"><div class="wrap"><a class="logo" href="#home">' + LOGO + 'HxSnap</a>' +
     '<span class="spacer"></span><span class="note">Synthetic data</span>' +
-    '<a class="btn small dictlink" href="powerscribe.html" target="hxsnap-dictation" aria-label="Open the dictation system" title="The simulated PowerScribe One report template, where HxSnap\u2019s history arrives. Opens in its own window.">' + IC.doc + '<span>Dictation system</span></a>' + right + '</div></header>';
+    '<a class="btn small dictlink" href="powerscribe.html" target="hxsnap-dictation" aria-label="Open the dictation system" title="The simulated PowerScribe One report template, where HxSnap\u2019s history arrives. Opens in its own window.">' + IC.doc + '<span>Dictation system</span></a><button type="button" class="btn small" data-act="settings" title="Which AI model writes the histories: Claude, or a model on your own servers">Settings</button>' + right + '</div></header>';
 }
 
 /* ---------- background run: no steps on screen, everything goes to the activity log ---------- */
@@ -686,6 +686,58 @@ function ctxFacts(e) {
   }).join('') + (empty.length ? '<p class="none-in">Nothing relevant in ' + esc(empty.join(', ').toLowerCase()) + '.</p>' : '');
   return callouts + secs +
     '<details class="leftout"><summary>' + plural(e.leftOutCount, 'condition') + ' left out as not relevant' + '</summary><ul>' + e.leftOut.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>';
+}
+
+/* ---------- settings: which model runs ---------- */
+function openSettings() {
+  if (!live()) { drawer('Settings', 'AI model', '<p class="none">Settings apply to the live API. Switch to Live (the simulated EHR or a local API) to choose the model.</p>', true); return; }
+  drawer('Settings', 'AI model', '<div class="skeleton" aria-label="Loading settings"><span style="width:80%"></span><span style="width:60%"></span></div>', true);
+  api('GET', '/api/settings').then(settingsDrawer).catch(function (err) { if ($('.drawer')) drawer('Settings', 'AI model', '<p class="err" role="alert">' + esc(err.message) + '</p>', true); });
+}
+function settingsDrawer(j) {
+  if (!$('.drawer')) return;
+  S.settings = j;
+  var m = j.model, local = m.provider === 'local', edit = canSteer();
+  var rows = j.suggested.map(function (x) {
+    return '<tr><td><b>' + esc(x.name) + '</b><br><span class="muted">' + esc(x.maker) + '</span></td><td>' + esc(x.params) + '</td><td>' + esc(x.memory) + '<br><span class="muted">' + esc(x.hardware) + '</span></td><td class="num">' + esc(x.speed) + '</td><td>' + esc(x.note) + '</td></tr>';
+  }).join('');
+  drawer('Settings', 'AI model',
+    '<form id="setForm" class="field" autocomplete="off">' +
+    '<fieldset class="choices"' + (edit ? '' : ' disabled') + '><legend class="eyebrow">Model that reads the chart and writes the history</legend>' +
+    '<label class="choice"><input type="radio" name="prov" value="anthropic"' + (local ? '' : ' checked') + '><span><b>Claude</b> through Anthropic’s API · <code>' + esc(j.claudeModel) + '</code>' +
+      '<span class="hint">The default. For use with patient data, Claude is offered under a Business Associate Agreement (HIPAA) by Anthropic, and through AWS Bedrock and Google Cloud Vertex AI under those clouds’ agreements; confirm that the agreement covers your use.</span></span></label>' +
+    '<label class="choice"><input type="radio" name="prov" value="local"' + (local ? ' checked' : '') + '><span><b>Local model</b> on your own servers' +
+      '<span class="hint">Nothing leaves your network. Any server with an OpenAI-compatible API: vLLM, llama.cpp, Ollama or LM Studio. Costs nothing on the daily model budget.</span></span></label></fieldset>' +
+    '<div id="localBox"' + (local ? '' : ' hidden') + '>' +
+      '<label for="lmUrl">Server URL</label><input id="lmUrl" class="input" value="' + esc(m.local.baseUrl) + '" placeholder="http://127.0.0.1:11434/v1 (Ollama) or http://gpu-1:8000/v1 (vLLM)"' + (edit ? '' : ' disabled') + '>' +
+      '<label for="lmModel">Model</label><input id="lmModel" class="input" list="lmModels" value="' + esc(m.local.model) + '" placeholder="The name your server uses, such as gpt-oss-120b"' + (edit ? '' : ' disabled') + '><datalist id="lmModels"></datalist>' +
+      '<div class="row"><button type="button" class="btn small" data-act="lm-test"' + (edit ? '' : ' disabled') + '>Test connection and speed</button></div>' +
+      '<p id="lmResult" class="hint" role="status"></p></div>' +
+    '<p class="hint">Whichever model runs, code checks every fact against the record and every quote against its note, and a second pass reviews the history. A smaller model leaves more out, or has a history held back; it cannot add an uncited fact.</p>' +
+    (edit ? '<div class="row"><button type="submit" class="btn primary small">Save</button></div>' : '<p class="hint">The model is chosen on the simulated EHR or with a local API.</p>') +
+    '<p class="err" id="setErr" role="alert" hidden></p></form>' +
+    '<section><h3 class="dh">Suggested local models</h3><div class="tablewrap"><table class="lmtable"><thead><tr><th>Model</th><th>Parameters</th><th>Memory and hardware</th><th>Speed</th><th>Notes</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+    '<p class="hint">Speeds are rough estimates for one request at a time, at 4-bit (or the model’s native) quantization and a short context. Real speed depends on the GPU, the server (vLLM is fastest under load), how many people use it at once and the chart’s length. Test measures yours. A run reads the chart in about 6 model calls and writes 1,500 to 3,000 tokens, so at 30 tok/s expect about a minute or two. Suggestions as of 2026: check for newer releases.</p></section>', true);
+}
+function lmTest() {
+  var out = $('#lmResult'), url = $('#lmUrl').value.trim(), model = $('#lmModel').value.trim();
+  out.className = 'hint'; out.textContent = model ? 'Testing ' + model + '… (a 200-token answer; a slow server can take a minute)' : 'Listing the server’s models…';
+  api('POST', '/api/settings/test', { baseUrl: url, model: model }).then(function (r) {
+    var list = $('#lmModels'); if (list) list.innerHTML = r.models.map(function (x) { return '<option value="' + esc(x) + '">'; }).join('');
+    out.textContent = (r.models.length ? 'Connected: ' + plural(r.models.length, 'model') + ' on this server (' + r.models.slice(0, 6).join(', ') + (r.models.length > 6 ? ', …' : '') + '). ' : 'Connected. ') +
+      (r.tokensPerSec != null ? model + ': ' + r.tokensPerSec + ' tokens/s (' + r.outputTokens + ' tokens in ' + r.seconds + ' s, including reading the prompt).' : model ? '' : 'Choose a model and test again to measure its speed.');
+  }).catch(function (err) { out.className = 'err'; out.textContent = err.message; });
+}
+function saveSettings() {
+  var prov = ($('input[name="prov"]:checked') || {}).value, err = $('#setErr');
+  var body = { provider: prov, by: S.user ? S.user.name : undefined };
+  if (prov === 'local') body.local = { baseUrl: $('#lmUrl').value.trim(), model: $('#lmModel').value.trim() };
+  api('PUT', '/api/settings', body).then(function (j) {
+    err.hidden = true;
+    if (S.cur) audit(S.cur, 'clinician', 'Changed the AI model: ' + (j.model.provider === 'local' ? 'local, ' + j.model.local.model : 'Claude'), j.model);
+    settingsDrawer({ model: j.model, claudeModel: S.settings.claudeModel, suggested: S.settings.suggested });
+    var r = $('#lmResult') || $('#setErr'); if (r) { r.hidden = false; r.className = 'hint'; r.textContent = 'Saved: new runs use ' + (j.model.provider === 'local' ? j.model.local.model + ' on your server' : 'Claude') + '. Stored histories stay as they are; rerun a study to use the new model.'; }
+  }).catch(function (e) { err.hidden = false; err.textContent = e.message; });
 }
 
 /* ---------- drawers: source record, full chart, activity log ---------- */
@@ -1142,6 +1194,7 @@ document.addEventListener('submit', function (ev) {
   ev.preventDefault();
   if (ev.target.id === 'steerForm') { steerFromField(); return; }
   if (ev.target.id === 'prefForm') { addPref(); return; }
+  if (ev.target.id === 'setForm') { saveSettings(); return; }
   if (ev.target.id !== 'loginForm') return;
   var name = $('#nm').value.trim();
   if (!name) { $('#err').textContent = 'Type your name to continue.'; $('#nm').focus(); return; }
@@ -1165,6 +1218,8 @@ document.addEventListener('click', function (ev) {
   if (a === 'log') { openLog(); return; }
   if (a === 'export') { openExport(); return; }
   if (a === 'prefs') { openPrefs(); return; }
+  if (a === 'settings') { openSettings(); return; }
+  if (a === 'lm-test') { lmTest(); return; }
   if (a === 'pref-del') { api('DELETE', '/api/preferences/' + t.getAttribute('data-id')).then(prefsDrawer).catch(function (err) { var e = $('#prefErr'); if (e) { e.textContent = err.message; e.hidden = false; } }); return; }
   if (a === 'mode-live' || a === 'mode-replay') {
     var want = a === 'mode-live' ? 'live' : 'replay';
@@ -1232,6 +1287,9 @@ function addPref() {
   api('POST', '/api/preferences', { scope: scope, text: text, by: clinicianName() }).then(prefsDrawer).catch(function (err) { e.textContent = err.message; e.hidden = false; });
 }
 document.addEventListener('input', function (ev) { if (ev.target.id === 'steerField') steerLabel(); });
+document.addEventListener('change', function (ev) {
+  if (ev.target.name === 'prov') { var box = $('#localBox'); if (box) box.hidden = ev.target.value !== 'local'; }
+});
 document.addEventListener('keydown', function (ev) {
   if (ev.key === 'Escape' && drawerRoot.innerHTML) closeDrawer();
   // Alt+D (Option+D on a Mac) starts or stops dictation into the steering box.

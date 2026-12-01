@@ -100,7 +100,21 @@ services:
       - ./scans:/scans:ro
       - ./.cache/scans:/out
 
+  # A local model server for trying HxSnap's local-model setting (Settings drawer): Ollama, on
+  # localhost only. Off by default: `docker compose --profile local-model up -d ollama`, then
+  # `docker compose exec ollama ollama pull <model>`. This machine has no GPU, so only a tiny
+  # model runs here, for testing the connection; a real deployment serves a larger model on a GPU.
+  ollama:
+    image: ollama/ollama:0.40.15
+    profiles: ["local-model"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${OLLAMA_PORT:-11434}:11434"
+    volumes:
+      - ollama:/root/.ollama
+
 volumes:
   pgdata:
   vecdata:
   models:
+  ollama:
