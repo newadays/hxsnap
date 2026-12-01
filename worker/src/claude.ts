@@ -19,6 +19,8 @@ export interface ClaudeConfig {
 	/** Injected in tests; defaults to the global fetch. */
 	fetcher?: typeof fetch;
 	timeoutMs?: number;
+	/** Told each successful call's token usage (the demo's spending meter). */
+	onUsage?: (usage: Usage) => unknown;
 }
 
 export type ContentBlock =
@@ -128,6 +130,7 @@ export async function callClaude(cfg: ClaudeConfig, req: ClaudeRequest): Promise
 			throw new ClaudeError('http', `Claude API returned ${res.status}${detail ? ` (${detail.slice(0, 300)})` : ''}`, res.status);
 		}
 		const out = (await res.json()) as ClaudeResponse;
+		await cfg.onUsage?.(out.usage);
 		if (out.stop_reason === 'refusal') throw new ClaudeError('refusal', 'The model declined this request');
 		if (out.stop_reason === 'max_tokens') throw new ClaudeError('max_tokens', 'The model ran out of output tokens');
 		return out;

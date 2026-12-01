@@ -22,6 +22,7 @@ import { getOrder, type Order, type Profile, PROFILES, TODAY } from './config';
 import { type CompactRecord, countSocialHistory, EhrError, getFhirResources, getPatientManifest, type Manifest } from './ehr';
 import { historyFacts, MAX_WORDS, styleProblem } from './historyspec';
 import { AGENT_SYSTEM, ASK_SCHEMA, ASK_SYSTEM, askPrompt, extractPrompt, FACTS_SCHEMA, HISTORY_SCHEMA, HISTORY_SYSTEM, historyPrompt, PROMPT_VERSION, retrievePrompt, TOOLS } from './prompts';
+import { BudgetError } from './spend';
 import { ageOn, type Chart, checks, type Checks, codeHistory, type Discrepancy, fmt, type Item, type LabItem, labNames, labSection, SECTION_TITLES, type SectionKey, sinceFor, technique } from './rules';
 import { type Evidence, evidenceFrom, evidenceIn, type LabTiming, mentionsDate, mergeEvidence, nameUnsupported, qualifierProblem, sentences, statusProblem, timingProblem, trendProblem, unsupported } from './verify';
 
@@ -112,6 +113,8 @@ export interface RunOptions {
 	guidance?: string[];
 	/** Do not cache the finished run (evaluation runs). */
 	noCache?: boolean;
+	/** Serve a cached run only: the day's model budget is spent (spend.ts). */
+	cacheOnly?: boolean;
 }
 
 export class AgentError extends Error {
@@ -154,6 +157,7 @@ export async function runAgent(env: AgentEnv, acc: string, emit: (e: AgentEvent)
 			return { ...hit.summary, cached: true };
 		}
 	}
+	if (opts.cacheOnly) throw new BudgetError();
 	const run = new Run(env, order, manifest, emit, opts);
 	const summary = await run.execute();
 	if (summary.ok && !opts.noCache) await env.RUNS.put(key, JSON.stringify({ events: run.events, summary } satisfies CachedRun), { expirationTtl: CACHE_TTL });
@@ -228,7 +232,9 @@ class Run {
 	) {
 		this.profile = PROFILES[order.profile];
 		const effort = ['low', 'medium', 'high'].includes(env.EFFORT) ? (env.EFFORT as ClaudeConfig['effort']) : 'medium';
-		this.claudeCfg = { apiKey: env.ANTHROPIC_API_KEY, model: env.MODEL, effort, fetcher: opts.fetcher, timeoutMs: opts.timeoutMs };
+		// Usage is counted as each call returns, so a call that then fails (refusal, max_tokens)
+		// is still in the run's usage and the day's spend.
+		this.claudeCfg = { apiKey: env.ANTHROPIC_API_KEY, model: env.MODEL, effort, fetcher: opts.fetcher, timeoutMs: opts.timeoutMs, onUsage: (u) => addUsage(this.usage, u) };
 		this.deadline = Date.now() + (opts.budgetMs ?? 90_000);
 		this.guidance = opts.guidance ?? [];
 	}
@@ -256,7 +262,6 @@ class Run {
 			tools: extra.tools ? TOOLS : undefined,
 			schema: extra.schema,
 		});
-		addUsage(this.usage, res.usage);
 		return res;
 	}
 
@@ -713,7 +718,13 @@ export interface Answer {
  * like the history: every date and number must be in a cited fact, timing and qualifiers kept.
  * Records outside those facts are not searched; steering a new run does that.
  */
-export async function askChart(env: AgentEnv, acc: string, question: string, briefing: Briefing, opts: { fetcher?: typeof fetch; timeoutMs?: number } = {}): Promise<Answer> {
+export async function askChart(
+	env: AgentEnv,
+	acc: string,
+	question: string,
+	briefing: Briefing,
+	opts: { fetcher?: typeof fetch; timeoutMs?: number; onUsage?: ClaudeConfig['onUsage'] } = {},
+): Promise<Answer> {
 	const order = getOrder(acc);
 	if (!order) throw new EhrError('not_found', `unknown accession ${acc}`);
 	if (!env.ANTHROPIC_API_KEY) throw new AgentError(4, 'ANTHROPIC_API_KEY is not set');
@@ -721,7 +732,7 @@ export async function askChart(env: AgentEnv, acc: string, question: string, bri
 	const facts = briefingFacts(briefing, manifest.patient);
 	const byId = new Map(facts.map((f) => [f.id, f]));
 	const effort = ['low', 'medium', 'high'].includes(env.EFFORT) ? (env.EFFORT as ClaudeConfig['effort']) : 'medium';
-	const cfg: ClaudeConfig = { apiKey: env.ANTHROPIC_API_KEY, model: env.MODEL, effort, fetcher: opts.fetcher, timeoutMs: opts.timeoutMs ?? 30_000 };
+	const cfg: ClaudeConfig = { apiKey: env.ANTHROPIC_API_KEY, model: env.MODEL, effort, fetcher: opts.fetcher, timeoutMs: opts.timeoutMs ?? 30_000, onUsage: opts.onUsage };
 	const messages: Message[] = [{ role: 'user', content: askPrompt(order.exam, question, facts.map((f) => `${f.id}: ${f.text}`).join('\n')) }];
 	let reason = '';
 	const rejected: string[] = [];

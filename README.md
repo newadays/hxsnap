@@ -25,7 +25,8 @@ sends a short Clinical History to the dictation system:
 
 - **In the report, no click:** PowerScribe One's `{History}` merge field (HL7 ORM^O01) and a
   Dragon Copilot pre-draft, before the radiologist opens the study. They review and sign it
-  there; HxSnap never changes an open report.
+  there; HxSnap never changes an open report. The simulated dictation system has a simulated
+  Dragon Copilot panel docked on the right (Chat, Summary, AI draft), fed by HxSnap.
 - **Every fact cited:** beside the PACS, HxSnap's page shows the briefing (history, labs,
   pathology, procedures, medications, safety, gaps and conflicts), each line linked to its
   record. It follows the study open in the dictation system over FHIRcast.
@@ -41,9 +42,10 @@ sends a short Clinical History to the dictation system:
 - **Simulated reading room** (the full system): HAPI FHIR with a Synthea cohort
   (1,191 patients, 77 imaging orders for the demo day), HxSnap live on Claude, an HL7 interface
   engine, a simulated PowerScribe One and a FHIRcast hub. Rebuild it with one command:
-  [ehr/README.md](ehr/README.md). Open HxSnap and the dictation system side by side; a new order
-  (`python3 ehr/scenarios.py demo-order prostate-preop-psa`) is read and lands in the report in
-  about 20 seconds.
+  [ehr/README.md](ehr/README.md). Open HxSnap and the dictation system side by side and use
+  **New test order** in the sidebar: pick one of the 16 hard cases, and the order arrives, is
+  read and lands in the report in about 20 seconds. Steering, questions and preferences all
+  work there, within a daily model budget ($10 by default).
 - **Public prototype:** https://hxsnap.pages.dev (recorded runs on 20 patients and 30 orders;
   steering is off there because it calls the model).
 - **Demo video:** `ehr/demo-video/` records it from the live system ([README](ehr/demo-video/README.md)).
@@ -58,7 +60,8 @@ worker/          hxsnap-api, a Cloudflare Worker (TypeScript): the agent and its
   src/prompts/       prompts (PROMPT_VERSION)    src/index.ts        API routes
   scripts/battery.mjs  the long-running evaluation
 public/          the page (no build step): app.js workspace, powerscribe.html simulated
-                 dictation system, export.js HL7 and Dragon Copilot formats
+                 dictation system, dragon.js its simulated Dragon Copilot panel,
+                 export.js HL7 and Dragon Copilot formats
 ehr/             the simulated EHR: HAPI + Postgres, Synthea cohort, order generator,
                  interface/ engine, fhircast/ hub, scenarios.py test patients, demo-video/
 data-pipeline/   Synthea bundles to the prototype's data.js and the Worker's R2 records

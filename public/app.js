@@ -406,14 +406,42 @@ function onLiveEvent(acc, r, kind, data) {
 }
 /* On the simulated EHR, new orders arrive during the day and the interface engine sends their
    histories: pick up both without a reload. */
-function pollOrders() {
+/* ---------- Demo orders (simulated EHR): order a test patient's exam now and watch it arrive ---------- */
+var DEMO = { list: null, key: '', open: false, busy: false, msg: '', bad: false, waitFor: null };
+function demoBox() {
+  if (!D.ehr || !live()) return '';
+  if (!DEMO.list) { loadDemo(); return ''; }
+  if (!DEMO.list.length) return '';
+  return '<details class="demo"' + (DEMO.open ? ' open' : '') + '><summary>New test order</summary>' +
+    '<p class="hint">Order a hard case now. HxSnap reads the chart and sends the history to the report in about 20 seconds.</p>' +
+    '<label class="sr-only" for="demoKey">Test patient</label><select id="demoKey">' +
+    DEMO.list.map(function (s) { return '<option value="' + esc(s.key) + '"' + (s.key === DEMO.key ? ' selected' : '') + '>' + esc(s.about.replace(/\s*\(the bug of [^)]*\)/, '')) + '</option>'; }).join('') + '</select>' +
+    '<button type="button" class="btn small primary" data-act="demo-order"' + (DEMO.busy ? ' disabled' : '') + '>' + (DEMO.busy ? 'Ordering\u2026' : 'Order it') + '</button>' +
+    (DEMO.msg ? '<p class="hint' + (DEMO.bad ? ' err' : '') + '" role="status">' + esc(DEMO.msg) + '</p>' : '') + '</details>';
+}
+function refreshDemo() { var b = $('#demoBox'); if (b) { var d = b.querySelector('details'); if (d) DEMO.open = d.open; b.innerHTML = demoBox(); } }
+function loadDemo() {
+  if (DEMO.loading) return; DEMO.loading = true;
+  api('GET', '/api/demo/scenarios').then(function (j) { DEMO.list = j.scenarios || []; refreshDemo(); }).catch(function () { DEMO.list = []; });
+}
+function placeDemo() {
+  var sel = $('#demoKey'); if (!sel || DEMO.busy) return;
+  DEMO.key = sel.value; DEMO.busy = true; DEMO.open = true; DEMO.msg = ''; refreshDemo();
+  api('POST', '/api/demo/order', { key: sel.value }).then(function (j) {
+    DEMO.msg = 'Ordered ' + j.acc + '. It opens here as soon as it reaches the worklist.'; DEMO.bad = false; DEMO.waitFor = j.acc;
+    pollOrders(true);
+  }).catch(function (err) { DEMO.msg = err.message; DEMO.bad = true; })
+    .then(function () { DEMO.busy = false; refreshDemo(); });
+}
+function pollOrders(once) {
   if (!D.ehr) return;
-  setTimeout(pollOrders, 5000);
+  if (!once) setTimeout(pollOrders, 5000);
   fetch('/data.js', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : Promise.reject(); }).then(function (t) {
     var fresh = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)), added = 0;
     fresh.patients.forEach(function (p) { if (!patient(p.id)) D.patients.push(p); });
     fresh.exams.forEach(function (e) { if (!recorded(e.acc)) { D.exams.push(e); added++; } });
     refreshStatuses();
+    if (DEMO.waitFor && recorded(DEMO.waitFor)) { var acc = DEMO.waitFor; DEMO.waitFor = null; DEMO.msg = ''; refreshDemo(); location.hash = '#reading-' + acc; }
   }).catch(function () { /* try again next time */ });
 }
 setTimeout(pollOrders, 5000);
@@ -461,7 +489,7 @@ function accState(acc) {
 function viewReading() {
   var acc = S.cur && exam(S.cur) ? S.cur : null;
   return bar() + '<main class="ws">' +
-    '<nav class="acc-col" aria-label="Accessions"><div class="acc-top"><h2 class="label">Open an accession</h2>' + modeSwitch() + '</div>' + notice() + '<div id="fcBar">' + fcBar() + '</div>' + '<div class="acc-list" id="accList">' + accList() + '</div></nav>' +
+    '<nav class="acc-col" aria-label="Accessions"><div class="acc-top"><h2 class="label">Open an accession</h2>' + modeSwitch() + '</div>' + notice() + '<div id="fcBar">' + fcBar() + '</div>' + '<div id="demoBox">' + demoBox() + '</div>' + '<div class="acc-list" id="accList">' + accList() + '</div></nav>' +
     '<div class="center">' + (acc ? centerHtml(acc) : emptyCenter()) + '</div>' +
     '<aside class="card ctx" id="ctx" aria-label="Clinical context" aria-live="polite">' + (acc ? ctxHtml(acc) : '<div class="ctx-empty"><h2>Clinical context</h2><p>Open an accession. HxSnap reads the chart in the background and sends the Clinical History to your report template.</p></div>') + '</aside>' +
     '</main>' + foot();
@@ -1029,6 +1057,7 @@ document.addEventListener('click', function (ev) {
   if (a === 'signout') { S.user = null; save('user', null); render(); return; }
   if (a === 'closeDrawer') { closeDrawer(); return; }
   if (a === 'fc') { fcToggle(); return; }
+  if (a === 'demo-order') { placeDemo(); return; }
   if (a === 'chart') { openChart(); return; }
   if (a === 'log') { openLog(); return; }
   if (a === 'export') { openExport(); return; }

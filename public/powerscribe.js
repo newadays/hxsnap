@@ -81,6 +81,7 @@
       $('custom').textContent = 'None';
       $('launch').hidden = true;
       renderList();
+      tellPanel();
       return;
     }
     closedMsg = '';
@@ -96,7 +97,6 @@
       '<div class="doc" aria-label="Report">' +
         FIELDS.map(function (f) { return '<p><b>' + f[1] + ':</b> ' + (f[0] in values ? mf(f[0], values[f[0]]) : fld(f[0])) + '</p>'; }).join('') +
       '</div>' +
-      dragonPanel(acc) +
       '<p class="note teach">Green text in brackets came in on the order and was placed by the template’s merge fields when the report opened. Nobody pasted it. The radiologist edits it like any other text and signs the report.</p>' +
       '<details class="raw-hl7 teach"><summary>HL7 message received ' + time(o.at) + '</summary>' +
         '<dl><dt>Message type</dt><dd>ORM^O01 · control ID ' + esc(p.controlId) + '</dd><dt>{History}</dt><dd>OBX, value type CE, code H</dd><dt>{Reason For Study}</dt><dd>OBR-31</dd></dl>' +
@@ -107,6 +107,7 @@
     $('launch').hidden = false;
     $('launch').innerHTML = '<svg width="16" height="16" aria-hidden="true"><use href="#i-hx"/></svg><span class="teach">Without FHIRcast:&nbsp;</span><a href="/launch?accession=' + encodeURIComponent(acc) + '" target="hxsnap">Open in HxSnap</a><span class="teach">&nbsp;(a PACS URL-launch button)</span>';
     renderList();
+    tellPanel();
   }
 
   /* ---------- the ribbon: report actions (Home), tools, review ---------- */
@@ -186,15 +187,11 @@
     }
   });
 
-  /* The pre-draft the interface engine also sent to (simulated) Dragon Copilot for this order. */
-  function dragonPanel(acc) {
-    var b = drafts[acc];
-    if (!b) return '';
-    var secs = ((b.draftReport || {}).reportContent || {}).structuredReport;
-    var hist = ((secs && secs.sections) || []).filter(function (s) { return s.name === 'clinical_history'; })[0];
-    return '<section class="aidraft" aria-label="Dragon Copilot pre-draft">' +
-      '<h3><svg width="16" height="16" aria-hidden="true"><use href="#i-spark"/></svg>AI draft · Dragon Copilot (simulated) <small>' + esc(b.manifestName + ' / ' + b.toolName) + ' · AI-generated</small></h3>' +
-      '<p><b>CLINICAL HISTORY:</b> ' + esc(hist ? hist.content : '') + '</p></section>';
+  /* The simulated Dragon Copilot panel (dragon.js) follows the open study and the pre-drafts the
+     interface engine sent it, as the real one stays synchronized with the open study. */
+  function tellPanel() {
+    var o = current && orders[current];
+    document.dispatchEvent(new CustomEvent('ps:study', { detail: o ? { acc: current, order: o.parsed, draft: drafts[current] || null } : null }));
   }
 
   function showErr(msg) { var e = $('err'); e.textContent = msg || ''; e.hidden = !msg; }
@@ -266,7 +263,8 @@
     }).then(function (box) {
       if (!box) return;
       $('conn').innerHTML = '<span class="dot" aria-hidden="true"></span>HL7 interface listening (MLLP)';
-      (box.dragon || []).forEach(function (d) { drafts[d.acc] = d.body; });
+      var newDraft = (box.dragon || []).some(function (d) { var was = JSON.stringify(drafts[d.acc]); drafts[d.acc] = d.body; return d.acc === current && was !== JSON.stringify(d.body); });
+      if (newDraft) tellPanel();
       (box.hl7 || []).forEach(function (m) { try { receive(m.msg, m.at); } catch (e) { /* skip */ } });
       setTimeout(poll, 5000);
     }).catch(function (e) { $('conn').textContent = 'HL7 interface: ' + e.message; setTimeout(poll, 15000); });

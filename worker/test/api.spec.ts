@@ -2,10 +2,13 @@
  * The API routes through the Worker's fetch handler, with D1 and KV from the test runtime and
  * the Claude API replaced by a scripted fake (global fetch is stubbed).
  */
+import { createExecutionContext, waitOnExecutionContext } from 'cloudflare:test';
 import { env, exports } from 'cloudflare:workers';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AgentEvent, Briefing } from '../src/agent';
 import { ORDERS, PROFILES, getOrder } from '../src/config';
+import worker from '../src/index';
+import { addSpend, budget, costOf } from '../src/spend';
 import { fakeClaude, type Reply, readSse, replayExam, seedFhir, text, toolUse } from './helpers';
 
 const ACC = 'ACC-260418';
@@ -363,5 +366,62 @@ describe('PACS integration routes', () => {
 	it('has no FHIRcast hub unless one is configured', async () => {
 		const res = await api('/api/hub', { method: 'POST' });
 		expect(res.status).toBe(404);
+	});
+});
+
+describe('daily spending cap', () => {
+	const capped = (usd: string) => ({ ...env, DAILY_BUDGET_USD: usd }) as Env;
+	const call = async (path: string, init: RequestInit, e: Env) => {
+		const ctx = createExecutionContext();
+		const res = await worker.fetch(new Request(`http://localhost:8787${path}`, init) as Request<unknown, IncomingRequestCfProperties>, e, ctx);
+		return { res, done: () => waitOnExecutionContext(ctx) };
+	};
+
+	it('prices token usage per model', () => {
+		expect(costOf({ input_tokens: 1_000_000, output_tokens: 100_000 }, 'claude-sonnet-5-5')).toBeCloseTo(3);
+		expect(costOf({ input_tokens: 0, output_tokens: 0, cache_read_input_tokens: 1_000_000 }, 'claude-opus-5-5')).toBeCloseTo(0.2);
+		expect(costOf({ input_tokens: 1_000_000, output_tokens: 0 }, 'some-new-model')).toBeCloseTo(4); // priced high: errs safe
+	});
+
+	it('meters what runs spend', async () => {
+		vi.stubGlobal('fetch', fakeClaude(SCRIPT).fetcher);
+		const { res, done } = await call(`/api/studies/${ACC}/run`, { method: 'POST' }, capped('10'));
+		await readSse(res);
+		await done();
+		const b = await budget(capped('10'));
+		expect(b.cap).toBe(10);
+		expect(b.spent).toBeGreaterThan(0);
+	});
+
+	it('past the cap, refuses rewrites and questions, and runs call no model', async () => {
+		const fake = fakeClaude(SCRIPT);
+		vi.stubGlobal('fetch', fake.fetcher);
+		await addSpend(env, { input_tokens: 1_000_000, output_tokens: 0 }, 'claude-sonnet-5-5'); // $2
+		const e = capped('1');
+		const steer = await call(`/api/studies/${ACC}/steer`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ focus: 'Lead with the stroke' }) }, e);
+		expect(steer.res.status).toBe(429);
+		expect(((await steer.res.json()) as { error: string }).error).toBe('budget');
+		const run = await call(`/api/studies/${ACC}/run?fresh=1`, { method: 'POST' }, e);
+		const events = await readSse(run.res);
+		await run.done();
+		expect(events.at(-1)).toMatchObject({ event: 'error', data: { message: expect.stringMatching(/budget for today is used up/) } });
+		expect(fake.calls?.length ?? 0).toBe(0);
+		const open = await call(`/api/studies/${ACC}/run?fresh=1`, { method: 'POST' }, capped('0')); // no cap: runs
+		expect(open.res.status).toBe(200);
+		await readSse(open.res);
+		await open.done();
+	});
+});
+
+describe('daily spending cap: failed calls', () => {
+	it('counts a call that ends in max_tokens in the run usage', async () => {
+		const fake = fakeClaude({ ...SCRIPT, history: () => ({ stop_reason: 'max_tokens', content: [{ type: 'text', text: '' }] }) });
+		vi.stubGlobal('fetch', fake.fetcher);
+		const events = await readSse(await local(`/api/studies/${ACC}/run?dry=1`, { method: 'POST' }));
+		const summary = events.at(-1)!.data as unknown as { ok: boolean; usage: { input_tokens: number } };
+		expect(summary.ok).toBe(false);
+		// every call the fake answered, the failed one included, is in the usage
+		expect(fake.calls).toEqual(['retrieve', 'facts', 'history']);
+		expect(summary.usage.input_tokens).toBe(300); // the failed history call included
 	});
 });
