@@ -46,9 +46,11 @@ date or an invented diagnosis in it is worse than no history at all.
    quotes: an outdated result called current, a suspected diagnosis stated as fact, a stopped
    drug written as current, family history or a negation read as the patient's, a side or a
    date changed, one side of a conflict chosen. A misstatement counts only when the review quotes
-   the wrong words and code finds them in the draft; it is rewritten, and a history that still
-   has one is not sent. A key fact left out (a side, a device before MRI) gets a rewrite request
-   but never blocks.
+   the wrong words and code finds them in the draft, and quotes the fact they contradict and code
+   finds that in the fact or its note (or says no fact gives them); it is rewritten, and a history
+   that still has one on the last attempt is not sent when a second, independent review finds the
+   same words wrong (a review that cannot be read never clears a draft). A key fact left out (a
+   side, a device before MRI) gets a rewrite request but never blocks.
 5. **Send** (`ehr/interface/engine.mjs`). The history goes out as an HL7 ORM^O01 into
    PowerScribe One's `{History}` merge field and as a Dragon Copilot pre-draft. HxSnap never
    changes an open report; the radiologist reviews the history there and signs.
