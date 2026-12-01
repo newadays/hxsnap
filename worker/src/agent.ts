@@ -24,7 +24,7 @@ import { getOrder, type Order, type Profile, PROFILES, TODAY } from './config';
 import { type CompactRecord, EhrError, getFhirResources, getPatientManifest, type Manifest, readNotes } from './ehr';
 import { AGENT_SYSTEM, ASK_SCHEMA, ASK_SYSTEM, askPrompt, extractPrompt, FACTS_SCHEMA, HISTORY_SCHEMA, HISTORY_SYSTEM, historyPrompt, PROMPT_VERSION, repairPrompt, retrievePrompt, REVIEW_SCHEMA, REVIEW_SYSTEM, reviewPrompt, TOOLS } from './prompts';
 import { BudgetError } from './spend';
-import { ageOn, type Chart, checks, type Checks, type Discrepancy, fmt, type Item, type LabItem, labNames, labSection, SECTION_TITLES, type SectionKey, sinceFor, technique } from './rules';
+import { ageOn, ageSex, type Chart, checks, type Checks, type Discrepancy, fmt, type Item, type LabItem, labNames, labSection, SECTION_TITLES, type SectionKey, sinceFor, technique } from './rules';
 import { type Evidence, evidenceFrom, evidenceIn, mentionsDate, mergeEvidence, nameUnsupported, sentences, unsupported } from './verify';
 
 export const MAX_TOOL_CALLS = 12;
@@ -359,7 +359,7 @@ class Run {
 			priority: order.priority,
 			orderedBy: order.orderedBy,
 			studyDate: TODAY,
-			patient: `${age}-year-old ${male ? 'man' : 'woman'}`,
+			patient: ageSex(this.manifest.patient.birthDate, this.manifest.patient.gender),
 			profileName: profile.name,
 			cond: profile.cond,
 			proc: profile.proc,
@@ -841,7 +841,7 @@ export function parseReview(raw: string, text: string, facts: Fact[]): Review {
 export function briefingFacts(b: Briefing, patient: { birthDate: string; gender: string }): Fact[] {
 	const male = patient.gender === 'male';
 	const facts: Fact[] = [
-		{ id: 'P', text: `${ageOn(patient.birthDate)}-year-old ${male ? 'man' : 'woman'}`, src: [], evidence: { dates: [], numbers: [] } },
+		{ id: 'P', text: ageSex(patient.birthDate, patient.gender), src: [], evidence: evidenceIn(ageSex(patient.birthDate, patient.gender)) },
 		{ id: 'Q', text: b.question, src: [], evidence: { dates: [], numbers: [] } },
 	];
 	const prefix: Record<SectionKey, string> = { history: 'H', labs: 'L', pathology: 'C', procedures: 'R', medications: 'M', safety: 'S' };

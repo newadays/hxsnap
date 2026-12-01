@@ -105,6 +105,22 @@ export function ageOn(birthDate: string, on = TODAY): number {
 	return y - by - (m < bm || (m === bm && d < bd) ? 1 : 0);
 }
 
+/**
+ * Age and sex as a report's history opens: "70-year-old man", "7-year-old girl", "8-month-old
+ * boy" (under two years, in months). A child is never a man or a woman, and an infant never
+ * "0-year-old".
+ */
+export function ageSex(birthDate: string, gender: string, on = TODAY): string {
+	const years = ageOn(birthDate, on);
+	const male = gender === 'male';
+	if (years >= 18) return `${years}-year-old ${male ? 'man' : 'woman'}`;
+	if (years >= 2) return `${years}-year-old ${male ? 'boy' : 'girl'}`;
+	const [by, bm, bd] = birthDate.split('-').map(Number);
+	const [y, m, d] = on.split('-').map(Number);
+	const months = Math.max(0, (y - by) * 12 + (m - bm) - (d < bd ? 1 : 0));
+	return months < 1 ? `newborn ${male ? 'boy' : 'girl'}` : `${months}-month-old ${male ? 'boy' : 'girl'}`;
+}
+
 function daysBefore(date: string, days: number): string {
 	const t = new Date(`${date}T00:00:00Z`).getTime() - days * 86_400_000;
 	return new Date(t).toISOString().slice(0, 10);

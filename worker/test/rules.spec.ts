@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { PROFILES, getOrder } from '../src/config';
 import type { CompactRecord } from '../src/ehr';
-import { type Chart, ageOn, checks, fmt, labSection, NO_ALLERGIES, NO_DEVICES, technique } from '../src/rules';
+import { type Chart, ageOn, checks, fmt, labSection, NO_ALLERGIES, NO_DEVICES, technique, ageSex } from '../src/rules';
 import { evidenceFrom, evidenceIn, nameUnsupported, sentences, unsupported } from '../src/verify';
 
 let n = 0;
@@ -199,5 +199,16 @@ describe('verify: dates and numbers must come from the sources', () => {
 	it('counts sentences', () => {
 		expect(sentences('65-year-old man. Prior stroke May 2022. Evaluate for acute infarct.')).toHaveLength(3);
 		expect(sentences('Ex-smoker with eGFR 1.73 m². Evaluate.')).toHaveLength(2);
+	});
+});
+
+describe('age and sex as the history opens', () => {
+	it('says man or woman from 18, boy or girl below, months under two', () => {
+		expect(ageSex('1956-03-14', 'male', '2026-12-01')).toBe('70-year-old man');
+		expect(ageSex('2008-12-02', 'female', '2026-12-01')).toBe('17-year-old girl');
+		expect(ageSex('2019-04-10', 'female', '2026-12-01')).toBe('7-year-old girl');
+		expect(ageSex('2024-12-01', 'male', '2026-12-01')).toBe('2-year-old boy');
+		expect(ageSex('2026-03-15', 'male', '2026-12-01')).toBe('8-month-old boy');
+		expect(ageSex('2026-11-20', 'female', '2026-12-01')).toBe('newborn girl');
 	});
 });
