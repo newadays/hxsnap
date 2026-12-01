@@ -11,6 +11,8 @@
       dictation system through FHIRcast, as HxSnap's main page does.
    2. A web PACS plugin: the PACS shows it in an iframe or side panel and puts the study in the
       URL, widget.html?acc=ACC-833141 (no FHIRcast needed).
+   Either way it shows the history and safety lines, and answers questions about the patient
+   ("Oncologic history?") from the facts HxSnap verified, as HxSnap's workspace does.
    ?theme=light|dark (default: the system's), ?topic= a FHIRcast topic. Synthetic data only. */
 :root{
   --bg:#F7F6F3;--card:#FFFFFF;--line:#E4E7EC;--text:#1D2530;--muted:#5B6675;
@@ -47,6 +49,18 @@ li{margin:3px 0}
 .empty{color:var(--muted);text-align:center;padding:28px 12px}
 .status{font-size:11px;padding:1px 7px;border-radius:999px;background:var(--blue-soft);color:var(--blue);text-transform:none;letter-spacing:0}
 details summary{cursor:pointer;color:var(--muted);font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
+.chips button{border-radius:999px;padding:3px 10px;background:var(--blue-soft);border-color:transparent;color:var(--blue)}
+.ask{display:flex;gap:6px}
+.ask input{flex:1;min-width:0;font:inherit;font-size:12.5px;padding:5px 8px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+button:disabled,input:disabled{opacity:.55;cursor:default}
+.qa{margin:0 0 10px}
+.qa .q{font-weight:600;font-size:12.5px}
+.qa .a{margin-top:2px}
+.qa .a.none{color:var(--muted)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.note{margin:6px 0 0}
+.qa ol{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -62,6 +76,10 @@ details summary{cursor:pointer;color:var(--muted);font-size:12px}
   var plugin = q.has('acc');             // acc= with no study yet is still plugin mode (no FHIRcast)
   var topic = HxRoom.topic;
   var cur = fixed, data = null, ws = null, retry = 0, poller = null, polls = 0;
+  // Questions to the chart, per study: [{q, pending, a, err}]. Answered only from the facts HxSnap
+  // verified for the study (POST /api/studies/:acc/ask), as in HxSnap's own workspace.
+  var asks = {}, asking = false;
+  var PROMPTS = ['Oncologic history?', 'Surgical history?', 'Any implanted device?', 'Kidney function?'];
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function mode(on, text) { $('mode').innerHTML = '<span class="dot' + (on ? ' on' : '') + '"></span>' + esc(text); }
@@ -80,6 +98,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:12px}
         '<a class="btn" href="index.html#reading-' + encodeURIComponent(o.acc) + '" target="hxsnap" rel="noopener">Open in HxSnap ↗</a></div>'
         : '<p class="sub">Not written yet.' + (data.error ? ' ' + esc(data.error.message || '') : '') + '</p><div class="row"><button type="button" id="run">Read the chart</button>' +
           '<a class="btn" href="index.html#reading-' + encodeURIComponent(o.acc) + '" target="hxsnap" rel="noopener">Open in HxSnap ↗</a></div>') + '</section>';
+    if (b) html += askHtml(o.acc);
     if (b) {
       var safety = (b.sections || []).filter(function (s) { return s.key === 'safety'; }).map(function (s) { return s.items; })[0] || [];
       if (safety.length) {
@@ -91,7 +110,49 @@ details summary{cursor:pointer;color:var(--muted);font-size:12px}
       if (conf.length) html += '<section class="card warn"><h2>Conflicting information</h2><ul>' + conf.map(function (d) { return '<li>' + esc(d.text) + '</li>'; }).join('') + '</ul></section>';
       if ((b.missing || []).length) html += '<details class="card"><summary>' + b.missing.length + ' gap' + (b.missing.length === 1 ? '' : 's') + ' in the record</summary><ul>' + b.missing.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul></details>';
     }
+    var box = $('q'), typed = box ? box.value : '', focused = box && document.activeElement === box;
     m.innerHTML = html;
+    if (typed && $('q')) { $('q').value = typed; if (focused) $('q').focus(); }
+  }
+
+  function askHtml(acc) {
+    var log = (asks[acc] || []).slice(-5), off = asking ? ' disabled' : '';
+    return '<section class="card"><h2>Ask the chart</h2>' + log.map(function (x) {
+      var out = '<div class="qa"><div class="q">' + esc(x.q) + '</div>';
+      if (x.pending) out += '<div class="a none">Checking the verified facts…</div>';
+      else if (x.err) out += '<div class="a none">' + esc(x.err) + '</div>';
+      else {
+        out += '<div class="a' + (x.a.found ? '' : ' none') + '">' + esc(x.a.answer) + '</div>';
+        if ((x.a.facts || []).length) out += '<ol>' + x.a.facts.map(function (f) {
+          var n = (f.src || []).length;
+          return '<li>' + esc(f.text) + (n ? ' · ' + n + ' record' + (n === 1 ? '' : 's') : '') + '</li>'; }).join('') + '</ol>';
+      }
+      return out + '</div>';
+    }).join('') +
+      '<div class="chips" role="group" aria-label="Quick questions">' + PROMPTS.map(function (p) { return '<button type="button" data-ask="' + esc(p) + '"' + off + '>' + esc(p) + '</button>'; }).join('') + '</div>' +
+      '<form class="ask" id="askForm" autocomplete="off"><label class="sr-only" for="q">Ask about this patient</label>' +
+        '<input id="q" maxlength="300" placeholder="Ask about this patient…"' + off + '><button type="submit" class="primary"' + off + '>Ask</button></form>' +
+      '<p class="sub note">Answers come only from facts HxSnap verified in the record, with their sources.</p></section>';
+  }
+
+  function ask(q) {
+    q = String(q || '').trim().slice(0, 300);
+    if (!q || !cur || asking) return;
+    var acc = cur, x = { q: q, pending: true };
+    (asks[acc] = asks[acc] || []).push(x);
+    if ($('q')) $('q').value = '';
+    asking = true; render();
+    fetch(API + '/api/studies/' + encodeURIComponent(acc) + '/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: q }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
+        if (r.ok) return j;
+        var e = new Error(j.message || (j.error && j.error.message) || 'HTTP ' + r.status); e.status = r.status; throw e; }); })
+      .then(function (a) { x.a = a; }, function (e) {
+        x.err = e.status === 403 ? 'Questions call the model, so they run on the simulated EHR or a local API. This site shows recorded results only.'
+          : e.status === 409 ? 'HxSnap has not read this chart yet.'
+          : e.status ? 'No answer: ' + e.message : 'HxSnap’s API is not reachable.';
+      })
+      // Render even when another study is open now: its ask controls were disabled while this ran.
+      .then(function () { x.pending = false; asking = false; render(); });
   }
 
   function load() {
@@ -115,11 +176,17 @@ details summary{cursor:pointer;color:var(--muted);font-size:12px}
       var t = $('hx').textContent;
       (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { ev.target.textContent = 'Copied'; }, function () { ev.target.textContent = 'Select and copy'; });
     }
+    var chip = ev.target.closest && ev.target.closest('[data-ask]');
+    if (chip) ask(chip.getAttribute('data-ask'));
     if (ev.target.id === 'run') {
       ev.target.disabled = true; ev.target.textContent = 'Reading the chart…';
       fetch(API + '/api/studies/' + encodeURIComponent(cur) + '/run', { method: 'POST' }).catch(function () {});
       polls = 0; setTimeout(load, 3000);
     }
+  });
+
+  document.addEventListener('submit', function (ev) {
+    if (ev.target.id === 'askForm') { ev.preventDefault(); ask($('q').value); }
   });
 
   /* Background-page mode: follow the study the PACS or dictation system opens (FHIRcast). */
