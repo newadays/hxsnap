@@ -1022,14 +1022,27 @@ function fcMessage(ws, raw) {
     var ids = (r.identifier || []).concat((r.imagingStudy || []).map(function (x) { return x.identifier; }));
     ids.forEach(function (i) { if (!acc && i && i.type && (i.type.coding || []).some(function (x) { return x.code === 'ACSN'; })) acc = i.value; });
   });
-  if (/-close$/i.test(name)) { FC.open = null; FC.last = (acc ? acc + ' closed' : 'Report closed') + ' in the dictation system'; fcPaint(); if (acc) refreshHx(acc); return; }
+  if (/-close$/i.test(name)) {
+    if (!acc || FC.open === acc) FC.open = null;
+    FC.last = (acc ? acc + ' closed' : 'Report closed') + ' in the dictation system'; fcPaint();
+    if (acc) refreshHx(acc);
+    // The study left the reading session: do not keep its patient on screen, where the next
+    // focus or question would steer the wrong patient. Back to the worklist.
+    if (acc && location.hash === '#reading-' + acc) { S.cur = null; save('cur', null); location.hash = '#reading'; }
+    return;
+  }
   if (acc) { FC.open = acc; FC.openedAt = Date.now(); fcOpen(acc, 0); }
 }
 function fcOpen(acc, tries) {
+  // Only the study open now: a later open (or a close) supersedes a pending one.
+  if (FC.open !== acc) return;
   if (!exam(acc)) {
-    // A brand-new order may not be on this page's worklist yet: check again shortly.
-    FC.last = acc + ' opened; not on the worklist yet'; fcPaint();
-    if (tries < 4) setTimeout(function () { fcOpen(acc, tries + 1); }, 2500);
+    // A brand-new order may not be on this page's worklist yet: fetch the worklist now and keep
+    // trying for about a minute.
+    FC.last = acc + ' opened; waiting for it to reach the worklist'; fcPaint();
+    if (tries === 0 || tries % 3 === 0) pollOrders(true);
+    if (tries < 20) setTimeout(function () { fcOpen(acc, tries + 1); }, 3000);
+    else { FC.last = acc + ' opened in the dictation system; not on this worklist'; fcPaint(); }
     return;
   }
   FC.last = acc + ' opened in the dictation system'; fcPaint();

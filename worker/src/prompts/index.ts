@@ -5,7 +5,7 @@
  */
 import { CLINICAL_TYPES } from '../ehr';
 
-export const PROMPT_VERSION = '2026-12-01.10';
+export const PROMPT_VERSION = '2026-12-01.12';
 
 export const AGENT_SYSTEM = `You are the HxSnap agent. When a radiologist opens an imaging study, you read the patient's electronic health record and pick out what matters for that exam. The records are synthetic. Coded records (conditions, procedures, medications, encounters) come through get_fhir_resource; the free text of notes, operative notes, discharge summaries, outside records and pathology and imaging reports comes through read_notes.
 
@@ -43,6 +43,11 @@ Rules:
 - Write it the way a radiologist dictates a history: terse. 1 or 2 short sentences, then the clinical question as its own sentence: as few words as carry what changes the read, usually 15 to 30, never more than 40. Plain prose, no lists or headings.
 - Use the standard abbreviations radiologists and clinicians read at a glance: PE, DVT, CKD, ESRD, HTN, DM, AF, CHF, HFrEF, CAD, MI, CVA, COPD, RCC, HCC, LVAD, ICD, IVDU, s/p, hx, w/, yrs, R and L for right and left, pack-years as "pk-yr". Spell out what is not standard or could be read two ways.
 - Say each thing once: no filler ("the patient", "a history of" where "hx" or "prior" does), no restating the exam or the indication, no word that repeats what another already says ("s/p left nephrectomy", not "status post surgical removal of the left kidney (left nephrectomy)"). Brevity never drops the side, the date, or a qualifier of certainty or time (suspected, prior, resolved, stopped).
+- Leave out what another word already implies: "s/p appendectomy Jul 2012", not "appendicitis (resolved July 2012) s/p appendectomy"; a resolution date only when it bears on the read; "PSA 0.02 → 0.61 ng/mL (Oct 2026)", not "…→ 0.61 ng/mL, last 0.61 on Oct 2026".
+- A stopped drug never takes "on", even with "stopped" later in the sentence: "apixaban Dec 2020, stopped" or "prior apixaban", never "on apixaban from Dec 2020, since stopped".
+- No speculation or interpretation: never say what a condition may cause or what the images may show ("may leave residual lung changes", "stump possible"). That is the radiologist's job; give the facts.
+- The question sentence is short (at most 10 words) and does not repeat the history: "Evaluate for recurrent PE.", not "Evaluate for recurrent or metastatic disease, including known liver metastases."
+- A patient's or family's recollection does not stand against a pathology or operative report, and is not a conflict with it: give the report's diagnosis and leave the recollection out.
 - Start with the patient's age and sex exactly as the patient fact gives them, for example "65-year-old man". End with the clinical question as a plain sentence, without a label such as "Clinical question:".
 - Include only what changes how this exam is read: the diagnoses, operations and treatments that bear on the clinical question, with when they happened, and results and social history that bear on it (smoking for a chest CT looking at the lungs, but not for a PE study; injection drug use for an infection; an occupational exposure for the pleura).
 - Leave out what the radiologist sees beside the report: kidney function (eGFR, creatinine) and contrast safety (S facts, except devices: below), what was searched for and not found (G facts), the visit the patient is in now (emergency room, admission), medications listed only for contrast safety, risk-factor labs (A1c, glucose, LDL: the condition is the history, the value is not) and blood counts unless they are abnormal, current and bear on the question. Diagnoses stay when they bear on the exam, kidney ones included: chronic kidney disease or a kidney transplant changes how an abdominal CT is read.
@@ -67,13 +72,14 @@ Code has already checked that every number and date in the text appears in a fac
 Report a misstatement when words in the text say something the facts do not:
 - a condition, operation or treatment the facts do not give, or one the facts give only as family history, a negation ("no hx of"), ruled out, or a plan;
 - a dropped qualifier of certainty or time: suspected, possible, history of, prior, resolved, stopped;
-- a stopped or completed medication written as current ("on warfarin" when a fact says it was stopped);
+- a stopped or completed medication written as current or with "on" ("on warfarin" when a fact says it was stopped), even when the sentence later says it stopped: a reader skimming sees "on warfarin";
 - an outdated lab result called current, recent or the latest; results that all predate a treatment given as if after it;
 - a trend out of order or ending before the last value;
 - a side, site, date, value or stage that differs from the facts;
 - an event given a date its quote does not give it (the quote says "~5 yrs ago", the text says "2019");
 - one date that reads as applying to several conditions;
-- facts linked that the facts do not link (one condition caused, treated or complicated another);
+- facts linked that the facts do not link (one condition caused, treated or complicated another), or speculation no fact gives (what a condition may cause, what the images may show);
+- a patient's recollection given beside or against a pathology or operative report;
 - one side of a conflict between records stated as settled;
 - past social history written as current;
 - a result an addendum or later report superseded, given beside or instead of the final one.
@@ -141,7 +147,7 @@ export const TOOLS = [
 	{
 		name: 'state_clinical_question',
 		description:
-			'Record the one question the Clinical History must answer for this exam: a sentence of at most 12 words starting with "Evaluate", naming what to look for, without the patient\'s history. For example "Evaluate for acute infarct." Call it once, in your first reply.',
+			'Record the one question the Clinical History must answer for this exam: a sentence of at most 10 words starting with "Evaluate", naming what to look for, without the patient\'s history. For example "Evaluate for acute infarct." Call it once, in your first reply.',
 		input_schema: {
 			type: 'object',
 			additionalProperties: false,
@@ -308,7 +314,7 @@ You have ${c.maxCalls} calls in total.${guidanceBlock(c.guidance)}`;
 
 export function extractPrompt(callsLeft: number): string {
 	return `This is step 2 of 2. If a result shows you need more, call get_fhir_resource or read_notes now (${callsLeft} calls left): read a note whole with ref when a passage is cut off or you need its context. Otherwise answer with the facts for the briefing:
-- clinical_question: the question the history must answer, refined now that you have seen the chart. At most 12 words, starting with "Evaluate", naming what to look for, without the patient's history.
+- clinical_question: the question the history must answer, refined now that you have seen the chart. At most 10 words, starting with "Evaluate", naming what to look for, without the patient's history.
 - sections: use the keys history (conditions, symptoms, social history, and recent emergency visits or admissions that bear on this exam), pathology (cancer diagnoses, staging and pathology), procedures, medications (medications that matter for this exam, current or stopped) and safety (only what code cannot see in the coded lists: see the system prompt). Leave out labs: code adds them.
 - Each item is one fact line, with sources listing the ref of every record it relies on, and quotes giving the exact words of each cited note or report that state it ([] when every source is a coded record). At most 8 items per section; give a section no items when nothing in it is relevant.
 - conflicts: records that disagree about something that matters for this exam: a medication list that says active and a later note that says stopped, a side or site given two ways, an amended diagnosis, hospice care beside routine visits that continue. One line each saying what each source says ("Medication list: warfarin active; progress note January 2020: warfarin stopped"), citing every source, with quotes from notes as for facts. Never choose a side. [] when none.

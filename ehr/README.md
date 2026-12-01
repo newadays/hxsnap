@@ -65,8 +65,14 @@ deployed prototype is unaffected: it has no `FHIR_BASE_URL`.
 `fhircast/hub.mjs` (the `hxsnap-fhircast` service, 127.0.0.1:8792) is the reading room's
 FHIRcast hub; HxSnap's API passes `/api/hub` through to it, WebSockets included. Opening a
 report in the simulated dictation system (`/powerscribe.html`) publishes
-`DiagnosticReport-open`, and HxSnap's page, open in another window, switches to that study.
-`GET /api/hub/status` shows who is subscribed. Without FHIRcast a PACS can open
+`DiagnosticReport-open`, and HxSnap's page, open in another window, switches to that study
+and its steering panel. A study that is not on the page's worklist yet (a new order) is waited
+for, up to a minute, unless another study opens first. Closing the report returns HxSnap to the
+worklist, so the closed patient is not left on screen to be steered by mistake. The page follows
+only in the workspace (the landing and sign-in pages stay put). `GET /api/hub/status` shows who
+is subscribed; `node ehr/fhircast/check.mjs [api]` checks the hub end to end (subscribe, opens,
+a close) on a private topic. The page's behaviour was checked in a headless browser with the
+simulated PowerScribe driving it (2026-12-01). Without FHIRcast a PACS can open
 `/launch?accession=...` instead. Details: docs/integration/pacs-integration.md.
 
 ## Histories into the report, automatically

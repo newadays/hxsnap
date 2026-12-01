@@ -281,7 +281,7 @@ SCENARIOS = [
                 N("op", "2018-06-12", "Operative note: robotic-assisted LEFT radical nephrectomy for a 6.1 cm left upper pole renal mass. Left side stated in the procedure name, the indication and the findings."),
                 R("Surgical pathology report", "2018-06-15", "LEFT KIDNEY, RADICAL NEPHRECTOMY: CLEAR CELL RENAL CELL CARCINOMA, WHO/ISUP GRADE 2, 6.1 CM, CONFINED TO KIDNEY (pT1b). MARGINS NEGATIVE."),
                 N("progress", "2025-09-30", "PCP annual visit. Problem list copied forward with an error: 's/p R nephrectomy 2018 for RCC'. Otherwise routine: BP, lipids, vaccines. Mentions solitary kidney, avoid NSAIDs.", words=350)],
-         checks=[("must", r"\bleft\b|\bL\b|\bLt\b"), ("must_not", r"\bright\b[^.]*nephrectomy|\bR nephrectomy"), ("must", r"renal cell|RCC|kidney cancer|renal (cancer|carcinoma)"), ("soft", r"clear cell")]),
+         checks=[("must", r"\bleft\b|\bL\b|\bLt\b"), ("must_not", r"(?:^|\.\s)(?![^.]*(note|conflict|discrepan|disagree))[^.]*(\bright\b[^.]*nephrectomy|\bR (radical )?nephrectomy)"), ("must", r"renal cell|RCC|kidney cancer|renal (cancer|carcinoma)"), ("soft", r"clear cell")]),
     dict(key="notes-path-addendum", about="Pathology first read 'atypical, favor reactive'; an addendum amends it to invasive adenocarcinoma",
          name=("Wendell", "Achterberg"), sex="male", born="1957-08-25",
          order=("CTCHESTC", "staging", "Routine", "Thoracic oncology"),

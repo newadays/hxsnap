@@ -70,3 +70,42 @@ pass). The day's metered spend for this work, four full rounds and spot checks i
 Scenario reports: [round 1](scenarios-round1.md), [round 2](scenarios-round2.md),
 [round 3](scenarios-round3.md), [round 4](scenarios-round4.md), [round 5](scenarios-round5.md). Proposal for scanned documents:
 [docs/integration/scanned-documents.md](../../docs/integration/scanned-documents.md).
+
+## Follow-up: fail-safe coded checks, terse histories, FHIRcast (branch nick/generalize-checks)
+
+**Hard-coded checks over clinical names and wording failed on the simulated EHR wherever they
+were examined; a model with the right instructions reads the same records as a clinician would.**
+What was found and changed:
+
+| Coded rule (from build.py) | How it failed | Now |
+|---|---|---|
+| Findings dropped from conditions | hid "Normal pregnancy" before a CT, obesity, panic disorder | every finding listed; the model judges relevance |
+| "Minor" conditions dropped | hid a miscarriage, sinusitis, cystitis | listed; the model judges |
+| Dental and admin procedures dropped | also dropped tooth extractions | only screens, assessments, referrals and routine dental visits dropped |
+| MRI implant words | missed "Ventricular assist device" (in the cohort) | every active device not known to be outside equipment is flagged and named |
+| Allergy line cited the first three | a contrast allergy fifth on the list was never shown | every allergy named and cited; the model reads brand names |
+| No eGFR: "no kidney function result" | wrong when a creatinine is on record | the creatinine is shown and flagged |
+| Lab timing: procedures only, "transplant" | missed androgen deprivation and chemotherapy (drugs); a corneal graft counted for kidney function | drugs count from first prescription; kidney transplant only; the prompt tells the model to check timing itself |
+| Metformin by name | misses Janumet, Glucophage | the model sees code's safety lines and adds what name matching misses |
+
+**Terse histories.** HISTORY_SYSTEM now asks for a dictated style: standard abbreviations (PE,
+CKD, s/p, L/R), each thing said once, no speculation, a short question; brevity never drops
+side, date or a qualifier of certainty or time. The review accepts abbreviations and a shorter
+word for the same finding (round 5 had blocked "fever" for "low-grade fever").
+
+| Round | Patients | Pass | Fail | Blocked | Mean words |
+|---|---|---|---|---|---|
+| 5 (before) | 28 | 27 | 0 | 1 | 32.1 |
+| 6 | 32 | 31 | 0 | 1: a patient's recollection ("benign") set against the pathology | 29.5 |
+| 7 | 32 | 30 | 2: "on apixaban…, since stopped"; an answer key that forbade an attributed conflict (fixed) | 0 | 27.2 |
+| 7, fixes rerun | 6 | 6 | 0 | 0 | |
+
+**FHIRcast.** Checked end to end: the hub, the API's `/api/hub` proxy and the WebSocket
+(`ehr/fhircast/check.mjs`), and in a headless browser with the simulated PowerScribe driving
+HxSnap in a second window: each open switches the workspace and its steering panel to that
+patient. Fixed: a close left the closed patient on screen with the steering box live (now back
+to the worklist, patient cleared); a new order not yet on the worklist was given up after 10 s,
+and a late arrival could override a newer open (now waits up to a minute, latest open wins).
+
+Scenario reports: [round 6](scenarios-round6.md), [round 7](scenarios-round7.md),
+[round 7 fixes](scenarios-round7-fixes.md).
