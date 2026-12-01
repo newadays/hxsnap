@@ -8,7 +8,7 @@
 <title>HxSnap Prototype</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&display=swap">
 <style>
 /* One light world, after the clinician-and-agent recording: soft grey ground, white cards,
    blue for the agent and actions, orange for the EHR. Layout per view, see app.js. */
@@ -24,8 +24,8 @@
   --ok:#2F6B4F; --ok-soft:#E8F2EC;
   --red:#A33A30; --red-soft:#F8EAE8;
   --serif:'Newsreader','Iowan Old Style','Georgia',serif;
-  --sans:'Instrument Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  --sans:'Newsreader','Iowan Old Style',Georgia,serif;
+  --mono:'Newsreader','Iowan Old Style',Georgia,serif; --code:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
   --r:14px; --shadow:0 1px 2px rgba(20,35,58,.04),0 6px 20px rgba(20,35,58,.05);
 }
 *{box-sizing:border-box}
@@ -131,7 +131,7 @@ select.input{appearance:auto}
 .params dt{color:var(--muted)}
 .params dd{margin:0}
 .mods{display:flex;flex-wrap:wrap;gap:6px}
-.console{background:#0F1A2B;color:#D6E2F5;border-radius:var(--r);padding:16px 18px;font-family:var(--mono);font-size:12.5px;line-height:1.7;min-height:250px;max-height:320px;overflow:auto}
+.console{background:#0F1A2B;color:#D6E2F5;border-radius:var(--r);padding:16px 18px;font-family:var(--code);font-size:12.5px;line-height:1.7;min-height:250px;max-height:320px;overflow:auto}
 .console .c{color:#8FB4F0}
 .console .ok{color:#7BD8A4}
 .console .dim{color:#7E8CA3}
@@ -210,7 +210,7 @@ select.input{appearance:auto}
 .chip.now{background:var(--blue-mid);border-color:#A9C7F6;color:#0F2C66;font-weight:600}
 .chip.now.ehr{background:#FBDDC3;border-color:#F2BE91;color:#5B2A05}
 .chip .who{display:block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:inherit;opacity:.75;margin-bottom:2px}
-.payload{background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:14px;font-family:var(--mono);font-size:12px;line-height:1.6;max-height:300px;overflow:auto;white-space:pre-wrap;word-break:break-word;min-height:120px}
+.payload{background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:14px;font-family:var(--code);font-size:12px;line-height:1.6;max-height:300px;overflow:auto;white-space:pre-wrap;word-break:break-word;min-height:120px}
 .payload .k,.raw .k{color:#1F4E8C}
 .payload .s,.raw .s{color:#2F6B4F}
 .payload .n,.raw .n{color:#8F6210}
@@ -315,7 +315,7 @@ details.sec[open] > summary::after{transform:rotate(-135deg);margin-bottom:-2px}
 .drawer dt{color:var(--muted)}
 .drawer dd{margin:0;overflow-wrap:anywhere}
 .notetext{white-space:pre-wrap;font-size:13px;line-height:1.55;padding:14px;border-radius:12px;background:var(--sunk);border:1px solid var(--line);max-height:46vh;overflow:auto}
-.raw{font-family:var(--mono);font-size:12px;white-space:pre-wrap;padding:12px;border-radius:12px;background:var(--sunk);border:1px solid var(--line);overflow:auto}
+.raw{font-family:var(--code);font-size:12px;white-space:pre-wrap;padding:12px;border-radius:12px;background:var(--sunk);border:1px solid var(--line);overflow:auto}
 .x{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center}
 
 /* ---------- v4: dictation workspace ---------- */
@@ -498,6 +498,7 @@ h1,h2,.logo{font-family:var(--serif);font-weight:500;letter-spacing:-.005em}
 h2.label{font-family:var(--sans);font-weight:600;color:var(--steel);letter-spacing:.06em}
 .hxtext{font-family:var(--serif);font-size:18px;line-height:1.55;color:var(--text)}
 .hxtext.none{font-family:var(--sans)}
+body{font-variant-numeric:lining-nums}
 </style>
 </head>
 <body>

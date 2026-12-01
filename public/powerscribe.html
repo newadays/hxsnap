@@ -8,7 +8,7 @@
 <title>Simulated Dictation System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&display=swap">
 <style>
 /* Laid out like the PowerScribe One Report Editor in Microsoft's public help
    (support.microsoft.com/powerscribe-one/report-editor-screen-elements): a light window (HxSnap's porcelain and blues) with
@@ -20,9 +20,9 @@
   --text:#14233A; --muted:#5A6779; --faint:#8994A3; --label:#14233A;
   --accent:#1F4E8C; --accent-hi:#163A6A; --tab:#1F4E8C;
   --bracket:#8AA6C8; --fill:#2F6B4F; --tmpl:#3D6C99; --warn:#8F6210;
-  --sans:'Instrument Sans','Segoe UI',system-ui,-apple-system,sans-serif;
+  --sans:'Newsreader','Iowan Old Style',Georgia,serif;
   --doc:'Newsreader','Iowan Old Style',Georgia,serif;
-  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  --mono:'Newsreader','Iowan Old Style',Georgia,serif; --code:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
@@ -102,7 +102,7 @@ details.sec>summary .n{margin-left:auto;font-weight:500;color:var(--muted);lette
 .fields{list-style:none;margin:0;padding:0}
 .fields button{display:block;width:100%;text-align:left;padding:4px 0;border:0;background:none;color:var(--text);font-size:12.5px}
 .fields button:hover{color:#1F4E8C}
-.raw{width:100%;min-height:76px;margin-top:4px;padding:6px;background:#F7F8FA;border:1px solid var(--line);border-radius:2px;font-family:var(--mono);font-size:11px;resize:vertical}
+.raw{width:100%;min-height:76px;margin-top:4px;padding:6px;background:#F7F8FA;border:1px solid var(--line);border-radius:2px;font-family:var(--code);font-size:11px;resize:vertical}
 .btnrow{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
 .err{color:#A33A30;font-size:12px;margin-top:6px}
 .navfoot{display:flex;justify-content:flex-end;padding:4px 6px;border-top:1px solid var(--line)}
@@ -135,7 +135,7 @@ details.raw-hl7 summary{cursor:pointer}
 details.raw-hl7 dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:8px 0}
 details.raw-hl7 dt{color:var(--faint)}
 details.raw-hl7 dd{margin:0}
-details.raw-hl7 pre{margin:0;padding:10px;background:#F7F8FA;border:1px solid var(--line);font-family:var(--mono);font-size:11.5px;color:#3D4B5E;white-space:pre-wrap;word-break:break-all}
+details.raw-hl7 pre{margin:0;padding:10px;background:#F7F8FA;border:1px solid var(--line);font-family:var(--code);font-size:11.5px;color:#3D4B5E;white-space:pre-wrap;word-break:break-all}
 .blankpage{padding:60px 28px;color:var(--muted);font-family:var(--sans);font-size:14px;line-height:1.6;max-width:640px}
 .blankpage b{color:var(--text);font-weight:600}
 .aistrip{display:flex;align-items:center;gap:10px;padding:6px 12px;border-top:1px solid var(--line);background:#FBFAF8;color:var(--muted);font-size:12px;min-width:0}
@@ -252,6 +252,7 @@ a.dc-cite{text-decoration:none}
 .editor{box-shadow:inset 0 1px 0 #EEF0F3}
 .doc{font-size:18px;line-height:1.6}
 .edhead .title{font-family:var(--doc);font-weight:500;font-size:16px}
+body{font-variant-numeric:lining-nums}
 </style>
 </head>
 <body>
