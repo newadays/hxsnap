@@ -142,6 +142,8 @@ describe('numbers inside names', () => {
 		const { evidenceIn } = await import('../src/verify');
 		expect(evidenceIn('Pneumonia due to COVID-19 in March 2020; eGFR 19').numbers).toEqual([19]);
 		expect(evidenceIn('History of COVID-19').numbers).toEqual([]);
+		// Marker and stage names are names: TTF-1, p40, HER2, pT3N1a; the 2.8 cm is a value.
+		expect(evidenceIn('TTF-1 positive, p40 negative, HER2 negative, pT3N1a, 2.8 cm mass').numbers).toEqual([2.8]);
 	});
 });
 

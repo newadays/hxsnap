@@ -676,7 +676,11 @@ function ctxFacts(e) {
           '<span class="lab-r">' + spark(it.trend, it.ref, 70, 22) + srcChips(it.src, it.lab + ' ' + it.unit + ' ' + it.trend.map(function (t) { return t[1] + ' on ' + fdate(t[0]); }).join(', ')) + '</span></div>';
       }).join('');
     } else {
-      body = s.items.map(function (it) { return '<div class="it' + (it.flag ? ' flag' : '') + '"><span class="t">' + esc(it.text) + '</span>' + srcChips(it.src, it.text) + '</div>'; }).join('');
+      body = s.items.map(function (it) {
+        // A fact from a note shows the words it stands on.
+        var q = it.quote ? '<span class="quote" title="The note’s words, checked by code">“' + esc(it.quote) + '”</span>' : '';
+        return '<div class="it' + (it.flag ? ' flag' : '') + '"><span class="t">' + esc(it.text) + q + '</span>' + srcChips(it.src, it.text) + '</div>';
+      }).join('');
     }
     return '<details class="sec"' + (i < 3 || s.key === 'safety' ? ' open' : '') + '><summary>' + esc(TITLE[s.key] || s.title) + ' <span class="cnt">' + s.items.length + '</span></summary><div class="items">' + body + '</div></details>';
   }).join('') + (empty.length ? '<p class="none-in">Nothing relevant in ' + esc(empty.join(', ').toLowerCase()) + '.</p>' : '');

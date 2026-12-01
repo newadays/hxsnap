@@ -1,0 +1,51 @@
+PRIMARY CARE PROGRESS NOTE - NEW PATIENT
+Date of service: 2024-03-18
+Pt: Priya Vandermeer   DOB: 1978-03-03   Sex: F   Age: 46
+
+CC: est care w/ new PCP, no acute complaints
+
+HPI: 46 y/o F presents to establish care after moving to area, previous PCP out of network. Feels well overall. Denies new sx. Occasional seasonal allergy sx in spring, uses cetirizine prn w/ good effect. Occ heartburn after spicy food, uses OTC antacid maybe 1-2x/mo. No other concerns today.
+
+PMH: seasonal allergic rhinitis, mild GERD (diet controlled)
+PSH: appy as a kid; lap chole ~5 yrs ago for gallstones; C-section x2
+Meds: cetirizine 10mg PO daily prn, calcium carbonate prn
+Allergies: NKDA
+FHx: mother HTN, father hyperlipidemia
+SHx: married, 2 children. Works in accounting. Never smoker. EtOH socially, 1-2 glasses wine/wk. No drug use. Walks 3x/wk.
+
+ROS:
+Const: neg fever, chills, wt change
+HEENT: +seasonal nasal congestion, o/w neg
+CV: neg CP, palpitations
+Resp: neg SOB, cough
+GI: occ heartburn as above, neg n/v/d, neg abd pain
+GU: neg dysuria
+MSK: neg
+Neuro: neg HA
+Psych: neg depression/anxiety
+All other systems reviewed and neg
+
+Vitals: BP 122/78  HR 72  T 98.4F  RR 14  SpO2 99% RA  Wt 148 lb  Ht 5'5"  BMI 24.6
+
+PE:
+Gen: well appearing, NAD
+HEENT: NCAT, PERRL, TMs clear, op clear
+Neck: supple, no LAD, no thyromegaly
+CV: RRR, no m/r/g
+Lungs: CTAB
+Abd: soft, NT/ND, +BS, well healed lap port scars and low transverse scar, no HSM
+Ext: no edema
+Skin: no rashes
+Neuro: A&Ox3, grossly nonfocal
+
+A/P:
+46 y/o F establishing care, overall healthy.
+1. Health maint - fasting lipids, CMP, CBC, A1c, TSH ordered. Screening mammo ordered. Colon cancer screening discussed, pt prefers colonoscopy, referral placed. Pap/HPV status unclear, will request outside records. Tdap status unknown, given today.
+2. Allergic rhinitis - cont cetirizine prn
+3. GERD - mild, lifestyle modification reviewed, cont prn antacid
+4. Records release signed for prior PCP
+
+F/u 1 yr for annual or sooner prn. Will call w/ lab results.
+
+Electronically signed: Jonah Okafor-Pell, MD
+Internal Medicine

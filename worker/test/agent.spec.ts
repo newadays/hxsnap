@@ -330,3 +330,90 @@ describe('the run cache', () => {
 		expect(second.events).toEqual(first.events);
 	});
 });
+
+describe('facts from notes', () => {
+	const history = { text: '65-year-old man with hypertension. Evaluate for acute infarct.', fact_refs: ['P', 'H1', 'Q'] };
+	/** The notes read_notes returned to the model, from the tool result in the facts call. */
+	const notesShown = (b: Body) => {
+		for (const m of b.messages) {
+			if (typeof m.content === 'string') continue;
+			for (const c of m.content as unknown as ToolResult[]) {
+				if (c.type === 'tool_result' && c.tool_use_id === 'n') return (JSON.parse(c.content) as { notes: { ref: string; date: string; text: string }[] }).notes;
+			}
+		}
+		throw new Error('no read_notes result');
+	};
+	const retrieve: Reply = { stop_reason: 'tool_use', content: [...(RETRIEVE as { content: ContentBlock[] }).content, toolUse('n', 'read_notes', { match: 'hypertension', limit: 5 })] };
+
+	it('keeps a fact whose quote the cited note says, and drops a misquote, a missing quote and a date the note does not give', async () => {
+		let note = { ref: '', date: '', text: '' };
+		const facts = (b: Body) => {
+			note = notesShown(b)[0];
+			const said = /[^.\n]*hypertension[^.\n]*/i.exec(note.text)![0].trim();
+			return text({
+				clinical_question: 'Evaluate for acute infarct.',
+				sections: [
+					{
+						key: 'history',
+						items: [
+							{ text: 'Hypertension', sources: [note.ref], quotes: [said.replace(/\s+/g, '  ').toUpperCase()] }, // case and spacing differ: still the note's words
+							{ text: 'Right nephrectomy', sources: [note.ref], quotes: ['s/p right nephrectomy'] }, // not in the note
+							{ text: 'Hypertension · per the note', sources: [note.ref], quotes: [] }, // no quote
+							{ text: `Hypertension · since ${Number(note.date.slice(0, 4)) - 3}`, sources: [note.ref], quotes: [said] }, // a year the note does not give
+						],
+					},
+				],
+			});
+		};
+		const { briefing, summary, events } = await run({ retrieve: () => retrieve, facts, history: () => text(history) });
+		const kept = section(briefing!, 'history') as Item[];
+		expect(kept.map((i) => i.text)).toContain('Hypertension');
+		expect(kept.find((i) => i.text === 'Hypertension')!.quote).toMatch(/HYPERTENSION/);
+		const reasons = summary.dropped.map((d) => `${d.text}: ${d.reason}`).join('\n');
+		expect(reasons).toMatch(/Right nephrectomy: quotes "s\/p right nephrectomy", which the cited note does not say/);
+		expect(reasons).toMatch(/per the note: cites a note without quoting/);
+		expect(reasons).toMatch(/since \d{4}: date \d{4} is not in its sources/);
+		expect(events.some((e) => e.event === 'step' && /read_notes/.test((e.data as { chip: string }).chip))).toBe(true);
+	});
+
+	it('sends rejected facts back once with the reasons, and keeps a repair that passes the same checks', async () => {
+		const facts = (b: Body, n: number) => {
+			const note = notesShown(b)[0];
+			const said = /[^.\n]*hypertension[^.\n]*/i.exec(note.text)![0].trim();
+			const year = Number(note.date.slice(0, 4)) - 3;
+			if (n === 1) {
+				return text({ clinical_question: 'Evaluate for acute infarct.', sections: [{ key: 'history', items: [{ text: `Hypertension · since ${year}`, sources: [note.ref], quotes: [said] }] }] });
+			}
+			const last = b.messages.at(-1)!;
+			expect(String(last.content)).toMatch(new RegExp(`Hypertension · since ${year}": date ${year} is not in its sources`));
+			return text({ clinical_question: 'Evaluate for acute infarct.', sections: [{ key: 'history', items: [{ text: 'Hypertension', sources: [note.ref], quotes: [said] }] }] });
+		};
+		const { briefing, summary, calls } = await run({ retrieve: () => retrieve, facts, history: () => text(history) });
+		expect(calls.filter((c) => c.kind === 'facts')).toHaveLength(2);
+		expect((section(briefing!, 'history') as Item[]).map((i) => i.text)).toContain('Hypertension');
+		expect(summary.dropped.map((d) => d.text)).toEqual([expect.stringMatching(/since \d{4}/)]); // the rejected version stays on record
+	});
+
+	it('takes an event date from an operative or pathology report, never from a progress note', async () => {
+		const facts = (b: Body) => {
+			const note = notesShown(b)[0];
+			const said = /[^.\n]*hypertension[^.\n]*/i.exec(note.text)![0].trim();
+			const month = new Date(`${note.date}T12:00:00Z`).toLocaleString('en-US', { month: 'long', timeZone: 'UTC' });
+			return text({
+				clinical_question: 'Evaluate for acute infarct.',
+				sections: [
+					{
+						key: 'history',
+						items: [
+							{ text: `Hypertension · ${month} ${note.date.slice(0, 4)}`, sources: [note.ref], quotes: [said] }, // the note's date as the event's
+							{ text: `Hypertension · noted ${month} ${note.date.slice(0, 4)}`, sources: [note.ref], quotes: [said] }, // says when it was noted
+						],
+					},
+				],
+			});
+		};
+		const { briefing, summary } = await run({ retrieve: () => retrieve, facts, history: () => text(history) });
+		expect((section(briefing!, 'history') as Item[]).map((i) => i.text).filter((t) => /Hypertension/.test(t))).toEqual([expect.stringMatching(/noted/)]);
+		expect(summary.dropped.some((d) => /^Hypertension · [A-Z]/.test(d.text))).toBe(true);
+	});
+});

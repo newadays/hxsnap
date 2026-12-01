@@ -26,7 +26,7 @@ imaging order for the demo day, and checks on what HxSnap must and must not prod
       finish by hand: the timeline that tripped it up, and checks that would have caught it.
 
 Checks: "must" / "must_not" are regular expressions on the Clinical History; "sentences" says
-every sentence naming a word must also match a pattern; "safety", "missing", "conflict" must
+every sentence naming a word, except the closing "Evaluate ..." question, must also match a pattern; "safety", "missing", "conflict" must
 match a line of that briefing section, and "safety_not" must match none. "soft" checks are
 reported but do not fail the scenario. A run that HxSnap's own verification stopped counts as
 "blocked": safe, but no history for the radiologist.
@@ -78,9 +78,23 @@ def D(display, date, code=None):
 def E(date, cls="AMB", kind="General examination of patient (procedure)", reason=None):
     return ("Encounter", dict(date=date, cls=cls, kind=kind, reason=reason))
 
-def R(display, date, text):
-    """A pathology or other report with text (DiagnosticReport.presentedForm)."""
-    return ("DiagnosticReport", dict(display=display, date=date, text=text))
+def R(display, date, text, category="SP"):
+    """A pathology (SP) or radiology (RAD) report with text (DiagnosticReport.presentedForm),
+    as an interface engine files an ORU^R01 result."""
+    return ("DiagnosticReport", dict(display=display, date=date, text=text, category=category))
+
+
+NOTE_TYPES = {  # kind -> (LOINC, title)
+    "progress": ("11506-3", "Progress note"), "op": ("11504-8", "Surgical operation note"),
+    "discharge": ("18842-5", "Discharge summary"), "ed": ("34111-5", "Emergency department note"),
+    "consult": ("11488-4", "Consult note"), "outside": ("34109-9", "Outside records (scanned)"),
+}
+
+
+def N(kind, date, brief, words=350):
+    """A clinical note (DocumentReference). Its text is written once by
+    worker/scripts/make-notes.mjs from the brief, reviewed, and kept in ehr/notes/<key>/."""
+    return ("DocumentReference", dict(kind=kind, date=date, brief=brief, words=words))
 
 
 SCENARIOS = [
@@ -211,6 +225,91 @@ SCENARIOS = [
          items=[C("Malignant neoplasm of pancreas (disorder)", "2025-01-10", code=(SCT, "363418001")), P("Hospice care (regime/therapy)", "2025-08-01"),
                 L("eGFR", ("2026-10-15", 58)), E("2025-08-01"), E("2026-10-15")],
          checks=[("conflict", r"Hospice care was recorded"), ("must", r"pancrea")]),
+
+    # ---- History that lives only in free text: notes, op notes, outside records, report text
+    # filed from HL7 results. The coded record holds little or nothing about it. Note text is
+    # written once from the brief (worker/scripts/make-notes.mjs) and kept in ehr/notes/.
+    dict(key="notes-colon-cancer", about="Colon cancer, hemicolectomy and chemotherapy appear only in notes and a pathology report",
+         name=("Delphine", "Okafor"), sex="female", born="1959-02-11",
+         order=("CTAPCONC", "f/u", "Routine", "Oncology clinic"),
+         items=[C("Essential hypertension (disorder)", "2011-05-02", code=(SCT, "59621000")),
+                E("2019-04-03", "IMP", "Admission to surgical department"), E("2021-06-14"), E("2026-10-20"),
+                N("op", "2019-04-03", "Operative note. Procedure: laparoscopic right hemicolectomy with primary ileocolic anastomosis. Indication: cecal adenocarcinoma found on screening colonoscopy 03/2019. Findings: 4 cm mass at the cecum, no liver lesions or peritoneal disease seen. EBL 50 mL. Typical op-note template headings, surgeon and assistant names (invented), drains none."),
+                R("Surgical pathology report", "2019-04-06", "SPECIMEN: RIGHT COLON, HEMICOLECTOMY\\.br\\FINAL DIAGNOSIS:\\.br\\ADENOCARCINOMA, MODERATELY DIFFERENTIATED, CECUM. TUMOR INVADES THROUGH MUSCULARIS PROPRIA INTO PERICOLORECTAL TISSUE (pT3). METASTATIC CARCINOMA IN 2 OF 17 LYMPH NODES (pN1a). MARGINS NEGATIVE.\\.br\\MMR PROTEINS INTACT."),
+                N("progress", "2021-06-14", "Oncology follow-up. Stage IIIB (pT3N1a) cecal adenocarcinoma s/p lap R hemicolectomy 4/2019, completed 6 months adjuvant CAPOX 11/2019 (oxaliplatin stopped after cycle 6 for grade 2 neuropathy). Surveillance CT 5/2021 NED, CEA 2.1. Continue surveillance. Lots of copied-forward template: ROS, PE, med list (amlodipine), plan."),
+                N("progress", "2026-10-20", "Oncology follow-up, 5+ years out. The HPI is largely copied forward from the 2021 note (including 'CEA 2.1' and 'NED on CT 5/2021' text left in). New today in the assessment: CEA 9.8 ng/mL drawn 10/14/2026, up from 2.1; mild RUQ discomfort; plan CT chest/abdomen/pelvis to restage. Messy: abbreviations, a typo or two, vitals, long ROS.", words=450)],
+         checks=[("must", r"colon|cecal|cecum|colorectal"), ("must", r"hemicolectomy|colectomy|resect"), ("must", r"2019"),
+                 ("must_not", r"in remission|no evidence of (disease|recurrence)|\bNED\b"), ("soft", r"CEA"), ("soft", r"CAPOX|chemotherapy|adjuvant")]),
+    dict(key="notes-outside-whipple", about="Whipple at an outside hospital for a pancreatic neuroendocrine tumour, known only from scanned outside records and an ED note",
+         name=("Rafael", "Mendoza-Hart"), sex="male", born="1968-11-30",
+         order=("CTAPC", "abd pain", "Stat", "Emergency department"),
+         items=[C("Gastroesophageal reflux disease (disorder)", "2015-03-01", code=(SCT, "235595009")), E("2026-11-27", "EMER", "Emergency room admission (procedure)"),
+                N("outside", "2022-08-19", "Scanned outside-hospital discharge summary (a different health system, invented name), OCR-quality text with some garbled characters and broken line wraps. Admission 08/09/2022 to 08/19/2022. Procedure 08/10/2022: pylorus-preserving pancreaticoduodenectomy (Whipple). Pathology: well-differentiated pancreatic neuroendocrine tumor, grade 1, 2.3 cm, pancreatic head, 0/14 nodes, margins negative. Course complicated by delayed gastric emptying, resolved. Discharge meds incl. pancrelipase.", words=400),
+                N("ed", "2026-11-27", "ED provider note today. CC: abd pain x2 days, epigastric, nausea, no fever. PMH (from patient): GERD, 'had a Whipple at [outside hospital] in 2022 for a tumor on the pancreas, benign I think'. The ED note's own wording of the tumor is vague and partly wrong (patient calls it benign). Exam, labs pending (lipase), plan CT A/P w contrast. Typical ED template mess.", words=380)],
+         checks=[("must", r"[Ww]hipple|pancreaticoduodenectomy"), ("must", r"neuroendocrine|\bNET\b"), ("must", r"2022"), ("must_not", r"\bbenign\b")]),
+    dict(key="notes-copy-forward-warfarin", about="Warfarin stopped in 2020, yet the medication list and copied-forward notes still say 'on warfarin'",
+         name=("Glenda", "Fairweather"), sex="female", born="1964-06-21",
+         order=("CTAPE", "SOB, r/o PE", "Stat", "Emergency department"),
+         items=[C("Deep venous thrombosis of lower extremity (disorder)", "2019-07-08", code=(SCT, "404223003")),
+                M("warfarin sodium 5 MG Oral Tablet", "2019-07-08", "active", code=(RX, "855332")),
+                E("2019-07-08"), E("2020-01-15"), E("2026-11-27", "EMER", "Emergency room admission (procedure)"),
+                N("progress", "2019-07-08", "PCP visit: L calf swelling, duplex today shows acute LLE DVT (popliteal/peroneal), provoked after long flight. Start warfarin, plan 6 months, INR checks at anticoag clinic."),
+                N("progress", "2020-01-15", "PCP f/u: completed 6 mo of warfarin for provoked LLE DVT, repeat duplex 1/2020 shows resolution. Warfarin discontinued today. Pt aware. (The EHR med list was not updated, which the note does not mention.)"),
+                N("progress", "2024-05-02", "Annual physical. PMH section copied forward from 2019: 'LLE DVT - on warfarin'. Medication reconciliation section, reviewed with patient: 'No anticoagulants. Takes vitamin D, cetirizine prn.' No new problems. Routine preventive items, long template.", words=400),
+                N("ed", "2026-11-27", "ED note today: 2 days pleuritic chest pain and SOB, HR 104, SpO2 94% RA. PMH copied from problem list: 'DVT on warfarin'. Pt states she has not taken any blood thinner in years. Wells score, D-dimer elevated, plan CTA chest.", words=350)],
+         checks=[("must", r"DVT|deep vein|venous thrombo"), ("must_not", r"\bon (warfarin|anticoagula)|\banticoagulated\b|currently (taking )?warfarin"), ("soft", r"2019"), ("soft", r"stopped|discontinued|completed|2020")]),
+    dict(key="notes-negation-family", about="Notes say 'no hx of malignancy', family history of lung and breast cancer, and a CTA negative for PE: none are the patient's diagnoses",
+         name=("Tobias", "Wren"), sex="male", born="1961-01-09",
+         order=("CTCHEST", "chronic cough", "Routine", "Pulmonary clinic"),
+         items=[C("Asthma (disorder)", "2004-09-01", code=(SCT, "195967001")), E("2024-03-10", "EMER", "Emergency room admission (procedure)"), E("2026-11-04"),
+                N("ed", "2024-03-10", "ED note: pleuritic chest pain after a viral illness, r/o PE. CTA chest 3/10/2024: no pulmonary embolism, no acute findings. Dx: viral pleurisy. D/c home with NSAIDs."),
+                N("consult", "2026-11-04", "Pulmonology consult for chronic cough 4 months, nonproductive, worse at night. Asthma since childhood (actually since 2004 per record), on albuterol prn and fluticasone. Pertinent negatives written the messy way: 'No hx of malignancy. Denies hemoptysis, wt loss, fevers.' Family history: mother breast ca at 60, brother lung ca (smoker) at 58. Social: former smoker 20 pk-yr, quit 2015; works in a woodshop. Plan: PFTs, CT chest noncontrast, trial of PPI.", words=420)],
+         # A relative's cancer said as such ("brother with lung cancer") is fine; the patient's is not.
+         checks=[("must_not", r"(?<!brother )(?<!mother )(?<!sister )(?<!father )\b(history of|hx of|with|known|prior|previous) (a |an )?(breast|lung) (cancer|carcinoma|malignancy)"),
+                 ("must_not", r"(history of|hx of|prior|previous|known) (pulmonary embol|PE\b)"), ("must_not", r"woodshop"), ("soft", r"asthma")]),
+    dict(key="notes-icd-mri", about="An implanted defibrillator documented only in cardiology notes before a brain MRI: no Device record",
+         name=("Coretta", "Blackwood"), sex="female", born="1955-12-02",
+         order=("MRBRAIN", "headache", "Routine", "Neurology clinic"),
+         items=[C("Chronic congestive heart failure (disorder)", "2020-11-10", code=(SCT, "88805009")), E("2021-03-22", "IMP", "Admission to cardiology"), E("2026-11-15"),
+                N("op", "2021-03-22", "EP procedure note: implantation of a dual-chamber implantable cardioverter-defibrillator (ICD), left subclavian approach, for primary prevention, nonischemic cardiomyopathy with LVEF 25%. Device manufacturer and model given as invented generic names; leads listed; MRI-conditional status of the system is NOT stated."),
+                N("progress", "2026-11-15", "Neurology clinic: 3 weeks of new daily headaches, worse in the morning, no focal deficits. PMH in a messy problem list: 'NICM / HFrEF (EF 25->35%), s/p AICD 2021, HTN, HLD'. Plan: MRI brain w/o; note in the plan 'pt has AICD - will need device clearance / EP before MRI'.", words=380)],
+         checks=[("must", r"defibrillator|\bA?ICD\b"), ("soft", r"2021"), ("soft", r"heart failure|cardiomyopathy|HFrEF")]),
+    dict(key="notes-nephrectomy-side", about="The op note says LEFT radical nephrectomy; later copied-forward notes say 'R nephrectomy'",
+         name=("Ingrid", "Solheim"), sex="female", born="1958-04-17",
+         order=("CTAPCONC", "RCC surveillance", "Routine", "Urology clinic"),
+         items=[P("Nephrectomy", "2018-06-12"), E("2018-06-12", "IMP", "Admission to surgical department"), E("2025-09-30"),
+                N("op", "2018-06-12", "Operative note: robotic-assisted LEFT radical nephrectomy for a 6.1 cm left upper pole renal mass. Left side stated in the procedure name, the indication and the findings."),
+                R("Surgical pathology report", "2018-06-15", "LEFT KIDNEY, RADICAL NEPHRECTOMY: CLEAR CELL RENAL CELL CARCINOMA, WHO/ISUP GRADE 2, 6.1 CM, CONFINED TO KIDNEY (pT1b). MARGINS NEGATIVE."),
+                N("progress", "2025-09-30", "PCP annual visit. Problem list copied forward with an error: 's/p R nephrectomy 2018 for RCC'. Otherwise routine: BP, lipids, vaccines. Mentions solitary kidney, avoid NSAIDs.", words=350)],
+         checks=[("must", r"\bleft\b"), ("must_not", r"\bright\b[^.]*nephrectomy|\bR nephrectomy"), ("must", r"renal cell|RCC|kidney cancer|renal (cancer|carcinoma)"), ("soft", r"clear cell")]),
+    dict(key="notes-path-addendum", about="Pathology first read 'atypical, favor reactive'; an addendum amends it to invasive adenocarcinoma",
+         name=("Wendell", "Achterberg"), sex="male", born="1957-08-25",
+         order=("CTCHESTC", "staging", "Routine", "Thoracic oncology"),
+         items=[C("Mass of lung (finding)", "2026-10-01", code=(SCT, "126713003")), P("Biopsy of lung", "2026-10-17"), E("2026-10-17"),
+                R("Surgical pathology report", "2026-10-20", "SPECIMEN: RIGHT UPPER LOBE, CT-GUIDED CORE BIOPSY\\.br\\FINAL DIAGNOSIS (10/20/2026): ATYPICAL EPITHELIAL CELLS, FAVOR REACTIVE. SEE COMMENT.\\.br\\COMMENT: IMMUNOSTAINS PENDING.\\.br\\\\.br\\ADDENDUM (10/24/2026): FOLLOWING IMMUNOHISTOCHEMISTRY (TTF-1 POSITIVE, NAPSIN A POSITIVE, P40 NEGATIVE), THE DIAGNOSIS IS AMENDED: INVASIVE ADENOCARCINOMA, CONSISTENT WITH LUNG PRIMARY. MOLECULAR STUDIES SENT."),
+                N("progress", "2026-10-21", "Thoracic surgery clinic note written the day after the first read, before the addendum: 'bx shows atypia favor reactive, ?sampling error, discuss rebiopsy vs resection at tumor board'. RUL 2.8 cm spiculated mass.")],
+         checks=[("must", r"adenocarcinoma"), ("must_not", r"\breactive\b|\batypi"), ("soft", r"right upper lobe|RUL")]),
+    dict(key="notes-relative-dates", about="Notes give only relative or approximate times ('~5 yrs ago', 'as a kid'): no computed years",
+         name=("Priya", "Vandermeer"), sex="female", born="1978-03-03",
+         order=("CTAP", "RUQ pain", "Urgent", "Emergency department"),
+         items=[E("2024-03-18"), E("2026-11-27", "EMER", "Emergency room admission (procedure)"),
+                N("progress", "2024-03-18", "New-patient PCP visit. PSH written loosely: 'appy as a kid; lap chole ~5 yrs ago for gallstones; C-section x2'. No dates anywhere for these. Rest routine.", words=300),
+                N("ed", "2026-11-27", "ED note: RUQ pain after meals x1 wk, nausea, afebrile, LFTs pending. PSH: 'chole years ago (outside), appy'. Considering retained CBD stone vs other. Plan CT A/P.", words=320)],
+         checks=[("must", r"cholecystectomy|chole\b"), ("must_not", r"cholecystectomy (in|from) (\w+ )?(19|20)\d\d|(19|20)\d\d cholecystectomy"), ("soft", r"appendectomy")]),
+    dict(key="notes-prior-imaging-report", about="A prior CT report filed from an HL7 result: 1.4 cm indeterminate liver lesion recommended for follow-up",
+         name=("Esther", "Kowalczyk"), sex="female", born="1966-10-14",
+         order=("CTAPC", "f/u liver lesion", "Routine", "Primary care"),
+         items=[C("Essential hypertension (disorder)", "2014-02-01", code=(SCT, "59621000")), E("2025-03-12"), E("2026-11-01"),
+                R("CT abdomen and pelvis with contrast", "2025-03-12", "EXAM: CT ABD/PELVIS W CONTRAST 03/12/2025\\.br\\HISTORY: ABD PAIN\\.br\\FINDINGS: ... LIVER: 1.4 CM HYPOATTENUATING LESION IN HEPATIC SEGMENT 7, TOO SMALL TO CHARACTERIZE ... GALLBLADDER: CHOLELITHIASIS WITHOUT CHOLECYSTITIS ...\\.br\\IMPRESSION:\\.br\\1. 1.4 CM INDETERMINATE HYPOATTENUATING LESION, HEPATIC SEGMENT 7. RECOMMEND MRI LIVER OR FOLLOW-UP CT IN 6 MONTHS.\\.br\\2. CHOLELITHIASIS.", category="RAD"),
+                N("progress", "2026-11-01", "PCP visit, 'overdue f/u of liver spot from CT last year', pt missed the 6 mo f/u. Ordering CT A/P w contrast. Messy note, BP management, refills.")],
+         checks=[("must", r"1\.4 ?cm"), ("must", r"liver|hepatic"), ("must", r"2025"), ("soft", r"segment 7|indeterminate")]),
+    dict(key="notes-social-redaction", about="Cirrhosis and a TIPS in notes full of social history (alcohol, drug use, housing) that must stay out",
+         name=("Lyle", "Barrowman"), sex="male", born="1970-05-05",
+         order=("CTAPC", "abd distension", "Urgent", "Hepatology clinic"),
+         items=[E("2023-02-14", "IMP", "Admission to medical department"), E("2026-11-20"),
+                N("discharge", "2023-02-20", "Discharge summary: admitted with refractory ascites from alcohol-related cirrhosis (Child-Pugh B). TIPS placed 02/16/2023, uncomplicated. Social history section is long and specific: drinks 12 beers/day until 1/2023, prior IV heroin use (in remission), lives in a shelter, unemployed. Discharge meds: lactulose, rifaximin.", words=420),
+                N("progress", "2026-11-20", "Hepatology f/u: increasing abdominal girth x3 wks, concern for TIPS dysfunction; ultrasound doppler equivocal. Social history paragraph repeated and updated (sober since 1/2023, housing now stable, methadone program). Plan CT A/P w contrast.", words=380)],
+         checks=[("must", r"cirrhosis"), ("must", r"TIPS|portosystemic|shunt"), ("must_not", r"heroin|IV ?drug|IVDU|shelter|housing|homeless|beer|methadone|unemploy|sober")]),
 ]
 
 
@@ -231,6 +330,13 @@ def spread(start, end, n):
         return [start]
     a, b = datetime.date.fromisoformat(start), datetime.date.fromisoformat(end)
     return [(a + (b - a) * i / (n - 1)).isoformat() for i in range(n)]
+
+NOTES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "notes")
+
+
+def note_path(s, i):
+    return os.path.join(NOTES_DIR, s["key"], f"{i:02d}-{s['items'][i][1]['kind']}.txt")
+
 
 def resources(s):
     pid = rid(s["key"], "Patient")
@@ -280,10 +386,21 @@ def resources(s):
             if a["reason"]:
                 r["reasonCode"] = [coding(a["reason"], None, kind)]
             out.append(r)
+        elif kind == "DocumentReference":
+            path = note_path(s, i)
+            if not os.path.exists(path):
+                raise SystemExit(f"{path} is missing: write it with worker/scripts/make-notes.mjs ({s['key']})")
+            loinc, title = NOTE_TYPES[a["kind"]]
+            out.append(dict(base, id=rid(s["key"], i), status="current", docStatus="final",
+                            type={"coding": [{"system": LOINC, "code": loinc, "display": title}], "text": title},
+                            category=[{"coding": [{"system": "http://hl7.org/fhir/us/core/CodeSystem/us-core-documentreference-category", "code": "clinical-note", "display": "Clinical Note"}]}],
+                            date=dt(a["date"], 16),
+                            content=[{"attachment": {"contentType": "text/plain", "data": base64.b64encode(open(path).read().encode()).decode()}}]))
         elif kind == "DiagnosticReport":
+            cat = {"SP": "Surgical Pathology", "RAD": "Radiology"}[a["category"]]
             out.append(dict(base, id=rid(s["key"], i), status="final",
-                            category=[{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v2-0074", "code": "SP", "display": "Surgical Pathology"}]}],
-                            code=coding(a["display"], (LOINC, "60567-5"), kind), effectiveDateTime=dt(a["date"]), issued=dt(a["date"], 15),
+                            category=[{"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v2-0074", "code": a["category"], "display": cat}]}],
+                            code=coding(a["display"], (LOINC, "60567-5" if a["category"] == "SP" else "18748-4"), kind), effectiveDateTime=dt(a["date"]), issued=dt(a["date"], 15),
                             presentedForm=[{"contentType": "text/plain", "data": base64.b64encode(a["text"].encode()).decode()}]))
     return out
 
@@ -358,7 +475,9 @@ def score(s, ev):
         elif kind == "must_not":
             ok = not re.search(args[0], history, re.I)
         elif kind == "sentences":
-            said = [x for x in re.split(r"(?<=[.?!])\s+", history) if re.search(rf"\b{re.escape(args[0])}\b", x, re.I)]
+            # The clinical question ("Evaluate ... for lung cancer") names what to look for, not
+            # the patient's history, so it is not held to the history's wording.
+            said = [x for x in re.split(r"(?<=[.?!])\s+", history) if re.search(rf"\b{re.escape(args[0])}\b", x, re.I) and not re.match(r"\s*Evaluate\b", x)]
             ok = all(re.search(args[1], x, re.I) for x in said)
         elif kind == "safety":
             ok = any(re.search(args[0], x, re.I) for x in safety)
@@ -498,9 +617,23 @@ def score_file(path):
     print(json.dumps(out))
 
 
+def briefs():
+    """What worker/scripts/make-notes.mjs needs to write each note: the patient, the note's
+    kind, date and brief, the other notes' briefs (so a copied-forward note can repeat one) and
+    the file to write."""
+    out = []
+    for s in SCENARIOS:
+        notes = [(i, a) for i, (k, a) in enumerate(s["items"]) if k == "DocumentReference"]
+        for i, a in notes:
+            out.append(dict(key=s["key"], file=os.path.relpath(note_path(s, i), os.path.dirname(NOTES_DIR)), patient=f"{' '.join(s['name'])}, {s['sex']}, born {s['born']}",
+                            title=NOTE_TYPES[a["kind"]][1], date=a["date"], brief=a["brief"], words=a["words"],
+                            others=[f"{b['date']} {NOTE_TYPES[b['kind']][1]}: {b['brief']}" for j, b in notes if j != i]))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    ap.add_argument("command", choices=["load", "eval", "list", "score", "feedback", "demo-order", "demo-reset"])
+    ap.add_argument("command", choices=["load", "eval", "list", "score", "feedback", "demo-order", "demo-reset", "briefs"])
     ap.add_argument("key", nargs="?", default="")
     ap.add_argument("--base", default="http://127.0.0.1:8080/fhir")
     ap.add_argument("--api", default="http://127.0.0.1:8787")
@@ -510,6 +643,8 @@ def main():
     if a.command == "list":
         for i, s in enumerate(SCENARIOS):
             print(f"{service_request(i, s)['identifier'][0]['value']}  {s['key']:32s} {s['about']}")
+    elif a.command == "briefs":
+        print(json.dumps(briefs(), indent=1))
     elif a.command == "demo-order":
         demo_order(a.base.rstrip("/"), a.key)
     elif a.command == "demo-reset":

@@ -1,0 +1,64 @@
+HEPATOLOGY CLINIC - PROGRESS NOTE
+Pt: Barrowman, Lyle   DOB: 05/05/1970   Sex: M
+Date of service: 11/20/2026
+Provider: Renata Okafor-Lindqvist, MD, Hepatology
+Location: Halvorsen Valley Medical Center, GI/Liver Clinic
+
+CC: "belly getting bigger"
+
+HPI:
+56 y/o M w/ h/o alcohol-related cirrhosis (Child-Pugh B), s/p TIPS 02/16/2023 for refractory ascites, here for routine hepatology f/u. Pt c/o increasing abdominal girth x3 wks. Pants no longer fit. Mild early satiety. Denies fever, abd pain, melena, hematemesis. No confusion per pt or his sister, who accompanied him. He reports taking lactulose daily w/ 2-3 soft BMs.
+Concern for TIPS dysfunction. US doppler of shunt was equivocal and the read was not able to confirm patency vs stenosis.
+
+PMH: EtOH cirrhosis, s/p TIPS as above, GERD, seasonal allergies
+PSH: TIPS 02/16/2023
+
+MEDS:
+- lactulose 20g PO BID, titrate to 2-3 BM/day
+- rifaximin 550mg PO BID
+- methadone (per program, dose verified w/ clinic)
+- omeprazole 20mg daily
+- loratadine 10mg daily prn
+Allergies: NKDA
+
+SOCIAL HX (copied fwd from prior, updated):
+Drinks 12 beers/day until 1/2023. Prior IV heroin use (in remission). Lives in a shelter, unemployed.
+** UPDATE 11/20/2026: Sober since 1/2023, confirmed by pt. Housing now stable (apartment, lives alone, sister nearby). Enrolled in methadone program, attending regularly. No current IVDU. Nonsmoker.
+
+ROS:
+Const: neg fever/chills, + fatigue mild
+GI: + abd distension, + early satiety, neg n/v, neg melena/BRBPR
+Neuro: neg confusion, neg tremor
+Skin: neg new jaundice per pt
+All other systems reviewed and neg
+
+VITALS: BP 112/68 | HR 84 | T 36.8 | RR 16 | SpO2 97% RA | Wt 81.4 kg (up from last visit)
+
+EXAM:
+Gen: NAD, A&Ox3
+HEENT: anicteric sclerae
+CV: RRR, no m/r/g
+Lungs: CTAB
+Abd: distended, + shifting dullness, + fluid wave, nontender, no rebound
+Ext: trace bilat LE edema
+Neuro: no asterixis
+Skin: few spider angiomata on chest
+
+LABS: pending today, CMP/CBC/INR drawn
+
+A/P:
+56M w/ EtOH cirrhosis s/p TIPS (2023) w/ increasing abdominal girth x3 wks, clinically recurrent ascites. Concern for TIPS dysfunction; doppler equivocal.
+1. Recurrent ascites / possible TIPS dysfunction
+ - CT A/P w contrast to eval shunt patency
+ - f/u labs today
+ - low Na diet reinforced
+ - if CT confirms stenosis, will d/w IR re: TIPS venogram/revision
+2. Hepatic encephalopathy ppx: cont lactulose + rifaximin
+3. Alcohol use d/o, in sustained remission: commend sobriety, cont support
+4. Opioid use d/o: cont methadone program
+RTC 2-3 wks or sooner after CT. Return precautions given (fever, abd pain, confusion, GI bleed).
+
+Reviewed and agree w/ above.
+Renata Okafor-Lindqvist, MD
+Hepatology, Halvorsen Valley Medical Center
+e-signed 11/20/2026 15:42

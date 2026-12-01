@@ -35,6 +35,8 @@ export interface Item {
 	text: string;
 	src: string[];
 	flag?: boolean;
+	/** The words of a cited note or report that state the fact. */
+	quote?: string;
 }
 
 export interface LabItem {

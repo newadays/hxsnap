@@ -1,0 +1,65 @@
+BROOKMERE VALLEY MEDICAL CENTER - EMERGENCY DEPARTMENT
+ED PROVIDER NOTE
+
+Pt: Mendoza-Hart, Rafael    DOB: 11/30/1968    Sex: M
+Date of service: 11/27/2026
+Arrival mode: walk-in    Triage acuity: ESI 3
+Attending: Dr. Lorna Vasquez-Abbott, MD
+
+CHIEF COMPLAINT: abd pain x2 days
+
+HPI:
+58 y/o M w/ PMH GERD, s/p Whipple presents c/o epigastric abd pain x2 days. Pain is constant, worse after eating. Assoc w/ nausea, no emesis. Denies fever, chills. Pt reports h/o "acid reflux" but states this feels different and worse than his usual reflux. Tried OTC antacid w/o relief. No sick contacts. Denies EtOH use.
+
+PMH (per pt):
+- GERD
+- "had a Whipple at [OSH] in 2022 for a tumor on the pancreas, benign I think." Pt unsure of path. Outside records not available in our system at this time.
+
+PSH:
+- Whipple 2022 (OSH) for pancreatic tumor, ?benign per pt
+
+MEDS: omeprazole 20mg daily (pt reports). Other home meds not confirmed, pharmacy to reconcile.
+ALLERGIES: seasonal allergies; NKDA
+SOCIAL: lives w/ wife, nonsmoker, denies drug use
+FAMILY: noncontributory
+
+ROS:
+Const: neg fever, neg chills
+CV: neg CP, neg palpitations
+Resp: neg SOB, neg cough
+GI: +abd pain, +nausea, neg vomiting, neg diarrhea, neg melena/BRBPR
+GU: neg dysuria
+All other systems reviewed and neg except as per HPI
+
+VITALS: T 98.4F  HR 92  BP 138/84  RR 16  SpO2 98% RA  Pain 6/10
+
+PHYSICAL EXAM:
+Gen: NAD, uncomfortable appearing, A&Ox3
+HEENT: NCAT, MMM
+CV: RRR, no m/r/g
+Resp: CTAB, no wheezes
+Abd: soft, well-healed surgical scar upper abdomen, TTP epigastrium, no rebound, no guarding, neg Murphy's, BS present
+Ext: no edema
+Skin: warm, dry, no jaundice
+Neuro: grossly nonfocal
+
+LABS:
+CBC, CMP, lipase, UA - pending
+Lipase pending at time of note
+
+MDM/ASSESSMENT:
+58 y/o M w/ epigastric pain + nausea x2d, afebrile, HDS. Hx GERD and remote Whipple for pancreatic tumor (pt reports benign, unverified). Ddx: gastritis/PUD, GERD flare, pancreatitis, biliary pathology, anastomotic complication, SBO less likely given exam. Hx of pancreatic resection warrants imaging.
+
+PLAN:
+- CT A/P w contrast
+- f/u lipase, CBC, CMP
+- IVF, ondansetron 4mg IV prn nausea
+- famotidine IV
+- obtain outside records from OSH re: Whipple/path
+- reassess after labs/imaging, dispo pending results
+
+Pt seen and examined. Plan discussed w/ pt, verbalized understanding and agrees.
+
+Electronically signed: Lorna Vasquez-Abbott, MD
+Emergency Medicine
+11/27/2026

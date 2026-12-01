@@ -1,0 +1,54 @@
+EMERGENCY DEPARTMENT NOTE
+Pt: WREN, TOBIAS   DOB: 01/09/1961   Sex: M   Age: 63
+Date of service: 03/10/2024
+Attending: R. Okonkwo-Lisle, MD   Facility: Harrowgate Valley Medical Ctr ED
+
+CC: chest pain, "hurts when I breathe in"
+
+HPI: 63yo M w/ h/o asthma p/w L-sided sharp CP, worse w/ deep inspiration and cough. Onset was after a recent viral illness w/ congestion, sore throat, myalgias, which has mostly resolved. Pain is nonexertional and nonradiating, 6/10, partially relieved by sitting up. Some mild SOB w/ the pain. Denies hemoptysis, leg swelling, recent travel, recent surgery or immobilization. No fevers currently. Tried acetaminophen at home w/ minimal relief. Using albuterol a bit more than usual since getting sick.
+
+PMH: asthma, seasonal allergies
+PSH: none per pt
+Meds: albuterol HFA prn, fluticasone inh BID, loratadine prn
+Allergies: NKDA
+Soc: former smoker, quit. Social EtOH. Works in woodshop.
+FHx: noncontributory for this visit
+
+ROS: +CP, +mild SOB, +recent URI sx. Neg for hemoptysis, LE edema, palpitations, syncope, abd pain, N/V. All other systems reviewed and neg.
+
+Vitals: T 99.1F  HR 94  BP 138/84  RR 18  SpO2 96% RA  Wt 88 kg
+
+PE:
+Gen: NAD, uncomfortable w/ deep breaths
+HEENT: mild pharyngeal erythema, no exudate
+Neck: supple, no JVD
+CV: RRR, no m/r/g, no rub appreciated
+Resp: CTAB, no wheeze. Splinting w/ deep inspiration. No crackles
+Chest wall: no reproducible tenderness
+Abd: soft, NT/ND
+Ext: no edema, calves soft and nontender bilat
+Neuro: A&Ox3, nonfocal
+
+ED course / results:
+ECG: NSR 92, normal axis, no acute ST/T changes, no diffuse STE or PR depression
+Trop: neg x2
+CBC: WBC 9.8, Hgb 14.6, plt 231
+BMP: wnl, Cr 0.9
+D-dimer: mildly elevated, so proceeded to CTA
+CXR: no infiltrate, no PTX, no effusion
+CTA chest 3/10/2024: No pulmonary embolism. No acute findings.
+
+MDM: Pleuritic CP following viral illness. PE r/o by CTA. Trop neg x2 and ECG w/o ischemic or pericarditis pattern. No PNA or PTX. Presentation c/w viral pleurisy.
+
+Dx: Viral pleurisy
+
+Plan / Dispo:
+- D/c home w/ NSAIDs: ibuprofen 600mg PO TID w/ food prn pain
+- cont home inhalers, albuterol prn
+- f/u w/ PCP
+- return precautions reviewed: worsening SOB, hemoptysis, fever, leg swelling, syncope, or CP that changes in character
+Pt verbalized understanding and agrees w/ plan. Stable for discharge.
+
+Reviewed and agree w/ resident documentation.
+R. Okonkwo-Lisle, MD, Emergency Medicine
+Electronically signed 03/10/2024
