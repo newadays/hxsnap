@@ -1,0 +1,38 @@
+# Tests and type check for the Worker (and the frontend's pure modules, which its tests load).
+# Runs on every pull request and every push to main. Needs no secrets: the tests replace the
+# Claude API with a scripted fake.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: worker/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+      - name: Frontend scripts parse
+        working-directory: public
+        run: for f in *.js; do node --check "$f"; done
