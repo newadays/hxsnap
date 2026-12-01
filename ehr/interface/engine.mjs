@@ -43,6 +43,7 @@ import { readFileSync, writeFileSync, mkdirSync, appendFileSync, existsSync } fr
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { execFile } from 'node:child_process';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..');
@@ -70,6 +71,7 @@ const CFG = {
 	dragonEnvironment: setting('DRAGON_ENVIRONMENT', 'demo-environment'),
 	dragonToken: setting('DRAGON_TOKEN', ''),
 	simulate: setting('SIMULATE', '1') === '1',
+	fhir: `http://127.0.0.1:${setting('HAPI_PORT', '8080')}/fhir`,
 	port: Number(setting('INTERFACE_PORT', '8790')),
 };
 
@@ -173,6 +175,26 @@ function startSimulators() {
 		const send = (code, body) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(body)); };
 		const url = new URL(req.url, 'http://x');
 		if (req.method === 'GET' && url.pathname === '/inbox') return send(200, { hl7: inbox.hl7, dragon: inbox.dragon });
+		// Demo orders: the test patients of ehr/scenarios.py, ordered from the page (via HxSnap's API).
+		if (req.method === 'GET' && url.pathname === '/scenarios') {
+			try { return send(200, { scenarios: await scenarioList() }); } catch (err) { return send(500, { error: 'ScenariosFailed', message: String(err.message || err) }); }
+		}
+		if (req.method === 'POST' && url.pathname === '/demo-order') {
+			let raw = '';
+			for await (const c of req) raw += c;
+			let key;
+			try { key = JSON.parse(raw).key; } catch { return send(400, { error: 'InvalidJson' }); }
+			try {
+				const known = await scenarioList();
+				const s = known.find((x) => x.key === key);
+				if (!s) return send(400, { error: 'UnknownScenario', message: `No test patient ${String(key).slice(0, 60)}` });
+				const acc = await placeDemoOrder(s.key);
+				log(`demo order ${acc} placed from the page: ${s.key}`);
+				return send(201, { acc, key: s.key, about: s.about });
+			} catch (err) {
+				return send(500, { error: 'OrderFailed', message: String(err.message || err).slice(0, 300) });
+			}
+		}
 		if (req.method === 'POST' && /^\/dragon\/api\/v1\/tenants\/[^/]+\/environments\/[^/]+\/draft-report-ai-results$/.test(url.pathname)) {
 			let raw = '';
 			for await (const c of req) raw += c;
@@ -188,6 +210,34 @@ function startSimulators() {
 		}
 		send(404, { error: 'NotFound' });
 	}).listen(CFG.port, '127.0.0.1', () => log(`simulated Dragon Copilot endpoint and inbox on http://127.0.0.1:${CFG.port}`));
+}
+
+const SCENARIOS_PY = join(ROOT, 'ehr', 'scenarios.py');
+const py = (args) => new Promise((resolve, reject) =>
+	execFile('python3', [SCENARIOS_PY, ...args], { timeout: 30_000 }, (err, out, errOut) => (err ? reject(new Error((errOut || err.message).trim())) : resolve(out))));
+
+/** The test patients: [{acc, key, about}] from `scenarios.py list`. */
+let scenarioCache = null;
+async function scenarioList() {
+	if (!scenarioCache) {
+		scenarioCache = (await py(['list'])).split('\n').map((l) => /^(ACC-\d+)\s+(\S+)\s+(.+)$/.exec(l.trim())).filter(Boolean)
+			.map(([, acc, key, about]) => ({ acc, key, about }));
+	}
+	return scenarioCache;
+}
+
+/** Orders one test patient's exam now (`scenarios.py demo-order`), one at a time so two clicks
+ * never take the same accession number. Returns the new accession, e.g. ACC-833203. */
+let orderQueue = Promise.resolve();
+function placeDemoOrder(key) {
+	const next = orderQueue.then(async () => {
+		const out = await py(['demo-order', key, '--base', CFG.fhir]);
+		const m = /ordered (ACC-\d+)/.exec(out);
+		if (!m) throw new Error(out.trim().slice(0, 200) || 'no accession in the output');
+		return m[1];
+	});
+	orderQueue = next.catch(() => {});
+	return next;
 }
 
 /** The required fields and patterns of Microsoft's draft-report-ingest-request-schema.json

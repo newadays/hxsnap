@@ -19,6 +19,8 @@ HAPI_ALLOW_FROM=
 # IP). Empty = this machine only; set it to serve the proxy (scripts/firewall.sh admits only it)
 HXSNAP_PORT=8787
 HXSNAP_ALLOW_FROM=
+# Dollars of Claude API use allowed per day (UTC) on this demo; past it, no new model calls
+HXSNAP_DAILY_BUDGET=10
 HAPI_HEAP=4g
 PG_SHARED_BUFFERS=2GB
 PG_EFFECTIVE_CACHE_SIZE=6GB

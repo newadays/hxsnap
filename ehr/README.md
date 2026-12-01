@@ -84,8 +84,16 @@ HxSnap's URL to see the report templates fill. Method and hospital steps:
 `scenarios.py` adds 16 hand-built patients with tricky histories, each with an order on the
 demo day (ACC-8331xx) and an answer key: `python3 ehr/scenarios.py load`, then
 `python3 ehr/scenarios.py eval --out eval/scenarios-<date>.md` (calls Claude, a few cents each).
-For a live demo, `python3 ehr/scenarios.py demo-order prostate-preop-psa` places a new order
-(ACC-8332nn) for a scenario patient; it reaches the dictation system in about 15-30 s.
+For a live demo, **New test order** in HxSnap's sidebar (or
+`python3 ehr/scenarios.py demo-order prostate-preop-psa`) places a new order (ACC-8332nn) for a
+scenario patient: the page opens it as it reaches the worklist, and the history reaches the
+dictation system in about 20-30 s. The page goes through HxSnap's API to the interface engine,
+which runs `scenarios.py`; at most 99 demo orders a day.
+
+**Daily model budget.** Runs, rewrites, questions and demo orders spend the Claude API key, so
+the API meters each day's spend (UTC) and stops calling the model at `HXSNAP_DAILY_BUDGET`
+dollars (default 10, in `ehr/.env`; about 300 runs). Stored histories are still shown past it.
+`GET /api/budget` shows the day's spend.
 `demo-reset` removes the demo orders and what the simulated ends received for them. The
 recorded demo video: demo-video/README.md.
 

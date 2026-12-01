@@ -10,6 +10,7 @@ import { EhrError, getDocument, getFhirResources, getPatientManifest, parseRef }
 import { json } from './http';
 import { getPatientRecord } from './patients';
 import { ageOn } from './rules';
+import { addSpend, BudgetError, checkBudget } from './spend';
 import {
 	addAudit,
 	addDelivery,
@@ -56,7 +57,7 @@ const latestKey = (acc: string) => `latest:${acc}`;
 
 const MAX_TEXT = 4000;
 
-async function readJson(request: Request): Promise<Record<string, unknown>> {
+export async function readJson(request: Request): Promise<Record<string, unknown>> {
 	const text = await request.text();
 	if (text.length > 64_000) throw new HttpError(413, 'too_large', 'Request body is too large');
 	let body: unknown;
@@ -69,7 +70,7 @@ async function readJson(request: Request): Promise<Record<string, unknown>> {
 	return body as Record<string, unknown>;
 }
 
-function str(body: Record<string, unknown>, field: string, opts: { max: number; required?: boolean; allowEmpty?: boolean }): string | undefined {
+export function str(body: Record<string, unknown>, field: string, opts: { max: number; required?: boolean; allowEmpty?: boolean }): string | undefined {
 	const v = body[field];
 	if (v === undefined && !opts.required) return undefined;
 	if (typeof v !== 'string') throw new HttpError(400, 'invalid_argument', `${field} must be a string`);
@@ -250,6 +251,8 @@ export function runStream(env: Env, ctx: ExecutionContext, acc: string, fresh: b
 			let summary: RunSummary | null = null;
 			const preferences = await preferencesFor(env, acc).catch(() => []);
 			const guidance = [...(focus ? [`For this study: ${focus}`] : []), ...preferences.map((p) => `Standing preference: ${p}`)];
+			// Past the day's budget a run can still be served from the cache, but calls no model.
+			const cacheOnly = !dry && (await checkBudget(env).then(() => false, (e) => e instanceof BudgetError));
 			try {
 				if (!dry) await addAudit(env.DB, acc, { actor: 'agent', action: RUN_STARTED, stage: 1, detail: { fresh, focus, preferences } });
 				summary = await runAgent(
@@ -265,13 +268,14 @@ export function runStream(env: Env, ctx: ExecutionContext, acc: string, fresh: b
 							console.error('could not record a run event', err);
 						}
 					},
-					{ fresh, budgetMs, guidance, noCache: dry },
+					{ fresh, budgetMs, guidance, noCache: dry, cacheOnly },
 				);
+				if (!summary.cached) await addSpend(env, summary.usage, summary.model).catch((err) => console.error('could not record spend', err));
 				// Evaluation runs get the run's summary (timings, token usage) as a last event.
 				if (dry) write('summary', summary);
 			} catch (err) {
-				const message = err instanceof EhrError ? err.message : 'The run could not start';
-				if (!(err instanceof EhrError)) console.error('run failed before it started', err);
+				const message = err instanceof EhrError || err instanceof BudgetError ? err.message : 'The run could not start';
+				if (!(err instanceof EhrError || err instanceof BudgetError)) console.error('run failed before it started', err);
 				const e: AgentEvent = { event: 'error', data: { stage: 1, message, partial: false } };
 				events.push(e);
 				write(e.event, e.data);
@@ -295,6 +299,7 @@ const FOCUS_MAX = 300;
 export async function steer(env: Env, ctx: ExecutionContext, acc: string, request: Request): Promise<Response> {
 	const body = await readJson(request);
 	const focus = str(body, 'focus', { max: FOCUS_MAX, required: true })!.trim();
+	await checkBudget(env);
 	await addAudit(env.DB, acc, { actor: 'clinician', action: `Steered the Clinical History: “${focus}”`, stage: 4, detail: { focus } });
 	return runStream(env, ctx, acc, false, undefined, focus);
 }
@@ -306,8 +311,9 @@ export async function ask(env: Env, acc: string, request: Request, fetcher?: typ
 	const latest = await env.RUNS.get<LatestRun>(latestKey(acc), 'json');
 	const briefing = latest?.events.findLast((e) => e.event === 'briefing')?.data as Briefing | undefined;
 	if (!briefing) throw new HttpError(409, 'not_ready', 'HxSnap has not read this chart yet');
+	await checkBudget(env);
 	try {
-		const answer = await askChart(env, acc, question, briefing, { fetcher });
+		const answer = await askChart(env, acc, question, briefing, { fetcher, onUsage: (u) => addSpend(env, u, env.MODEL).catch(() => {}) });
 		await addAudit(env.DB, acc, { actor: 'clinician', action: `Asked the chart: “${question}”`, stage: 4, detail: answer });
 		return json(answer);
 	} catch (err) {
