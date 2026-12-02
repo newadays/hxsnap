@@ -95,9 +95,10 @@ describe('sign-in', () => {
 		const prompts = (await (await call('/api/prompts', {}, rad)).json()) as { prompts: { key: string; segments: unknown[] }[] };
 		const history = prompts.prompts.find((p) => p.key === 'history')!;
 		expect((await put('/api/prompts/history', { segments: history.segments }, rad)).status).toBe(403);
-		expect((await put('/api/specialties/neuro', { lines: [], questions: [] }, rad)).status).toBe(403);
 		expect((await put('/api/preferences', { scope: 'all', text: 'Give the side of every operation' }, admin, 'POST')).status).toBe(201);
 		expect((await put('/api/specialties/neuro', { lines: [{ text: 'Lead with prior craniotomy.', on: true }], questions: ['Shunt?'] }, admin)).status).toBe(200);
+		// Subspecialty standards are the radiologists' own: any of them can edit them.
+		expect((await put('/api/specialties/neuro', { lines: [{ text: 'Give shunt valve settings.', on: true }], questions: ['Shunt?'] }, rad)).status).toBe(200);
 	});
 });
 

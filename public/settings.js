@@ -37,10 +37,10 @@
     { h: 'Your settings' },
     { id: 'mine', label: 'Subspecialty and style' },
     { id: 'questions', label: 'Quick questions' },
+    { id: 'specialties', label: 'Subspecialty standards' },
     { id: 'try', label: 'See it on a study' },
     { h: 'Administration', admin: true },
     { id: 'prompts', label: 'Prompts', admin: true },
-    { id: 'specialties', label: 'Subspecialty standards', admin: true },
     { id: 'institution', label: 'Institution guidance', admin: true },
     { id: 'model', label: 'Model and budget', admin: true },
     { id: 'sso', label: 'Sign-in and SSO', admin: true }
@@ -139,7 +139,7 @@
     var sp = specs.filter(function (x) { return x.key === key; })[0];
     if (!sp) return '';
     var on = sp.lines.filter(function (l) { return l.on; });
-    return '<section class="card"><h2>' + esc(sp.name) + ' standards</h2><p class="sub">Set by your administrator for every ' + esc(sp.covers.toLowerCase()) + ' study, whoever reads it.</p>' +
+    return '<section class="card"><h2>' + esc(sp.name) + ' standards</h2><p class="sub">Shared by every radiologist in the subspecialty, for every ' + esc(sp.covers.toLowerCase()) + ' study, whoever reads it. <a href="#specialties">Edit</a></p>' +
       (on.length ? '<ul>' + on.map(function (l) { return '<li>' + esc(l.text) + '</li>'; }).join('') + '</ul>' : '<p class="muted small">None switched on.</p>') + '</section>';
   }
 
@@ -250,12 +250,12 @@
     }).catch(fail);
   }
 
-  /* ---------------------------------------------------------------- subspecialties (admin) */
+  /* ---------------------------------------------------------------- subspecialty standards (any radiologist) */
   var SP = null, SD = {}, SOPEN = {};
   function loadSpecs() { return SP ? Promise.resolve(SP) : api('GET', '/api/specialties').then(function (j) { SP = j.specialties; SD = {}; SP.forEach(function (s) { SD[s.key] = { lines: clone(s.lines), questions: clone(s.questions) }; }); return SP; }); }
   function viewSpecialties() {
     loadSpecs().then(function () {
-      main.innerHTML = head('Subspecialty standards', 'Guidance for every study a subspecialty covers, whoever reads it, and the quick questions its radiologists start with. Suggested lines ship switched off, so histories change only when you turn one on.') +
+      main.innerHTML = head('Subspecialty standards', 'Shared by the radiologists of each subspecialty: guidance for every study it covers, whoever reads it, and the quick questions its radiologists start with. A change applies to everyone’s histories, so agree it with your colleagues. Suggested lines ship switched off, so histories change only when someone turns one on.') +
         SP.map(function (s) {
           var d = SD[s.key], changed = !same(d, { lines: s.lines, questions: s.questions }), on = d.lines.filter(function (l) { return l.on; }).length;
           return '<details class="acc" data-key="' + s.key + '"' + (SOPEN[s.key] ? ' open' : '') + '><summary><b>' + esc(s.name) + '</b><span class="muted small">' + esc(s.covers) + '</span><span class="sp"></span>' +
@@ -313,8 +313,8 @@
     api('GET', '/api/auth/config').then(function (c) {
       main.innerHTML = head('Sign-in and SSO', 'Everyone signs in before HxSnap shows a page or calls the model.') +
         '<section class="card"><h2>Accounts</h2><table><thead><tr><th>User</th><th>Role</th><th>Can</th></tr></thead><tbody>' +
-          '<tr><td><code>rad</code></td><td>Radiologist</td><td>Read, ask, rewrite; their own settings and questions</td></tr>' +
-          '<tr><td><code>admin</code></td><td>Administrator</td><td>All of that, and prompts, subspecialty standards, institution guidance, model and budget</td></tr></tbody></table>' +
+          '<tr><td><code>rad</code></td><td>Radiologist</td><td>Read, ask, rewrite; their own settings and questions, and their subspecialty’s standards</td></tr>' +
+          '<tr><td><code>admin</code></td><td>Administrator</td><td>All of that, and prompts, institution guidance, model and budget</td></tr></tbody></table>' +
           '<p class="muted small" style="margin-top:10px">' + (c.demoAccounts ? 'Both use the demo password. Set <code>RAD_PASSWORD</code> and <code>ADMIN_PASSWORD</code> as Worker secrets to change them.' : 'Passwords are set as Worker secrets.') + ' Sessions last 12 hours.</p></section>' +
         '<section class="card"><h2>Single sign-on</h2><p class="sub">OpenID Connect (authorization code with PKCE): Microsoft Entra ID, Okta, Google Workspace and most hospital identity providers.</p>' +
           '<div class="status">' + (c.sso.simulated ? '<span class="tag orange">Simulated</span> Demo Health System, an identity provider built into HxSnap for the demo' : '<span class="tag green">Connected</span> ' + esc(c.sso.name)) + '</div>' +
