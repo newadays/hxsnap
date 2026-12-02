@@ -38,7 +38,6 @@ var S = {
   audit: null,                  // acc -> [{t, actor, to, action, stage, detail}] (Replay; Live reads the API)
   meta: {},                     // Live: acc -> {versions, delivery, steering} from GET /api/studies/:acc
   answers: {},                  // acc -> the last answer from the chart, or an error
-  fbKind: null,                 // feedback being written: 'wrong' or 'missing'
   cur: load('cur', null), back: null, // back: where Sign in returns to
   mode: load('mode', 'live'),   // 'live' (the HxSnap API) or 'replay' (data.js)
   fallback: null,               // why Live fell back to Replay, if it did
@@ -46,7 +45,6 @@ var S = {
   marks: {},                    // acc -> {safety, conflicts} from GET /api/worklist
   stopped: {},                  // acc -> true when its last run stopped
   q: '',                        // the worklist's search
-  fbWhy: [],                    // the reasons picked for a thumbs-down
   listOpen: false               // following the dictation system: the worklist opened over the page
 };
 var RUNNING = {}; // Replay: acc -> timer while HxSnap reads the chart
@@ -524,8 +522,7 @@ function accList() {
   if (!shown.length) return '<p class="hint">No study matches “' + esc(S.q) + '”.</p>';
   return shown.map(function (e) {
     var p = patient(e.patient), st = accState(e.acc), mk = rowMarks(e.acc);
-    var marks = (mk && mk.safety ? '<span class="mk safety" title="' + plural(mk.safety, 'safety line') + ' to check">' + IC.alert + mk.safety + '</span>' : '') +
-      (mk && mk.conflicts ? '<span class="mk conflict" title="' + plural(mk.conflicts, 'conflict') + ' in the record">' + plural(mk.conflicts, 'conflict') + '</span>' : '');
+    var marks = (mk && mk.conflicts ? '<span class="mk conflict" title="' + plural(mk.conflicts, 'conflict') + ' in the record">' + plural(mk.conflicts, 'conflict') + '</span>' : '');
     return '<button type="button" class="acc" data-acc="' + e.acc + '" title="' + esc(e.exam + ' · ' + e.acc + (e.indication ? ' · ' + e.indication : '')) + '" aria-pressed="' + (e.acc === S.cur) + '">' +
       '<span class="acc-exam">' + esc(HxGlance.shortExam(e.exam)) + '</span>' +
       '<small class="acc-who"><span class="prio ' + e.priority.toLowerCase() + '">' + esc(e.priority) + '</span> · ' + esc(p.name) + ' · ' + p.age + ' ' + sexShort(p) + '</small>' +
@@ -537,7 +534,7 @@ function accList() {
    otherwise the worklist's marks from the API. */
 function rowMarks(acc) {
   var e = live() ? L[acc] : (S.done[acc] ? recorded(acc) : null);
-  if (e && (live() ? LR[acc] && LR[acc].briefing : true)) { var p = HxGlance.pinned(e); return { safety: p.flags.length, conflicts: p.conflicts.length }; }
+  if (e && (live() ? LR[acc] && LR[acc].briefing : true)) return { conflicts: HxGlance.conflicts(e).length };
   return live() ? HxGlance.marks(S.marks[acc]) : null;
 }
 function refreshList() { var l = $('#accList'); if (l) l.innerHTML = accList(); }
@@ -564,26 +561,18 @@ function followChip(acc) {
   if (FC.open && FC.open !== acc) return '<span class="fstate warn" role="status">' + IC.alert + 'Dictation system has ' + esc(FC.open) + ' open</span>';
   return '<span class="fstate on"><i aria-hidden="true"></i>' + (FC.open === acc ? 'Following the dictation system' : 'Following the reading session') + '</span>';
 }
-/* Flagged safety lines and conflicts. "None flagged" is said only once the safety lines were checked. */
+/* Conflicts between records, at the bottom of the page. Nothing when there are none or the chart
+   is not read yet. Safety lines are the technologist's: Clinical context keeps them (ctxFacts). */
 function pinsHtml(acc) {
   var e = exam(acc), lr = live() ? LR[acc] : null;
   var have = live() ? !!(lr && (lr.briefing || lr.stale)) || !!S.done[acc] : !!S.done[acc];
-  if (!have) {
-    var stopped = lr && lr.error;
-    return '<div class="pins none" role="status">' + (stopped ? IC.alert + 'Safety not checked: HxSnap stopped before it read the chart.' : '<span class="spin" aria-hidden="true"></span>Checking safety and conflicts…') + '</div>';
-  }
-  var pn = HxGlance.pinned(e);
-  if (!pn.flags.length && !pn.conflicts.length) return '<div class="pins clear" role="status">' + IC.check + 'No safety concerns or conflicts found' + (pn.checked ? ' · ' + plural(pn.checked, 'safety line') + ' in Safety' : '') + '</div>';
+  var cs = have ? HxGlance.conflicts(e) : [];
+  if (!cs.length) return '';
   var used = usedLines(acc);
-  var rows = pn.flags.map(function (it) {
-    var i = safetyIndex(e, it);
-    return '<li class="pin' + (it.flag ? ' flag' : '') + (used['safety:' + i] ? ' used' : '') + '" data-line="safety:' + i + '"><span class="t">' + IC.alert + esc(it.text) + (it.quote ? '<span class="quote">“' + esc(it.quote) + '”</span>' : '') + '</span>' + srcChips(it.src, it.text) + '</li>';
-  }).concat(pn.conflicts.map(function (d, i) {
-    return '<li class="pin conflict' + (used['conflict:' + i] ? ' used' : '') + '" data-line="conflict:' + i + '"><span class="t"><b>Conflict</b> ' + esc(d.text) + '</span>' + srcChips(d.src, d.text) + '</li>';
-  }));
-  return '<div class="pins"><h3 class="label">Safety and conflicts</h3><ul aria-label="Safety and conflicts">' + rows.join('') + '</ul></div>';
+  return '<div class="pins"><h3 class="label">Conflicts between records</h3><ul aria-label="Conflicts between records">' + cs.map(function (d, i) {
+    return '<li class="pin conflict' + (used['conflict:' + i] ? ' used' : '') + '" data-line="conflict:' + i + '"><span class="t">' + IC.alert + esc(d.text) + '</span>' + srcChips(d.src, d.text) + '</li>';
+  }).join('') + '</ul></div>';
 }
-function safetyIndex(e, it) { var s = e.sections.filter(function (x) { return x.key === 'safety'; })[0]; return s ? s.items.indexOf(it) : -1; }
 /* The briefing lines the current history cites (glance.js maps the API's fact ids). */
 function usedLines(acc) { var r = (S.meta[acc] || {}).refs; return r ? HxGlance.used(r, exam(acc)) : {}; }
 function refreshGlance(acc) {
@@ -625,7 +614,6 @@ function centerHtml(acc) {
       '<div class="report-head"><h2 class="label" id="hxTitle">Clinical History</h2></div>' +
       '<div class="field hx" id="hxBody">' + hxBody(acc) + '</div>' +
     '</section>' +
-    '<div id="pins">' + pinsHtml(acc) + '</div>' +
     '<section class="card report steercard" aria-label="Ask the chart or rewrite the history">' +
       '<form class="field steer" id="steerForm" autocomplete="off">' +
         '<div class="steerbox"><label class="sr-only" for="steerField">Steer the history or ask the chart</label>' +
@@ -636,8 +624,8 @@ function centerHtml(acc) {
         '<div id="chips">' + chips() + '</div>' +
         '<div id="askOut" aria-live="polite">' + askHtml(acc) + '</div>' +
       '</form>' +
-      '<div class="field fb" id="fbBox">' + fbHtml(acc) + '</div>' +
-    '</section>';
+    '</section>' +
+    '<div id="pins">' + pinsHtml(acc) + '</div>';
 }
 /* The history as sent, where it went, and its versions. */
 function hxBody(acc) {
@@ -687,16 +675,6 @@ function askHtml(acc) {
   return '<div class="answer"><p class="flabel">“' + esc(a.question) + '”</p><p>' + esc(a.answer) + '</p>' +
     (a.facts.length ? '<div class="items">' + a.facts.map(function (f) { return '<div class="it"><span class="t">' + esc(f.text) + '</span>' + srcChips(f.src, f.text) + '</div>'; }).join('') + '</div>' : '') +
     '<div class="row">' + (a.found ? '<button type="button" class="btn small" data-act="add-answer">Add to the history</button>' : '<span class="hint">Not in the verified facts.</span><button type="button" class="btn small" data-act="search-chart" title="Run HxSnap again with this as the focus: it searches the whole chart and writes a new version">Search the whole chart</button>') + '</div></div>';
-}
-var FB_THANKS = 'Thanks: saved for the test set.'; // the widget says the same
-function fbHtml(acc) {
-  if (S.fbDone === acc) return '<p class="hint">' + FB_THANKS + '</p>';
-  var k = S.fbKind;
-  return '<div class="row"><span class="hint">Right history?</span>' +
-    '<button type="button" class="btn small icon" data-act="fb" data-kind="good" aria-label="Yes, this history is right">👍</button>' +
-    '<button type="button" class="btn small icon" data-act="fb" data-kind="wrong" aria-label="No, something is wrong or missing" aria-pressed="' + (k === 'wrong') + '">👎</button></div>' +
-    (k ? '<div class="qchips" role="group" aria-label="What was wrong">' + HxGlance.REASONS.map(function (x) { return '<button type="button" class="qchip" data-act="fb-why" data-why="' + esc(x) + '" aria-pressed="' + (S.fbWhy.indexOf(x) > -1) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
-      '<textarea id="fbNote" rows="2" maxlength="1000" placeholder="Anything to add? (optional once a reason is picked)"></textarea><div class="row"><button type="button" class="btn small primary" data-act="fb-send">Send</button></div>' : '');
 }
 function ctxHtml(acc) {
   var e = exam(acc), ident = '';
@@ -760,13 +738,15 @@ function openExport() {
 }
 /* The question, conflicts, gaps, cited facts and what was left out. */
 /* Short section names for the panel (the briefing's own titles are longer). */
-var TITLE = { history: 'History', labs: 'Labs', pathology: 'Pathology', procedures: 'Procedures', medications: 'Medications', safety: 'Safety' };
+var TITLE = { history: 'History', labs: 'Labs', pathology: 'Pathology', procedures: 'Procedures', medications: 'Medications', safety: 'Protocol safety (technologist)' };
 function ctxFacts(e) {
-  // Conflicts and flagged safety lines are pinned above the history (glanceHtml), not repeated here.
+  // Conflicts are pinned at the bottom (pinsHtml), not repeated here. Safety lines are the
+  // technologist's, before the scan: their section stays folded, with one kidney line (glance.js).
   var callouts = (e.missing.length ? '<details class="gaps"><summary>' + plural(e.missing.length, 'gap') + ' in the record</summary><ul>' + e.missing.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></details>' : '');
   var empty = e.sections.filter(function (s) { return !s.items.length; }).map(function (s) { return TITLE[s.key] || s.title; });
   var used = usedLines(S.cur);
-  var pinnedHere = function (s, it) { return s.key === 'safety' && !HxGlance.reassurance(it); };
+  var sf = HxGlance.safety(e);
+  var pinnedHere = function (s, it) { return s.key === 'safety' && it === sf.stale; }; // folded into the kidney line
   var secs = e.sections.filter(function (s) { return s.items.some(function (it) { return !pinnedHere(s, it); }); }).map(function (s, i) {
     var body;
     if (s.key === 'labs') {
@@ -777,14 +757,14 @@ function ctxFacts(e) {
       }).join('');
     } else {
       body = s.items.map(function (it, n) {
-        if (pinnedHere(s, it)) return ''; // pinned above the history
+        if (pinnedHere(s, it)) return '';
         // A fact from a note shows the words it stands on.
         var q = it.quote ? '<span class="quote" title="The note’s words, checked by code">“' + esc(it.quote) + '”</span>' : '';
-        return '<div class="it' + (it.flag ? ' flag' : '') + (used[s.key + ':' + n] ? ' used' : '') + '" data-line="' + s.key + ':' + n + '"><span class="t">' + esc(it.text) + q + '</span>' + srcChips(it.src, it.text) + '</div>';
+        return '<div class="it' + (it.flag ? ' flag' : '') + (used[s.key + ':' + n] ? ' used' : '') + '" data-line="' + s.key + ':' + n + '"><span class="t">' + esc(s.key === 'safety' ? HxGlance.lineText(it, sf) : it.text) + q + '</span>' + srcChips(it.src, it.text) + '</div>';
       }).join('');
     }
     var shown = s.items.filter(function (it) { return !pinnedHere(s, it); }).length;
-    return '<details class="sec"' + (i < 3 || s.key === 'safety' ? ' open' : '') + '><summary>' + esc(TITLE[s.key] || s.title) + ' <span class="cnt">' + shown + '</span></summary><div class="items">' + body + '</div></details>';
+    return '<details class="sec"' + (i < 3 && s.key !== 'safety' ? ' open' : '') + '><summary>' + esc(TITLE[s.key] || s.title) + ' <span class="cnt">' + shown + '</span></summary><div class="items">' + body + '</div></details>';
   }).join('') + (empty.length ? '<p class="none-in">Nothing relevant in ' + esc(empty.join(', ').toLowerCase()) + '.</p>' : '');
   return callouts + secs +
     '<details class="leftout"><summary>' + plural(e.leftOutCount, 'condition') + ' left out as not relevant' + '</summary><ul>' + e.leftOut.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>';
@@ -975,7 +955,6 @@ function hhmmss(t) { var d = new Date(t); return [d.getHours(), d.getMinutes(), 
 function refreshHx(acc) {
   var b = $('#hxBody'); if (b && S.cur === acc) b.innerHTML = hxBody(acc);
   var a = $('#askOut'); if (a && S.cur === acc) a.innerHTML = askHtml(acc);
-  var f = $('#fbBox'); if (f && S.cur === acc) f.innerHTML = fbHtml(acc);
   save('drafts', S.drafts); refreshList();
 }
 
@@ -1118,7 +1097,6 @@ function render() {
   closeDrawer();
   var h = (location.hash || '#home').slice(1), m;
   if (h !== 'login') S.back = h;
-  S.fbKind = null; S.fbDone = null; S.fbWhy = [];
   if (h === 'login') { location.replace('login.html'); return; }
   if (h === 'reading') { app.innerHTML = viewReading(); if (live()) checkLive(); }
   else if ((m = h.match(/^reading-(ACC-\d+)$/)) && exam(m[1])) { S.cur = m[1]; save('cur', S.cur); app.innerHTML = viewReading(); startRun(m[1]); refreshHx(m[1]); if (live()) checkLive(); }
@@ -1270,9 +1248,6 @@ document.addEventListener('click', function (ev) {
   if (a === 'ask') { if (t.hasAttribute('data-q')) askChart(t.getAttribute('data-q')); else steerFromField('ask'); return; }
   if (a === 'add-answer') { var q = S.answers[acc]; if (q && q.question) steerWith('Include the answer to: “' + q.question + '”'); return; }
   if (a === 'copy') { copyHistory(acc, t); return; }
-  if (a === 'fb') { giveFeedback(acc, t.getAttribute('data-kind')); return; }
-  if (a === 'fb-why') { var w = t.getAttribute('data-why'), at = S.fbWhy.indexOf(w); if (at > -1) S.fbWhy.splice(at, 1); else S.fbWhy.push(w); t.setAttribute('aria-pressed', String(at < 0)); return; }
-  if (a === 'fb-send') { var n = $('#fbNote'); sendFeedback(acc, S.fbKind, HxGlance.feedbackNote(S.fbWhy, n ? n.value : '')); return; }
 });
 /* The briefing lines the history cites, highlighted (and the first one brought into view). */
 function showUsed(on) {
@@ -1341,18 +1316,6 @@ function copyHistory(acc, btn) {
   var done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy'; }, 1500); audit(acc, 'clinician', 'Copied the Clinical History', null); };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(d.text).then(done, function () { hxError('Could not copy: select the text and copy it.'); });
   else hxError('Could not copy: select the text and copy it.');
-}
-function giveFeedback(acc, kind) {
-  if (kind === 'good') { sendFeedback(acc, 'good', ''); return; }
-  S.fbKind = S.fbKind === kind ? null : kind; refreshHx(acc);
-  var n = $('#fbNote'); if (n) n.focus();
-}
-function sendFeedback(acc, kind, note) {
-  note = String(note || '').trim();
-  if (kind !== 'good' && !note) { var n = $('#fbNote'); if (n) n.focus(); return; }
-  var done = function () { S.fbKind = null; S.fbWhy = []; S.fbDone = acc; refreshHx(acc); };
-  if (!live()) { audit(acc, 'clinician', 'Feedback on the Clinical History: ' + kind, { note: note, text: (S.drafts[acc] || {}).text }); done(); return; }
-  api('POST', '/api/studies/' + acc + '/feedback', { kind: kind, note: note, by: clinicianName() }).then(done).catch(function (err) { hxError('Feedback not saved: ' + err.message); });
 }
 document.addEventListener('input', function (ev) {
   if (ev.target.id === 'steerField') steerLabel();

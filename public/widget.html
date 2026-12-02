@@ -76,13 +76,7 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
 .who-me{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--blue-soft);color:var(--blue);font-size:10.5px;font-weight:700;text-decoration:none;flex:none}
 .steer{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .steer button{font-size:11.5px;padding:3px 9px;border-radius:999px}
-.fb{display:flex;align-items:center;gap:6px;margin-top:8px;color:var(--muted);font-size:12px}
-.fb button{padding:2px 8px}
-.fb input{flex:1;min-width:0;font:inherit;font-size:12px;padding:4px 7px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
 .qa ol{margin:4px 0 0;padding-left:18px;font-size:13px;color:var(--muted)}
-.why{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.why button{border-radius:999px;padding:3px 10px;font-size:12.5px}
-.why button[aria-pressed="true"]{border-color:var(--blue);color:var(--blue);background:var(--blue-soft)}
 </style>
 </head>
 <body>
@@ -122,8 +116,6 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
   // Shorter and My style are written again from the verified facts (POST /rewrite, seconds); the
   // others may need facts the briefing lacks, so HxSnap reads the chart again (POST /steer).
   var REWRITES = [['Shorter', 'Make it shorter: one or two sentences', 'quick'], ['My style', '', 'quick'], ['Lead with oncologic', 'Lead with the oncologic history: diagnoses, stage, treatments and their dates'], ['Lead with surgical', 'Lead with the surgical history: operations and their dates']];
-  var fb = {};  // acc -> 'good' | 'note' (writing what was wrong) | 'sent'
-  var why = []; // the reasons picked for a thumbs-down (glance.js)
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function mode(on, text) { $('mode').innerHTML = '<span class="dot' + (on ? ' on' : '') + '"></span>' + esc(text); }
@@ -144,13 +136,12 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
     html += '<section class="card"><h2>Clinical history <span class="status ' + st.cls + '">' + esc(st.text || 'Not written yet') + '</span></h2>' +
       (text ? '<div class="hx" id="hx">' + esc(text) + '</div><div class="row"><button type="button" class="primary" id="copy">Copy</button>' +
         '<a class="btn" href="index.html#reading-' + encodeURIComponent(o.acc) + '" target="hxsnap" rel="noopener">Open in HxSnap ↗</a></div>' +
-        (data.status === 'Agent running' ? '<p class="sub" style="margin:8px 0 0">Rewriting…</p>' : '<div class="steer" role="group" aria-label="Rewrite"><span class="lab">Rewrite</span>' + REWRITES.map(function (r) { return '<button type="button" data-steer="' + esc(r[1]) + '" data-how="' + (r[2] ? 'rewrite' : 'steer') + '">' + esc(r[0]) + '</button>'; }).join('') + '</div>') +
-        fbHtml(o.acc)
+        (data.status === 'Agent running' ? '<p class="sub" style="margin:8px 0 0">Rewriting…</p>' : '<div class="steer" role="group" aria-label="Rewrite"><span class="lab">Rewrite</span>' + REWRITES.map(function (r) { return '<button type="button" data-steer="' + esc(r[1]) + '" data-how="' + (r[2] ? 'rewrite' : 'steer') + '">' + esc(r[0]) + '</button>'; }).join('') + '</div>')
         : '<p class="sub">Not written yet.' + (data.error ? ' ' + esc(data.error.message || '') : '') + '</p><div class="row"><button type="button" id="run">Read the chart</button>' +
           '<a class="btn" href="index.html#reading-' + encodeURIComponent(o.acc) + '" target="hxsnap" rel="noopener">Open in HxSnap ↗</a></div>') + '</section>';
-    html += pinsHtml(b, data);
     if (b) html += askHtml(o.acc);
     if (b && (b.missing || []).length) html += '<details class="card"><summary>' + b.missing.length + ' gap' + (b.missing.length === 1 ? '' : 's') + ' in the record</summary><ul>' + b.missing.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul></details>';
+    html += pinsHtml(b); // conflicts and the technologist's safety lines, last
     var box = $('q'), typed = box ? box.value : '', focused = box && document.activeElement === box;
     m.innerHTML = html;
     if (typed && $('q')) { $('q').value = typed; if (focused) $('q').focus(); }
@@ -158,21 +149,13 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
 
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function fdate(iso) { var x = String(iso || '').split('-'); return x.length === 3 ? MONTHS[+x[1] - 1] + ' ' + (+x[2]) + ', ' + x[0] : esc(iso); }
-  /* Safety lines and conflicts, under the history (glance.js decides which are shown). */
-  function pinsHtml(b, d) {
-    if (!b) return '<div class="pins none">' + (d.error && d.error.stage ? 'Safety not checked: HxSnap stopped before it read the chart.' : 'Safety and conflicts appear when HxSnap has read the chart.') + '</div>';
-    var pn = HxGlance.pinned(b);
-    if (!pn.flags.length && !pn.conflicts.length) return '<div class="pins clear">✓ No safety concerns or conflicts found</div>';
-    return '<section class="card pins"><h2>Safety and conflicts</h2><ul aria-label="Safety and conflicts">' + pn.flags.map(function (it) { return '<li>' + esc(it.text) + '</li>'; }).join('') +
-      pn.conflicts.map(function (c) { return '<li><b>Conflict</b> ' + esc(c.text) + '</li>'; }).join('') + '</ul></section>';
-  }
-
-  function fbHtml(acc) {
-    var st = fb[acc];
-    if (st === 'sent' || st === 'good') return '<div class="fb">Thanks: saved for the test set.</div>';
-    if (st === 'note') return '<div class="why" role="group" aria-label="What was wrong">' + HxGlance.REASONS.map(function (x) { return '<button type="button" data-why="' + esc(x) + '" aria-pressed="' + (why.indexOf(x) > -1) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
-      '<form class="fb" id="fbForm"><label class="sr-only" for="fbNote">Anything to add</label><input id="fbNote" maxlength="300" placeholder="Anything to add? (optional)"><button type="submit">Send</button></form>';
-    return '<div class="fb">Right history? <button type="button" data-fb="good" aria-label="Yes">👍</button><button type="button" data-fb="wrong" aria-label="No">👎</button></div>';
+  /* At the bottom: the conflicts between records, then the technologist's safety lines, folded
+     (the scan is done when the radiologist reads; glance.js folds the two kidney lines into one). */
+  function pinsHtml(b) {
+    if (!b) return '';
+    var cs = HxGlance.conflicts(b), sf = HxGlance.safety(b);
+    return (cs.length ? '<section class="card pins"><h2>Conflicts between records</h2><ul aria-label="Conflicts between records">' + cs.map(function (c) { return '<li>' + esc(c.text) + '</li>'; }).join('') + '</ul></section>' : '') +
+      (sf.items.length ? '<details class="card"><summary>Protocol safety (technologist): ' + sf.items.length + '</summary><ul>' + sf.items.map(function (it) { return '<li>' + esc(HxGlance.lineText(it, sf)) + '</li>'; }).join('') + '</ul></details>' : '');
   }
 
   function askHtml(acc) {
@@ -255,14 +238,6 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
       if (data) data.status = 'Agent running';
       polls = 0; render(); setTimeout(load, 3000);
     }
-    var w = ev.target.closest && ev.target.closest('[data-why]');
-    if (w) { var x = w.getAttribute('data-why'), at = why.indexOf(x); if (at > -1) why.splice(at, 1); else why.push(x); w.setAttribute('aria-pressed', String(at < 0)); }
-    var f = ev.target.closest && ev.target.closest('[data-fb]');
-    if (f && cur) {
-      if (f.getAttribute('data-fb') === 'good') { fb[cur] = 'good'; sendFb(cur, 'good', ''); }
-      else fb[cur] = 'note';
-      render(); if ($('fbNote')) $('fbNote').focus();
-    }
     if (ev.target.id === 'run') {
       ev.target.disabled = true; ev.target.textContent = 'Reading the chart…';
       fetch(API + '/api/studies/' + encodeURIComponent(cur) + '/run', { method: 'POST' }).catch(function () {});
@@ -270,12 +245,8 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
     }
   });
 
-  function sendFb(acc, kind, note) {
-    fetch(API + '/api/studies/' + encodeURIComponent(acc) + '/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: kind, note: note, by: ME.name }) }).catch(function () {});
-  }
   document.addEventListener('submit', function (ev) {
     if (ev.target.id === 'askForm') { ev.preventDefault(); ask($('q').value); }
-    if (ev.target.id === 'fbForm') { ev.preventDefault(); var n = HxGlance.feedbackNote(why, $('fbNote').value); if (!n) { $('fbNote').focus(); return; } sendFb(cur, 'wrong', n); fb[cur] = 'sent'; why = []; render(); }
   });
 
   /* Background-page mode: follow the study the PACS or dictation system opens (FHIRcast). */

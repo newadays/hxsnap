@@ -1,7 +1,8 @@
 /* HxSnap: what a glance at a study must show, as pure functions with no DOM, tested in
    worker/test/glance.spec.ts. app.js (the workspace) and widget.html draw them.
    - route: whether the steering box's text asks the chart or rewrites the history.
-   - pinned: the safety lines that need a look, and the conflicts, before anything else.
+   - safety / conflicts: the technologist's safety lines (one kidney line), and the conflicts
+     between records, pinned at the bottom.
    - used: the briefing lines the history stands on (its fact_refs).
    - status: one word for where a study's history is, the same everywhere.
    - matches / shortExam: the worklist's search and its short exam names.
@@ -13,22 +14,28 @@
      say which one they do, so the radiologist never depends on this guess. */
   function route(text) { return /\?\s*$/.test(String(text || '')) ? 'ask' : 'rewrite'; }
 
-  /* Safety lines and conflicts come first. Every safety line is pinned except code's own
-     reassurance (an in-range eGFR, "no allergies / devices recorded"): the model puts a line from
-     the notes in Safety only when it bears on this exam, and code does not flag those (an aneurysm
-     clip on a scanned form, an allergy missing from the coded list), so a flag alone would miss
-     them. Abnormal labs stay in Labs. checked: how many safety lines there were, so "nothing
-     pinned" is not mistaken for "not checked yet". */
-  var REASSURE = /^(Kidney function for \w+ contrast: eGFR |No allergies (recorded|on the coded)|No implanted devices (recorded|on the coded))/;
-  function reassurance(it) { return !it.flag && REASSURE.test(String(it.text || '')); }
-  function pinned(b) {
-    var safety = [];
-    ((b && b.sections) || []).forEach(function (s) { if (s.key === 'safety') safety = s.items || []; });
-    return {
-      flags: safety.filter(function (it) { return !reassurance(it); }),
-      conflicts: ((b && b.discrepancies) || []).slice(),
-      checked: safety.length
-    };
+  /* Safety lines are a protocol sheet for the technologist before the scan (contrast, kidney
+     function, MRI devices, sedation): the radiologist reads after it, so nothing there is pinned and
+     Clinical context keeps them, folded. A device that bears on the read is in the history itself
+     (the history rules). What is pinned, at the bottom, are the conflicts between records.
+     Code writes two kidney lines when the only eGFR is old, its value and that it is not current:
+     they are shown as one, the value line with the staleness after it (stale: the line folded in). */
+  var KIDNEY = /^Kidney function for \w+ contrast: eGFR /, STALE = /^eGFR is not current: the last result is ([^.]+)\.\s*(.*)$/;
+  function safety(b) {
+    var items = [];
+    ((b && b.sections) || []).forEach(function (s) { if (s.key === 'safety') items = s.items || []; });
+    var kidney = items.filter(function (it) { return KIDNEY.test(String(it.text || '')); })[0];
+    var stale = items.filter(function (it) { return STALE.test(String(it.text || '')); })[0];
+    if (!kidney || !stale) stale = null;
+    return { items: stale ? items.filter(function (it) { return it !== stale; }) : items.slice(), stale: stale };
+  }
+  function conflicts(b) { return ((b && b.discrepancies) || []).slice(); }
+  /* A safety line's text as shown: the kidney value line carries the staleness folded into it. */
+  function lineText(it, sf) {
+    var t = String(it.text || '');
+    if (!sf || !sf.stale || !KIDNEY.test(t)) return t;
+    var m = STALE.exec(String(sf.stale.text || ''));
+    return t + '; not current, ' + m[1] + '. ' + m[2];
   }
 
   /* Fact ids as the API numbers them (worker/src/agent.ts, briefingFacts): a section's prefix and
@@ -88,19 +95,9 @@
   }
   var SHORTCUTS = [['/', 'Steer or ask'], ['c', 'Copy the history'], ['j / k', 'Next or previous study'], ['1 to 4', 'Quick chips'], ['q', 'Show or hide quotes'], ['?', 'This list'], ['Alt+D', 'Dictate'], ['Esc', 'Close']];
 
-  /* One-tap reasons for a thumbs-down; the note is optional once a reason is picked. */
-  var REASONS = ['Wrong fact', 'Missing history', 'Not relevant', 'Too long'];
-  function feedbackNote(reasons, note) {
-    var r = (reasons || []).filter(function (x) { return REASONS.indexOf(x) > -1; }), n = String(note || '').trim();
-    return r.length ? r.join('; ') + (n ? ': ' + n : '') : n;
-  }
 
-  /* A worklist row's marks from the API's {safety, conflicts}: how many lines would be pinned. */
-  function marks(m) {
-    if (!m) return null;
-    var p = pinned({ sections: [{ key: 'safety', items: m.safety || [] }], discrepancies: new Array(m.conflicts || 0) });
-    return { safety: p.flags.length, conflicts: m.conflicts || 0 };
-  }
+  /* A worklist row's marks from the API's {safety, conflicts}: the conflicts, which are pinned. */
+  function marks(m) { return m ? { conflicts: m.conflicts || 0 } : null; }
 
-  root.HxGlance = { route: route, pinned: pinned, reassurance: reassurance, used: used, status: status, shortExam: shortExam, matches: matches, shortcut: shortcut, SHORTCUTS: SHORTCUTS, PREFIX: PREFIX, REASONS: REASONS, feedbackNote: feedbackNote, marks: marks };
+  root.HxGlance = { route: route, safety: safety, conflicts: conflicts, lineText: lineText, used: used, status: status, shortExam: shortExam, matches: matches, shortcut: shortcut, SHORTCUTS: SHORTCUTS, PREFIX: PREFIX, marks: marks };
 })(typeof window !== 'undefined' ? window : globalThis);

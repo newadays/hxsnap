@@ -9,14 +9,15 @@ type Briefing = { sections: { key: string; items: { text?: string; lab?: string;
 const G = (globalThis as unknown as {
 	HxGlance: {
 		route(t: string): 'ask' | 'rewrite';
-		pinned(b: Briefing | null): { flags: { text?: string }[]; conflicts: { text: string }[]; checked: number };
+		safety(b: Briefing | null): { items: { text?: string }[]; stale: { text?: string } | null };
+		conflicts(b: Briefing | null): { text: string }[];
+		lineText(it: { text?: string }, sf: { stale: { text?: string } | null }): string;
 		used(refs: string[], b: Briefing): Record<string, boolean>;
 		status(srv: string | undefined, local?: { running?: boolean; error?: boolean; ready?: boolean }): { text: string; cls: string };
 		shortExam(n: string): string;
 		matches(q: string, fields: string[]): boolean;
 		shortcut(ev: { key: string; ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean; inField?: boolean }): string | null;
-		feedbackNote(reasons: string[], note: string): string;
-		marks(m: { safety: { text: string; flag: boolean }[]; conflicts: number } | null): { safety: number; conflicts: number } | null;
+		marks(m: { safety: { text: string; flag: boolean }[]; conflicts: number } | null): { conflicts: number } | null;
 	};
 }).HxGlance;
 
@@ -48,20 +49,17 @@ describe('Rewrite or Ask', () => {
 	});
 });
 
-describe('pinned lines', () => {
-	it('pins safety lines and conflicts, not abnormal labs or code\'s reassurance', () => {
-		const p = G.pinned(B);
-		// The clip came from a note: code never flags those, and it must still be pinned before MRI.
-		expect(p.flags.map((x) => x.text)).toEqual([
-			'Kidney function for iodinated contrast: eGFR 8 on Nov 2, 2026 (low)',
-			'Intracranial aneurysm clip, right side, placed 2014 (model not documented; scanned screening form)',
-			'Device on the coded device list: Cardiac pacemaker; check MRI safety',
-		]);
-		expect(p.conflicts.map((x) => x.text)).toEqual(['Smoking: never vs 30 pack-years']);
-		expect(p.checked).toBe(5);
+describe('safety lines and conflicts', () => {
+	it('keeps every safety line for the technologist, and the conflicts apart', () => {
+		const sf = G.safety(B);
+		expect(sf.items.map((x) => x.text)).toContain('Intracranial aneurysm clip, right side, placed 2014 (model not documented; scanned screening form)');
+		expect(sf.items).toHaveLength(5);
+		expect(sf.stale).toBeNull();
+		expect(G.conflicts(B).map((x) => x.text)).toEqual(['Smoking: never vs 30 pack-years']);
 	});
-	it('is empty, with nothing checked, before the briefing', () => {
-		expect(G.pinned(null)).toEqual({ flags: [], conflicts: [], checked: 0 });
+	it('is empty before the briefing', () => {
+		expect(G.safety(null)).toEqual({ items: [], stale: null });
+		expect(G.conflicts(null)).toEqual([]);
 	});
 });
 
@@ -116,20 +114,30 @@ describe('keys', () => {
 	});
 });
 
-describe('feedback reasons', () => {
-	it('sends the reasons, with the note when there is one', () => {
-		expect(G.feedbackNote(['Wrong fact', 'Too long'], '')).toBe('Wrong fact; Too long');
-		expect(G.feedbackNote(['Missing history'], ' prior CABG ')).toBe('Missing history: prior CABG');
-		expect(G.feedbackNote([], 'just a note')).toBe('just a note');
-		expect(G.feedbackNote(['Made up'], '')).toBe('');
+describe('kidney lines', () => {
+	const KIDNEY = { text: 'Kidney function for iodinated contrast: eGFR 38 on Dec 13, 2020 (borderline)', flag: true };
+	const STALE = { text: 'eGFR is not current: the last result is 5 years old. Get a current value before iodinated contrast', flag: true };
+	const b = (items: { text: string; flag: boolean }[]) => ({ sections: [{ key: 'safety', title: 'Safety', items }], discrepancies: [] }) as unknown as Briefing;
+
+	it('shows an old eGFR as one line, its staleness folded in', () => {
+		const sf = G.safety(b([KIDNEY, STALE, { text: 'Allergy: iodinated contrast', flag: true }]));
+		expect(sf.items.map((f) => f.text)).toEqual([KIDNEY.text, 'Allergy: iodinated contrast']);
+		expect(sf.stale).toBe(STALE);
+		expect(G.lineText(sf.items[0], sf)).toBe('Kidney function for iodinated contrast: eGFR 38 on Dec 13, 2020 (borderline); not current, 5 years old. Get a current value before iodinated contrast');
+		expect(G.lineText(sf.items[1], sf)).toBe('Allergy: iodinated contrast');
+	});
+
+	it('keeps the staleness line when there is no value line to fold it into', () => {
+		const sf = G.safety(b([STALE]));
+		expect(sf.stale).toBeNull();
+		expect(sf.items).toEqual([STALE]);
 	});
 });
 
 describe('worklist marks', () => {
-	it('counts what the strip would pin, from the API\'s safety lines and conflicts', () => {
+	it('counts the conflicts only: safety lines are the technologist\'s', () => {
 		const safety = (B.sections.find((s) => s.key === 'safety')!.items as { text: string; flag?: boolean }[]).map((i) => ({ text: i.text, flag: !!i.flag }));
-		expect(G.marks({ safety, conflicts: 2 })).toEqual({ safety: 3, conflicts: 2 });
-		expect(G.marks({ safety: [{ text: 'No allergies on the coded allergy list, including contrast', flag: false }], conflicts: 0 })).toEqual({ safety: 0, conflicts: 0 });
+		expect(G.marks({ safety, conflicts: 2 })).toEqual({ conflicts: 2 });
 		expect(G.marks(null)).toBeNull();
 	});
 });
