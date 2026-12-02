@@ -15,6 +15,7 @@ type Input = {
 };
 type Parsed = {
 	controlId: string;
+	aiDrafted: boolean;
 	acc: string;
 	mrn: string;
 	patientName: string;
@@ -28,6 +29,7 @@ type Parsed = {
 const X = (globalThis as unknown as {
 	HxExport: {
 		HISTORY_MAX: number;
+		AI_METHOD: string;
 		escapeHl7(s: string): string;
 		unescapeHl7(s: string): string;
 		chunks(s: string, max: number): string[];
@@ -59,11 +61,22 @@ describe('toOrm', () => {
 	});
 
 	it('puts the history in OBX as CE with code H, and the indication in OBR-31', () => {
-		expect(segs[4]).toBe('OBX|1|CE|MRBRAINWO^MRI brain without contrast||H^66-year-old woman with prior stroke in May 2022. Evaluate for acute infarct.||');
+		expect(segs[4]).toBe('OBX|1|CE|MRBRAINWO^MRI brain without contrast||H^66-year-old woman with prior stroke in May 2022. Evaluate for acute infarct.||||||||||||AIDRAFT^Drafted by AI (HxSnap)^L');
 		const obr = segs[3].split('|');
 		expect(obr[3]).toBe('ACC-260432');
 		expect(obr[4]).toBe('MRBRAINWO^MRI brain without contrast');
 		expect(obr[31]).toBe('Weakness');
+	});
+
+	it('marks the history as AI-drafted in OBX-17 only, never in the text', () => {
+		const obx = segs[4].split('|');
+		expect(obx[17]).toBe(X.AI_METHOD);
+		const parsed = X.parseOrm(msg);
+		expect(parsed.aiDrafted).toBe(true);
+		expect(parsed.history).toBe('66-year-old woman with prior stroke in May 2022. Evaluate for acute infarct.');
+		expect(parsed.history).not.toMatch(/AI|HxSnap/);
+		// A message from another sender, without the method, is read as before.
+		expect(X.parseOrm(msg.replace(/\|AIDRAFT\^[^\r]*/, '')).aiDrafted).toBe(false);
 	});
 
 	it('refuses an empty history', () => {

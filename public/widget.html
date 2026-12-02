@@ -27,28 +27,40 @@
   --bg:#15181c;--card:#1d2126;--line:#2e343b;--text:#e7eaee;--muted:#9aa3ad;
   --blue:#8fc6f5;--blue-soft:#1b2a3a;--flag:#f0b46a;--flag-soft:#2e2418;--ok:#6fd39b;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
 header{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg)}
 .mark{width:20px;height:20px;border-radius:5px;background:var(--blue);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:12px}
 header b{font-size:13px}
-.mode{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--muted);font-size:11.5px;white-space:nowrap}
+.mode{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12.5px;white-space:nowrap}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
 .dot.on{background:var(--ok)}
 main{padding:12px;display:flex;flex-direction:column;gap:10px}
-.who{font-weight:600}
-.sub{color:var(--muted);font-size:12px}
+.ident{display:flex;flex-direction:column;gap:2px}
+.who{font-weight:700;font-size:16px}
+.who span{font-weight:500;color:var(--muted);font-size:14px}
+.ids{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:13px}
+.ids small{color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.04em}
+.ex{font-size:13px;font-weight:600}
+.ex .prio{color:var(--flag);text-transform:uppercase;font-size:11px;letter-spacing:.04em}
+.pins ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.pins li{margin:0;padding-left:9px;border-left:2px solid var(--flag-line, #b98a2e)}
+.pins li b{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--flag)}
+.pins.none,.pins.clear{padding:8px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--muted);font-weight:500;font-size:12.5px}
+.pins.clear{color:var(--ok)}
+.steer .lab{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);align-self:center}
+.sub{color:var(--muted);font-size:13px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.card h2{margin:0 0 6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px}
-.hx{font-size:14px;line-height:1.5}
+.card h2{margin:0 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px}
+.hx{font-size:16px;line-height:1.5}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
 button,.btn{font:inherit;font-size:12px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;text-decoration:none}
 button.primary{background:var(--blue);border-color:var(--blue);color:var(--bg)}
 ul{margin:0;padding-left:16px}
 li{margin:3px 0}
-.safety li.flag{color:var(--flag)}
+.status.ok{background:transparent;color:var(--ok)}.status.run{background:transparent;color:var(--muted)}.status.err{background:var(--flag-soft);color:var(--flag)}
 .warn{background:var(--flag-soft);border-color:transparent}
 .empty{color:var(--muted);text-align:center;padding:28px 12px}
-.status{font-size:11px;padding:1px 7px;border-radius:999px;background:var(--blue-soft);color:var(--blue);text-transform:none;letter-spacing:0}
+.status{font-size:12px;padding:1px 7px;border-radius:999px;background:var(--blue-soft);color:var(--blue);text-transform:none;letter-spacing:0}
 details summary{cursor:pointer;color:var(--muted);font-size:12px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
 .chips button{border-radius:999px;padding:3px 10px;background:var(--blue-soft);border-color:transparent;color:var(--blue)}
@@ -64,10 +76,7 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
 .who-me{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--blue-soft);color:var(--blue);font-size:10.5px;font-weight:700;text-decoration:none;flex:none}
 .steer{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .steer button{font-size:11.5px;padding:3px 9px;border-radius:999px}
-.fb{display:flex;align-items:center;gap:6px;margin-top:8px;color:var(--muted);font-size:12px}
-.fb button{padding:2px 8px}
-.fb input{flex:1;min-width:0;font:inherit;font-size:12px;padding:4px 7px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
-.qa ol{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--muted)}
+.qa ol{margin:4px 0 0;padding-left:18px;font-size:13px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -75,6 +84,7 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
 <main id="main" aria-live="polite"><p class="empty">Loading…</p></main>
 <script src="room.js"></script>
 <script src="auth.js"></script>
+<script src="glance.js"></script>
 <script>
 (function () {
   'use strict';
@@ -100,11 +110,12 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
   // verified for the study (POST /api/studies/:acc/ask), as in HxSnap's own workspace.
   var asks = {}, asking = false;
   // The radiologist's own quick questions (settings.html), or their subspecialty's.
-  var PROMPTS = ['Oncologic history?', 'Surgical history?', 'Any implanted device?', 'Kidney function?'];
+  var PROMPTS = ['Oncologic history?', 'Surgical history?', 'Any implanted device?'];
   fetch(API + '/api/me/settings').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && j.questions && j.questions.length) { PROMPTS = j.questions; if (data && data.briefing) render(); } }).catch(function () {});
   // One-tap rewrites (POST /steer), and feedback on the history.
-  var REWRITES = [['Shorter', 'Make it shorter: one or two sentences'], ['Lead with oncologic', 'Lead with the oncologic history: diagnoses, stage, treatments and their dates'], ['Lead with surgical', 'Lead with the surgical history: operations and their dates']];
-  var fb = {};  // acc -> 'good' | 'note' (writing what was wrong) | 'sent'
+  // Shorter and My style are written again from the verified facts (POST /rewrite, seconds); the
+  // others may need facts the briefing lacks, so HxSnap reads the chart again (POST /steer).
+  var REWRITES = [['Shorter', 'Make it shorter: one or two sentences', 'quick'], ['My style', '', 'quick'], ['Lead with oncologic', 'Lead with the oncologic history: diagnoses, stage, treatments and their dates'], ['Lead with surgical', 'Lead with the surgical history: operations and their dates']];
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function mode(on, text) { $('mode').innerHTML = '<span class="dot' + (on ? ' on' : '') + '"></span>' + esc(text); }
@@ -113,40 +124,38 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
     var m = $('main');
     if (!cur) { m.innerHTML = '<p class="empty">Open a study in the PACS or the dictation system: HxSnap shows its history here.</p>'; return; }
     if (!data) { m.innerHTML = '<p class="empty">Loading ' + esc(cur) + '…</p>'; return; }
+    var st = HxGlance.status(data.status, { error: !!(data.error && data.error.stage), ready: !!((data.draft && data.draft.text) || (data.history && data.history.text)) });
     if (data.error === 'not_found') { m.innerHTML = '<p class="empty">' + esc(cur) + ': ' + esc(data.message || 'not on HxSnap’s worklist') + '.</p>'; return; }
     var o = data.order || {}, p = data.patient || {}, b = data.briefing, text = (data.draft && data.draft.text) || (data.history && data.history.text) || '';
     var sex = p.sex === 'female' ? 'F' : p.sex === 'male' ? 'M' : '';
-    var html = '<div><div class="who">' + esc(p.name) + (p.age != null ? ', ' + esc(p.age) + ' ' + sex : '') + '</div>' +
-      '<div class="sub">' + esc(o.exam) + ' · ' + esc(o.acc) + (o.indication ? ' · “' + esc(o.indication) + '”' : '') + '</div></div>';
-    html += '<section class="card"><h2>Clinical history <span class="status">' + esc(data.status || '') + '</span></h2>' +
+    // Who and what first: a wrong patient must be obvious at a glance.
+    var html = '<section class="ident"><div class="who">' + esc(p.name) + (p.age != null ? ' <span>' + esc(p.age) + ' ' + sex + '</span>' : '') + '</div>' +
+      '<div class="ids">' + (p.mrn ? '<span><small>MRN</small> ' + esc(p.mrn) + '</span>' : '') + (p.birthDate ? '<span><small>DOB</small> ' + esc(fdate(p.birthDate)) + '</span>' : '') + '</div>' +
+      '<div class="ex">' + (o.priority && o.priority !== 'Routine' ? '<b class="prio">' + esc(o.priority) + '</b> ' : '') + esc(o.exam) + ' · ' + esc(o.acc) + '</div>' +
+      '<div class="sub">' + (o.indication ? 'Ordered for “' + esc(o.indication) + '”.' : 'No indication on the order.') + (data.question ? ' Reading for: ' + esc(data.question) : '') + '</div></section>';
+    html += '<section class="card"><h2>Clinical history <span class="status ' + st.cls + '">' + esc(st.text || 'Not written yet') + '</span></h2>' +
       (text ? '<div class="hx" id="hx">' + esc(text) + '</div><div class="row"><button type="button" class="primary" id="copy">Copy</button>' +
         '<a class="btn" href="index.html#reading-' + encodeURIComponent(o.acc) + '" target="hxsnap" rel="noopener">Open in HxSnap ↗</a></div>' +
-        (data.status === 'Agent running' ? '<p class="sub" style="margin:8px 0 0">Rewriting…</p>' : '<div class="steer" role="group" aria-label="Rewrite">' + REWRITES.map(function (r) { return '<button type="button" data-steer="' + esc(r[1]) + '">' + esc(r[0]) + '</button>'; }).join('') + '</div>') +
-        fbHtml(o.acc)
+        (data.status === 'Agent running' ? '<p class="sub" style="margin:8px 0 0">Rewriting…</p>' : '<div class="steer" role="group" aria-label="Rewrite"><span class="lab">Rewrite</span>' + REWRITES.map(function (r) { return '<button type="button" data-steer="' + esc(r[1]) + '" data-how="' + (r[2] ? 'rewrite' : 'steer') + '">' + esc(r[0]) + '</button>'; }).join('') + '</div>')
         : '<p class="sub">Not written yet.' + (data.error ? ' ' + esc(data.error.message || '') : '') + '</p><div class="row"><button type="button" id="run">Read the chart</button>' +
           '<a class="btn" href="index.html#reading-' + encodeURIComponent(o.acc) + '" target="hxsnap" rel="noopener">Open in HxSnap ↗</a></div>') + '</section>';
     if (b) html += askHtml(o.acc);
-    if (b) {
-      var safety = (b.sections || []).filter(function (s) { return s.key === 'safety'; }).map(function (s) { return s.items; })[0] || [];
-      if (safety.length) {
-        html += '<section class="card"><h2>Safety</h2><ul class="safety">' + safety.slice(0, 6).map(function (it) {
-          return '<li' + (it.flag ? ' class="flag"' : '') + '>' + esc(it.text) + '</li>'; }).join('') + '</ul>' +
-          (safety.length > 6 ? '<p class="sub">' + (safety.length - 6) + ' more in HxSnap.</p>' : '') + '</section>';
-      }
-      var conf = b.discrepancies || [];
-      if (conf.length) html += '<section class="card warn"><h2>Conflicting information</h2><ul>' + conf.map(function (d) { return '<li>' + esc(d.text) + '</li>'; }).join('') + '</ul></section>';
-      if ((b.missing || []).length) html += '<details class="card"><summary>' + b.missing.length + ' gap' + (b.missing.length === 1 ? '' : 's') + ' in the record</summary><ul>' + b.missing.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul></details>';
-    }
+    if (b && (b.missing || []).length) html += '<details class="card"><summary>' + b.missing.length + ' gap' + (b.missing.length === 1 ? '' : 's') + ' in the record</summary><ul>' + b.missing.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul></details>';
+    html += pinsHtml(b); // conflicts and the technologist's safety lines, last
     var box = $('q'), typed = box ? box.value : '', focused = box && document.activeElement === box;
     m.innerHTML = html;
     if (typed && $('q')) { $('q').value = typed; if (focused) $('q').focus(); }
   }
 
-  function fbHtml(acc) {
-    var st = fb[acc];
-    if (st === 'sent' || st === 'good') return '<div class="fb">Thanks: your feedback is in the activity log.</div>';
-    if (st === 'note') return '<form class="fb" id="fbForm"><label class="sr-only" for="fbNote">What was wrong</label><input id="fbNote" maxlength="300" placeholder="What was wrong or missing?"><button type="submit">Send</button></form>';
-    return '<div class="fb">Right history? <button type="button" data-fb="good" aria-label="Yes">👍</button><button type="button" data-fb="wrong" aria-label="No">👎</button></div>';
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function fdate(iso) { var x = String(iso || '').split('-'); return x.length === 3 ? MONTHS[+x[1] - 1] + ' ' + (+x[2]) + ', ' + x[0] : esc(iso); }
+  /* At the bottom: the conflicts between records, then the technologist's safety lines, folded
+     (the scan is done when the radiologist reads; glance.js folds the two kidney lines into one). */
+  function pinsHtml(b) {
+    if (!b) return '';
+    var cs = HxGlance.conflicts(b), sf = HxGlance.safety(b);
+    return (cs.length ? '<section class="card pins"><h2>Conflicts between records</h2><ul aria-label="Conflicts between records">' + cs.map(function (c) { return '<li>' + esc(c.text) + '</li>'; }).join('') + '</ul></section>' : '') +
+      (sf.items.length ? '<details class="card"><summary>Protocol safety (technologist): ' + sf.items.length + '</summary><ul>' + sf.items.map(function (it) { return '<li>' + esc(HxGlance.lineText(it, sf)) + '</li>'; }).join('') + '</ul></details>' : '');
   }
 
   function askHtml(acc) {
@@ -194,14 +203,21 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
     var acc = cur;
     fetch(API + '/api/studies/' + encodeURIComponent(acc), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
       if (acc !== cur) return;
-      data = j; render();
-      // While HxSnap is reading the chart, check again, for up to five minutes. A study with no
-      // run in progress is not polled: "Read the chart" starts one.
+      // Redraw only when something changed, so a half-typed question or an open list is kept.
+      var same = JSON.stringify(j) === JSON.stringify(data);
+      data = j; if (!same) render();
+      // While HxSnap is reading the chart, check every 4 s for up to five minutes. Until the history
+      // is sent, check every 12 s: a run may start later, or a rewrite come from the workspace.
       clearTimeout(poller);
       polls = j.status === 'Agent running' ? polls + 1 : 0;
       if (polls && polls < 75) poller = setTimeout(load, 4000);
+      else if (j.status !== 'Sent') poller = setTimeout(function () { if (!document.hidden) load(); else poller = null; }, 12000);
     }).catch(function () { if (acc === cur) { data = { error: { message: 'HxSnap’s API is not reachable.' } }; render(); } });
   }
+
+  // Back to this window (or its tab shown again): check the study now.
+  window.addEventListener('focus', function () { if (cur && !asking) load(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && cur && !asking) load(); });
 
   function show(acc) { if (acc === cur) return; cur = acc; data = null; polls = 0; render(); load(); }
 
@@ -215,17 +231,12 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
     var st = ev.target.closest && ev.target.closest('[data-steer]');
     if (st && cur) {
       // The rewrite streams its run; the widget does not read it, it checks the study again.
-      fetch(API + '/api/studies/' + encodeURIComponent(cur) + '/steer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ focus: st.getAttribute('data-steer') }) })
+      var focus = st.getAttribute('data-steer'), how = st.getAttribute('data-how') === 'rewrite' ? 'rewrite' : 'steer';
+      fetch(API + '/api/studies/' + encodeURIComponent(cur) + '/' + how, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(focus ? { focus: focus } : {}) })
         .then(function (r) { if (!r.ok) return r.json().then(function (j) { throw new Error(j.message || 'HTTP ' + r.status); }); })
         .catch(function (e) { data = Object.assign({}, data, { error: { message: 'Not rewritten: ' + e.message } }); render(); });
       if (data) data.status = 'Agent running';
       polls = 0; render(); setTimeout(load, 3000);
-    }
-    var f = ev.target.closest && ev.target.closest('[data-fb]');
-    if (f && cur) {
-      if (f.getAttribute('data-fb') === 'good') { fb[cur] = 'good'; sendFb(cur, 'good', ''); }
-      else fb[cur] = 'note';
-      render(); if ($('fbNote')) $('fbNote').focus();
     }
     if (ev.target.id === 'run') {
       ev.target.disabled = true; ev.target.textContent = 'Reading the chart…';
@@ -234,12 +245,8 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
     }
   });
 
-  function sendFb(acc, kind, note) {
-    fetch(API + '/api/studies/' + encodeURIComponent(acc) + '/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: kind, note: note, by: ME.name }) }).catch(function () {});
-  }
   document.addEventListener('submit', function (ev) {
     if (ev.target.id === 'askForm') { ev.preventDefault(); ask($('q').value); }
-    if (ev.target.id === 'fbForm') { ev.preventDefault(); var n = $('fbNote').value.trim(); if (!n) { $('fbNote').focus(); return; } sendFb(cur, 'wrong', n); fb[cur] = 'sent'; render(); }
   });
 
   /* Background-page mode: follow the study the PACS or dictation system opens (FHIRcast). */

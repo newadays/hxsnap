@@ -18,7 +18,7 @@ export interface AuditEvent {
 export interface Draft {
 	text: string;
 	/** 'user' only on rows written before histories stopped being edited in HxSnap. */
-	origin: 'hxsnap' | 'steered' | 'user' | 'none';
+	origin: 'hxsnap' | 'steered' | 'restored' | 'user' | 'none';
 	updatedAt: number;
 }
 
@@ -72,6 +72,32 @@ export async function putDraft(db: D1Database, acc: string, text: string, origin
 		.run();
 }
 
+// ------------------------------------------------------------------ worklist marks
+
+/** What the worklist marks on a study: its safety lines (the page decides which are pinned,
+ * public/glance.js) and how many conflicts its latest briefing has. */
+export interface Marks {
+	safety: { text: string; flag: boolean }[];
+	conflicts: number;
+}
+
+export function marksOf(b: { sections: { key: string; items: { text?: string; flag?: boolean }[] }[]; discrepancies: unknown[] }): Marks {
+	const safety = b.sections.find((s) => s.key === 'safety')?.items ?? [];
+	return { safety: safety.map((i) => ({ text: String(i.text ?? ''), flag: !!i.flag })), conflicts: b.discrepancies.length };
+}
+
+export async function putMarks(db: D1Database, acc: string, m: Marks, t = Date.now()): Promise<void> {
+	await db
+		.prepare('INSERT INTO marks (acc, safety, conflicts, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT (acc) DO UPDATE SET safety = excluded.safety, conflicts = excluded.conflicts, updated_at = excluded.updated_at')
+		.bind(acc, JSON.stringify(m.safety), m.conflicts, t)
+		.run();
+}
+
+export async function allMarks(db: D1Database): Promise<Map<string, Marks>> {
+	const { results } = await db.prepare('SELECT acc, safety, conflicts FROM marks').all<{ acc: string; safety: string; conflicts: number }>();
+	return new Map(results.map((r) => [r.acc, { safety: JSON.parse(r.safety) as Marks['safety'], conflicts: r.conflicts }]));
+}
+
 /** The latest run-lifecycle event per accession. */
 export async function latestRunEvents(db: D1Database): Promise<Map<string, { action: string; t: number }>> {
 	const { results } = await db
@@ -108,7 +134,8 @@ export function statusOf(run: { action: string; t: number } | undefined, draft: 
 export interface Version {
 	n: number;
 	text: string;
-	origin: 'hxsnap' | 'steered';
+	/** restored: an earlier version made current again (focus names it, "v1"). */
+	origin: 'hxsnap' | 'steered' | 'restored';
 	focus: string | null;
 	t: number;
 }

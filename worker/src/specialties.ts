@@ -36,7 +36,7 @@ export const SPECIALTIES: Specialty[] = [
 		'Lead with prior abdominal and pelvic surgery, with side and date.',
 		'Give a known abdominal or pelvic malignancy with its stage and treatment dates.',
 		'For a contrast exam, include the latest kidney function with its date.',
-	], ['Oncologic history?', 'Surgical history?', 'Kidney function?', 'Prior bowel surgery?']),
+	], ['Oncologic history?', 'Surgical history?', 'Prior bowel surgery?']),
 	S('neuro', 'Neuroradiology', 'Head, brain, neck and spine', [
 		'Lead with prior intracranial surgery, shunts and implanted devices.',
 		'Give seizure history and prior stroke with dates when the records give them.',
@@ -59,7 +59,7 @@ export const SPECIALTIES: Specialty[] = [
 		'Give coronary disease, prior MI, stents, bypass grafts and valve surgery with dates.',
 		'Give rhythm (atrial fibrillation) and rate-control medication for a cardiac CT.',
 		'Give pacemakers and defibrillators with their MRI-conditional status when known.',
-	], ['Prior stents or CABG?', 'Arrhythmia?', 'Pacemaker or ICD?', 'Kidney function?']),
+	], ['Prior stents or CABG?', 'Arrhythmia?', 'Pacemaker or ICD?']),
 	S('nuclear', 'Nuclear medicine and PET', 'PET/CT, SPECT and other nuclear studies', [
 		'For PET, give diabetes and glucose-lowering therapy.',
 		'Give recent chemotherapy, radiation and growth-factor treatment with dates: they change uptake.',
@@ -178,7 +178,7 @@ export interface MySettings {
 }
 export const DEFAULT_STYLE: Style = { length: 'standard', lead: 'indication', kidney: 'default', social: 'relevant' };
 const DEFAULT_MINE: MySettings = { specialty: null, style: DEFAULT_STYLE, lines: [], questions: null };
-const GENERAL_QUESTIONS = ['Oncologic history?', 'Surgical history?', 'Any implanted device?', 'Kidney function?'];
+const GENERAL_QUESTIONS = ['Oncologic history?', 'Surgical history?', 'Any implanted device?'];
 
 /** A style as guidance lines, so the radiologist sees exactly what their choices ask for. */
 export function styleLines(s: Style): string[] {

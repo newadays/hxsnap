@@ -10,6 +10,9 @@
  *                                       localhost only) records nothing, `&focus=` steers it
  *   GET  /api/studies/:acc              latest briefing, history, versions, delivery, stages
  *   POST /api/studies/:acc/steer        {focus} run again steered by the radiologist; streams like run
+ *   POST /api/studies/:acc/rewrite      {focus?} the history again from the last run's verified facts
+ *                                       (shorter, my style): no chart reading; streams like run
+ *   POST /api/studies/:acc/restore      {n} make version n current again (no model call)
  *   POST /api/studies/:acc/ask          {question} an answer from the run's verified facts
  *   POST /api/studies/:acc/delivery     {text, powerscribe?, dragon?} from the interface engine (localhost)
  *   POST /api/studies/:acc/feedback     {kind: wrong|missing|good, note, by?} about the current history
@@ -70,6 +73,8 @@ import {
 	source,
 	previewRoute,
 	steer,
+	rewrite,
+	restore,
 	str,
 	tryPromptRoute,
 	study,
@@ -129,6 +134,8 @@ const ROUTES: [RegExp, Record<string, Handler>][] = [
 	],
 	[new RegExp(`^/api/studies/(${ACC})$`), { GET: (_r, env, _c, [acc]) => study(env, acc) }],
 	[new RegExp(`^/api/studies/(${ACC})/steer$`), { POST: (r, env, ctx, [acc], _u, user) => steer(env, ctx, acc, r, user) }],
+	[new RegExp(`^/api/studies/(${ACC})/rewrite$`), { POST: (r, env, ctx, [acc], _u, user) => rewrite(env, ctx, acc, r, user) }],
+	[new RegExp(`^/api/studies/(${ACC})/restore$`), { POST: (r, env, _c, [acc], _u, user) => restore(env, acc, r, user) }],
 	[new RegExp(`^/api/studies/(${ACC})/ask$`), { POST: (r, env, _c, [acc]) => ask(env, acc, r) }],
 	[new RegExp(`^/api/studies/(${ACC})/delivery$`), { POST: (r, env, _c, [acc], url) => (localOnly(url), delivery(env, acc, r)) }],
 	[new RegExp(`^/api/studies/(${ACC})/feedback$`), { POST: (r, env, _c, [acc]) => feedback(env, acc, r) }],

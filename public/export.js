@@ -4,7 +4,9 @@
 
    1. An HL7 v2.3 ORM^O01 order update. The history goes in OBX with value type CE and code H,
       which PowerScribe One maps to the History merge field (525); the indication goes in OBR-31
-      (Reason For Study, 507). See docs/integration/powerscribe-write-paths.md.
+      (Reason For Study, 507). Each history OBX says it was drafted by AI in OBX-17 (Observation
+      Method), so the receiving system and its audit can tell, without words added to the text
+      the radiologist signs. See docs/integration/powerscribe-write-paths.md.
    2. A Dragon Copilot (radiologists) pre-draft report with one clinical_history section. Shape
       from docs/integration/dragon-copilot.md; not yet validated in Microsoft's sandbox.
 
@@ -13,6 +15,8 @@
   'use strict';
 
   var HISTORY_MAX = 400; // characters per History value (PowerScribe One HL7 specification)
+  // OBX-17 Observation Method on each history OBX: metadata, never part of the History text.
+  var AI_METHOD = 'AIDRAFT^Drafted by AI (HxSnap)^L';
 
   // Order of replacement matters: the escape character itself goes first.
   function escapeHl7(s) {
@@ -84,7 +88,10 @@
       obr.join('|')
     ];
     chunks(history, HISTORY_MAX).forEach(function (piece, i) {
-      segs.push(['OBX', String(i + 1), 'CE', service, '', 'H^' + escapeHl7(piece), '', ''].join('|'));
+      var obx = ['OBX', String(i + 1), 'CE', service, '', 'H^' + escapeHl7(piece)];
+      while (obx.length < 17) obx.push('');
+      obx.push(AI_METHOD); // OBX-17
+      segs.push(obx.join('|'));
     });
     return segs.join('\r');
   }
@@ -95,7 +102,8 @@
   /**
    * Reads an ORM the way a dictation system fills its merge fields.
    * Returns { controlId, acc, mrn, patientName, birthDate, sex, procedureCode, exam,
-   *           reasonForStudy, history } or throws on a message it cannot read.
+   *           reasonForStudy, history, aiDrafted } or throws on a message it cannot read.
+   * aiDrafted: a history OBX carries the AI-drafted method (OBX-17).
    */
   function parseOrm(message) {
     var segs = String(message || '').replace(/\r\n|\n/g, '\r').split('\r').filter(function (s) { return s.trim(); });
@@ -119,12 +127,13 @@
       }
       else if (type === 'OBX' && f[2] === 'CE') {
         var v = comps(f[5]);
-        if (v[0] === 'H') hist.push(v[1] || '');
+        if (v[0] === 'H') { hist.push(v[1] || ''); if (comps(f[17])[0] === 'AIDRAFT') out.aiDrafted = true; }
       }
     });
     if (!out.acc) throw new Error('The message has no accession number (OBR-3 or ORC-2).');
     if (out.messageType !== 'ORM^O01') throw new Error('Expected ORM^O01, got ' + (out.messageType || 'nothing') + '.');
     out.history = hist.join(' ');
+    out.aiDrafted = !!out.aiDrafted;
     return out;
   }
 
@@ -167,6 +176,6 @@
 
   (typeof window !== 'undefined' ? window : globalThis).HxExport = {
     HISTORY_MAX: HISTORY_MAX, escapeHl7: escapeHl7, unescapeHl7: unescapeHl7, chunks: chunks,
-    procedureCode: procedureCode, ts: ts, toOrm: toOrm, parseOrm: parseOrm, toDragonDraft: toDragonDraft
+    procedureCode: procedureCode, ts: ts, AI_METHOD: AI_METHOD, toOrm: toOrm, parseOrm: parseOrm, toDragonDraft: toDragonDraft
   };
 })();

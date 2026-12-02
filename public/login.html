@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sign in · HxSnap</title>
-<meta name="description" content="Sign in to HxSnap with a user name and password, or with your organization's single sign-on.">
+<meta name="description" content="HxSnap reads the chart when a radiology study is ordered and puts a short, cited clinical history in the report. Sign in with a user name and password, or single sign-on.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600;6..72,700&display=swap">
@@ -12,7 +12,18 @@
 <script src="theme.js"></script>
 <style>
 body{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
-main{width:100%;max-width:400px}
+main{width:100%;max-width:960px;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:56px;align-items:center}
+/* What HxSnap is, before signing in: short on purpose. */
+.intro h2{font-size:38px;line-height:1.15;font-weight:500;margin:20px 0 14px;letter-spacing:-.01em}
+.intro h2 em{color:var(--blue)}
+.intro p{color:var(--muted);font-size:16.5px;max-width:30em}
+.points{list-style:none;margin:22px 0 0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:15.5px}
+.points li{display:flex;gap:10px;align-items:baseline}
+.points li::before{content:"\2713";color:var(--ok);font-weight:700}
+.flow{margin-top:26px;font-size:13.5px;color:var(--muted);letter-spacing:.01em}
+.flow b{color:var(--text);font-weight:600}
+@media (min-width:861px){.card .logo{display:none}}
+@media (max-width:860px){main{grid-template-columns:minmax(0,1fr);max-width:420px;gap:28px}.intro{order:2}.intro .logo{display:none}.intro h2{font-size:28px;margin-top:0}}
 .card{padding:28px}
 h1{font-size:24px;font-weight:600;margin:18px 0 4px}
 .lead{color:var(--muted);margin-bottom:22px}
@@ -31,6 +42,18 @@ h1{font-size:24px;font-weight:600;margin:18px 0 4px}
 </head>
 <body>
 <main>
+  <section class="intro" aria-label="About HxSnap">
+    <a class="logo" href="#" aria-label="HxSnap"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#1F4E8C"/><path d="M9 9v14M23 9v14M9 16h14" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="23" cy="9" r="3" fill="#F6EDE5" stroke="#1F4E8C" stroke-width="1.5"/></svg>HxSnap</a>
+    <h2>The right history for <em>the right exam.</em></h2>
+    <p>When a study is ordered, HxSnap reads the chart and puts a short clinical history in the report, before you open it.</p>
+    <ul class="points">
+      <li>Made for the exam: a stroke MRI and a staging CT get different histories.</li>
+      <li>Every fact cited to the record it came from.</li>
+      <li>Safety lines, conflicts and gaps shown beside the report.</li>
+    </ul>
+    <p class="flow"><b>Read</b> the chart → <b>extract</b> what matters → code <b>verifies</b> every fact → <b>write</b> about 30 words → <b>send</b> to the report</p>
+  </section>
+  <div>
   <section class="card" aria-labelledby="t">
     <a class="logo" href="#" aria-label="HxSnap"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#1F4E8C"/><path d="M9 9v14M23 9v14M9 16h14" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="23" cy="9" r="3" fill="#F6EDE5" stroke="#1F4E8C" stroke-width="1.5"/></svg>HxSnap</a>
     <h1 id="t">Sign in</h1>
@@ -50,6 +73,7 @@ h1{font-size:24px;font-weight:600;margin:18px 0 4px}
     </div>
   </section>
   <p class="foot">Research prototype · synthetic patients only</p>
+  </div>
 </main>
 <script src="room.js"></script>
 <script src="auth.js"></script>
