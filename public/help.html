@@ -14,6 +14,8 @@ header{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:
 header .mark{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--blue);color:var(--on-blue);font-weight:700;font-size:13px}
 header nav{margin-left:auto;display:flex;gap:14px;flex-wrap:wrap}
 header nav a{color:var(--blue);text-decoration:none;font-size:14px;white-space:nowrap}
+header b{white-space:nowrap}
+@media (max-width:420px){header{flex-wrap:wrap;row-gap:4px}header nav{margin-left:32px;width:100%;gap:12px}}
 header nav a:hover{text-decoration:underline}
 main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
 h1{font-family:var(--serif);font-weight:500;font-size:30px;margin:6px 0 4px}
@@ -51,7 +53,7 @@ code{font:13px var(--code);background:var(--sunk);padding:1px 4px;border-radius:
 /* The widget, labelled. */
 .anat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:start}
 .mock{border:1px solid var(--line-strong);border-radius:12px;background:var(--bg);padding:10px;font-size:12.5px;line-height:1.4}
-.mock .row{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:6px 8px;margin-bottom:6px;position:relative;padding-left:30px}
+.mock .row{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:6px 8px;margin-bottom:6px;position:relative;padding-left:34px}
 .mock .row:last-child{margin-bottom:0}
 .mock .tag{position:absolute;left:7px;top:6px;width:17px;height:17px;border-radius:50%;background:var(--blue);color:var(--on-blue);font-size:11px;font-weight:700;display:grid;place-items:center}
 .mock .k{display:block;font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
