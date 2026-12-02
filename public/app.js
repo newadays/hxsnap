@@ -105,6 +105,7 @@ function checkLive() {
 function takeWorklist(w) {
   w.orders.forEach(function (o) { S.liveStatus[o.acc] = o.status; S.marks[o.acc] = o.marks || null; S.stopped[o.acc] = !!o.stopped; });
   refreshList();
+  var hs = $('#homeStat'); if (hs) hs.textContent = homeStat(D.exams.length, w.orders.filter(function (o) { return o.status === 'History ready' || o.status === 'Sent'; }).length);
 }
 var LAUNCH_MISS = (function () { try { return new URLSearchParams(location.search).get('notfound'); } catch (e) { return null; } })();
 function notice() {
@@ -132,6 +133,8 @@ var IC = {
   check: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>',
   alert: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg>',
   mic: '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+  panel: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16M17.5 8h1M17.5 11h1"/></svg>',
+  gear: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>',
   close: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
 };
 
@@ -141,41 +144,25 @@ function foot() {
 }
 
 /* ---------- views ---------- */
+/* Home after sign-in: where to go, in plain words. The workspace first (the day's work), then
+   the simulated dictation system, the widget and settings. What HxSnap is was said before sign-in
+   (login.html). */
 function viewHome() {
-  return bar() + '<main class="wrap">' +
-    '<section class="hero"><div>' +
-      '<p class="eyebrow">Radiology workflow agent</p>' +
-      '<h1 style="margin-top:10px">The right history for <em>the right exam.</em></h1>' +
-      '<p class="lead">When a study opens, HxSnap reads the chart, keeps only what matters for that exam, and writes a report-ready clinical history you can check line by line.</p>' +
-      '<div class="cta"><a class="btn primary" href="#reading">Start the demo</a><a class="btn" href="powerscribe.html" target="hxsnap-dictation">' + IC.doc + 'Open the dictation system</a><a class="btn" href="#how">How the agent works</a></div>' +
-      '<p class="ctanote">Open both side by side: the history arrives in the dictation system’s report on its own' + (D.ehr ? ', and HxSnap follows the report open there.' : '.') + '</p>' +
+  var n = D.exams.length, ready = D.exams.filter(function (e) { var s = S.liveStatus[e.acc]; return s === 'History ready' || s === 'Sent'; }).length;
+  var first = clinicianName().replace(/^Demo /, '');
+  return bar(true) + '<main class="wrap home">' +
+    '<div class="home-head"><h1>Hello, ' + esc(first) + '</h1><p class="muted" id="homeStat">' + homeStat(n, ready) + '</p></div>' +
+    '<a class="card door main" href="#reading"><span class="door-ic">' + sized(IC.doc, 26) + '</span><span class="door-t"><b>Workspace</b>' +
+      '<span>Today\u2019s worklist. For each study: the patient, safety lines, the history sent to the report, and every fact with its source. Ask the chart or rewrite the history.</span></span><span class="door-go" aria-hidden="true">\u2192</span></a>' +
+    '<div class="doors">' +
+      '<a class="card door" href="powerscribe.html" target="hxsnap-dictation"><span class="door-ic">' + IC.mic + '</span><span class="door-t"><b>Dictation <small>\u2197</small></b><span>The simulated PowerScribe report. HxSnap\u2019s history arrives in its Clinical History field. Opens in its own window.</span></span></a>' +
+      '<a class="card door" href="widget.html" target="hxsnap-widget" onclick="window.open(this.href,\'hxsnap-widget\',\'popup,width=400,height=780\');return false;"><span class="door-ic">' + IC.panel + '</span><span class="door-t"><b>Widget <small>\u2197</small></b><span>A small panel to keep beside the report while you dictate. It follows the study open there.</span></span></a>' +
+      '<a class="card door" href="settings.html"><span class="door-ic">' + IC.gear + '</span><span class="door-t"><b>Settings</b><span>Your style, your quick questions and your subspecialty\u2019s standards' + (S.user.role === 'admin' ? '; the admin console' : '') + '.</span></span></a>' +
     '</div>' +
-    '<div class="card flowcard" aria-label="What happens when a study opens"><div class="flow">' +
-      flowRow('var(--blue-soft)', IC.doc, 'Accession opens in PACS', 'CT chest with IV contrast. Indication on the order: “Malignancy”.') +
-      '<div class="flow-line"></div>' +
-      flowRow('var(--orange-soft)', sized(IC.ehr, 22), 'Agent searches the EHR', 'Conditions, labs, procedures, medications and notes, filtered for this exam.') +
-      '<div class="flow-line"></div>' +
-      flowRow('var(--ok-soft)', IC.check, 'Briefing and Clinical History', 'Every line cites its source. Gaps and conflicts are flagged.') +
-    '</div>' + (exam('ACC-260415') ? '<div class="sample"><b>CLINICAL HISTORY · drafted by HxSnap</b>' + esc(exam('ACC-260415').macro) + '</div>' : '') + '</div></section>' +
-    '<section class="section"><h2>What radiologists get</h2><p>Orders often say little more than “abd pain” or “Malignancy”. HxSnap adds the history that changes how you read the study.</p><div class="grid4">' +
-      feat(IC.filter, 'Made for the exam', 'A stroke MRI and a staging CT on the same patient get different histories.') +
-      feat(IC.doc, 'Already in your report', 'About 30 words, in the report’s Clinical History before you open the study.') +
-      feat(IC.check, 'Every fact cited', 'Each line opens the record it came from.') +
-      feat(IC.alert, 'Gaps and conflicts flagged', 'Shown beside the report, never guessed.') +
-    '</div></section>' +
-    '<section class="section" id="how"><h2>How the agent works</h2><p>The model decides what is relevant; code checks every fact.</p><div class="steps6">' +
-      step(1, 'Retrieve', 'Targeted FHIR queries for this exam and indication.') +
-      step(2, 'Extract', 'The model picks what bears on the exam and cites each record.') +
-      step(3, 'Verify', 'Code checks every name, date and number against its record, and flags gaps and conflicts.') +
-      step(4, 'Write', 'A short history from verified facts only, checked again.') +
-      step(5, 'Send', 'To PowerScribe’s {History} field and Dragon Copilot, before you open the study.') +
-    '</div>' +
-    '<div class="cta" style="margin-top:22px"><a class="btn primary" href="#reading">Start the demo</a><a class="btn" href="powerscribe.html" target="hxsnap-dictation">' + IC.doc + 'Open the dictation system</a></div></section>' +
-    '</main>' + foot();
+    '<p class="home-foot">Research prototype \u00b7 synthetic patients only (Synthea) \u00b7 not for clinical use</p>' +
+    '</main>';
 }
-function flowRow(bg, ic, h, p) { return '<div class="flow-row"><span class="flow-ic" style="background:' + bg + ';color:var(--blue)">' + ic + '</span><div><h3>' + esc(h) + '</h3><p>' + esc(p) + '</p></div></div>'; }
-function feat(ic, h, p) { return '<div class="card feat"><span class="flow-ic" style="background:var(--blue-soft);color:var(--blue)">' + ic + '</span><h3>' + esc(h) + '</h3><p>' + esc(p) + '</p></div>'; }
-function step(n, h, p) { return '<div class="step6"><span class="n">0' + n + '</span><h3>' + esc(h) + '</h3><p>' + esc(p) + '</p></div>'; }
+function homeStat(n, ready) { return n + (n === 1 ? ' study' : ' studies') + ' on today\u2019s worklist' + (live() && ready ? ' \u00b7 ' + ready + ' with a history ready' : ''); }
 
 function hl(json) {
   var s = esc(JSON.stringify(json, null, 2));
@@ -245,17 +232,21 @@ function pTimeline(p) {
 
 /* ---------- chrome ---------- */
 /* The header: where you are, the other windows of the reading room, and one menu for you. */
-function bar() {
+/* home: the home page's header has only the logo and the account menu (its cards are the way on). */
+function bar(home) {
   var u = S.user, admin = u.role === 'admin';
   var menu = '<details class="umenu"><summary aria-label="Your account"><span class="avatar" style="width:30px;height:30px;font-size:11px">' + esc(initials(u.name)) + '</span><span class="whoname">' + esc(u.name) + '</span></summary>' +
     '<div class="umenu-pop" role="menu"><div class="umenu-who"><b>' + esc(u.name) + '</b><span>' + (admin ? 'Administrator' : 'Radiologist') + (u.via === 'sso' ? ' · single sign-on' : '') + '</span></div>' +
-    '<button type="button" role="menuitem" data-act="keys">Keyboard shortcuts <kbd>?</kbd></button><a role="menuitem" href="#about">About HxSnap</a><a role="menuitem" href="settings.html">My settings</a><a role="menuitem" href="settings.html#questions">Quick questions</a>' +
+    '<a role="menuitem" href="#home">Home</a><button type="button" role="menuitem" data-act="keys">Keyboard shortcuts <kbd>?</kbd></button><a role="menuitem" href="settings.html">My settings</a><a role="menuitem" href="settings.html#questions">Quick questions</a>' +
     (admin ? '<a role="menuitem" href="settings.html#prompts">Admin console</a>' : '') +
     '<div class="umenu-theme" role="group" aria-label="Appearance"><span>Appearance</span><span class="modesw">' +
       [['light', 'Light'], ['dark', 'Dark'], ['system', 'System']].map(function (t) { return '<button type="button" data-act="theme" data-theme="' + t[0] + '" aria-pressed="' + (HxTheme.get() === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</span></div>' +
     '<button type="button" role="menuitem" data-act="signout">Sign out</button></div></details>';
-  return '<header class="bar"><div class="wrap"><a class="logo" href="#reading" title="The worklist">' + LOGO + 'HxSnap</a>' +
-    '<span class="spacer"></span><span id="fcChip">' + fcChip() + '</span>' + toolsMenu() + '<span class="syn" title="Every patient is synthetic (Synthea)">Synthetic data</span>' +
+  return '<header class="bar"><div class="wrap"><a class="logo" href="#home" title="Home">' + LOGO + 'HxSnap</a>' +
+    '<span class="spacer"></span>' + (home ? '<span class="syn" title="Every patient is synthetic (Synthea)">Synthetic data</span>' + menu + '</div></header>' : barTools(menu));
+}
+function barTools(menu) {
+  return '<span id="fcChip">' + fcChip() + '</span>' + toolsMenu() + '<span class="syn" title="Every patient is synthetic (Synthea)">Synthetic data</span>' +
     '<a class="btn small dictlink" href="powerscribe.html" target="hxsnap-dictation" title="The simulated PowerScribe One report template, where HxSnap\u2019s history arrives. Opens in its own window.">' + IC.doc + '<span>Dictation</span></a>' +
     '<a class="btn small" href="widget.html" target="hxsnap-widget" title="HxSnap\u2019s compact panel: follows the open study in its own small window" onclick="window.open(this.href,\'hxsnap-widget\',\'popup,width=400,height=780\');return false;">Widget \u2197</a>' +
     menu + '</div></header>';
@@ -1119,15 +1110,14 @@ function onDictError(d, code) {
 function render() {
   stopDictation(null, false, true);
   closeDrawer();
-  var h = (location.hash || '#reading').slice(1), m;
+  var h = (location.hash || '#home').slice(1), m;
   if (h !== 'login') S.back = h;
   S.fbKind = null; S.fbDone = null; S.fbWhy = [];
   if (h === 'login') { location.replace('login.html'); return; }
   if (h === 'reading') { app.innerHTML = viewReading(); if (live()) checkLive(); }
   else if ((m = h.match(/^reading-(ACC-\d+)$/)) && exam(m[1])) { S.cur = m[1]; save('cur', S.cur); app.innerHTML = viewReading(); startRun(m[1]); refreshHx(m[1]); if (live()) checkLive(); }
-  else if (h === 'how') { app.innerHTML = viewHome(); var el = $('#how'); if (el) el.scrollIntoView(); return; }
-  else if (h === 'about' || h === 'home') app.innerHTML = viewHome();
-  else { location.replace('#reading'); return; }
+  else if (h === 'home') { app.innerHTML = viewHome(); if (live()) checkLive(); }
+  else { location.replace('#home'); return; }
   if (!/^reading-/.test(h)) window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', render);
