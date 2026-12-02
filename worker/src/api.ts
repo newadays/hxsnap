@@ -7,7 +7,8 @@ import { AgentError, type AgentEvent, askChart, type Briefing, runAgent, type Ru
 import type { User } from './auth';
 import { ClaudeError } from './claude';
 import { getOrder, ORDERS, type Order, PROFILES, TODAY } from './config';
-import { EhrError, getDocument, getFhirResources, getPatientManifest, parseRef, scannedDocs, scanText } from './ehr';
+import { EhrError, getDocument, getFhirResources, getPatientManifest, parseRef, scannedDocs, scanSource, scanText } from './ehr';
+import { r2ScanPage } from './demo';
 import { json } from './http';
 import { getPatientRecord } from './patients';
 import { getPrompts, type PromptKey, checkSegments, withDraft } from './promptstore';
@@ -112,7 +113,7 @@ function orderFields(o: Order) {
 }
 
 export async function patient(env: Env, id: string): Promise<Response> {
-	const record = await getPatientRecord(env.FHIR, id, { url: env.SCANS_URL });
+	const record = await getPatientRecord(env.FHIR, id, scanSource(env));
 	return record ? json(record) : json({ error: 'not_found' }, 404);
 }
 
@@ -204,7 +205,7 @@ export async function source(env: Env, type: string, id: string, patientHint: st
 		}
 		// A scanned document has no text in the EHR: its OCR text and pages come from the index.
 		if (type === 'DocumentReference' && !doc.text) {
-			const scan = (await scannedDocs({ url: env.SCANS_URL }, pid)).find((d) => d.ref === ref);
+			const scan = (await scannedDocs(scanSource(env), pid)).find((d) => d.ref === ref);
 			if (scan) {
 				return json({ patientId: pid, ...doc, text: scanText(scan), scan: { filed: scan.filed, pages: scan.pages.map((p) => ({ n: p.n, conf: p.conf, engine: p.engine })) } });
 			}
@@ -214,9 +215,13 @@ export async function source(env: Env, type: string, id: string, patientHint: st
 	return json({ error: 'not_found' }, 404);
 }
 
-/** GET /api/scans/:id/:n.png: one page image of a scanned document, from the index. */
+/** GET /api/scans/:id/:n.png: one page image of a scanned document, from the index or R2. */
 export async function scanPage(env: Env, id: string, n: string): Promise<Response> {
-	if (!env.SCANS_URL) return json({ error: 'not_found', message: 'No scanned-document index is configured' }, 404);
+	if (!env.SCANS_URL) {
+		const obj = await r2ScanPage(env.FHIR, id, n);
+		if (!obj) return json({ error: 'not_found' }, 404);
+		return new Response(obj.body, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'private, max-age=3600' } });
+	}
 	const r = await fetch(`${env.SCANS_URL.replace(/\/$/, '')}/pages/${id}/${n}.png`).catch(() => null);
 	if (!r?.ok) return json({ error: 'not_found' }, 404);
 	return new Response(r.body, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'private, max-age=3600' } });

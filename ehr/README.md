@@ -101,6 +101,23 @@ source drawer shows the page beside the text. Render the synthetic scans with
 `docker compose run --rm docindex python make_scans.py` before `scenarios.py load`. Design and
 findings: [docs/integration/scanned-documents.md](../docs/integration/scanned-documents.md).
 
+## The public demo
+
+hxsnap.pages.dev has no FHIR server or document index, so the deployed API reads a day of this
+EHR from R2 instead (`worker/src/demo.ts`): the day's orders (`demo/orders.json`), each
+patient's records as the API reads them here, and the scanned documents' OCR text and page
+images. Scanned documents are searched by their words there, not by meaning. To refresh it:
+
+```bash
+cd worker && node scripts/export-demo.mjs        # writes .cache/demo-cohort.tar.gz (synthetic only)
+cd .. && sha256sum .cache/demo-cohort.tar.gz | sed 's|.cache/||' > .cache/demo-cohort.tar.gz.sha256
+gh release create demo-cohort-<date> --prerelease .cache/demo-cohort.tar.gz .cache/demo-cohort.tar.gz.sha256
+```
+
+Then run **Load demo data** (`.github/workflows/load-demo-data.yml`) from the Actions tab with
+that tag; it waits for approval in `production`, uploads to R2, and the API uses the new orders
+within a minute. Without `demo/orders.json` in R2 the API keeps its 30 built-in orders.
+
 ## Hard test patients
 
 `scenarios.py` adds 42 hand-built patients with tricky histories, each with an order on the

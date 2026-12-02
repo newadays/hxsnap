@@ -51,7 +51,10 @@ function useMode(m, remember) {
   S.mode = m; if (remember !== false) save('mode', m); // a fallback to Replay is not the user's choice
   var st = STORE[m]; S.done = st.done; S.drafts = st.drafts; S.sent = st.sent; S.audit = st.audit;
 }
-useMode(S.mode === 'replay' && !D.ehr ? 'replay' : 'live');
+// Nothing recorded to replay when the API served the worklist (the simulated EHR, or the public
+// demo's exported cohort: D.liveOnly).
+var LIVE_ONLY = !!(D.ehr || D.liveOnly);
+useMode(S.mode === 'replay' && !LIVE_ONLY ? 'replay' : 'live');
 function live() { return S.mode === 'live'; }
 function running(acc) { return live() ? !!(LR[acc] && !LR[acc].done) : !!RUNNING[acc]; }
 /* ---------- helpers ---------- */
@@ -72,7 +75,7 @@ function clinicianName() { return S.user ? S.user.name : 'Guest'; }
 
 /* ---------- the HxSnap API (Live mode) ---------- */
 var API_BASE = D.ehr ? '' : /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8787' : 'https://hxsnap-api.workhelio.workers.dev';
-var LIVE_DOWN = D.ehr ? 'The HxSnap API could not be reached.' : 'The live HxSnap API could not be reached, so this session is replaying recorded results.';
+var LIVE_DOWN = LIVE_ONLY ? 'The HxSnap API could not be reached.' : 'The live HxSnap API could not be reached, so this session is replaying recorded results.';
 function api(method, path, body) {
   return fetch(API_BASE + path, { method: method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined })
     .then(function (r) {
@@ -84,7 +87,7 @@ function fallBack(why) {
   if (!live()) return;
   var shown = S.fallback;
   S.fallback = why;
-  if (D.ehr) { if (!shown) render(); return; } // nothing recorded to replay: say so once and stay Live
+  if (LIVE_ONLY) { if (!shown) render(); return; } // nothing recorded to replay: say so once and stay Live
   useMode('replay', false);
   render();
 }
@@ -98,11 +101,12 @@ function checkLive() {
 var LAUNCH_MISS = (function () { try { return new URLSearchParams(location.search).get('notfound'); } catch (e) { return null; } })();
 function notice() {
   if (LAUNCH_MISS) return '<div class="notice" role="status">' + IC.alert + '<span>The PACS asked for ' + esc(LAUNCH_MISS) + ', which is not on today\u2019s worklist.</span></div>';
-  if (!S.fallback || (live() && !D.ehr)) return '';
-  return '<div class="notice" role="status">' + IC.alert + '<span>' + esc(S.fallback) + '</span><button type="button" class="btn small" data-act="mode-live">' + (D.ehr ? 'Try again' : 'Try Live again') + '</button></div>';
+  if (!S.fallback || (live() && !LIVE_ONLY)) return '';
+  return '<div class="notice" role="status">' + IC.alert + '<span>' + esc(S.fallback) + '</span><button type="button" class="btn small" data-act="mode-live">' + (LIVE_ONLY ? 'Try again' : 'Try Live again') + '</button></div>';
 }
 function modeSwitch() {
   if (D.ehr) return '<span class="note" title="Orders and records from the simulated EHR\u2019s FHIR server">Simulated EHR</span>';
+  if (D.liveOnly) return '<span class="note" title="Synthetic patients exported from the simulated EHR, read live by the HxSnap API">Demo EHR</span>';
   return '<div class="modesw" role="group" aria-label="How HxSnap runs">' +
     '<button type="button" data-act="mode-live" aria-pressed="' + live() + '" title="Run HxSnap live on the HxSnap API">Live</button>' +
     '<button type="button" data-act="mode-replay" aria-pressed="' + !live() + '" title="Replay recorded results; no model calls">Replay</button></div>';
@@ -591,8 +595,8 @@ function ctxHtml(acc) {
   if (lr && lr.error) {
     return '<div class="ctx-head"><h2>Clinical context</h2><span class="ctxstat err">' + IC.alert + 'HxSnap stopped</span></div>' + ident +
       '<div class="callout err" role="alert"><h3>' + IC.alert + ' HxSnap could not finish reading the chart</h3><p>' + esc(lr.error.message) + '</p><p>' +
-      (lr.briefing ? 'What it had checked before it stopped is shown below. ' : 'Nothing had been checked yet. ') + 'Run it again, or switch to Replay to see a recorded result.</p>' +
-      '<div class="row"><button type="button" class="btn small" data-act="rerun">Run again</button><button type="button" class="btn small" data-act="mode-replay">Switch to Replay</button></div></div>' +
+      (lr.briefing ? 'What it had checked before it stopped is shown below. ' : 'Nothing had been checked yet. ') + (LIVE_ONLY ? 'Run it again.</p>' : 'Run it again, or switch to Replay to see a recorded result.</p>') +
+      '<div class="row"><button type="button" class="btn small" data-act="rerun">Run again</button>' + (LIVE_ONLY ? '' : '<button type="button" class="btn small" data-act="mode-replay">Switch to Replay</button>') + '</div></div>' +
       (lr.briefing ? ctxFacts(e) : '') + ctxFoot();
   }
   if (!S.done[acc]) {

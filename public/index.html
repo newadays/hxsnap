@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="HxSnap: an agent that reads the EHR when a radiology study opens and writes an exam-specific clinical history. Synthetic Synthea data.">
-<meta name="theme-color" content="#F7F6F3">
+<meta name="theme-color" content="#101214">
 <script src="theme.js"></script>
 <title>HxSnap Prototype</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -583,13 +583,20 @@ body{font-variant-numeric:lining-nums}
 <body>
 <div id="app"></div>
 <div id="drawerRoot"></div>
-<script src="data.js"></script>
 <script src="room.js"></script>
 <script src="auth.js"></script>
-<script>HxAuth.guard();</script>
-<script src="cites.js" defer></script>
-<script src="dictation.js" defer></script>
-<script src="export.js" defer></script>
-<script src="app.js" defer></script>
+<script>
+(function () {
+  'use strict';
+  if (!HxAuth.guard()) return;
+  // The day's worklist first: from the API when it serves one (the simulated EHR, or the public
+  // demo's cohort in R2), else this site's recorded demo (data.js, Replay). Then the page, in order.
+  function load(src, done) { var s = document.createElement('script'); s.src = src; s.async = false; s.onload = s.onerror = done || null; document.body.appendChild(s); }
+  function page() { ['cites.js', 'dictation.js', 'export.js', 'app.js'].forEach(function (f) { load(f); }); }
+  function recorded() { load('data.js', page); }
+  if (HxRoom.api) load(HxRoom.api + '/data.js', function () { if (window.HX_DATA) page(); else recorded(); });
+  else recorded();
+})();
+</script>
 </body>
 </html>

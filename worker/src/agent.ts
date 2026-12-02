@@ -23,7 +23,7 @@
 import { addUsage, callClaude, type ClaudeConfig, ClaudeError, type ClaudeResponse, type ContentBlock, type Message, textOf, toolUses, type Usage } from './claude';
 import { getOrder, type Order, type Profile, PROFILES, TODAY } from './config';
 import { isLocal } from './local';
-import { type CompactRecord, EhrError, getFhirResources, getPatientManifest, type Manifest, readNotes } from './ehr';
+import { type CompactRecord, EhrError, getFhirResources, getPatientManifest, type Manifest, readNotes, scanSource } from './ehr';
 import type { SystemPrompts } from './promptstore';
 import { AGENT_SYSTEM, ASK_SCHEMA, ASK_SYSTEM, askPrompt, extractPrompt, FACTS_SCHEMA, HISTORY_SCHEMA, HISTORY_SYSTEM, historyPrompt, PROMPT_VERSION, repairPrompt, retrievePrompt, REVIEW_SCHEMA, REVIEW_SYSTEM, reviewPrompt, TOOLS } from './prompts';
 import { BudgetError } from './spend';
@@ -494,7 +494,7 @@ class Run {
 		const allowed = new Set(['match', 'since', 'ref', 'about', 'limit']);
 		const unknown = Object.keys(input).filter((k) => !allowed.has(k));
 		if (unknown.length) throw new EhrError('invalid_argument', `unknown argument: ${unknown.join(', ')}`);
-		const { hits, matched, full } = await readNotes(this.env.FHIR, this.order.patientId, input as Parameters<typeof readNotes>[2], { url: this.env.SCANS_URL });
+		const { hits, matched, full } = await readNotes(this.env.FHIR, this.order.patientId, input as Parameters<typeof readNotes>[2], scanSource(this.env));
 		for (const [ref, d] of full) {
 			this.seen.set(ref, d.rec);
 			this.notes.set(ref, d.text);

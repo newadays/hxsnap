@@ -643,10 +643,17 @@ const CALL_CHARS = 24_000; // all notes in one reply
 
 // ------------------------------------------------------------------ scanned documents
 
-/** Where scanned documents are indexed (ehr/docindex): none outside the simulated EHR. */
+/** Where scanned documents are: the index on the simulated EHR (ehr/docindex), or the public
+ * demo's export of it in R2 (fhir/<pid>/scans.json, src/demo.ts). */
 export interface ScanSource {
 	url?: string;
 	fetcher?: typeof fetch;
+	bucket?: R2Bucket;
+}
+
+/** The index when there is one, else R2. */
+export function scanSource(env: { SCANS_URL?: string; FHIR: R2Bucket }): ScanSource {
+	return env.SCANS_URL ? { url: env.SCANS_URL } : { bucket: env.FHIR };
 }
 
 export interface ScanPage {
@@ -671,6 +678,7 @@ export interface ScannedDoc {
 
 /** The patient's scanned documents with their OCR text; none when no index is configured or it is down. */
 export async function scannedDocs(scans: ScanSource | undefined, patientId: string): Promise<ScannedDoc[]> {
+	if (!scans?.url && scans?.bucket) return r2ScannedDocs(scans.bucket, patientId);
 	if (!scans?.url) return [];
 	try {
 		const r = await (scans.fetcher ?? fetch)(`${scans.url.replace(/\/$/, '')}/patients/${patientId}/docs`, { signal: AbortSignal.timeout(10_000) });
@@ -691,6 +699,7 @@ function scanRecord(d: ScannedDoc): CompactRecord {
 
 /** Passages of scanned documents about something, found by meaning as well as words (the index's hybrid search). */
 async function searchScans(scans: ScanSource | undefined, patientId: string, about: string): Promise<{ ref: string; page: number; text: string }[]> {
+	if (!scans?.url && scans?.bucket) return searchScanPages(await r2ScannedDocs(scans.bucket, patientId), about);
 	if (!scans?.url) return [];
 	try {
 		const r = await (scans.fetcher ?? fetch)(`${scans.url.replace(/\/$/, '')}/search`, {
@@ -703,6 +712,36 @@ async function searchScans(scans: ScanSource | undefined, patientId: string, abo
 	} catch {
 		return [];
 	}
+}
+
+async function r2ScannedDocs(bucket: R2Bucket, patientId: string): Promise<ScannedDoc[]> {
+	const obj = await bucket.get(`fhir/${patientId}/scans.json`).catch(() => null);
+	if (!obj || !('text' in obj)) return [];
+	try {
+		return ((JSON.parse(await obj.text()) as { docs?: ScannedDoc[] }).docs ?? []).filter((d) => d && d.ref && Array.isArray(d.pages));
+	} catch {
+		return [];
+	}
+}
+
+const STOP = new Set('a an and any are as at be by for from has have in is it of on or the to was were what when which with'.split(' '));
+
+/**
+ * Pages of scanned documents about something, by the words they share with it. The index on the
+ * simulated EHR also searches by meaning (embeddings); here a page needs at least one of the
+ * words (or their stem), and the pages with the most come first.
+ */
+export function searchScanPages(docs: ScannedDoc[], about: string, k = 6): { ref: string; page: number; text: string }[] {
+	const words = [...new Set(about.toLowerCase().match(/[a-z0-9]{3,}/g) ?? [])].filter((w) => !STOP.has(w));
+	const scored: { ref: string; page: number; text: string; score: number }[] = [];
+	for (const d of docs) {
+		for (const p of d.pages) {
+			const t = p.text.toLowerCase();
+			const score = words.reduce((s, w) => s + (t.includes(w.length > 5 ? w.slice(0, w.length - 2) : w) ? 1 : 0), 0);
+			if (score) scored.push({ ref: d.ref, page: p.n, text: p.text, score });
+		}
+	}
+	return scored.sort((a, b) => b.score - a.score).slice(0, k).map(({ ref, page, text }) => ({ ref, page, text }));
 }
 
 /** Every note and text report the patient has, newest first, with its whole text; scanned documents with their OCR text. */

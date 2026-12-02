@@ -67,7 +67,9 @@
 	 */
 	"vars": {
 		"MODEL": "claude-sonnet-5-5",
-		"EFFORT": "medium"
+		"EFFORT": "medium",
+		// Anyone can sign in with the public demo accounts: cap the model spend per UTC day.
+		"DAILY_BUDGET_USD": "25"
 	}
 	/**
 	 * Smart Placement

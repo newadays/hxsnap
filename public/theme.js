@@ -1,7 +1,6 @@
-/* Light (the default), dark, or the system's: the reader's choice, kept in this browser and shared
+/* Dark (the default), light, or the system's: the reader's choice, kept in this browser and shared
    by HxSnap's pages (a change in one window reaches the others). Load it in <head>, before the
-   page draws, so a dark page never flashes light. The widget follows the system unless the
-   reader chose light or dark (widget.html). */
+   page draws, so a dark page never flashes light. The widget follows it too (widget.html). */
 (function (root) {
   'use strict';
   var KEY = 'hxsnap.theme';
@@ -10,7 +9,7 @@
   function get() {
     var t = null;
     try { t = root.localStorage.getItem(KEY); } catch (e) { /* storage blocked: the default */ }
-    return t === 'dark' || t === 'system' ? t : 'light';
+    return t === 'light' || t === 'system' ? t : 'dark';
   }
   function isDark(t) { return t === 'dark' || (t === 'system' && !!media && media.matches); }
   function apply() {

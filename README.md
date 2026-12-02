@@ -42,7 +42,7 @@ sends a short Clinical History to the dictation system:
   the quick questions the widget shows, and sees on a real study what the model is told.
   Administrators edit the prompts rule by rule (safety rules are locked, every save is a version
   to go back to), each subspecialty's standards, institution guidance and the model
-  (`settings.html`). Light or dark appearance (light by default) is in the account menu.
+  (`settings.html`). Dark or light appearance (dark by default) is in the account menu.
 
 **The model decides relevance; code checks every fact.** How, and why:
 [docs/design.md](docs/design.md).
@@ -56,7 +56,9 @@ sends a short Clinical History to the dictation system:
   **New test order** in the sidebar: pick one of the 16 hard cases, and the order arrives, is
   read and lands in the report in about 20 seconds. Sign in as on the public site;
   steering, questions and settings work within a daily model budget ($10 by default).
-- **Public prototype:** https://hxsnap.pages.dev (20 patients and 30 orders). Sign in as
+- **Public prototype:** https://hxsnap.pages.dev: a day of the simulated reading room (105
+  orders on 102 synthetic patients, with the hard test cases, their notes and scanned
+  documents), exported from the simulated EHR ([ehr/README.md](ehr/README.md#the-public-demo)). Sign in as
   `rad` / `demo` (radiologist) or `admin` / `demo` (administrator), or through the simulated
   single sign-on. Steering, questions and settings work there, within the daily model budget.
 - **Demo video:** `ehr/demo-video/` records it from the live system ([README](ehr/demo-video/README.md)).

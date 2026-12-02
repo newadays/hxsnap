@@ -13,7 +13,7 @@
       URL, widget.html?acc=ACC-833141 (no FHIRcast needed).
    Either way it shows the history and safety lines, and answers questions about the patient
    ("Oncologic history?") from the facts HxSnap verified, as HxSnap's workspace does.
-   ?theme=light|dark (default: the reader's choice in HxSnap, else the system's), ?topic= a FHIRcast topic. Synthetic data only.
+   ?theme=light|dark (default: the reader's choice in HxSnap, dark unless they chose otherwise), ?topic= a FHIRcast topic. Synthetic data only.
    Signed in first (auth.js). The quick questions are the radiologist's own (settings.html). */
 :root{
   --bg:#F7F6F3;--card:#FFFFFF;--line:#E4E7EC;--text:#1D2530;--muted:#5B6675;
@@ -82,12 +82,13 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
   var ME = HxAuth.user();
   document.getElementById('me').textContent = ME.name.split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase();
   var q = new URLSearchParams(location.search), API = HxRoom.api;
-  // ?theme= first (a PACS names its own), then the reader's choice in HxSnap (theme.js), else the system's.
+  // ?theme= first (a PACS names its own), then the reader's choice in HxSnap (theme.js): dark by
+  // default, or the system's when they chose System.
   function themeNow() {
     var t = q.get('theme');
     if (t !== 'dark' && t !== 'light') { try { t = localStorage.getItem('hxsnap.theme'); } catch (e) { t = null; } }
-    if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
-    else document.documentElement.removeAttribute('data-theme');
+    if (t === 'system') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
   }
   themeNow();
   window.addEventListener('storage', function (e) { if (e.key === 'hxsnap.theme') themeNow(); });

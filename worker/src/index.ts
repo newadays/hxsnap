@@ -20,7 +20,7 @@
  *   GET  /api/sources/:type/:id         one source record for the drawer (`?patient=` optional)
  *   GET  /api/settings                  which model runs (Claude or local), suggested local models; PUT to choose
  *   POST /api/settings/test             {baseUrl, model?} a local server's models and measured speed
- *   GET  /api/scans/:id/:n.png          a scanned document's page image (SCANS_URL only)
+ *   GET  /api/scans/:id/:n.png          a scanned document's page image (the index, or R2)
  *   GET  /api/budget                    today's model spend and the daily cap (DAILY_BUDGET_USD)
  *   GET  /api/demo/scenarios            the test patients a demo order can be placed for
  *   POST /api/demo/order                {key} order one now (simulated EHR or localhost; budget)
@@ -45,6 +45,9 @@
  * With FHIR_BASE_URL set (the simulated EHR, ehr/README.md), records and the day's orders come
  * from that FHIR server instead of R2 and the exported demo orders, and GET /data.js serves the
  * page's data for those orders (the page itself is served alongside, as static assets).
+ * Without it, R2 may hold the public demo's cohort exported from that EHR (src/demo.ts): its
+ * orders replace the built-in ones, GET /data.js serves them, and scanned documents and their
+ * page images come from R2.
  *
  * Local dev: `npx wrangler dev < /dev/null` (http://localhost:8787). Tests: `npm test`.
  */
@@ -76,6 +79,7 @@ import {
 import { getOrder, PROFILES } from './config';
 import { EhrError } from './ehr';
 import { fhirServer, pageData, syncOrders } from './fhirserver';
+import { demoCohort, demoPageData, syncDemoOrders } from './demo';
 import { json, preflight, withCors } from './http';
 import { promptsRoute, resetPromptRoute, revertPromptRoute, savePromptRoute, versionsRoute } from './promptstore';
 import { saveSettingsRoute, settingsRoute, testSettingsRoute } from './settings';
@@ -175,6 +179,13 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
 		if (url.pathname === '/api/hub' || url.pathname.startsWith('/api/hub/')) return fhircastHub(request, env, url);
 		if (url.pathname === '/data.js' && request.method === 'GET') {
 			return new Response(await pageData(server), { headers: { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' } });
+		}
+	} else {
+		// The public demo: the cohort exported from the simulated EHR, when R2 has it (src/demo.ts).
+		await syncDemoOrders(env.FHIR);
+		if (url.pathname === '/data.js' && request.method === 'GET') {
+			if (!demoCohort()) return json({ error: 'not_found' }, 404);
+			return new Response(await demoPageData(env.FHIR), { headers: { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'public, max-age=60' } });
 		}
 	}
 	// Without the simulated EHR's hub, the API's own (a Durable Object per reading room).
