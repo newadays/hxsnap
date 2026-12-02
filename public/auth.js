@@ -17,12 +17,13 @@
     var base = apiBase ? new URL(apiBase).origin : origin;
     return u.origin === base && u.pathname.indexOf('/api/') === 0 && u.pathname.indexOf('/api/auth/login') !== 0;
   }
-  /* Where to go after signing in: a page of this site only. */
+  /* Where to go after signing in: a page of this site only; the widget (the radiologist's view)
+     unless the visitor was on its way somewhere. */
   function safeNext(next, loc) {
-    if (!next) return 'index.html';
+    if (!next) return 'widget.html';
     var u;
-    try { u = new URL(next, loc.href); } catch (e) { return 'index.html'; }
-    if (u.origin !== loc.origin || /\/login(\.html)?$/.test(u.pathname)) return 'index.html';
+    try { u = new URL(next, loc.href); } catch (e) { return 'widget.html'; }
+    if (u.origin !== loc.origin || /\/login(\.html)?$/.test(u.pathname)) return 'widget.html';
     return u.pathname + u.search + u.hash;
   }
   function valid(s, now) { return !!(s && s.token && s.user && s.expires > now); }

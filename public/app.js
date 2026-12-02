@@ -143,19 +143,19 @@ function foot() {
 }
 
 /* ---------- views ---------- */
-/* Home after sign-in: where to go, in plain words. The workspace first (the day's work), then
-   the simulated dictation system, the widget and settings. What HxSnap is was said before sign-in
-   (login.html). */
+/* Home: where to go, in plain words. Sign-in opens the widget (the radiologist's view); here it
+   comes first, then chart detail (the worklist, every fact with its source), the simulated
+   dictation system and settings. What HxSnap is was said before sign-in (login.html). */
 function viewHome() {
   var n = D.exams.length, ready = D.exams.filter(function (e) { var s = S.liveStatus[e.acc]; return s === 'History ready' || s === 'Sent'; }).length;
   var first = clinicianName().replace(/^Demo /, '');
   return bar(true) + '<main class="wrap home">' +
     '<div class="home-head"><h1>Hello, ' + esc(first) + '</h1><p class="muted" id="homeStat">' + homeStat(n, ready) + '</p></div>' +
-    '<a class="card door main" href="#reading"><span class="door-ic">' + sized(IC.doc, 26) + '</span><span class="door-t"><b>Workspace</b>' +
-      '<span>Today\u2019s worklist. For each study: the patient, safety lines, the history sent to the report, and every fact with its source. Ask the chart or rewrite the history.</span></span><span class="door-go" aria-hidden="true">\u2192</span></a>' +
+    '<a class="card door main" href="widget.html"><span class="door-ic">' + sized(IC.panel, 26) + '</span><span class="door-t"><b>HxSnap</b>' +
+      '<span>The study open in the dictation system or PACS: the patient, the history sent to the report and the notes it stands on. Ask the chart or rewrite the history. It also runs as a small window or a PACS panel.</span></span><span class="door-go" aria-hidden="true">\u2192</span></a>' +
     '<div class="doors">' +
+      '<a class="card door" href="#reading"><span class="door-ic">' + IC.doc + '</span><span class="door-t"><b>Chart detail</b><span>Today\u2019s worklist, and for each study every fact with its source, the versions and the activity log.</span></span></a>' +
       '<a class="card door" href="powerscribe.html" target="hxsnap-dictation"><span class="door-ic">' + IC.mic + '</span><span class="door-t"><b>Dictation <small>\u2197</small></b><span>The simulated PowerScribe report. HxSnap\u2019s history arrives in its Clinical History field. Opens in its own window.</span></span></a>' +
-      '<a class="card door" href="widget.html" target="hxsnap-widget" onclick="window.open(this.href,\'hxsnap-widget\',\'popup,width=400,height=780\');return false;"><span class="door-ic">' + IC.panel + '</span><span class="door-t"><b>Widget <small>\u2197</small></b><span>A small panel to keep beside the report while you dictate. It follows the study open there.</span></span></a>' +
       '<a class="card door" href="settings.html"><span class="door-ic">' + IC.gear + '</span><span class="door-t"><b>Settings</b><span>Your style, your quick questions and your subspecialty\u2019s standards' + (S.user.role === 'admin' ? '; the admin console' : '') + '.</span></span></a>' +
     '</div>' +
     '<p class="home-foot">Research prototype \u00b7 synthetic patients only (Synthea) \u00b7 not for clinical use</p>' +
@@ -1350,7 +1350,7 @@ function studyOrder() { return $$('#accList [data-acc]').map(function (b) { retu
 function onKey(ev) {
   var act = HxGlance.shortcut({ key: ev.key, ctrlKey: ev.ctrlKey, metaKey: ev.metaKey, altKey: ev.altKey, inField: inField(ev.target) });
   if (!act || !/^#reading/.test(location.hash || '#reading')) return false;
-  if (act === 'help') { drawer('Keyboard shortcuts', 'Workspace', '<dl class="keys">' + HxGlance.SHORTCUTS.map(function (k) { return '<dt><kbd>' + esc(k[0]) + '</kbd></dt><dd>' + esc(k[1]) + '</dd>'; }).join('') + '</dl><p class="hint">They do nothing while you type in a field.</p>'); return true; }
+  if (act === 'help') { drawer('Keyboard shortcuts', 'Chart detail', '<dl class="keys">' + HxGlance.SHORTCUTS.map(function (k) { return '<dt><kbd>' + esc(k[0]) + '</kbd></dt><dd>' + esc(k[1]) + '</dd>'; }).join('') + '</dl><p class="hint">They do nothing while you type in a field.</p>'); return true; }
   if (act === 'next' || act === 'prev') {
     var list = studyOrder(), i = list.indexOf(S.cur), n = act === 'next' ? i + 1 : i - 1;
     if (i < 0) n = 0;
