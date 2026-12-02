@@ -39,8 +39,7 @@ ln -sfn "$W/node_modules" "$SNAP/node_modules"
 cd "$SNAP"
 npx wrangler d1 migrations apply hxsnap --local -c wrangler.json --persist-to state < /dev/null > /dev/null
 # In its own process group (setsid, Linux), so the trap stops wrangler's server too (stopping npx
-# alone left it running); macOS has no
-# setsid, and there the trap stops wrangler alone.
+# alone left it running). macOS has no setsid; there the trap stops npx alone.
 GROUP=$(command -v setsid || true)
 $GROUP npx wrangler dev -c wrangler.json --port "$PORT" --persist-to state --show-interactive-dev-session=false < /dev/null > "$SNAP/wrangler.log" 2>&1 &
 API=$!
