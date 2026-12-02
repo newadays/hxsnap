@@ -1132,7 +1132,9 @@ window.addEventListener('hashchange', render);
    same accession, so it can sit on a second monitor with no clicks. FHIRcast 3.0: subscribe
    with a form POST, then events arrive on a WebSocket and are acknowledged. */
 var FC = { topic: HxRoom.topicOf(API_BASE),
-  want: load('fc', true), state: 'off', last: null, ws: null, retry: 0, timer: null };
+  want: load('fc', true), state: 'off', last: null, ws: null, retry: 0, timer: null,
+  // The study this page was opened on by a link (a citation, the PACS plugin), if any.
+  linked: (/^#reading-(.+)$/.exec(location.hash) || [])[1] || null, loadedAt: Date.now() };
 var FC_EVENTS = 'DiagnosticReport-open,DiagnosticReport-close,ImagingStudy-open,ImagingStudy-close';
 /* The reading-session state as a chip in the header; click to turn following on or off. */
 function fcChip() {
@@ -1216,6 +1218,13 @@ function fcOpen(acc, tries) {
   var h = location.hash.slice(1);
   // Follow only in the workspace: the landing and sign-in pages stay where they are.
   if (!/^reading/.test(h) || h === 'reading-' + acc) return;
+  // On subscribing, the hub resends the study already open in the dictation system. A page
+  // opened on a link to another study keeps that study; the next study opened is followed.
+  var linked = FC.linked; FC.linked = null;
+  if (linked && h === 'reading-' + linked && Date.now() - FC.loadedAt < 15000) {
+    FC.last = acc + ' is open in the dictation system; showing ' + linked + ', the study you opened'; fcPaint();
+    return;
+  }
   audit(acc, 'clinician', 'Opened by the reading session (FHIRcast)', null);
   location.hash = '#reading-' + acc;
 }
