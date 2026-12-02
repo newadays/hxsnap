@@ -40,8 +40,8 @@ The model decides what is relevant; code checks every fact. Details: [docs/desig
 ## Try it
 
 - **Public prototype:** https://hxsnap.pages.dev, a day in a simulated reading room. Sign in as
-  `rad` / `demo` (radiologist) or `admin` / `demo` (administrator), or with the simulated single
-  sign-on.
+  `rad` / `demo` (radiologist), or with the simulated single sign-on. The administrator account has
+  its own password there (the `ADMIN_PASSWORD` Worker secret); ask the team.
 - **Full simulated reading room:** a FHIR server with a Synthea cohort, HxSnap live on Claude,
   an HL7 interface engine, a simulated PowerScribe and a FHIRcast hub, on one machine. One
   command rebuilds it: [ehr/README.md](ehr/README.md). Place a **New test order** for one of the
@@ -110,7 +110,8 @@ A working prototype on a simulated EHR, built for the RSNA 2026 hackathon. Not d
   simulated one) and FHIRcast authorization;
 - review of the prompts and the judge by a panel of radiologists.
 
-The demo passwords are public, so anyone can be the administrator.
+The radiologist demo password is public. On the simulated EHR, `admin` / `demo` is the
+administrator too; the public prototype sets its own administrator password.
 
 **Security:** reviewed against OWASP ASVS 5.0, the OWASP Top 10 for web and LLM apps, and the
 HIPAA technical safeguards. It is a self-assessment, not a certification, and lists what real
