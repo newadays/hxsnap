@@ -1,0 +1,37 @@
+style: fax
+fax_header: FROM: LAKESHORE HEART ASSOCIATES  FAX 555-0110   11/19/2010 10:12
+pages: 1
+
+LAKESHORE HEART ASSOCIATES (fictional) - RADIOLOGY
+TRANSTHORACIC ECHOCARDIOGRAM
+PATIENT: BRAUN, EUNICE
+DOB: 1967-08-01
+
+EXAM: Transthoracic echocardiogram, complete, with Doppler
+DATE: 2010-11-16
+
+HISTORY: 43F with essential HTN, DM2, metabolic syndrome. Evaluate murmur.
+
+TECHNIQUE: 2D, M-mode, color and spectral Doppler from standard parasternal, apical and subcostal windows. Image quality adequate.
+
+COMPARISON: None.
+
+FINDINGS:
+Left ventricle: Normal size and wall thickness. Normal systolic function, visually estimated LVEF 60-65%. No regional wall motion abnormality. Normal diastolic filling pattern for age.
+Right ventricle: Normal size and systolic function.
+Atria: Left atrium upper normal in size. Right atrium normal. Interatrial septum intact by color Doppler.
+Mitral valve: Structurally normal leaflets without prolapse. Mild to moderate central mitral regurgitation. No mitral stenosis.
+Aortic valve: Trileaflet, opens normally. No AS or AR.
+Tricuspid valve: Trace TR. Estimated RVSP 26 mmHg.
+Pulmonic valve: Not well seen. No significant PR.
+Aorta: Aortic root and ascending aorta normal caliber.
+Pericardium: No pericardial effusion.
+IVC: Normal size with normal respiratory collapse.
+
+IMPRESSION:
+1. Mild to moderate central mitral regurgitation with structurally normal mitral leaflets.
+2. Normal LV size and systolic function, LVEF 60-65%.
+3. No pericardial effusion.
+
+Electronically signed: Martin K. Oyelaran, MD, FACC
+2010-11-16 16:42

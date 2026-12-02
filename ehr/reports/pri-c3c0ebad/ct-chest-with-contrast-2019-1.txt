@@ -1,0 +1,25 @@
+EXAM: CT CHEST WITH IV CONTRAST
+DATE: 2019-07-18
+
+HISTORY: 39M with sepsis/septic shock, source unknown. Chest radiograph without consolidation.
+
+TECHNIQUE: Axial CT images of the chest obtained following administration of 80 mL IV Omnipaque 350. Multiplanar reformats reviewed.
+
+COMPARISON: XR chest 1 view portable, 2019-07-18.
+
+FINDINGS:
+Lungs/airways: Mild dependent atelectasis in both lower lobes. No consolidation, cavitation or suspicious nodule. 3 mm calcified granuloma, RUL (series 4, image 38). Central airways patent.
+Pleura: No pleural effusion, empyema or pneumothorax.
+Mediastinum/hila: No mediastinal or hilar lymphadenopathy by size criteria. No mediastinal fluid collection or gas.
+Heart/vessels: Heart size normal. No pericardial effusion. Thoracic aorta normal in caliber. Main pulmonary artery normal in caliber; study not tailored for PE.
+Chest wall: No soft tissue collection or gas.
+Upper abdomen: Limited views unremarkable.
+Bones: No acute osseous abnormality. No lytic or blastic lesion.
+
+IMPRESSION:
+1. No intrathoracic source of sepsis identified. No pneumonia, empyema or mediastinal collection.
+2. Mild bibasilar dependent atelectasis.
+3. Incidental 3 mm calcified RUL granuloma, benign; no follow-up needed.
+
+Electronically signed by: Priya S. Raman, MD
+Signed: 2019-07-18 17:20

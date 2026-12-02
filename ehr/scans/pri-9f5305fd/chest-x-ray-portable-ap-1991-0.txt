@@ -1,0 +1,29 @@
+style: fax
+fax_header: FROM: RIVERBEND GENERAL  FAX 555-0110   03/27/1991 10:12
+pages: 1
+
+RIVERBEND GENERAL HOSPITAL (fictional) - RADIOLOGY
+EXAM: CHEST, PORTABLE AP, SINGLE VIEW
+PATIENT: GLOVER, BILLY
+DOB: 11/16/1940
+
+DATE: 03/24/1991
+
+HISTORY: 50 y/o M presenting to ED with chest pain. Evaluate for acute cardiopulmonary process.
+
+TECHNIQUE: Single portable AP semi-upright view of the chest.
+
+COMPARISON: None.
+
+FINDINGS:
+Lines/tubes: ECG leads overlie the chest.
+Heart/mediastinum: Cardiac silhouette upper limits of normal, likely accentuated by AP portable technique. Mediastinal contours unremarkable. Aorta normal in caliber for age.
+Lungs: No focal consolidation. No pulmonary vascular congestion or interstitial edema. No pleural effusion. No pneumothorax.
+Bones/soft tissues: No acute osseous abnormality.
+
+IMPRESSION:
+1. No acute cardiopulmonary process.
+2. No radiographic evidence of pulmonary edema.
+
+Electronically signed: Harold T. Wexler, M.D.
+Date signed: 03/24/1991 22:47

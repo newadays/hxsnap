@@ -17,6 +17,11 @@ SNAP="$REPO/ehr/.cache/battery-api"
 PORT="${BATTERY_PORT:-8797}"
 FHIR="http://127.0.0.1:${HAPI_PORT:-8080}/fhir"
 
+# A server left on the port would answer the health check below, and the battery would test
+# that old copy instead of this one.
+if curl -sf "http://localhost:$PORT/health" > /dev/null; then
+  echo "port $PORT is already in use (an earlier battery API?); stop it or set BATTERY_PORT" >&2; exit 1
+fi
 rm -rf "$SNAP/src" && mkdir -p "$SNAP"
 cp -r "$W/src" "$SNAP/src"
 cp "$W/package.json" "$W/tsconfig.json" "$W/.dev.vars" "$SNAP/"
@@ -27,15 +32,16 @@ ln -sfn "$W/node_modules" "$SNAP/node_modules"
   const { config, error } = ts.parseConfigFileTextToJson("wrangler.jsonc", fs.readFileSync("wrangler.jsonc", "utf8"));
   if (error) throw new Error("cannot read wrangler.jsonc");
   delete config.$schema; delete config.assets;
-  config.vars = { ...config.vars, FHIR_BASE_URL: process.argv[1] };
+  config.vars = { ...config.vars, FHIR_BASE_URL: process.argv[1], SCANS_URL: process.argv[3] };
   fs.writeFileSync(process.argv[2], JSON.stringify(config, null, 1) + "\n");
-' "$FHIR" "$SNAP/wrangler.json")
+' "$FHIR" "$SNAP/wrangler.json" "http://127.0.0.1:${DOCINDEX_PORT:-8793}")
 
 cd "$SNAP"
 npx wrangler d1 migrations apply hxsnap --local -c wrangler.json --persist-to state < /dev/null > /dev/null
-npx wrangler dev -c wrangler.json --port "$PORT" --persist-to state --show-interactive-dev-session=false < /dev/null > "$SNAP/wrangler.log" 2>&1 &
+# In its own process group: stopping npx alone left wrangler's server running after the battery.
+setsid npx wrangler dev -c wrangler.json --port "$PORT" --persist-to state --show-interactive-dev-session=false < /dev/null > "$SNAP/wrangler.log" 2>&1 &
 API=$!
-trap 'kill $API 2>/dev/null || true' EXIT
+trap 'kill -- -$API 2>/dev/null || kill $API 2>/dev/null || true' EXIT
 for _ in $(seq 60); do curl -sf "http://localhost:$PORT/health" > /dev/null && break; sleep 1; done
 curl -sf "http://localhost:$PORT/health" > /dev/null || { echo "the frozen API did not start; see $SNAP/wrangler.log" >&2; exit 1; }
 

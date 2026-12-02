@@ -1,0 +1,24 @@
+EXAM: CT head without contrast
+DATE: 2023-12-22
+
+HISTORY: 73M with suspected drug overdose, altered mental status.
+
+TECHNIQUE: Axial noncontrast CT of the head with coronal and sagittal reformats. Dose reduction technique used.
+
+COMPARISON: CT head without contrast, Bayview Regional Medical Center, 2018-10-22.
+
+FINDINGS:
+Brain: No acute intracranial hemorrhage, mass effect or midline shift. Gray-white differentiation is preserved. No CT evidence of acute infarct. Mild patchy periventricular white matter hypoattenuation, nonspecific, most often related to chronic small vessel ischemic change.
+Ventricles/extra-axial spaces: Mild generalized volume loss, not significantly changed from prior. No hydrocephalus. No extra-axial collection.
+Vessels: Atherosclerotic calcification of the cavernous carotid arteries.
+Calvarium/skull base: No fracture.
+Paranasal sinuses/mastoids: Mild mucosal thickening of the bilateral maxillary sinuses, similar to prior. No air-fluid level. Mastoid air cells are clear.
+Orbits/soft tissues: Unremarkable.
+
+IMPRESSION:
+1. No acute intracranial abnormality.
+2. Mild chronic small vessel ischemic change and age-appropriate volume loss.
+3. Stable mild bilateral maxillary sinus mucosal thickening.
+
+Electronically signed by: Priya N. Lindqvist, MD
+Date/Time: 2023-12-22 03:15

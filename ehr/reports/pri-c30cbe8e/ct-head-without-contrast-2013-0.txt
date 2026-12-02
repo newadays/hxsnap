@@ -1,0 +1,24 @@
+EXAM: CT head without contrast
+DATE: 2013-12-04
+
+HISTORY: 14-year-old female presenting to ED after first witnessed seizure. Evaluate for acute intracranial process.
+
+TECHNIQUE: Axial helical CT of the head from skull base to vertex without IV contrast. Sagittal and coronal reformats. Pediatric dose-reduction protocol.
+
+COMPARISON: None.
+
+FINDINGS:
+Brain parenchyma: Normal gray-white matter differentiation. No acute infarct, hemorrhage, or mass effect. No focal parenchymal lesion identified.
+Extra-axial spaces: No extra-axial fluid collection.
+Ventricles: Normal size and configuration. No hydrocephalus. Midline structures are centered.
+Basal cisterns: Patent.
+Calvarium/skull base: No fracture or focal osseous lesion.
+Paranasal sinuses/mastoids: Visualized paranasal sinuses and mastoid air cells are clear.
+Orbits: Unremarkable.
+
+IMPRESSION:
+1. No acute intracranial abnormality.
+2. If clinically indicated, MRI brain with seizure protocol is more sensitive for epileptogenic lesions.
+
+Electronically signed by: Daniel R. Ostrowski, MD
+Signed: 2013-12-04 17:42

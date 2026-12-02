@@ -1,0 +1,31 @@
+style: fax
+fax_header: FROM: RIVERBEND COMMUNITY HOSPITAL  FAX 555-0110   12/06/2020 10:12
+pages: 1
+
+RIVERBEND COMMUNITY HOSPITAL (fictional) - RADIOLOGY
+XR CHEST PORTABLE AP
+PATIENT: LARKIN, CASSIE
+DOB: 01/06/1956
+
+EXAM: XR chest, single portable AP view
+DATE: 12/03/2020
+
+HISTORY: 64F with cough, dyspnea, hypoxemia. SARS-CoV-2 positive.
+
+TECHNIQUE: Single portable AP semi-upright view of the chest.
+
+COMPARISON: None available.
+
+FINDINGS:
+Lines/tubes: None.
+Lungs: Patchy bilateral airspace opacities, predominantly peripheral and in the mid and lower lung zones, R > L. No lobar consolidation. No pulmonary edema pattern.
+Pleura: No sizable pleural effusion. No pneumothorax.
+Heart/mediastinum: Heart size upper normal, accentuated by AP technique. Mediastinal contours unremarkable.
+Bones/soft tissues: Mild degenerative change of the thoracic spine. No acute osseous abnormality.
+
+IMPRESSION:
+1. Bilateral peripheral patchy airspace opacities, mid and lower zones, compatible with multifocal pneumonia in the setting of known COVID-19.
+2. No pleural effusion or pneumothorax.
+
+Electronically signed: Harold M. Venn, MD
+Date/Time: 12/03/2020 14:52

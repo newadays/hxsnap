@@ -1,0 +1,34 @@
+style: fax
+fax_header: FROM: RIVERBEND WOMEN'S IMAGING  FAX 555-0110   10/04/2005 10:12
+pages: 1
+
+RIVERBEND WOMEN'S IMAGING (fictional) - RADIOLOGY
+PELVIC ULTRASOUND, TRANSABDOMINAL AND TRANSVAGINAL
+PATIENT: BODE, JANELL
+DOB: 02/20/1970
+
+EXAM: US pelvis, transabdominal and transvaginal
+DATE: 10/01/2005
+
+HISTORY: 35-year-old female requesting sterilization. Preoperative evaluation prior to tubal ligation. History of anemia.
+
+TECHNIQUE: Grayscale and color Doppler images of the pelvis obtained transabdominally with distended bladder, followed by transvaginal imaging.
+
+COMPARISON: None.
+
+FINDINGS:
+Uterus: Anteverted, normal size, measuring 8.1 x 4.3 x 5.0 cm. Homogeneous myometrial echotexture. No focal myometrial lesion.
+Endometrium: Measures 7 mm, homogeneous, appropriate for menstrual phase. No focal thickening or intracavitary lesion.
+Cervix: Unremarkable.
+Right ovary: 3.0 x 2.1 x 2.4 cm. Normal follicular pattern. Normal arterial and venous flow.
+Left ovary: 2.8 x 1.9 x 2.2 cm. Dominant follicle measuring 1.6 cm. Normal arterial and venous flow.
+Adnexa: No adnexal mass. No hydrosalpinx.
+Cul-de-sac: Trace physiologic free fluid.
+Bladder: Normally distended, smooth wall.
+
+IMPRESSION:
+1. Normal pelvic ultrasound.
+2. Physiologic dominant left ovarian follicle. No adnexal mass.
+
+Electronically signed: Marisa T. Halvorsen, MD
+Date/Time signed: 10/01/2005 11:42

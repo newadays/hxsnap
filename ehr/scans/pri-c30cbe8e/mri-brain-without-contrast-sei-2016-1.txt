@@ -1,0 +1,38 @@
+style: fax
+fax_header: FROM: LAKEVIEW DIAGNOSTIC IMAGING  FAX 555-0111   01/24/2016 10:19
+pages: 1
+
+LAKEVIEW DIAGNOSTIC IMAGING (fictional) - RADIOLOGY
+
+MRI BRAIN WITHOUT CONTRAST - SEIZURE PROTOCOL
+
+PATIENT: GRANT, HA
+DOB: 05/06/1999
+DATE OF EXAM: 01/12/2016
+
+HISTORY: 16-year-old female with seizure disorder since 2013, recurrent seizure presenting to ED. Evaluate for structural cause.
+
+TECHNIQUE: Multiplanar multisequence MRI of the brain without IV contrast at 3T, including sagittal T1, axial T2, axial FLAIR, axial DWI/ADC, axial SWI, and thin-section coronal T2 and FLAIR through the temporal lobes perpendicular to the hippocampal axis. Volumetric 3D T1.
+
+COMPARISON: CT head without contrast 2013-12-04 (outside report reviewed).
+
+FINDINGS:
+Hippocampi/mesial temporal lobes: Hippocampi are symmetric in size, signal, and internal architecture. No hippocampal sclerosis. Mesial temporal structures otherwise unremarkable.
+Cortex: No cortical dysplasia, heterotopia, or polymicrogyria identified. Gray-white matter differentiation preserved.
+White matter: No abnormal T2/FLAIR signal.
+Diffusion: No restricted diffusion.
+SWI: No blood products or abnormal mineralization.
+Ventricles/extra-axial spaces: Normal ventricular size. No extra-axial collection. Midline structures centered.
+Posterior fossa: Cerebellum and brainstem normal. Cerebellar tonsils normal in position.
+Pituitary/sella: Unremarkable.
+Vascular: Normal major intracranial flow voids.
+Orbits/sinuses/mastoids: Unremarkable. Paranasal sinuses and mastoid air cells clear.
+
+IMPRESSION:
+1. Normal MRI brain with seizure protocol. No structural epileptogenic lesion identified.
+2. No hippocampal sclerosis or cortical malformation.
+
+Electronically signed by: Priya S. Venkataraman, MD
+Signed: 01/12/2016 21:15
+
+This report was transmitted by facsimile.

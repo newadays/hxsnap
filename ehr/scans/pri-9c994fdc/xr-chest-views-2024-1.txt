@@ -1,0 +1,33 @@
+style: fax
+fax_header: FROM: BROOKFIELD VALLEY MEDICAL CE  FAX 555-0111   06/04/2024 10:19
+pages: 1
+
+BROOKFIELD VALLEY MEDICAL CENTER (fictional) - RADIOLOGY
+XR CHEST 2 VIEWS (PA AND LATERAL)
+
+PATIENT: GOODWIN, FIDELIA
+DOB: 06/22/1961
+
+DATE OF EXAM: 05/23/2024
+ORDERING LOCATION: Emergency Department
+
+HISTORY: Cough x 1.5 weeks, evaluate for pneumonia. Hx HTN, DM2, ischemic heart disease.
+
+TECHNIQUE: PA and lateral views of the chest.
+
+COMPARISON: None available.
+
+FINDINGS:
+Lungs: Mild central bronchial wall thickening. No focal consolidation. No pulmonary edema. No pneumothorax.
+Pleura: No pleural effusion.
+Heart and mediastinum: Cardiac silhouette normal in size. Mediastinal contours within normal limits. Mild atherosclerotic calcification of the aortic arch.
+Bones and soft tissues: Mild degenerative change of the thoracic spine. No acute osseous abnormality.
+
+IMPRESSION:
+1. Mild bronchial wall thickening, compatible with bronchitis/reactive airways in the appropriate clinical setting.
+2. No focal pneumonia.
+
+Electronically signed: Margaret L. Cheng, MD
+Date signed: 05/23/2024 11:47
+
+*** FAXED COPY - PAGE 1 OF 1 ***

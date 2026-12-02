@@ -1,0 +1,35 @@
+EXAM: CT ANGIOGRAPHY HEAD AND NECK WITH NONCONTRAST CT HEAD (CODE STROKE)
+DATE: 2023-02-14
+
+HISTORY: 68-year-old female with acute onset neurologic deficit. Code stroke. History of HTN, DM with CKD.
+
+TECHNIQUE: Noncontrast axial CT of the head, followed by CTA of the head and neck after IV administration of iodinated contrast. MIP and 3D reformats performed. Dose reduction technique used.
+
+COMPARISON: None.
+
+FINDINGS:
+NONCONTRAST HEAD CT:
+Brain parenchyma: No intracranial hemorrhage. No established territorial infarct. Gray-white differentiation preserved. ASPECTS 10. Hyperdense left MCA sign.
+Ventricles/extra-axial spaces: Age-appropriate volume. No hydrocephalus. No extra-axial collection. No midline shift.
+Calvarium: Intact.
+Sinuses/mastoids: Mild mucosal thickening of the bilateral maxillary sinuses. Mastoid air cells clear.
+
+CTA HEAD:
+Abrupt occlusion of the proximal left MCA M1 segment with diminished opacification of distal left MCA branches; moderate collateral filling over the left convexity. Right MCA, bilateral ACAs patent. Posterior circulation: basilar artery and bilateral PCAs patent. No aneurysm or vascular malformation identified.
+
+CTA NECK:
+Aortic arch: Conventional 3-vessel branching.
+Carotids: Mild calcified plaque at the bilateral carotid bulbs without hemodynamically significant stenosis (<50% by NASCET criteria). No dissection.
+Vertebrals: Patent bilaterally, codominant. No stenosis or dissection.
+Soft tissues of neck: No mass or lymphadenopathy. Airway patent.
+Lung apices: Clear.
+Bones: Mild degenerative change of the cervical spine.
+
+IMPRESSION:
+1. Acute occlusion of the proximal left MCA (M1) with moderate collaterals. Findings communicated to the stroke team at time of interpretation.
+2. No intracranial hemorrhage. ASPECTS 10.
+3. Mild calcified plaque at the carotid bulbs without significant stenosis.
+4. Mild bilateral maxillary sinus mucosal thickening.
+
+Electronically signed by: Gregory T. Halvorsen, MD, Neuroradiology
+2023-02-14

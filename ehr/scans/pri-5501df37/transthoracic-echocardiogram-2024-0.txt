@@ -1,0 +1,38 @@
+style: fax
+fax_header: FROM: HARBORVIEW HEART DIAGNOSTICS  FAX 555-0110   01/25/2024 10:12
+pages: 1
+
+HARBORVIEW HEART DIAGNOSTICS (fictional) - RADIOLOGY
+TRANSTHORACIC ECHOCARDIOGRAM
+PATIENT: MORISSETTE, TWILA
+DOB: 05/22/1944
+
+EXAM: Transthoracic echocardiogram, complete, 2D with color and spectral Doppler.
+DATE: 01/22/2024
+
+HISTORY: 79-year-old female with ischemic heart disease, essential HTN, hyperlipidemia. Preoperative evaluation.
+
+TECHNIQUE: Standard parasternal, apical and subcostal windows. Image quality adequate.
+
+COMPARISON: None.
+
+FINDINGS:
+Left ventricle: Normal cavity size. Mild concentric LVH. LVEF estimated 50-55% by visual estimate. Mild hypokinesis of the basal-mid inferior wall. Remaining segments contract normally. Grade I diastolic dysfunction (impaired relaxation).
+Right ventricle: Normal size and systolic function. TAPSE normal.
+Atria: Left atrium mildly dilated. Right atrium normal.
+Aortic valve: Trileaflet with mild sclerosis. No stenosis. No regurgitation.
+Mitral valve: Mild annular calcification. Trace MR.
+Tricuspid valve: Trace TR. Estimated RVSP 28 mmHg.
+Pulmonic valve: Not well seen. No significant regurgitation.
+Pericardium: No pericardial effusion.
+Aorta: Aortic root and ascending aorta normal caliber.
+IVC: Normal size with >50% inspiratory collapse.
+
+IMPRESSION:
+1. Low-normal LV systolic function, LVEF 50-55%, with mild basal-mid inferior hypokinesis, consistent with known ischemic heart disease.
+2. Mild concentric LVH and grade I diastolic dysfunction.
+3. Mildly dilated left atrium.
+4. No significant valvular disease. No pericardial effusion.
+
+Electronically signed: Marcus T. Ellwood, MD, FASE
+01/22/2024 15:42

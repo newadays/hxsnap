@@ -1,0 +1,27 @@
+EXAM: CTA CHEST, PULMONARY EMBOLISM PROTOCOL
+DATE: 2021-08-04
+
+HISTORY: 58-year-old female with COVID-19 pneumonia, worsening hypoxemia and acute respiratory failure, now intubated and admitted to ICU. Recently diagnosed acute DVT. Evaluate for PE.
+
+TECHNIQUE: Helical CT of the chest after IV contrast administration timed to the pulmonary arteries. Multiplanar and MIP reformats reviewed.
+
+COMPARISON: XR chest 2 views, 2021-07-21.
+
+FINDINGS:
+Pulmonary arteries: Adequate opacification to the subsegmental level. No filling defect to suggest pulmonary embolism. Main PA normal in caliber (2.6 cm).
+Heart: Normal size. RV/LV ratio < 1. No pericardial effusion.
+Lines/tubes: Endotracheal tube tip approx 4 cm above the carina. Enteric tube courses below the diaphragm.
+Lungs/airways: Extensive bilateral ground-glass opacities with superimposed dependent consolidation and interlobular septal thickening (crazy-paving), peripheral and lower lobe predominant, progressed from the prior radiograph. Central airways patent.
+Pleura: Trace bilateral pleural effusions. No pneumothorax.
+Mediastinum/hila: Few mildly prominent reactive mediastinal lymph nodes, largest 1.0 cm short axis, right paratracheal. No axillary or supraclavicular lymphadenopathy.
+Upper abdomen: Limited images unremarkable.
+Bones: Mild degenerative change of the thoracic spine. No acute osseous abnormality.
+
+IMPRESSION:
+1. No pulmonary embolism.
+2. Extensive bilateral ground-glass and consolidative opacities with crazy-paving pattern, consistent with severe COVID-19 pneumonia, worsened since 2021-07-21.
+3. ETT in satisfactory position.
+4. Trace bilateral pleural effusions.
+
+Electronically signed by: Gregory L. Fenwick, MD
+Date/Time: 2021-08-04 21:17

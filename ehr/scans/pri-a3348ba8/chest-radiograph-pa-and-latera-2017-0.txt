@@ -1,0 +1,31 @@
+style: fax
+fax_header: FROM: LAKESHORE DIAGNOSTIC IMAGING  FAX 555-0110   12/08/2017 10:12
+pages: 1
+
+LAKESHORE DIAGNOSTIC IMAGING (fictional) - RADIOLOGY
+CHEST RADIOGRAPH, PA AND LATERAL
+PATIENT: KOVACEK, PARKER
+DOB: 05/18/1976
+
+EXAM: XR chest, 2 views
+DATE: 12/05/2017
+
+HISTORY: 41-year-old male, hospital admission. Routine admission chest radiograph.
+
+TECHNIQUE: PA and lateral views of the chest.
+
+COMPARISON: None.
+
+FINDINGS:
+Lines/tubes: None.
+Lungs: Clear. No focal consolidation, pulmonary edema or pneumothorax.
+Pleura: No pleural effusion.
+Heart/mediastinum: Cardiomediastinal silhouette within normal limits. Hila unremarkable.
+Bones/soft tissues: Mild dextroconvex curvature of the thoracic spine, compatible with known scoliosis. No acute osseous abnormality.
+
+IMPRESSION:
+1. No acute cardiopulmonary process.
+2. Mild thoracic scoliosis.
+
+Electronically signed: Douglas R. Feeney, MD
+Date signed: 12/05/2017 14:22

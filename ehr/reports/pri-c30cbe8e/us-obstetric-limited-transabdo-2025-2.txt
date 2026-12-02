@@ -1,0 +1,24 @@
+EXAM: US obstetric limited, transabdominal
+DATE: 2025-07-03
+
+HISTORY: 26-year-old female, pregnant, presenting to obstetric emergency. Evaluate fetal viability and well-being. History of epilepsy.
+
+TECHNIQUE: Limited transabdominal obstetric ultrasound with grayscale, M-mode, and limited Doppler imaging.
+
+COMPARISON: None available.
+
+FINDINGS:
+Fetus: Single live intrauterine gestation. Fetal cardiac activity present, FHR 146 bpm by M-mode. Active fetal movement observed.
+Presentation: Cephalic.
+Biometry: BPD, HC, AC and FL concordant; composite EGA by biometry 24w2d. Fetal growth appropriate.
+Amniotic fluid: Normal; maximal vertical pocket 5.1 cm.
+Placenta: Posterior, no previa. No retroplacental collection identified.
+Cervix: Transabdominal assessment shows closed cervix of normal length.
+Maternal adnexa: No adnexal mass or free fluid.
+
+IMPRESSION:
+1. Single live intrauterine pregnancy, cephalic, EGA 24w2d by biometry, appropriate growth.
+2. Normal amniotic fluid. Posterior placenta without previa. No sonographic evidence of abruption (note limited sensitivity of US).
+
+Electronically signed by: Margaret L. Huang, MD
+Signed: 2025-07-03 14:08

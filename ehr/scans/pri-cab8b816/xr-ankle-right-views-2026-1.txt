@@ -1,0 +1,33 @@
+style: fax
+fax_header: FROM: BROOKHOLLOW EMERGENCY IMAGIN  FAX 555-0111   04/30/2026 10:19
+pages: 1
+
+BROOKHOLLOW EMERGENCY IMAGING (fictional) - RADIOLOGY
+XR ANKLE RIGHT, 3 VIEWS
+PATIENT: O'REILLY, LEISA
+DOB: 1975-02-18
+
+EXAM: XR ANKLE RIGHT, AP/MORTISE/LATERAL
+DATE: 2026-04-18
+
+HISTORY: 51 y/o F, inversion injury R ankle today. Lateral ankle pain and swelling. Eval for fx.
+
+TECHNIQUE: 3 views R ankle.
+
+COMPARISON: None.
+
+FINDINGS:
+BONES: No acute fracture or dislocation. Distal tibia, distal fibula and talus intact. Visualized base of 5th metatarsal intact.
+JOINTS: Ankle mortise congruent. Medial and lateral clear spaces symmetric. Tibiotalar joint space preserved.
+SOFT TISSUES: Moderate soft tissue swelling overlying the lateral malleolus. No radiopaque foreign body.
+OTHER: Small plantar calcaneal enthesophyte.
+
+IMPRESSION:
+1. No acute fracture or dislocation. Mortise intact.
+2. Lateral malleolar soft tissue swelling, c/w sprain in the appropriate clinical setting.
+3. Small plantar calcaneal spur, incidental.
+
+Electronically signed: Gerald P. Whitcombe, MD
+2026-04-18 16:15
+
+Page 1 of 1 -- FAXED COPY

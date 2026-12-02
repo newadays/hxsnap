@@ -1,0 +1,31 @@
+style: fax
+fax_header: FROM: LAKESHORE IMAGING ASSOCIATES  FAX 555-0111   06/30/2025 10:19
+pages: 1
+
+LAKESHORE IMAGING ASSOCIATES (fictional) - RADIOLOGY
+XR RIGHT ANKLE, 3 VIEWS
+PATIENT: HOMENICK, JOSUE
+DOB: 1958-10-04
+
+EXAM: XR RIGHT ANKLE, 3 VIEWS (AP, MORTISE, LATERAL)
+DATE: 2025-06-18
+
+HISTORY: 66-year-old male, inversion injury right ankle, lateral pain and swelling. Evaluate for fracture.
+
+TECHNIQUE: AP, mortise and lateral radiographs of the right ankle.
+
+COMPARISON: None.
+
+FINDINGS:
+Bones: No acute fracture or dislocation. Distal tibia, distal fibula and talus intact. Visualized base of 5th metatarsal intact.
+Joints: Ankle mortise congruent. Medial and lateral clear spaces symmetric. Tibiotalar joint space preserved.
+Soft tissues: Moderate soft tissue swelling overlying the lateral malleolus. No radiopaque foreign body. No ankle joint effusion.
+Other: Small plantar calcaneal enthesophyte.
+
+IMPRESSION:
+1. Lateral malleolar soft tissue swelling without acute fracture or dislocation, consistent with clinical sprain.
+2. Ankle mortise intact.
+3. Small plantar calcaneal spur.
+
+Electronically signed by: Priya N. Saldana, MD
+Date/Time: 2025-06-18 11:07

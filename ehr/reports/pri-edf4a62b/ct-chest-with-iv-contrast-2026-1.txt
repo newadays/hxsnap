@@ -1,0 +1,23 @@
+EXAM: CT CHEST WITH IV CONTRAST
+DATE: 2026-08-08
+
+HISTORY: 66-year-old male with newly diagnosed colon cancer. Staging.
+
+TECHNIQUE: Axial CT of the chest following IV contrast (same bolus as CT abdomen/pelvis). Multiplanar reformats. Lung and soft tissue windows.
+
+COMPARISON: None.
+
+FINDINGS:
+LUNGS/AIRWAYS: No pulmonary nodule or mass. 3 mm calcified granuloma RLL, benign. No consolidation. Central airways patent.
+PLEURA: No effusion or pneumothorax.
+MEDIASTINUM/HILA: No mediastinal, hilar or axillary lymphadenopathy. Thyroid unremarkable.
+HEART/VESSELS: Heart size normal. No pericardial effusion. Thoracic aorta normal caliber. Main pulmonary artery normal caliber.
+UPPER ABDOMEN: See separate CT abdomen/pelvis report.
+BONES: Mild degenerative change of the thoracic spine. No suspicious osseous lesion.
+
+IMPRESSION:
+1. No evidence of intrathoracic metastatic disease.
+2. 3 mm calcified RLL granuloma, benign.
+
+Electronically signed by: Marcus T. Halvorsen, MD
+Signed: 2026-08-08 10:55

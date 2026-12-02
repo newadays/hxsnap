@@ -1,0 +1,23 @@
+EXAM: MRI BRAIN WITHOUT CONTRAST
+DATE: 2023-09-10
+
+HISTORY: 59-year-old male with acute neurologic deficit, evaluate for acute infarct. Hx HTN.
+
+TECHNIQUE: Multiplanar multisequence MRI of the brain without IV contrast including DWI/ADC, FLAIR, T2, T1 and SWI.
+
+COMPARISON: CT head without contrast 2023-09-10.
+
+FINDINGS:
+Diffusion: Small focus of restricted diffusion with corresponding low ADC in the left corona radiata, approximately 1.2 cm, compatible with acute lacunar infarct. No additional diffusion abnormality.
+Parenchyma: Scattered punctate and confluent periventricular and subcortical T2/FLAIR white matter hyperintensities, mild, consistent with chronic small vessel ischemic change. No mass. No mass effect or midline shift.
+Hemorrhage: No intracranial hemorrhage or hemorrhagic transformation on SWI. No microhemorrhages.
+Ventricles/extra-axial spaces: Normal in size. No extra-axial collection.
+Vascular flow voids: Normal major intracranial arterial and dural venous sinus flow voids.
+Sella/craniocervical junction: Unremarkable.
+Orbits/sinuses/mastoids: Unremarkable. Paranasal sinuses clear.
+
+IMPRESSION:
+1. Small acute lacunar infarct in the left corona radiata. No hemorrhage.
+2. Mild chronic small vessel ischemic white matter disease.
+
+Electronically signed: Priya M. Venkataraman, MD, Neuroradiology, 2023-09-10 19:47

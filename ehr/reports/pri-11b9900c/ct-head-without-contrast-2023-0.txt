@@ -1,0 +1,25 @@
+EXAM: CT HEAD WITHOUT CONTRAST
+DATE: 2023-09-10
+
+HISTORY: 59-year-old male with acute onset neurologic deficit. Code stroke. Hx essential hypertension.
+
+TECHNIQUE: Axial noncontrast CT of the head from skull base to vertex with coronal and sagittal reformats. Dose reduction technique used.
+
+COMPARISON: None.
+
+FINDINGS:
+Brain parenchyma: No acute intracranial hemorrhage. No CT evidence of large territory acute infarct. Gray-white matter differentiation preserved. Mild patchy periventricular white matter hypoattenuation, nonspecific, likely chronic small vessel ischemic change. No mass effect or midline shift.
+Ventricles/extra-axial spaces: Ventricles and sulci normal in size and configuration for age. No extra-axial collection.
+Vessels: No hyperdense vessel sign.
+Calvarium/skull base: No acute osseous abnormality.
+Paranasal sinuses/mastoids: Clear.
+Orbits: Unremarkable.
+
+IMPRESSION:
+1. No acute intracranial hemorrhage or large territory infarct. ASPECTS 10.
+2. Mild nonspecific periventricular white matter hypoattenuation, likely chronic small vessel ischemic change.
+3. MRI more sensitive for acute ischemia if clinically indicated.
+
+Preliminary results communicated to the ED stroke team at time of interpretation.
+
+Electronically signed: Daniel R. Okafor, MD, Radiology, 2023-09-10 14:22

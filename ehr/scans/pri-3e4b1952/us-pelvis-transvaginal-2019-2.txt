@@ -1,0 +1,34 @@
+style: fax
+fax_header: FROM: LAKESHORE IMAGING ASSOCIATES  FAX 555-0112   09/27/2019 10:26
+pages: 1
+
+LAKESHORE IMAGING ASSOCIATES (fictional) - RADIOLOGY
+US PELVIS, TRANSVAGINAL
+PATIENT: REMPEL, TONJA
+DOB: 02/09/1972
+
+EXAM: US PELVIS, TRANSABDOMINAL AND TRANSVAGINAL
+DATE: 09/06/2019
+
+HISTORY: 47 y/o F, positive serum hCG, vaginal bleeding and right lower quadrant pain. R/O ectopic.
+
+TECHNIQUE: Transabdominal and transvaginal grayscale and color Doppler imaging.
+
+COMPARISON: None.
+
+FINDINGS:
+Uterus: Anteverted, 8.0 x 4.0 x 4.9 cm. No intrauterine gestational sac. Endometrial stripe 8 mm.
+Right ovary: 2.9 x 2.0 x 2.2 cm, normal. Normal arterial and venous flow.
+Right adnexa: 1.9 x 1.6 cm echogenic tubal ring separate from the right ovary with peripheral vascularity. No yolk sac or fetal pole.
+Left ovary: 2.7 x 1.8 x 2.0 cm, normal. Normal flow.
+Free fluid: Trace simple free fluid in cul-de-sac.
+
+IMPRESSION:
+1. No IUP. Right adnexal ring separate from the right ovary, consistent with right tubal ectopic pregnancy.
+2. Trace simple pelvic free fluid; no hemoperitoneum.
+3. Results called to referring provider.
+
+Electronically signed: Gerald W. Ostrander, MD
+09/06/2019 11:05
+
+*** FAXED REPORT - PAGE 1 OF 1 ***

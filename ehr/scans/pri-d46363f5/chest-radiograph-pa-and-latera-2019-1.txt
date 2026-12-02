@@ -1,0 +1,32 @@
+style: fax
+fax_header: FROM: HARBORVIEW OUTPATIENT IMAGIN  FAX 555-0111   04/14/2019 10:19
+pages: 1
+
+HARBORVIEW OUTPATIENT IMAGING (fictional) - RADIOLOGY
+CHEST RADIOGRAPH, PA AND LATERAL
+
+PATIENT: LINDQVIST, MARGARET
+DOB: 1962-09-08
+DATE OF EXAM: 2019-04-02
+
+HISTORY: Preoperative evaluation. Colon malignancy, scheduled for right hemicolectomy.
+
+TECHNIQUE: PA and lateral views of the chest.
+
+COMPARISON: None.
+
+FINDINGS:
+LUNGS: Clear. No focal consolidation. No pulmonary nodule or mass.
+PLEURA: No effusion or pneumothorax.
+HEART/MEDIASTINUM: Cardiomediastinal silhouette normal in size and contour. Hila unremarkable.
+BONES: Mild degenerative change of the thoracic spine. No acute osseous abnormality.
+UPPER ABDOMEN: No free subdiaphragmatic air.
+
+IMPRESSION:
+1. No acute cardiopulmonary process.
+2. No radiographic evidence of pulmonary nodules.
+
+Electronically signed by: Susan M. Brightwater, MD
+Signed: 2019-04-02 07:58
+
+PAGE 1 OF 1

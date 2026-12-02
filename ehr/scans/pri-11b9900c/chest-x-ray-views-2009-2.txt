@@ -1,0 +1,29 @@
+style: fax
+fax_header: FROM: LAKESHORE VALLEY IMAGING  FAX 555-0112   02/03/2009 10:26
+pages: 1
+
+LAKESHORE VALLEY IMAGING (fictional) - RADIOLOGY
+CHEST X-RAY, PA AND LATERAL
+
+PATIENT: MITCHELL, REGINALD
+DOB: 1963-10-25
+DATE OF EXAM: 2009-01-13
+
+HISTORY: 45-year-old male, fever, tachycardia, sepsis workup. Evaluate for pneumonia.
+
+TECHNIQUE: PA and lateral views of the chest.
+
+COMPARISON: None available.
+
+FINDINGS:
+Lungs: Clear. No focal consolidation, pulmonary edema or pleural effusion. No pneumothorax.
+Cardiomediastinal: Heart size normal. Mediastinal and hilar contours normal.
+Bones/soft tissues: Mild degenerative spurring of the mid thoracic spine. No acute osseous abnormality.
+
+IMPRESSION:
+1. No acute cardiopulmonary process. No radiographic evidence of pneumonia.
+2. Mild thoracic spondylosis.
+
+Electronically signed: Harold J. Brennan, MD, 2009-01-13 09:15
+
+*** FAXED COPY - PAGE 1 OF 1 ***

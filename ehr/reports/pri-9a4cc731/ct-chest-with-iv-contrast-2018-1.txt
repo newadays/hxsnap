@@ -1,0 +1,22 @@
+EXAM: CT CHEST WITH IV CONTRAST
+DATE: 2018-04-12
+
+HISTORY: 51-year-old female with newly diagnosed colon adenocarcinoma. Staging.
+
+TECHNIQUE: Axial CT images of the chest obtained following IV contrast, acquired with same-session CT abdomen/pelvis. Multiplanar reformats reviewed.
+
+COMPARISON: CT abdomen and pelvis with IV contrast, 2018-04-12 (same session).
+
+FINDINGS:
+LUNGS/AIRWAYS: No pulmonary nodule or mass. No consolidation. Central airways patent.
+PLEURA: No effusion or pneumothorax.
+MEDIASTINUM/HILA: No mediastinal, hilar, or axillary lymphadenopathy. Thyroid unremarkable.
+HEART/VESSELS: Heart size normal. No pericardial effusion. Thoracic aorta normal caliber.
+UPPER ABDOMEN: See same-day CT abdomen/pelvis.
+BONES/SOFT TISSUES: Mild degenerative change of the thoracic spine. No suspicious osseous lesion.
+
+IMPRESSION:
+1. No evidence of intrathoracic metastatic disease.
+
+Electronically signed by: Marcus T. Delahaye, MD
+Date/Time: 2018-04-12 08:52

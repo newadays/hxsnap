@@ -1,0 +1,31 @@
+style: fax
+fax_header: FROM: BROOKHAVEN URGENT IMAGING  FAX 555-0111   10/27/2023 10:19
+pages: 1
+
+BROOKHAVEN URGENT IMAGING (fictional) - RADIOLOGY
+XR WRIST, 3 VIEWS
+PATIENT: HELLER, SHON
+DOB: 08/02/1998
+
+EXAM: XR WRIST, 3 VIEWS (PA, OBLIQUE, LATERAL)
+DATE OF SERVICE: 10/15/2023
+
+HISTORY: 25-year-old male, wrist injury with pain and deformity. Evaluate for fracture.
+
+TECHNIQUE: PA, oblique, and lateral radiographs of the wrist.
+
+COMPARISON: None available.
+
+FINDINGS:
+Bones: Acute transverse fracture of the distal radial metaphysis approximately 2 cm proximal to the articular surface with mild dorsal displacement and dorsal angulation of the distal fragment. No definite intra-articular extension. Ulnar styloid intact. Carpal bones without fracture.
+Alignment: Dorsal subluxation of the carpus with the distal fragment. Radiocarpal joint space otherwise preserved. Distal radioulnar joint grossly aligned.
+Soft tissues: Dorsal soft tissue swelling about the wrist. No radiopaque foreign body.
+
+IMPRESSION:
+1. Acute dorsally displaced and angulated distal radius metaphyseal fracture with associated dorsal subluxation of the carpus.
+2. No carpal bone fracture identified.
+
+Electronically signed: Priya N. Oduya, MD
+10/15/2023 11:08
+
+*** FAXED REPORT - PAGE 1 OF 1 ***

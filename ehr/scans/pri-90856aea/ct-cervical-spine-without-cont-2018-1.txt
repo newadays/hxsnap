@@ -1,0 +1,32 @@
+style: fax
+fax_header: FROM: RIDGECREST COMMUNITY HOSPITA  FAX 555-0111   01/06/2019 10:19
+pages: 1
+
+RIDGECREST COMMUNITY HOSPITAL (fictional) - RADIOLOGY
+CT CERVICAL SPINE WITHOUT CONTRAST
+
+PATIENT: GERLACH, ZACK
+DOB: 04/08/1956
+DATE OF EXAM: 12/25/2018
+
+HISTORY: 62-year-old male, neck pain after motor vehicle collision. Evaluate for fracture.
+
+TECHNIQUE: Axial CT images of the cervical spine from skull base through T1 without IV contrast. Sagittal and coronal reformats.
+
+COMPARISON: None.
+
+FINDINGS:
+Alignment: Straightening of normal cervical lordosis, likely positional or related to muscle spasm. No listhesis.
+Vertebrae: Vertebral body heights maintained. No acute fracture. Craniocervical junction and C1-C2 articulation intact.
+Discs/joints: Mild disc space narrowing and anterior osteophytes at C5-C6 and C6-C7. Mild facet arthropathy at lower cervical levels. No high-grade bony canal stenosis.
+Soft tissues: No prevertebral soft tissue swelling. Visualized lung apices clear.
+
+IMPRESSION:
+1. No acute fracture or traumatic malalignment of the cervical spine.
+2. Straightening of cervical lordosis, may reflect muscle spasm.
+3. Mild degenerative change at C5-C6 and C6-C7.
+
+Electronically signed: Priya N. Ostrander, MD
+12/25/2018 21:15
+
+*** FAXED COPY ***

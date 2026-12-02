@@ -1,0 +1,16 @@
+EXAM: XR surgical specimen, L breast
+DATE: 2024-08-27
+HISTORY: 41F with L breast malignancy undergoing lumpectomy. Confirm target lesion within specimen.
+TECHNIQUE: Orthogonal magnification radiographs of the L breast lumpectomy specimen.
+COMPARISON: None.
+
+FINDINGS:
+Specimen: Irregular spiculated mass within the specimen, corresponding to the known malignancy, measuring approx 1.6 cm. Mass is located centrally within the specimen. Closest approach to the specimen edge approx 5 mm, at the superior margin on orthogonal view.
+Calcifications: No suspicious calcifications at the specimen edges.
+
+IMPRESSION:
+1. Target L breast mass present within the lumpectomy specimen.
+2. Closest radiographic margin approx 5 mm, superior. Final margin status per pathology.
+3. Findings communicated to the operating surgeon by telephone at 10:26.
+
+Electronically signed: Helen J. Abernathy, MD 08/27/2024 10:31

@@ -1,0 +1,24 @@
+EXAM: CT head without contrast
+DATE: 2022-06-16
+
+HISTORY: 51F, suspected overdose, decreased responsiveness. Hx chronic migraine, HTN, substance use disorder.
+
+TECHNIQUE: Axial noncontrast CT head, skull base to vertex, with coronal and sagittal reformats. Automated exposure control used.
+
+COMPARISON: CT head without contrast, Larchmont Regional Medical Center, 2018-12-30.
+
+FINDINGS:
+Brain parenchyma: No acute intracranial hemorrhage. No acute territorial infarct. Gray-white differentiation preserved. No mass effect or midline shift.
+Extra-axial spaces: No extra-axial collection.
+Ventricles/cisterns: Ventricular size and sulcal pattern normal for age, unchanged from prior. Basal cisterns patent.
+Vascular: No hyperdense vessel.
+Calvarium/skull base: Intact. No acute osseous abnormality.
+Sinuses/mastoids: Paranasal sinuses and mastoid air cells clear.
+Orbits/soft tissues: Unremarkable.
+
+IMPRESSION:
+1. No acute intracranial abnormality.
+2. No change from 2018-12-30.
+
+Electronically signed by: Daniel R. Thistlewood, MD
+Signed: 2022-06-16 21:07

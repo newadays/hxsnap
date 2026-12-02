@@ -1,0 +1,32 @@
+style: fax
+fax_header: FROM: HARBOR VALLEY MEDICAL CENTER  FAX 555-0110   10/11/1995 10:12
+pages: 1
+
+HARBOR VALLEY MEDICAL CENTER (fictional) - RADIOLOGY
+CT HEAD WITHOUT CONTRAST
+PATIENT: SCHINNER, MEL
+DOB: 02/11/1973
+
+EXAM: CT head without contrast
+DATE: 10/08/1995
+
+HISTORY: 22-year-old male presenting to ED with severe headache. Evaluate for intracranial process.
+
+TECHNIQUE: Axial noncontrast images obtained from skull base to vertex.
+
+COMPARISON: None.
+
+FINDINGS:
+Brain: Gray-white matter differentiation preserved. No intracranial hemorrhage, mass effect or midline shift. No acute territorial infarct.
+Ventricles/extra-axial spaces: Ventricles and sulci normal in size and configuration for age. No extra-axial fluid collection.
+Posterior fossa: Unremarkable.
+Calvarium/skull base: No fracture or focal osseous lesion.
+Sinuses/mastoids: Visualized paranasal sinuses and mastoid air cells clear.
+Orbits: Unremarkable.
+
+IMPRESSION:
+1. No acute intracranial abnormality.
+2. Normal noncontrast CT head.
+
+Electronically signed: Richard T. Hollaway, MD
+Date signed: 10/08/1995 23:14

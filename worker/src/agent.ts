@@ -23,7 +23,7 @@
 import { addUsage, callClaude, type ClaudeConfig, ClaudeError, type ClaudeResponse, type ContentBlock, type Message, textOf, toolUses, type Usage } from './claude';
 import { getOrder, type Order, type Profile, PROFILES, TODAY } from './config';
 import { isLocal } from './local';
-import { type CompactRecord, EhrError, getFhirResources, getPatientManifest, type Manifest, readNotes, scanSource } from './ehr';
+import { type CompactRecord, documentsOnFile, EhrError, getFhirResources, getPatientManifest, type Manifest, readNotes, scanSource } from './ehr';
 import type { SystemPrompts } from './promptstore';
 import { AGENT_SYSTEM, ASK_SCHEMA, ASK_SYSTEM, askPrompt, extractPrompt, FACTS_SCHEMA, HISTORY_SCHEMA, HISTORY_SYSTEM, historyPrompt, PROMPT_VERSION, repairPrompt, retrievePrompt, REVIEW_SCHEMA, REVIEW_SYSTEM, reviewPrompt, TOOLS } from './prompts';
 import { BudgetError } from './spend';
@@ -37,6 +37,8 @@ const MAX_ITEMS = 8;
 const MAX_GAPS = 5;
 /** The history's hard limit; the prompt asks for about 30 words. */
 export const MAX_WORDS = 40;
+/** Drafts of the history before it is withheld (each checked by code, then reviewed). */
+const HISTORY_ATTEMPTS = 4;
 const REL_TYPES = ['Condition', 'Observation', 'Procedure', 'MedicationRequest', 'Encounter', 'DocumentReference'];
 const MODEL_SECTIONS: SectionKey[] = ['history', 'imaging', 'pathology', 'procedures', 'medications', 'safety'];
 const CACHE_TTL = 60 * 60 * 24 * 30;
@@ -420,6 +422,8 @@ class Run {
 			.filter(([t]) => !['Claim', 'ExplanationOfBenefit', 'Provenance', 'Patient'].includes(t))
 			.map(([t, n]) => `${t}: ${n}`)
 			.join(' · ');
+		// What reports and scans exist, so an old one is not lost behind newer notes (a listing, no text).
+		const onFile = await documentsOnFile(this.env.FHIR, this.order.patientId, scanSource(this.env)).catch(() => '');
 		const prompt = retrievePrompt({
 			acc: order.acc,
 			exam: order.exam,
@@ -439,6 +443,7 @@ class Run {
 			labs: this.labs.items.map((l) => `${l.lab}: ${l.trend.length} shown, last ${l.last} ${l.unit} on ${l.date}${l.note ? `; ${l.note}` : ''}`).join('\n'),
 			safety: [...this.ruleChecks.safety.map((x) => x.text), ...this.ruleChecks.missing].join('\n'),
 			counts,
+			onFile,
 			maxCalls: MAX_TOOL_CALLS,
 			guidance: this.guidance,
 		});
@@ -824,17 +829,21 @@ class Run {
 		let lastReason = '';
 		// Provenance (code) and misstatements the review proves (it quotes the wrong words) always
 		// reject a draft. A draft over MAX_WORDS, or one the review says leaves out a key fact, gets
-		// a rewrite and is accepted on the last attempt rather than block the history.
-		for (let attempt = 0; attempt < 3 && !draft; attempt++) {
-			const last = attempt === 2;
+		// a rewrite and is accepted on the last attempt rather than block the history. Four
+		// attempts: the first is often rejected for length alone, before any review.
+		for (let attempt = 0; attempt < HISTORY_ATTEMPTS && !draft; attempt++) {
+			const last = attempt === HISTORY_ATTEMPTS - 1;
 			const res = await this.claude(this.sys.history, messages, { schema: HISTORY_SCHEMA, maxTokens: 1500 });
 			messages.push({ role: 'assistant', content: res.content });
 			const candidate = parseHistory(textOf(res));
-			let reason = typeof candidate === 'string' ? candidate : historyProblem(candidate, facts);
+			let reason = typeof candidate === 'string' ? candidate : historyProblem(candidate, facts, { sentences: false });
 			let style: string | null = null;
 			if (!reason && typeof candidate !== 'string') {
 				const words = candidate.text.split(/\s+/).filter(Boolean).length;
+				const n = sentences(candidate.text).length;
 				if (words > MAX_WORDS) style = `it has ${words} words; keep it under ${MAX_WORDS} by dropping what does not bear on the clinical question.`;
+				// Like length, a fourth sentence is asked about again, never a reason to withhold the history.
+				else if (n > 3) style = `it has ${n} sentences; write 1 to 3.`;
 				// A draft that will be rewritten for length anyway is not reviewed yet.
 				if (!style || last) {
 					const first = await this.review('history', candidate.text, facts);
@@ -861,7 +870,10 @@ class Run {
 				break;
 			}
 			await this.step('agent', 'agent', 'Draft rejected; asking for a corrected one', { reason: lastReason }, 4);
-			messages.push({ role: 'user', content: `That draft was rejected: ${lastReason} Write it again following the rules.` });
+			// A misstatement or a provenance problem: fix those words and keep the rest, since a free
+			// rewrite brings new errors in. Length and omissions: rewrite as asked.
+			const fix = reason ? ' Change only what this names (rewording or removing those words) and keep the rest of the draft as it was.' : '';
+			messages.push({ role: 'user', content: `That draft was rejected: ${lastReason} Write it again following the rules.${fix}` });
 		}
 		if (!draft) throw new AgentError(4, `The drafted history did not pass verification: ${lastReason}`);
 		await this.step('model', 'agent', 'Clinical history drafted', { clinical_history: draft.text, fact_refs: draft.fact_refs }, 4);
@@ -880,13 +892,14 @@ class Run {
 	}
 }
 
-/** Why a history fails the code checks (shape and provenance), or null. */
-function historyProblem(draft: { text: string; fact_refs: string[] }, facts: Fact[]): string | null {
+/** Why a history fails the code checks (shape and provenance), or null. With sentences: false
+ * the sentence count is left to the caller, which treats it as style (asks again, then accepts). */
+function historyProblem(draft: { text: string; fact_refs: string[] }, facts: Fact[], opts: { sentences?: boolean } = {}): string | null {
 	const text = draft.text.trim();
 	if (!text) return 'the history is empty.';
 	if (text.length > 700) return 'the history is longer than three sentences should be.';
 	const n = sentences(text).length;
-	if (n > 3) return `it has ${n} sentences; write 1 to 3.`;
+	if (n > 3 && opts.sentences !== false) return `it has ${n} sentences; write 1 to 3.`;
 	const byId = new Map(facts.map((f) => [f.id, f]));
 	const cited = draft.fact_refs.map((r) => byId.get(r.trim())).filter((f): f is Fact => f !== undefined);
 	if (!cited.length) return 'fact_refs lists no known fact ids.';

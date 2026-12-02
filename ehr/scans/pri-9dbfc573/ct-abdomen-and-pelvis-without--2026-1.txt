@@ -1,0 +1,42 @@
+style: fax
+fax_header: FROM: HARBORVIEW RIDGE IMAGING  FAX 555-0111   10/15/2026 10:19
+pages: 1
+
+HARBORVIEW RIDGE IMAGING (fictional) - RADIOLOGY
+CT ABDOMEN AND PELVIS WITHOUT CONTRAST
+PATIENT: GULGOWSKI, ORVAL
+DOB: 1971-10-22
+DATE OF EXAM: 2026-10-03
+
+HISTORY: Sepsis, source unknown. Evaluate for intra-abdominal source. CKD stage 3; IV contrast withheld.
+
+TECHNIQUE: Axial CT images of the abdomen and pelvis without IV or oral contrast. Coronal and sagittal reformats. Dose reduction technique utilized.
+
+COMPARISON: Chest radiograph 2026-10-03.
+
+FINDINGS:
+Limited evaluation of solid organs and vasculature without IV contrast.
+Lower chest: Lung bases clear. No pleural effusion.
+Liver: Normal size and attenuation. No focal lesion on noncontrast technique.
+Gallbladder/biliary: Gallbladder unremarkable. No pericholecystic fluid. No biliary dilatation.
+Pancreas: Unremarkable. No peripancreatic stranding.
+Spleen: Normal size.
+Adrenals: Unremarkable.
+Kidneys: Kidneys mildly small bilaterally (R 9.6 cm, L 9.9 cm) with diffuse cortical thinning. No hydronephrosis. No nephrolithiasis or ureterolithiasis. No perinephric stranding or fluid collection.
+Ureters/bladder: Ureters nondilated. Urinary bladder moderately distended, wall not thickened.
+Reproductive: Prostate normal in size.
+Bowel: No bowel obstruction. No bowel wall thickening. Appendix normal. No pneumatosis.
+Peritoneum: No free fluid or free air. No abscess.
+Lymph nodes: No lymphadenopathy.
+Vessels: Abdominal aorta normal caliber.
+Bones/soft tissues: Mild multilevel degenerative disc disease of the lumbar spine. No acute osseous abnormality.
+
+IMPRESSION:
+1. No CT evidence of an intra-abdominal or pelvic source of sepsis on noncontrast exam.
+2. Mildly small kidneys with bilateral cortical thinning, compatible with known chronic kidney disease. No hydronephrosis or urolithiasis.
+3. Mild lumbar degenerative disc disease.
+
+Electronically signed by: Desmond A. Varga-Lindqvist, MD
+Signed: 2026-10-03 17:31
+
+PAGE 1 OF 1 -- FAXED COPY

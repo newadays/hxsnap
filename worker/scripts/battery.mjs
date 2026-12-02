@@ -137,6 +137,8 @@ function score(acc, order, run, focus) {
 		ms,
 		cost: cost(summary?.model ?? 'claude-sonnet-5-5', summary?.usage),
 		facts: factLines(ev.briefing?.at(-1)),
+		// The prior studies the briefing names, with the records cited (prior-imaging recall).
+		imaging: (ev.briefing?.at(-1)?.sections ?? []).find((s) => s.key === 'imaging')?.items.map((i) => ({ text: i.text, src: i.src })) ?? [],
 		question: ev.briefing?.at(-1)?.question ?? '',
 		events: ev,
 	};

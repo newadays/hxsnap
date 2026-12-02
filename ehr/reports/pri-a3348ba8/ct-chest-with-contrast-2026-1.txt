@@ -1,0 +1,23 @@
+EXAM: CT chest with IV contrast
+DATE: 2026-06-07
+
+HISTORY: 50-year-old male with newly diagnosed primary colon malignancy. Preoperative staging.
+
+TECHNIQUE: Axial CT images of the chest after administration of IV contrast. Multiplanar reformats reviewed.
+
+COMPARISON: Chest radiograph 2017-12-05.
+
+FINDINGS:
+Lungs/airways: No pulmonary nodule or mass. No consolidation. Central airways patent.
+Pleura: No pleural effusion or pneumothorax.
+Mediastinum/hila: No thoracic lymphadenopathy by size criteria. Heart normal in size. No pericardial effusion. Thoracic aorta normal in caliber.
+Chest wall/axillae: No axillary or supraclavicular lymphadenopathy.
+Upper abdomen: See same-day CT abdomen/pelvis.
+Bones: Mild dextroconvex thoracic scoliosis, unchanged in configuration from prior radiograph. No suspicious osseous lesion.
+
+IMPRESSION:
+1. No evidence of intrathoracic metastatic disease.
+2. Mild thoracic scoliosis.
+
+Electronically signed: Anika L. Sorensen, MD
+Radiology, 2026-06-07 09:48

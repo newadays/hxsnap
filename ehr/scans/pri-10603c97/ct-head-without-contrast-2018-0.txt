@@ -1,0 +1,33 @@
+style: fax
+fax_header: FROM: BAYVIEW REGIONAL  FAX 555-0110   10/25/2018 10:12
+pages: 1
+
+BAYVIEW REGIONAL MEDICAL CENTER (fictional) - RADIOLOGY
+CT HEAD WITHOUT CONTRAST
+PATIENT: SCHIMMEL, FLETCHER
+DOB: 03/27/1950
+
+EXAM: CT head without contrast
+DATE: 10/22/2018
+
+HISTORY: 68M presenting to ED with suspected overdose, altered mental status.
+
+TECHNIQUE: Axial noncontrast CT images of the head were obtained from skull base to vertex. Coronal and sagittal reformats were obtained.
+
+COMPARISON: None.
+
+FINDINGS:
+Brain: No acute intracranial hemorrhage, mass effect or midline shift. Gray-white differentiation is preserved. No CT evidence of acute territorial infarct.
+Ventricles/extra-axial spaces: Mild generalized volume loss, appropriate for age. No hydrocephalus. No extra-axial collection.
+Vessels: Mild atherosclerotic calcification of the cavernous carotid arteries.
+Calvarium/skull base: No fracture.
+Paranasal sinuses/mastoids: Mild mucosal thickening of the bilateral maxillary sinuses, compatible with chronic sinusitis. No air-fluid level. Mastoid air cells are clear.
+Orbits/soft tissues: Unremarkable.
+
+IMPRESSION:
+1. No acute intracranial abnormality.
+2. Mild age-appropriate volume loss.
+3. Mild bilateral maxillary sinus mucosal thickening, compatible with chronic sinusitis.
+
+Electronically signed by: Marguerite T. Okafor, MD
+Date/Time: 10/22/2018 21:47
