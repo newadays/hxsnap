@@ -69,7 +69,11 @@
 		"MODEL": "claude-sonnet-5-5",
 		"EFFORT": "medium",
 		// Anyone can sign in with the public demo accounts: cap the model spend per UTC day.
-		"DAILY_BUDGET_USD": "25"
+		"DAILY_BUDGET_USD": "25",
+		// TEMPORARY for the RSNA 2026 hackathon judging (owner's decision, 2026-12-02): rad / demo and
+		// admin / demo sign in on every deployment, also where RAD_PASSWORD or ADMIN_PASSWORD is set,
+		// and the sign-in page shows them. Remove after judging; until then, do not change it.
+		"DEMO_LOGINS": "1"
 	}
 	/**
 	 * Smart Placement

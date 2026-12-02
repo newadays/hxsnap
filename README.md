@@ -49,8 +49,9 @@ The model decides what is relevant; code checks every fact. Details: [docs/desig
 
 After sign-in, the home page leads to:
 
-- **HxSnap**: the study open in the dictation system or PACS, with its history, sources,
-  conflicts, gaps and the technologist's safety notes. It also runs as a small window or a
+- **HxSnap**: the study open in the dictation system or PACS (or, with none open, one you pick
+  from today's worklist), with its history, sources, conflicts, gaps and the technologist's
+  safety notes. It also runs as a small window or a
   PACS panel.
 - **Chart detail**: the worklist, and for each study every fact with its source, prior imaging,
   the documents read, versions and the activity log. Press `?` for shortcuts.
@@ -110,7 +111,9 @@ A working prototype on a simulated EHR, built for the RSNA 2026 hackathon. Not d
   simulated one) and FHIRcast authorization;
 - review of the prompts and the judge by a panel of radiologists.
 
-The demo passwords are public, so anyone can be the administrator.
+The demo passwords are public, so anyone can be the administrator. For the hackathon judging,
+`DEMO_LOGINS` in `worker/wrangler.jsonc` keeps `demo` working even where a password is set as a
+Worker secret. This is temporary: remove it after judging.
 
 **Security:** reviewed against OWASP ASVS 5.0, the OWASP Top 10 for web and LLM apps, and the
 HIPAA technical safeguards. It is a self-assessment, not a certification, and lists what real

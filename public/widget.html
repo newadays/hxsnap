@@ -70,6 +70,16 @@ li{margin:3px 0}
 .status.ok{background:transparent;color:var(--ok)}.status.run{background:transparent;color:var(--muted)}.status.err{background:var(--flag-soft);color:var(--flag)}
 .warn{background:var(--flag-soft);border-color:transparent}
 .empty{color:var(--muted);text-align:center;padding:28px 12px}
+.empty.top{padding-bottom:14px}
+.wl-h{max-width:640px;margin:0 auto 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.wl{list-style:none;margin:0 auto;padding:0;max-width:640px;display:flex;flex-direction:column;gap:6px}
+.wl button{display:flex;flex-direction:column;align-items:stretch;gap:2px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:var(--text);font:inherit;cursor:pointer}
+.wl button:hover{border-color:var(--blue)}
+.wl .l1{font-weight:600;font-size:13.5px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.wl .l2{color:var(--muted);font-size:12.5px;overflow-wrap:anywhere}
+.wl .prio{color:var(--flag);font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+.back{margin:0 0 8px}
+.back button{background:none;border:0;padding:0;color:var(--blue);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline}
 .status{font-size:12px;padding:1px 7px;border-radius:999px;background:var(--blue-soft);color:var(--blue);text-transform:none;letter-spacing:0}
 details summary{cursor:pointer;color:var(--muted);font-size:12px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
@@ -116,6 +126,9 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
   var plugin = q.has('acc');             // acc= with no study yet is still plugin mode (no FHIRcast)
   var topic = HxRoom.topic;
   var cur = fixed, data = null, ws = null, retry = 0, poller = null, polls = 0;
+  // With no study open (no PACS or dictation system in this browser, as on the public demo), the
+  // widget lists today's worklist; a study picked from it shows a way back to the list.
+  var wl = null, wlBusy = false, wlFailed = false, picked = false;
   // Questions to the chart, per study: [{q, pending, a, err}]. Answered only from the facts HxSnap
   // verified for the study (POST /api/studies/:acc/ask), as in HxSnap's chart detail.
   var asks = {}, asking = false;
@@ -130,9 +143,37 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function mode(on, text) { $('mode').innerHTML = '<span class="dot' + (on ? ' on' : '') + '"></span>' + esc(text); }
 
+  function loadWorklist() {
+    if (wlBusy) return; wlBusy = true;
+    fetch(API + '/api/worklist', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (j) {
+      // As in Chart detail: STAT, then urgent, then routine, each by time.
+      var rank = { STAT: 0, Urgent: 1, Routine: 2 };
+      wl = (j.orders || []).slice().sort(function (a, b) { return (rank[a.priority] == null ? 3 : rank[a.priority]) - (rank[b.priority] == null ? 3 : rank[b.priority]) || String(a.time || '').localeCompare(String(b.time || '')); });
+      wlFailed = false;
+    }, function () { wlFailed = true; }).then(function () { wlBusy = false; if (!cur) render(); });
+  }
+  function worklistRow(o) {
+    var p = o.patient || {}, sx = p.sex === 'female' ? 'F' : p.sex === 'male' ? 'M' : '', st = HxGlance.status(o.status);
+    var prio = o.priority && o.priority !== 'Routine' ? '<span class="prio">' + esc(o.priority) + '</span>' : '';
+    return '<li><button type="button" data-pick="' + esc(o.acc) + '" title="' + esc(o.exam) + ' · ' + esc(o.acc) + '"><span class="l1">' + prio + esc(HxGlance.shortExam(o.exam)) +
+      (st.text ? ' <span class="status ' + st.cls + '">' + esc(st.text) + '</span>' : '') + '</span><span class="l2">' + esc(p.name || '') +
+      (p.age != null ? ' · ' + esc(p.age) + (sx ? ' ' + sx : '') : '') + (o.indication ? ' · \u201c' + esc(o.indication) + '\u201d' : '') + '</span></button></li>';
+  }
   function render() {
+    paint();
+    if (cur && picked && !fixed) $('main').insertAdjacentHTML('afterbegin', '<p class="back"><button type="button" data-back>\u2190 Today\u2019s worklist</button></p>');
+  }
+  function paint() {
     var m = $('main');
-    if (!cur) { m.innerHTML = '<p class="empty">Open a study in the PACS or the <a href="powerscribe.html" target="hxsnap-dictation">dictation system ↗</a>: HxSnap shows its history here.<br>Or pick one from today\u2019s worklist in <a href="index.html#reading" target="hxsnap">Chart detail ↗</a>.</p>'; return; }
+    if (!cur) {
+      // A list loaded earlier stays up if a refresh fails; with none, say so and offer a retry.
+      if (wl === null && !wlFailed) loadWorklist();
+      m.innerHTML = '<p class="empty top">Open a study in the PACS or the <a href="powerscribe.html" target="hxsnap-dictation">dictation system ↗</a> and HxSnap follows it here, or pick one below.</p>' +
+        (wl === null && wlFailed ? '<p class="empty">Today\u2019s worklist did not load. <button type="button" class="btn" data-wl-retry>Try again</button></p>' :
+          wl === null ? '<p class="empty">Loading today\u2019s worklist\u2026</p>' : !wl.length ? '<p class="empty">No studies on today\u2019s worklist. <a href="index.html#reading" target="hxsnap">Chart detail ↗</a></p>' :
+          '<h2 class="wl-h">Today\u2019s worklist \u00b7 ' + wl.length + '</h2><ul class="wl">' + wl.map(worklistRow).join('') + '</ul>');
+      return;
+    }
     if (!data) { m.innerHTML = '<p class="empty">Loading ' + esc(cur) + '…</p>'; return; }
     var st = HxGlance.status(data.status, { error: !!(data.error && data.error.stage), ready: !!((data.draft && data.draft.text) || (data.history && data.history.text)) });
     if (data.error === 'not_found') { m.innerHTML = '<p class="empty">' + esc(cur) + ': ' + esc(data.message || 'not on HxSnap’s worklist') + '.</p>'; return; }
@@ -255,6 +296,10 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
       var t = $('hx').textContent;
       (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { ev.target.textContent = 'Copied'; }, function () { ev.target.textContent = 'Select and copy'; });
     }
+    var pick = ev.target.closest && ev.target.closest('[data-pick]');
+    if (pick) { picked = true; show(pick.getAttribute('data-pick')); scrollTo(0, 0); return; }
+    if (ev.target.closest && ev.target.closest('[data-back]')) { picked = false; loadWorklist(); show(null); return; }
+    if (ev.target.closest && ev.target.closest('[data-wl-retry]')) { wlFailed = false; render(); return; }
     var chip = ev.target.closest && ev.target.closest('[data-ask]');
     if (chip) ask(chip.getAttribute('data-ask'));
     var st = ev.target.closest && ev.target.closest('[data-steer]');
@@ -298,7 +343,7 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
               if ((i.type && (i.type.coding || []).some(function (x) { return x.code === 'ACSN'; })) || /^ACC-/.test(i.value || '')) acc = acc || i.value;
             });
           });
-          if (/-open$/.test(name) && acc) show(acc);
+          if (/-open$/.test(name) && acc) { picked = false; show(acc); }
           if (/-close$/.test(name) && acc === cur) show(null);
         };
         ws.onclose = function () { mode(false, 'Reconnecting…'); setTimeout(connect, Math.min(30000, 2000 * Math.pow(2, retry++))); };
