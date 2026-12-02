@@ -396,13 +396,15 @@ describe('facts from notes', () => {
 						items: [
 							{ text: 'Hypertension · date not documented (mentioned in a note; report not in chart)', sources: [note.ref], quotes: [said] },
 							{ text: 'CT head · date not documented', sources: [note.ref], quotes: ['CT head showed old infarct'] }, // not in the note
+							{ text: `${(note as { title?: string }).title} · ${note.date.slice(0, 4)}`, sources: [note.ref], quotes: [said] }, // named by the record's own title
 						],
 					},
 				],
 			});
 		};
 		const { briefing, summary } = await run({ retrieve: () => retrieve, facts, history: () => text(history) });
-		expect((section(briefing!, 'imaging') as Item[]).map((i) => i.text)).toEqual(['Hypertension · date not documented (mentioned in a note; report not in chart)']);
+		expect((section(briefing!, 'imaging') as Item[]).map((i) => i.text)).toHaveLength(2);
+		expect((section(briefing!, 'imaging') as Item[])[0].text).toBe('Hypertension · date not documented (mentioned in a note; report not in chart)');
 		expect(summary.dropped.map((d) => d.text)).toContain('CT head · date not documented');
 		expect(briefingFacts(briefing!, { birthDate: '1960-01-01', gender: 'male' }).map((f) => f.id)).toContain('I1');
 		// The note it cites is listed for the citations' labels, marked cited, with its date.

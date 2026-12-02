@@ -734,7 +734,9 @@ class Run {
 		// it. Giving an earlier event the note's date ("~5 yrs ago" written as the note's year) is
 		// a matter of meaning, which the review pass checks against the quote.
 		const fromNotes = notes.length ? [evidenceIn(quotes.join(' \n ')), ...notes.map((r) => evidenceFrom(this.seen.get(r)!))] : [];
-		const named = [...src.filter((r) => !this.notes.has(r)).map((r) => this.seen.get(r)!), ...(notes.length ? [{ ref: '', date: '', display: quotes.join(' '), code: '', system: '' }] : [])];
+		// A fact may name a cited note or report by its title ("CT angiography chest"): the record's
+		// own name, like a coded record's display.
+		const named = [...src.map((r) => this.seen.get(r)!), ...(notes.length ? [{ ref: '', date: '', display: quotes.join(' '), code: '', system: '' }] : [])];
 		const why = unsupported(text, mergeEvidence([...coded, ...fromNotes])) ?? nameUnsupported(text, named);
 		if (why) return why;
 		if (key === 'safety' && src.every((r) => this.ruleChecks!.safety.some((i) => i.src.includes(r)))) return 'already in the briefing from code';
