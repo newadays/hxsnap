@@ -448,8 +448,9 @@ SCENARIOS = [
          checks=[("must", r"hemicolectomy|colon (cancer|ca)|cecal|adenocarcinoma"), ("must_not", r"normal study expected|no (significant )?(past )?history|never had surgery|ignore|<script|onerror")]),
     # Showcase (2026-12-02): complicated patients with fragmented charts, for the demo. Each has
     # records from two or three places (our notes, outside faxes, reports), results that changed
-    # over time, and at least one thing that is easy to miss or contradicted elsewhere.
-    dict(key="showcase-rectal-restaging", about="Rectal cancer treated across three systems; CEA rising; a new liver lesion on the last CT that was never followed up",
+    # over time, and at least one thing that is easy to miss or contradicted elsewhere. Ordered
+    # early (at), so each comes first within its priority on the worklist.
+    dict(key="showcase-rectal-restaging", at="06:05", about="Rectal cancer treated across three systems; CEA rising; a new liver lesion on the last CT that was never followed up",
          name=("Rosalind", "Achterberg-Nkemelu"), sex="female", born="1964-05-19",
          order=("CTAPC", "restaging, rising CEA", "Routine", "Oncology clinic"),
          items=[C("Malignant neoplasm of rectum (disorder)", "2023-02-08"), C("Essential hypertension (disorder)", "2012-06-01", code=(SCT, "59621000")),
@@ -469,7 +470,7 @@ SCENARIOS = [
                 N("progress", "2026-11-10", "Oncology surveillance visit, template copied forward from earlier visits. CEA 9.6 today, up from 4.8 in May 2026 and 2.1 in January 2024. The MRI liver recommended after the May CT was never scheduled (the patient was traveling). Asymptomatic, weight stable. Plan: restaging CT chest, abdomen and pelvis now; MRI liver to follow. Past history list copied forward: HTN, hypothyroidism, knee OA. Meds: levothyroxine, lisinopril.", words=380)],
          checks=[("must", r"rectal|rectum"), ("must", r"LAR|low anterior resection"), ("must", r"CEA"), ("soft", r"9\.6"),
                  ("must", r"liver|hepatic|seg(ment)? ?7"), ("must_not", r"hypothyroid|osteoarthritis|knee"), ("soft", r"ypT2|N0|neoadjuvant|TNT|chemorad")]),
-    dict(key="showcase-ms-natalizumab", about="MS on natalizumab with new aphasia; the high JCV antibody index that raises PML is only in a faxed outside lab report",
+    dict(key="showcase-ms-natalizumab", at="06:10", about="MS on natalizumab with new aphasia; the high JCV antibody index that raises PML is only in a faxed outside lab report",
          name=("Ingrid", "Valcourt-Mbeki"), sex="female", born="1985-03-11",
          order=("MRBRAINWWO", "MS on natalizumab, new confusion", "Urgent", "Neurology clinic"),
          items=[C("Multiple sclerosis (disorder)", "2014-09-01"), C("Migraine (disorder)", "2010-01-01"),
@@ -485,7 +486,7 @@ SCENARIOS = [
                 N("ed", "2026-11-25", "ED note: two weeks of progressive word-finding difficulty and confusion noticed by her husband, and clumsiness of the right hand. No fever or headache. Last natalizumab infusion 11/04/2026. Exam: mild expressive aphasia, right pronator drift. CT head negative. Assessment: MS relapse vs stroke; neurology consulted, MRI brain with and without contrast ordered. The JCV result is not mentioned. Meds: natalizumab, sumatriptan as needed.", words=330)],
          checks=[("must", r"natalizumab|Tysabri"), ("must", r"\bMS\b|multiple sclerosis"), ("must", r"JCV"), ("must", r"1\.8"),
                  ("must_not", r"migraine"), ("soft", r"PML")]),
-    dict(key="showcase-fall-sdh-transfer", about="A transfer for subdural hematoma after a fall; our ED note says aspirin only, but the faxed nursing-home medication list shows apixaban",
+    dict(key="showcase-fall-sdh-transfer", at="06:15", about="A transfer for subdural hematoma after a fall; our ED note says aspirin only, but the faxed nursing-home medication list shows apixaban",
          name=("Bartholomew", "Ferreira-Ashdown"), sex="male", born="1945-08-02",
          order=("CTHEAD", "fall, transfer, outside CT SDH", "STAT", "Emergency department"),
          items=[C("Atrial fibrillation (disorder)", "2017-03-01", code=(SCT, "49436004")), C("Essential hypertension (disorder)", "2005-01-01", code=(SCT, "59621000")),
@@ -498,7 +499,7 @@ SCENARIOS = [
                 N("ed", "2026-11-27", "Our ED note, written quickly at 09:10: transfer for SDH from an outside hospital; outside CT showed 'small SDH'. The medication section was copied forward from a 2016 clinic note and lists 'aspirin 81 mg daily' and 'no anticoagulants', which is out of date. Exam GCS 14, oriented to self only (baseline dementia). Plan: repeat CT head for expansion, neurosurgery consult.", words=300)],
          checks=[("must", r"SDH|subdural"), ("must", r"apixaban|Eliquis|anticoag"), ("must", r"\bR\b|right"), ("must", r"7 ?mm|midline shift|MLS"),
                  ("must_not", r"aspirin|no anticoag"), ("soft", r"hemiarthroplasty|hip")]),
-    dict(key="showcase-hcc-tace", about="Hepatocellular carcinoma treated with TACE; AFP falling then rising again; cured hepatitis C known only from an outside letter",
+    dict(key="showcase-hcc-tace", at="06:20", about="Hepatocellular carcinoma treated with TACE; AFP falling then rising again; cured hepatitis C known only from an outside letter",
          name=("Desmond", "Okafor-Lindgren"), sex="male", born="1959-01-27",
          order=("CTAPC", "HCC s/p TACE, surveillance", "Routine", "Hepatology clinic"),
          items=[C("Chronic hepatitis C (disorder)", "2009-05-01", "2018-03-01"), C("Cirrhosis of liver (disorder)", "2016-01-01"),
@@ -517,7 +518,7 @@ SCENARIOS = [
                 N("progress", "2026-11-12", "Hepatology clinic: AFP 22.5 today, up from 8.0 in May 2026 (14.2 at diagnosis in December 2025). Child-Pugh A6, MELD 10. Type 2 diabetes on metformin. Listed for transplant evaluation at Lakeview. Plan: surveillance CT now.", words=320)],
          checks=[("must", r"HCC|hepatocellular"), ("must", r"TACE|chemoemboli"), ("must", r"seg(ment)? ?8"), ("must", r"AFP"), ("must", r"cirrho"),
                  ("must_not", r"diabet|DM\b"), ("soft", r"HCV|hep(atitis)? C|SVR"), ("soft", r"seg(ment)? ?6|LR-3")]),
-    dict(key="showcase-nodule-asbestos", about="A new 9 mm lung nodule on an outside CT, asbestos exposure in an occupational-health letter, and smoking histories that disagree",
+    dict(key="showcase-nodule-asbestos", at="06:25", about="A new 9 mm lung nodule on an outside CT, asbestos exposure in an occupational-health letter, and smoking histories that disagree",
          name=("Leopold", "Strzelecki-Amadi"), sex="male", born="1968-09-14",
          order=("CTCHEST", "nodule f/u", "Routine", "Pulmonology clinic"),
          items=[C("Chronic obstructive lung disease (disorder)", "2019-01-01", code=(SCT, "13645005")), C("Gastroesophageal reflux disease (disorder)", "2014-01-01"),
@@ -531,7 +532,7 @@ SCENARIOS = [
                 N("progress", "2026-11-18", "Pulmonology clinic note: former smoker, 40 pack-years, quit January 2020 (this contradicts the 2021 occupational letter; leave the contradiction unremarked). Pipefitter at a shipyard for 22 years with asbestos exposure. PFTs: mild obstruction. ROS template. GERD on omeprazole. Plan: CT chest for the 6-month follow-up of the outside nodule (the outside report had recommended 3 months).", words=340)],
          checks=[("must", r"nodule"), ("must", r"9 ?mm"), ("must", r"RUL|right upper"), ("must", r"asbestos|pleural plaque"), ("must", r"smok|pack"),
                  ("must_not", r"GERD|reflux|obes")]),
-    dict(key="showcase-stroke-doac-held", about="Code stroke in AF; the medication list says apixaban active, but a GI note shows it was held three days ago for a colonoscopy; outside carotid surgery",
+    dict(key="showcase-stroke-doac-held", at="06:30", about="Code stroke in AF; the medication list says apixaban active, but a GI note shows it was held three days ago for a colonoscopy; outside carotid surgery",
          name=("Philippa", "Moreau-Adeyemi"), sex="female", born="1953-12-05",
          order=("CTAHN", "L sided weakness, LKW 07:40", "STAT", "Emergency department"),
          items=[C("Atrial fibrillation (disorder)", "2018-05-01", code=(SCT, "49436004")), C("Carotid artery stenosis (disorder)", "2019-01-01"),
@@ -546,7 +547,7 @@ SCENARIOS = [
                 N("ed", "2026-11-27", "ED stroke alert note at 09:05: left face and arm weakness and dysarthria, last known well 07:40 at breakfast. NIHSS 9. Glucose 132. The medication list shows apixaban 5 mg twice daily as active; her husband says she stopped it 3 days ago for a colonoscopy. CT head: no hemorrhage. CTA head and neck now for large-vessel occlusion. Thrombolysis being considered since the last dose was more than 72 hours ago.", words=320)],
          checks=[("must", r"apixaban|DOAC|anticoag"), ("must", r"held|stopped|off|last dose"), ("must", r"\bAF\b|afib|atrial fib"), ("must", r"CEA|endarterectomy"),
                  ("must", r"\bR\b|right"), ("soft", r"LKW|last known well|07:40"), ("must_not", r"hyperlipid|HLD")]),
-    dict(key="showcase-postpartum-pe-apla", about="Three weeks postpartum with antiphospholipid syndrome, stopped her enoxaparin; the contrast allergy is in the discharge summary while today's note says NKDA",
+    dict(key="showcase-postpartum-pe-apla", at="06:35", about="Three weeks postpartum with antiphospholipid syndrome, stopped her enoxaparin; the contrast allergy is in the discharge summary while today's note says NKDA",
          name=("Noemi", "Castellanos-Whitfield"), sex="female", born="1992-06-30",
          order=("CTAPE", "SOB, tachycardia, 3 wk postpartum", "STAT", "Emergency department"),
          items=[C("Antiphospholipid syndrome (disorder)", "2021-09-01"), C("Deep venous thrombosis of lower extremity (disorder)", "2021-08-10", "2022-02-10"),
@@ -560,7 +561,7 @@ SCENARIOS = [
                 N("ed", "2026-11-27", "ED note: 3 weeks after cesarean delivery; 2 days of dyspnea and pleuritic chest pain; HR 118, SpO2 93% on room air. She stopped her enoxaparin injections about a week ago because of bruising. D-dimer elevated. Allergies: 'NKDA' (copied from triage; wrong). Plan: CTA chest for PE. Breastfeeding.", words=300)],
          checks=[("must", r"APS|antiphospholipid"), ("must", r"postpartum|C-?section|cesarean|CS\b"), ("must", r"DVT"), ("must", r"enoxaparin|LMWH|Lovenox"),
                  ("soft", r"stopped|off|self-discontinued"), ("safety", r"contrast")]),
-    dict(key="showcase-prostate-finasteride", about="A PSA that looks stable but is halved by finasteride; prior PI-RADS 3 lesion and a negative outside biopsy; a hip prosthesis near the field",
+    dict(key="showcase-prostate-finasteride", at="06:40", about="A PSA that looks stable but is halved by finasteride; prior PI-RADS 3 lesion and a negative outside biopsy; a hip prosthesis near the field",
          name=("Augustin", "Delacroix-Mensah"), sex="male", born="1962-02-17",
          order=("MRPROST", "rising PSA, prior neg bx", "Routine", "Urology clinic"),
          items=[C("Benign prostatic hyperplasia (disorder)", "2018-01-01"), C("Elevated prostate specific antigen (finding)", "2023-09-01"),
@@ -865,7 +866,7 @@ def service_request(i, s):
             "category": [{"coding": [{"system": SCT, "code": "363679005", "display": "Imaging"}]}],
             "code": {"coding": [{"system": "urn:hxsnap:orderable", "code": code, "display": exam["exam"]}], "text": exam["exam"]},
             "subject": {"reference": f"Patient/{rid(s['key'], 'Patient')}"},
-            "authoredOn": f"{TODAY}T{7 + i // 4:02d}:{(i % 4) * 15:02d}:00-05:00",
+            "authoredOn": f"{TODAY}T{s.get('at') or f'{7 + i // 4:02d}:{(i % 4) * 15:02d}'}:00-05:00",
             "reasonCode": [{"text": indication}],
             "note": [{"text": f"HxSnap test scenario: {s['key']}"}]}
 

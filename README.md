@@ -57,7 +57,14 @@ After sign-in, the home page leads to:
 - **Dictation**: the simulated PowerScribe, where the history arrives.
 - **Settings**: your style, quick questions and subspecialty; the admin console.
 
-Type a question ending in "?" to ask the chart; anything else rewrites the history.
+Type a question ending in "?" to ask the chart; anything else rewrites the history. New here?
+**[How to use HxSnap](public/help.html)** (Help in the widget, or the account menu) explains the
+widget, following the reading session (FHIRcast) and steering, with a diagram.
+
+**Showcase patients** (top of the worklist, ACC-833144 to 833151): eight complicated charts spread
+across systems, such as rectal cancer treated at three places with a rising CEA and a liver
+lesion nobody followed up, a subdural where our ED note says aspirin but the faxed nursing-home
+list says apixaban, and MS on natalizumab where the PML risk is only in a faxed lab report.
 
 ## Run it locally
 
@@ -81,7 +88,7 @@ npm run typecheck
 All on synthetic data:
 
 1. **Unit and API tests** (`worker/test/`, run in CI) against a scripted fake model.
-2. **Scenario patients** (`python3 ehr/scenarios.py eval`): 43 hand-built traps, such as results
+2. **Scenario patients** (`python3 ehr/scenarios.py eval`): 51 hand-built traps, such as results
    from before surgery, outdated kidney function, two primary cancers, or a prompt injection
    hidden in a note. Each has an answer key.
 3. **The battery** (`ehr/scripts/battery.sh --rounds 1 --budget 15`): every order, run again and
