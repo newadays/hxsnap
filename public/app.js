@@ -547,7 +547,7 @@ function emptyCenter() {
 /* ---------- the glance strip: who, what, why, and what must not be missed ----------
    Identity (name, age and sex, MRN, date of birth, exam, accession, priority, whether HxSnap is
    following the dictation system), the order's indication and the question HxSnap inferred, then
-   the flagged safety lines and the conflicts (glance.js), before the history. */
+   the safety lines and the conflicts (glance.js) under the history, quietly. */
 function glanceHtml(acc) {
   var e = exam(acc), p = patient(e.patient);
   var id = '<div class="ident"><b class="pname">' + esc(p.name) + '</b><span>' + p.age + ' ' + sexShort(p) + '</span>' +
@@ -556,7 +556,7 @@ function glanceHtml(acc) {
     '<div class="ident2"><span class="prio ' + esc(String(e.priority || '').toLowerCase()) + '">' + esc(e.priority) + '</span><b>' + esc(e.exam) + '</b><span class="num">' + esc(e.acc) + '</span></div>';
   var why = (e.indication ? 'Ordered for <q>' + esc(e.indication) + '</q>.' : 'No indication on the order.') +
     (e.question ? ' <span class="rq">Reading for: ' + esc(e.question) + '</span>' : '');
-  return '<section class="glance" aria-label="Patient and study">' + id + '<p class="why">' + why + '</p></section>' + pinsHtml(acc);
+  return '<section class="glance" aria-label="Patient and study">' + id + '<p class="why">' + why + '</p></section>';
 }
 /* Whether the study on screen is the one open in the dictation system: a mismatch is a wrong-patient risk. */
 function followChip(acc) {
@@ -581,12 +581,17 @@ function pinsHtml(acc) {
   }).concat(pn.conflicts.map(function (d, i) {
     return '<li class="pin conflict' + (used['conflict:' + i] ? ' used' : '') + '" data-line="conflict:' + i + '"><span class="t"><b>Conflict</b> ' + esc(d.text) + '</span>' + srcChips(d.src, d.text) + '</li>';
   }));
-  return '<ul class="pins" aria-label="Safety and conflicts">' + rows.join('') + '</ul>';
+  return '<div class="pins"><h3 class="label">Safety and conflicts</h3><ul aria-label="Safety and conflicts">' + rows.join('') + '</ul></div>';
 }
 function safetyIndex(e, it) { var s = e.sections.filter(function (x) { return x.key === 'safety'; })[0]; return s ? s.items.indexOf(it) : -1; }
 /* The briefing lines the current history cites (glance.js maps the API's fact ids). */
 function usedLines(acc) { var r = (S.meta[acc] || {}).refs; return r ? HxGlance.used(r, exam(acc)) : {}; }
-function refreshGlance(acc) { var g = $('#glance'); if (g && S.cur === acc) g.innerHTML = glanceHtml(acc); }
+function refreshGlance(acc) {
+  if (S.cur !== acc) return;
+  var g = $('#glance'), p = $('#pins');
+  if (g) g.innerHTML = glanceHtml(acc);
+  if (p) p.innerHTML = pinsHtml(acc);
+}
 function hhmm(t) { var d = new Date(t); return (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes(); }
 /* Quick rewrites; each writes a new version. 'quick' ones change only how it reads and are
    written again from the verified facts in seconds (POST /rewrite); the others may need facts the
@@ -620,6 +625,7 @@ function centerHtml(acc) {
       '<div class="report-head"><h2 class="label" id="hxTitle">Clinical History</h2></div>' +
       '<div class="field hx" id="hxBody">' + hxBody(acc) + '</div>' +
     '</section>' +
+    '<div id="pins">' + pinsHtml(acc) + '</div>' +
     '<section class="card report steercard" aria-label="Ask the chart or rewrite the history">' +
       '<form class="field steer" id="steerForm" autocomplete="off">' +
         '<div class="steerbox"><label class="sr-only" for="steerField">Steer the history or ask the chart</label>' +

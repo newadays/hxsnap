@@ -335,14 +335,14 @@ details.sec[open] > summary::after{transform:rotate(-135deg);margin-bottom:-2px}
   main.ws.follow .acc-col{grid-row:1 / span 4}main.ws.follow .ctx{grid-column:2;grid-row:auto}
   .ws .center{display:contents}
   .acc-col{grid-column:1;grid-row:1 / span 4}
-  #glance,.hxcard,.ctx,.steercard,.center > .pacs{grid-column:2}
-  #glance{order:1}.hxcard{order:2}.ctx{order:3}.steercard{order:4}
+  #glance,.hxcard,#pins,.ctx,.steercard,.center > .pacs{grid-column:2}
+  #glance{order:1}.hxcard{order:2}#pins{order:3}.ctx{order:4}.steercard{order:5}
 }
 @media (max-width:760px){
   main.ws,main.ws.follow{grid-template-columns:minmax(0,1fr);padding:16px 16px 40px}
   main.ws.follow .acc-col{grid-row:auto}main.ws.follow .ctx{grid-column:1}
   .acc-col{grid-row:auto;position:static;max-height:none}
-  #glance,.hxcard,.ctx,.steercard{grid-column:1}
+  #glance,.hxcard,#pins,.ctx,.steercard{grid-column:1}
   main.ws.follow .acc-col > :not(.rail){display:revert}main.ws.follow .rail{display:none}
 }
 .label{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
@@ -420,8 +420,11 @@ details.sec[open] > summary::after{transform:rotate(-135deg);margin-bottom:-2px}
 .fstate i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
 .fstate.warn{color:var(--flag)}
 .fstate svg{width:15px;height:15px}
-.pins{list-style:none;margin:0;padding:8px 14px;border:1px solid var(--flag-line);border-radius:12px;background:var(--flag-soft);display:flex;flex-direction:column;gap:6px}
-.pin{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px;font-size:14px;font-weight:600;color:var(--flag)}
+.pins{padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);display:flex;flex-direction:column;gap:8px}
+.pins ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.pins .label{font-size:12px}
+.pin{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px;padding-left:10px;border-left:2px solid var(--flag-line);font-size:14px;font-weight:400;color:var(--text)}
+.pin .t > svg{color:var(--flag)}
 .pin .t{flex:1 1 260px;display:block}
 .pin .t > svg{width:15px;height:15px;vertical-align:-2px;margin-right:6px}
 .pin.conflict b{font-size:12px;letter-spacing:.04em;text-transform:uppercase;margin-right:6px}

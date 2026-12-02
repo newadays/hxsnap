@@ -42,10 +42,10 @@ main{padding:12px;display:flex;flex-direction:column;gap:10px}
 .ids small{color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.04em}
 .ex{font-size:13px;font-weight:600}
 .ex .prio{color:var(--flag);text-transform:uppercase;font-size:11px;letter-spacing:.04em}
-.pins{list-style:none;margin:0;padding:8px 12px;border-radius:10px;background:var(--flag-soft);color:var(--flag);font-weight:600;display:flex;flex-direction:column;gap:4px}
-.pins li{margin:0}
-.pins b{font-size:11px;text-transform:uppercase;letter-spacing:.04em}
-.pins.none,.pins.clear{background:var(--card);border:1px solid var(--line);color:var(--muted);font-weight:500;font-size:12.5px}
+.pins ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.pins li{margin:0;padding-left:9px;border-left:2px solid var(--flag-line, #b98a2e)}
+.pins li b{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--flag)}
+.pins.none,.pins.clear{padding:8px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--muted);font-weight:500;font-size:12.5px}
 .pins.clear{color:var(--ok)}
 .steer .lab{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);align-self:center}
 .sub{color:var(--muted);font-size:13px}
@@ -141,7 +141,6 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
       '<div class="ids">' + (p.mrn ? '<span><small>MRN</small> ' + esc(p.mrn) + '</span>' : '') + (p.birthDate ? '<span><small>DOB</small> ' + esc(fdate(p.birthDate)) + '</span>' : '') + '</div>' +
       '<div class="ex">' + (o.priority && o.priority !== 'Routine' ? '<b class="prio">' + esc(o.priority) + '</b> ' : '') + esc(o.exam) + ' · ' + esc(o.acc) + '</div>' +
       '<div class="sub">' + (o.indication ? 'Ordered for “' + esc(o.indication) + '”.' : 'No indication on the order.') + (data.question ? ' Reading for: ' + esc(data.question) : '') + '</div></section>';
-    html += pinsHtml(b, data);
     html += '<section class="card"><h2>Clinical history <span class="status ' + st.cls + '">' + esc(st.text || 'Not written yet') + '</span></h2>' +
       (text ? '<div class="hx" id="hx">' + esc(text) + '</div><div class="row"><button type="button" class="primary" id="copy">Copy</button>' +
         '<a class="btn" href="index.html#reading-' + encodeURIComponent(o.acc) + '" target="hxsnap" rel="noopener">Open in HxSnap ↗</a></div>' +
@@ -149,6 +148,7 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
         fbHtml(o.acc)
         : '<p class="sub">Not written yet.' + (data.error ? ' ' + esc(data.error.message || '') : '') + '</p><div class="row"><button type="button" id="run">Read the chart</button>' +
           '<a class="btn" href="index.html#reading-' + encodeURIComponent(o.acc) + '" target="hxsnap" rel="noopener">Open in HxSnap ↗</a></div>') + '</section>';
+    html += pinsHtml(b, data);
     if (b) html += askHtml(o.acc);
     if (b && (b.missing || []).length) html += '<details class="card"><summary>' + b.missing.length + ' gap' + (b.missing.length === 1 ? '' : 's') + ' in the record</summary><ul>' + b.missing.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul></details>';
     var box = $('q'), typed = box ? box.value : '', focused = box && document.activeElement === box;
@@ -158,13 +158,13 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
 
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function fdate(iso) { var x = String(iso || '').split('-'); return x.length === 3 ? MONTHS[+x[1] - 1] + ' ' + (+x[2]) + ', ' + x[0] : esc(iso); }
-  /* Safety lines and conflicts, before the history (glance.js decides which are pinned). */
+  /* Safety lines and conflicts, under the history (glance.js decides which are shown). */
   function pinsHtml(b, d) {
     if (!b) return '<div class="pins none">' + (d.error && d.error.stage ? 'Safety not checked: HxSnap stopped before it read the chart.' : 'Safety and conflicts appear when HxSnap has read the chart.') + '</div>';
     var pn = HxGlance.pinned(b);
     if (!pn.flags.length && !pn.conflicts.length) return '<div class="pins clear">✓ No safety concerns or conflicts found</div>';
-    return '<ul class="pins" aria-label="Safety and conflicts">' + pn.flags.map(function (it) { return '<li>' + esc(it.text) + '</li>'; }).join('') +
-      pn.conflicts.map(function (c) { return '<li><b>Conflict</b> ' + esc(c.text) + '</li>'; }).join('') + '</ul>';
+    return '<section class="card pins"><h2>Safety and conflicts</h2><ul aria-label="Safety and conflicts">' + pn.flags.map(function (it) { return '<li>' + esc(it.text) + '</li>'; }).join('') +
+      pn.conflicts.map(function (c) { return '<li><b>Conflict</b> ' + esc(c.text) + '</li>'; }).join('') + '</ul></section>';
   }
 
   function fbHtml(acc) {
