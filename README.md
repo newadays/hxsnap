@@ -14,19 +14,27 @@ Designed and developed by: @Gbenga Awodokun, @Shritik Devkota, @Nickolas Goranov
 ## What it does
 
 Imaging orders often say little ("abd pain", "Malignancy"), while the history that changes how
-the study is read sits somewhere in the chart. When an order arrives, HxSnap reads the patient's
-record with Claude, keeps what matters for this exam, checks every fact against its source, and
-puts a short Clinical History in the report:
+the study is read sits somewhere in the chart: notes, old reports, labs and faxes from other
+hospitals. When an order arrives, HxSnap reads the patient's record with Claude (Sonnet 5.5),
+keeps what matters for this exam, checks every fact against its source, and puts a short
+Clinical History in the report. For a fall with a subdural, transferred from another hospital:
 
-> 70-year-old man with prostate cancer, prostatectomy September 2021. PSA rose from 0.98 to
-> 4.55 ng/mL before the prostatectomy; none since, last measured August 2021 and outdated.
-> Evaluate for local recurrence of treated prostate cancer.
+> 81-year-old man w/ dementia, AF on apixaban (last dose Nov 26), HTN, unwitnessed fall, GCS 14.
+> Outside CT: 7 mm acute right frontoparietal SDH, 3 mm midline shift; reversal deferred.
+> Evaluate for SDH expansion or new hemorrhage.
+
+The apixaban came from the faxed transfer packet; our own ED note said "aspirin, no
+anticoagulants", and HxSnap flags the conflict.
 
 - **Already in the report.** The history goes to PowerScribe One's `{History}` field and to
   Dragon Copilot before the study is opened. The radiologist reviews and signs it there.
   HxSnap never changes an open report.
 - **Every fact has a source.** Each line links to the note, report or scanned page it came from,
-  with the cited words highlighted.
+  with the cited words highlighted. Code checks every quote, date and number against its source,
+  and a separate review pass checks what the history says. A history that can't be verified is
+  withheld, never guessed.
+- **Scanned and faxed records.** Image-only pages are read by OCR (Tesseract, with a vision
+  model for poor pages) and searched by meaning and keyword, so outside faxes count too.
 - **Prior imaging.** Earlier studies come from radiology reports, faxed outside reports, and
   studies only mentioned in notes. HxSnap never writes the report's COMPARISON.
 - **Ask or steer.** "When was the last PSA?" is answered from the verified facts. "Lead with
@@ -40,10 +48,11 @@ The model decides what is relevant; code checks every fact. Details: [docs/desig
 ## Try it
 
 - **Video:** [HxSnap in 90 seconds](https://hxsnap.pages.dev/video) (no sign-in).
-- **Public prototype:** https://hxsnap.pages.dev, a day in a simulated reading room. Sign in as
-  `rad` / `demo` (radiologist) or `admin` / `demo` (administrator), or with the simulated single
-  sign-on, then **Try the reading room**: the dictation system and HxSnap side by side on one
-  page. Open a study in the dictation system and HxSnap follows it.
+- **Public prototype:** https://hxsnap.pages.dev, a day in a simulated reading room with 111
+  studies. Sign in as `rad` / `demo` (radiologist) or `admin` / `demo` (administrator), or with
+  the simulated single sign-on, then **Try the reading room**: the dictation system and HxSnap
+  side by side on one page. Open a study in the dictation system and HxSnap follows it. With no
+  interface engine there, the dictation system takes its orders from HxSnap's worklist.
 - **Full simulated reading room:** a FHIR server with a Synthea cohort, HxSnap live on Claude,
   an HL7 interface engine, a simulated PowerScribe and a FHIRcast hub, on one machine. One
   command rebuilds it: [ehr/README.md](ehr/README.md). Place a **New test order** for one of the
@@ -51,20 +60,20 @@ The model decides what is relevant; code checks every fact. Details: [docs/desig
 
 After sign-in, the home page leads to:
 
-- **HxSnap**: the study open in the dictation system or PACS (or, with none open, one you pick
-  from today's worklist), with its history, sources, conflicts, gaps and the technologist's
-  safety notes. It also runs as a small window or a
-  PACS panel.
+- **Try the reading room** (`demo.html`): the dictation system and HxSnap on one page.
+- **HxSnap widget**, in its own small window: the study open in the dictation system or PACS (or,
+  with none open, one you pick from today's worklist), with its history, sources, conflicts,
+  gaps and the technologist's safety notes. It also runs as a PACS panel.
 - **Chart detail**: the worklist, and for each study every fact with its source, prior imaging,
   the documents read, versions and the activity log. Press `?` for shortcuts.
 - **Dictation**: the simulated PowerScribe, where the history arrives.
 - **Settings**: your style, quick questions and subspecialty; the admin console.
 
-Type a question ending in "?" to ask the chart; anything else rewrites the history. New here?
+In Chart detail, a line ending in "?" asks the chart; anything else rewrites the history. New here?
 **[How to use HxSnap](public/help.html)** (Help in the widget, or the account menu) explains the
 widget, following the reading session (FHIRcast) and steering, with a diagram.
 
-**Showcase patients** (top of the worklist, ACC-833144 to 833151): eight complicated charts spread
+**Showcase patients** (first in each priority group, ACC-833144 to 833151): eight complicated charts spread
 across systems, such as rectal cancer treated at three places with a rising CEA and a liver
 lesion nobody followed up, a subdural where our ED note says aspirin but the faxed nursing-home
 list says apixaban, and MS on natalizumab where the PML risk is only in a faxed lab report.
@@ -91,9 +100,10 @@ npm run typecheck
 All on synthetic data:
 
 1. **Unit and API tests** (`worker/test/`, run in CI) against a scripted fake model.
-2. **Scenario patients** (`python3 ehr/scenarios.py eval`): 51 hand-built traps, such as results
-   from before surgery, outdated kidney function, two primary cancers, or a prompt injection
-   hidden in a note. Each has an answer key.
+2. **Scenario patients** (`python3 ehr/scenarios.py eval`): 59 hand-built patients, each with an
+   answer key: 51 traps, such as results from before surgery, outdated kidney function, two
+   primary cancers or a prompt injection hidden in a note, and the 8 showcase patients
+   ([report](eval/showcase-2026-12-02.md): 7 of 8 pass).
 3. **The battery** (`ehr/scripts/battery.sh --rounds 1 --budget 15`): every order, run again and
    again. Code checks each history against the rules, and a judge model scores it from 1 to 5 as
    a radiologist would. It stops at the budget and records nothing.
@@ -109,6 +119,8 @@ A working prototype on a simulated EHR, built for the RSNA 2026 hackathon. Not d
 
 - real charts instead of Synthea;
 - a real PowerScribe, Dragon Copilot or PACS (all simulated, following the published formats);
+- SMART on FHIR launch from the EHR (HxSnap reads FHIR R4 with its own read-only tools);
+- images: HxSnap reads records and reports, not pixels, and uses no DICOM;
 - a real identity provider (single sign-on is standard OpenID Connect, tested only against a
   simulated one) and FHIRcast authorization;
 - review of the prompts and the judge by a panel of radiologists.
@@ -127,7 +139,8 @@ More: [integration research](docs/integration/README.md),
 ## Deploy
 
 - **Page:** Cloudflare Pages deploys `public/` on every push to `main`. Other branches get
-  preview URLs, so work on a branch and open a pull request.
+  preview URLs, so work on a branch and open a pull request. Pages takes files up to 25 MB, so
+  keep media in `public/media/` small (the pitch video is an 8 MB H.264 MP4).
 - **API:** the Deploy API workflow runs when a merge to `main` changes the Worker, after
   approval in the `production` environment. By hand:
   `cd worker && npx wrangler d1 migrations apply hxsnap --remote && npm run deploy`.
