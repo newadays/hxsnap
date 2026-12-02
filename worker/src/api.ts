@@ -291,7 +291,17 @@ export async function guidanceFor(env: Env, acc: string, focus: string | null, u
 
 /** POST /api/studies/:acc/run: stream the run's events; persist them to the audit trail as they happen.
  * `focus` (from POST /steer) steers this run; standing preferences steer every run. */
-export function runStream(baseEnv: Env, ctx: ExecutionContext, acc: string, fresh: boolean, budgetMs?: number, focus: string | null = null, dry = false, user: User | null = null): Response {
+export function runStream(
+	baseEnv: Env,
+	ctx: ExecutionContext,
+	acc: string,
+	fresh: boolean,
+	budgetMs?: number,
+	focus: string | null = null,
+	dry = false,
+	user: User | null = null,
+	rewrite: { from: Briefing; label: string } | null = null,
+): Response {
 	let env = baseEnv;
 	const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
 	const writer = writable.getWriter();
@@ -313,7 +323,7 @@ export function runStream(baseEnv: Env, ctx: ExecutionContext, acc: string, fres
 			// Past the day's budget a run can still be served from the cache, but calls no model.
 			const cacheOnly = !dry && !usesLocal(env) && (await checkBudget(env).then(() => false, (e) => e instanceof BudgetError));
 			try {
-				if (!dry) await addAudit(env.DB, acc, { actor: 'agent', action: RUN_STARTED, stage: 1, detail: { fresh, focus, preferences } });
+				if (!dry) await addAudit(env.DB, acc, { actor: 'agent', action: RUN_STARTED, stage: 1, detail: { fresh, focus, preferences, rewrite: rewrite?.label } });
 				summary = await runAgent(
 					env,
 					acc,
@@ -322,12 +332,12 @@ export function runStream(baseEnv: Env, ctx: ExecutionContext, acc: string, fres
 						write(e.event, e.data);
 						if (dry) return;
 						try {
-							await record(env, acc, e, focus);
+							await record(env, acc, e, focus ?? rewrite?.label ?? null);
 						} catch (err) {
 							console.error('could not record a run event', err);
 						}
 					},
-					{ fresh, budgetMs, guidance, noCache: dry, cacheOnly, prompts },
+					{ fresh, budgetMs, guidance, noCache: dry, cacheOnly, prompts, fromBriefing: rewrite?.from },
 				);
 				if (!summary.cached) await addSpend(env, summary.usage, summary.model).catch((err) => console.error('could not record spend', err));
 				// Evaluation runs get the run's summary (timings, token usage) as a last event.
@@ -361,6 +371,39 @@ export async function steer(env: Env, ctx: ExecutionContext, acc: string, reques
 	if (!usesLocal(await withModel(env))) await checkBudget(env);
 	await addAudit(env.DB, acc, { actor: 'clinician', action: `Steered the Clinical History: “${focus}”`, stage: 4, detail: { focus, by: user?.name } });
 	return runStream(env, ctx, acc, false, undefined, focus, false, user);
+}
+
+/** POST /api/studies/:acc/rewrite {focus?}: the history written again from the latest run's verified
+ * facts, without reading the chart again: a few seconds instead of a full run. For changes to how
+ * it reads (shorter, the radiologist's own style, which applies to every run they start); a focus
+ * that needs facts the briefing lacks is a steer. Checked and reviewed as a run's history is. */
+export async function rewrite(env: Env, ctx: ExecutionContext, acc: string, request: Request, user: User | null = null): Promise<Response> {
+	const body = await readJson(request);
+	const focus = str(body, 'focus', { max: FOCUS_MAX })?.trim() || null;
+	const latest = await env.RUNS.get<LatestRun>(latestKey(acc), 'json');
+	const from = latest?.events.findLast((e) => e.event === 'briefing')?.data as Briefing | undefined;
+	if (!from || !latest?.events.some((e) => e.event === 'history_draft')) throw new HttpError(409, 'not_ready', 'HxSnap has not read this chart yet');
+	if (!usesLocal(await withModel(env))) await checkBudget(env);
+	const label = focus ?? 'in my style';
+	await addAudit(env.DB, acc, { actor: 'clinician', action: focus ? `Rewrote the Clinical History: “${focus}”` : 'Rewrote the Clinical History in my style', stage: 4, detail: { focus, by: user?.name } });
+	return runStream(env, ctx, acc, true, undefined, focus, false, user, { from, label });
+}
+
+/** POST /api/studies/:acc/restore {n}: make an earlier version current again, after a rewrite the
+ * radiologist did not want. No model call: the text was verified when it was written. It becomes
+ * the newest version, so the interface engine sends it to the report as it sends any new one. */
+export async function restore(env: Env, acc: string, request: Request, user: User | null = null): Promise<Response> {
+	const body = await readJson(request);
+	const n = Number(body.n);
+	if (!Number.isInteger(n) || n < 1) throw new HttpError(400, 'bad_request', 'n must be a version number');
+	const [versions, draft] = await Promise.all([listVersions(env.DB, acc), getDraft(env.DB, acc)]);
+	const v = versions.find((x) => x.n === n);
+	if (!v) throw new HttpError(404, 'not_found', `No version ${n}`);
+	if (draft?.text === v.text) throw new HttpError(409, 'current', `Version ${n} is already the current history`);
+	const made = await addVersion(env.DB, acc, v.text, 'restored', `v${n}`);
+	await putDraft(env.DB, acc, v.text, 'restored');
+	await addAudit(env.DB, acc, { actor: 'clinician', action: `Restored version ${n} of the Clinical History (now version ${made.n})`, stage: 4, detail: { text: v.text, by: user?.name } });
+	return json({ draft: { text: v.text, origin: 'restored' }, version: made });
 }
 
 /** POST /api/studies/:acc/ask {question}: an answer from the latest run's verified facts. */

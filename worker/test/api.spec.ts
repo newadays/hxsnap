@@ -227,6 +227,54 @@ describe('steering', () => {
 		expect(audited).toContain('Wrote version 2 of the Clinical History, steered: “focus on stroke history”');
 	});
 
+	it('rewrites from the verified facts without reading the chart again, still reviewed', async () => {
+		await runStudy();
+		const SHORT = { text: '65M, prior CVA May 2022. Evaluate for acute infarct.', fact_refs: ['P', 'H1', 'Q'] };
+		const fake = fakeClaude({ history: () => text(SHORT) });
+		vi.stubGlobal('fetch', fake.fetcher);
+		const res = await local(`/api/studies/${ACC}/rewrite`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ focus: 'Make it shorter' }) });
+		const events = await readSse(res);
+		expect(events.at(-1)!.event).toBe('done');
+		// History and its review only: no retrieval, no fact extraction.
+		expect(fake.calls).toEqual(['history', 'review']);
+		expect(events.find((e) => e.event === 'history_draft')!.data).toEqual(SHORT);
+		const s = await getJson(`/api/studies/${ACC}`);
+		expect(s.draft).toMatchObject({ text: SHORT.text, origin: 'steered' });
+		expect(s.versions[0]).toMatchObject({ n: 2, origin: 'steered', focus: 'Make it shorter' });
+		// The briefing the rewrite stood on is the study's briefing still.
+		expect((s.briefing as Briefing).sections.find((x) => x.key === 'history')!.items).toHaveLength(4);
+		expect(await actions()).toContain('Rewrote the Clinical History: “Make it shorter”');
+	});
+
+	it('rewrites in the radiologist\'s own style with no focus, and needs a run first', async () => {
+		expect((await local(`/api/studies/${ACC}/rewrite`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })).status).toBe(409);
+		await runStudy();
+		vi.stubGlobal('fetch', fakeClaude({ history: () => text({ ...HISTORY, text: HISTORY.text.replace('presenting with', 'w/') }) }).fetcher);
+		const events = await readSse(await local(`/api/studies/${ACC}/rewrite`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }));
+		expect(events.at(-1)!.event).toBe('done');
+		expect((await getJson(`/api/studies/${ACC}`)).versions[0]).toMatchObject({ n: 2, focus: 'in my style' });
+	});
+
+	it('restores an earlier version without a model call, as the newest version', async () => {
+		await runStudy();
+		await steerStudy('focus on stroke history');
+		vi.stubGlobal('fetch', (() => { throw new Error('no model call expected'); }) as unknown as typeof fetch);
+		const r = await sendLocal(`/api/studies/${ACC}/restore`, 'POST', { n: 1 });
+		expect(r.status).toBe(200);
+		const s = await getJson(`/api/studies/${ACC}`);
+		expect(s.draft).toMatchObject({ text: HISTORY.text, origin: 'restored' });
+		expect(s.versions.map((v: { n: number; origin: string; focus: string | null }) => [v.n, v.origin, v.focus])).toEqual([
+			[3, 'restored', 'v1'],
+			[2, 'steered', 'focus on stroke history'],
+			[1, 'hxsnap', null],
+		]);
+		expect(s.status).toBe('History ready');
+		expect((await actions())[0]).toBe('Restored version 1 of the Clinical History (now version 3)');
+		expect((await sendLocal(`/api/studies/${ACC}/restore`, 'POST', { n: 1 })).status).toBe(409); // already current
+		expect((await sendLocal(`/api/studies/${ACC}/restore`, 'POST', { n: 9 })).status).toBe(404);
+		expect((await sendLocal(`/api/studies/${ACC}/restore`, 'POST', { n: 'x' })).status).toBe(400);
+	});
+
 	// Who may steer (anyone signed in) and who may set preferences (administrators): auth.spec.ts.
 	it('needs a focus', async () => {
 		const r = await local(`/api/studies/${ACC}/steer`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ focus: '  ' }) });

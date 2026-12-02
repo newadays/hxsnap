@@ -128,6 +128,10 @@ export interface RunOptions {
 	cacheOnly?: boolean;
 	/** The system prompts, as an administrator edited them (promptstore.ts); built-in otherwise. */
 	prompts?: SystemPrompts;
+	/** A rewrite that changes only how the history reads (shorter, the radiologist's style): write
+	 * it again from this briefing, the last run's verified facts, with the same checks and review.
+	 * The chart is not read again, so it cannot add a fact the briefing does not have. Not cached. */
+	fromBriefing?: Briefing;
 }
 
 const BUILTIN_PROMPTS: SystemPrompts = { agent: AGENT_SYSTEM, history: HISTORY_SYSTEM, review: REVIEW_SYSTEM, ask: ASK_SYSTEM, tag: '' };
@@ -167,7 +171,7 @@ export async function runAgent(env: AgentEnv, acc: string, emit: (e: AgentEvent)
 	if (!order) throw new EhrError('not_found', `unknown accession ${acc}`);
 	const manifest = await getPatientManifest(env.FHIR, order.patientId);
 	const key = cacheKey(acc, manifest.source.sha256, env.MODEL, opts.guidance, opts.prompts?.tag);
-	if (!opts.fresh) {
+	if (!opts.fresh && !opts.fromBriefing) {
 		const hit = await env.RUNS.get<CachedRun>(key, 'json');
 		if (hit) {
 			for (const e of hit.events) await emit(e);
@@ -177,7 +181,7 @@ export async function runAgent(env: AgentEnv, acc: string, emit: (e: AgentEvent)
 	if (opts.cacheOnly) throw new BudgetError();
 	const run = new Run(env, order, manifest, emit, opts);
 	const summary = await run.execute();
-	if (summary.ok && !opts.noCache) await env.RUNS.put(key, JSON.stringify({ events: run.events, summary } satisfies CachedRun), { expirationTtl: CACHE_TTL });
+	if (summary.ok && !opts.noCache && !opts.fromBriefing) await env.RUNS.put(key, JSON.stringify({ events: run.events, summary } satisfies CachedRun), { expirationTtl: CACHE_TTL });
 	return summary;
 }
 
@@ -263,6 +267,21 @@ class Run {
 		this.deadline = Date.now() + (opts.budgetMs ?? (local ? 600_000 : 90_000));
 		this.guidance = opts.guidance ?? [];
 		this.sys = opts.prompts ?? BUILTIN_PROMPTS;
+		this.from = opts.fromBriefing;
+	}
+	private readonly from?: Briefing;
+
+	/** A style-only rewrite: stages 1 to 3 stand from the last run; stage 4 runs as always. */
+	private async rewriteFrom(b: Briefing): Promise<void> {
+		this.question = b.question;
+		await this.stage(1, 'complete', 'Chart not read again: rewriting from the last run\u2019s verified facts');
+		await this.step('clinician', 'agent', 'Rewrite from the verified facts', { guidance: this.guidance }, 1);
+		await this.stage(2, 'complete', 'Facts from the last run');
+		await this.stage(3, 'complete', 'Verified in the last run');
+		await this.sendBriefing(b);
+		const t = Date.now();
+		await this.writeHistory(this.factList(b));
+		this.ms.history = Date.now() - t;
 	}
 
 	private async send(e: AgentEvent): Promise<void> {
@@ -297,6 +316,14 @@ class Run {
 		let ok = true;
 		try {
 			if (!this.env.ANTHROPIC_API_KEY && !isLocal(this.env.MODEL)) throw new AgentError(1, 'ANTHROPIC_API_KEY is not set');
+			if (this.from) {
+				stage = 4;
+				await this.rewriteFrom(this.from);
+				stage = 5;
+				await this.stage(5, 'complete', 'Ready to send to the report');
+				await this.send({ event: 'done', data: {} });
+				return this.summary(t0, ok);
+			}
 			let t = Date.now();
 			const messages = await this.retrieve();
 			this.ms.retrieve = Date.now() - t;
@@ -324,6 +351,10 @@ class Run {
 			if (!this.briefing && this.chart) await this.sendBriefing(this.buildBriefing(emptySections()));
 			await this.send({ event: 'error', data: { stage, message, partial: this.briefing !== undefined } });
 		}
+		return this.summary(t0, ok);
+	}
+
+	private summary(t0: number, ok: boolean): RunSummary {
 		this.ms.total = Date.now() - t0;
 		return {
 			acc: this.order.acc,

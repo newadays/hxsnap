@@ -119,7 +119,9 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
   var PROMPTS = ['Oncologic history?', 'Surgical history?', 'Any implanted device?', 'Kidney function?'];
   fetch(API + '/api/me/settings').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && j.questions && j.questions.length) { PROMPTS = j.questions; if (data && data.briefing) render(); } }).catch(function () {});
   // One-tap rewrites (POST /steer), and feedback on the history.
-  var REWRITES = [['Shorter', 'Make it shorter: one or two sentences'], ['Lead with oncologic', 'Lead with the oncologic history: diagnoses, stage, treatments and their dates'], ['Lead with surgical', 'Lead with the surgical history: operations and their dates']];
+  // Shorter and My style are written again from the verified facts (POST /rewrite, seconds); the
+  // others may need facts the briefing lacks, so HxSnap reads the chart again (POST /steer).
+  var REWRITES = [['Shorter', 'Make it shorter: one or two sentences', 'quick'], ['My style', '', 'quick'], ['Lead with oncologic', 'Lead with the oncologic history: diagnoses, stage, treatments and their dates'], ['Lead with surgical', 'Lead with the surgical history: operations and their dates']];
   var fb = {};  // acc -> 'good' | 'note' (writing what was wrong) | 'sent'
   var why = []; // the reasons picked for a thumbs-down (glance.js)
   var $ = function (id) { return document.getElementById(id); };
@@ -143,7 +145,7 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
     html += '<section class="card"><h2>Clinical history <span class="status ' + st.cls + '">' + esc(st.text || 'Not written yet') + '</span></h2>' +
       (text ? '<div class="hx" id="hx">' + esc(text) + '</div><div class="row"><button type="button" class="primary" id="copy">Copy</button>' +
         '<a class="btn" href="index.html#reading-' + encodeURIComponent(o.acc) + '" target="hxsnap" rel="noopener">Open in HxSnap ↗</a></div>' +
-        (data.status === 'Agent running' ? '<p class="sub" style="margin:8px 0 0">Rewriting…</p>' : '<div class="steer" role="group" aria-label="Rewrite"><span class="lab">Rewrite</span>' + REWRITES.map(function (r) { return '<button type="button" data-steer="' + esc(r[1]) + '">' + esc(r[0]) + '</button>'; }).join('') + '</div>') +
+        (data.status === 'Agent running' ? '<p class="sub" style="margin:8px 0 0">Rewriting…</p>' : '<div class="steer" role="group" aria-label="Rewrite"><span class="lab">Rewrite</span>' + REWRITES.map(function (r) { return '<button type="button" data-steer="' + esc(r[1]) + '" data-how="' + (r[2] ? 'rewrite' : 'steer') + '">' + esc(r[0]) + '</button>'; }).join('') + '</div>') +
         fbHtml(o.acc)
         : '<p class="sub">Not written yet.' + (data.error ? ' ' + esc(data.error.message || '') : '') + '</p><div class="row"><button type="button" id="run">Read the chart</button>' +
           '<a class="btn" href="index.html#reading-' + encodeURIComponent(o.acc) + '" target="hxsnap" rel="noopener">Open in HxSnap ↗</a></div>') + '</section>';
@@ -246,7 +248,8 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
     var st = ev.target.closest && ev.target.closest('[data-steer]');
     if (st && cur) {
       // The rewrite streams its run; the widget does not read it, it checks the study again.
-      fetch(API + '/api/studies/' + encodeURIComponent(cur) + '/steer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ focus: st.getAttribute('data-steer') }) })
+      var focus = st.getAttribute('data-steer'), how = st.getAttribute('data-how') === 'rewrite' ? 'rewrite' : 'steer';
+      fetch(API + '/api/studies/' + encodeURIComponent(cur) + '/' + how, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(focus ? { focus: focus } : {}) })
         .then(function (r) { if (!r.ok) return r.json().then(function (j) { throw new Error(j.message || 'HTTP ' + r.status); }); })
         .catch(function (e) { data = Object.assign({}, data, { error: { message: 'Not rewritten: ' + e.message } }); render(); });
       if (data) data.status = 'Agent running';

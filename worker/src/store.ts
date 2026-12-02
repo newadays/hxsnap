@@ -18,7 +18,7 @@ export interface AuditEvent {
 export interface Draft {
 	text: string;
 	/** 'user' only on rows written before histories stopped being edited in HxSnap. */
-	origin: 'hxsnap' | 'steered' | 'user' | 'none';
+	origin: 'hxsnap' | 'steered' | 'restored' | 'user' | 'none';
 	updatedAt: number;
 }
 
@@ -134,7 +134,8 @@ export function statusOf(run: { action: string; t: number } | undefined, draft: 
 export interface Version {
 	n: number;
 	text: string;
-	origin: 'hxsnap' | 'steered';
+	/** restored: an earlier version made current again (focus names it, "v1"). */
+	origin: 'hxsnap' | 'steered' | 'restored';
 	focus: string | null;
 	t: number;
 }

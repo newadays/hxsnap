@@ -360,24 +360,26 @@ function hydrate(acc, s) {
   // Without the simulated EHR there is no interface engine: the page sends a stored history to
   // the simulated dictation system itself, as it does for a run that finishes here.
   if (s.history && !D.ehr) {
-    var text = s.history.text, d = S.drafts[acc], sent = S.sent[acc];
-    if (!d || d.text !== text) { S.drafts[acc] = { text: text, origin: 'hxsnap' }; save('drafts', S.drafts); }
+    // The current history is the API's draft (a restored or rewritten version), else the run's.
+    var text = (s.draft && s.draft.text) || s.history.text, d = S.drafts[acc], sent = S.sent[acc];
+    if (!d || d.text !== text) { S.drafts[acc] = { text: text, origin: (s.draft && s.draft.origin) || 'hxsnap' }; save('drafts', S.drafts); }
     if (!sent || sent.text !== text) sendToDictation(acc, text);
   }
   paint(acc);
 }
 /* focus: steer this run (POST /steer); otherwise a plain run. */
-function startLive(acc, opened, focus) {
+function startLive(acc, opened, focus, how) {
   // A rewrite or a new run keeps the last briefing on screen, dimmed, until the new one arrives.
   var prev = LR[acc] && LR[acc].briefing && L[acc];
-  var r = LR[acc] = { done: false, stages: [], error: null, got: 0, focus: focus || null, stale: !!prev };
+  var r = LR[acc] = { done: false, stages: [], error: null, got: 0, focus: focus || (how === 'rewrite' ? 'in my style' : null), stale: !!prev };
   L[acc] = prev || blankLive(acc);
   delete S.done[acc];
   if (opened) audit(acc, 'clinician', 'Opened the study', { accession: acc });
   paint(acc);
-  var req = focus ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ focus: focus }) } : { method: 'POST' };
-  fetch(API_BASE + '/api/studies/' + acc + (focus ? '/steer' : '/run'), req).then(function (res) {
-    if (!res.ok && focus) return res.json().catch(function () { return {}; }).then(function (j) { r.done = true; r.error = { stage: 4, message: 'Not steered: ' + (j.message || 'HTTP ' + res.status), partial: false }; delete LR[acc]; ensureLive(acc); hxError(r.error.message); });
+  var path = how === 'rewrite' ? '/rewrite' : focus ? '/steer' : '/run';
+  var req = path !== '/run' ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(focus ? { focus: focus } : {}) } : { method: 'POST' };
+  fetch(API_BASE + '/api/studies/' + acc + path, req).then(function (res) {
+    if (!res.ok && path !== '/run') return res.json().catch(function () { return {}; }).then(function (j) { r.done = true; r.error = { stage: 4, message: 'Not steered: ' + (j.message || 'HTTP ' + res.status), partial: false }; delete LR[acc]; ensureLive(acc); hxError(r.error.message); });
     if (!res.ok || !res.body) throw new Error('HTTP ' + res.status);
     var reader = res.body.getReader(), dec = new TextDecoder(), buf = '';
     function pump() {
@@ -475,7 +477,8 @@ function refreshStatuses() {
 function takeStudy(acc, s) {
   S.liveStatus[acc] = s.status;
   if (s.draft && s.draft.text) S.drafts[acc] = { text: s.draft.text, origin: s.draft.origin };
-  S.meta[acc] = { versions: s.versions || [], delivery: s.delivery || null, steering: s.steering || null, refs: s.history && s.history.fact_refs || null };
+  var cur = s.draft && s.draft.text;
+  S.meta[acc] = { versions: s.versions || [], delivery: s.delivery || null, steering: s.steering || null, refs: s.history && s.history.text === cur ? s.history.fact_refs || null : null };
 }
 /* Reload the study's versions and delivery; while it is not yet sent, check again (the interface
    engine sends within seconds on the simulated EHR). */
@@ -594,9 +597,12 @@ function safetyIndex(e, it) { var s = e.sections.filter(function (x) { return x.
 function usedLines(acc) { var r = (S.meta[acc] || {}).refs; return r ? HxGlance.used(r, exam(acc)) : {}; }
 function refreshGlance(acc) { var g = $('#glance'); if (g && S.cur === acc) g.innerHTML = glanceHtml(acc); }
 function hhmm(t) { var d = new Date(t); return (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes(); }
-/* Quick rewrites: each is a focus sent to /steer and writes a new version. */
+/* Quick rewrites; each writes a new version. 'quick' ones change only how it reads and are
+   written again from the verified facts in seconds (POST /rewrite); the others may need facts the
+   briefing left out, so HxSnap reads the chart again (POST /steer). */
 var REWRITES = [
-  ['Shorter', 'Make it shorter: one or two sentences'],
+  ['Shorter', 'Make it shorter: one or two sentences', 'quick'],
+  ['My style', '', 'quick'],
   ['Lead with oncologic', 'Lead with the oncologic history: diagnoses, stage, treatments and their dates'],
   ['Lead with surgical', 'Lead with the surgical history: operations and their dates']
 ];
@@ -611,7 +617,9 @@ function chips() {
       return '<button type="button" class="qchip ask" data-act="ask" data-q="' + esc(q) + '"' + off + ' title="Ask the chart' + (i < 4 ? ' (' + (i + 1) + ')' : '') + '">' + esc(q === WHY ? 'Why this exam?' : q) + '</button>';
     }).join('') + '</div>' +
     '<div class="qchips" role="group" aria-label="Quick rewrites"><span class="qlab">Rewrite</span>' + REWRITES.map(function (c) {
-      return '<button type="button" class="qchip rw" data-act="steer" data-focus="' + esc(c[1]) + '"' + off + ' title="Write a new version and send it to the report">' + esc(c[0]) + '</button>';
+      var quick = c[2] === 'quick';
+      return '<button type="button" class="qchip rw" data-act="' + (quick ? 'rewrite' : 'steer') + '" data-focus="' + esc(c[1]) + '"' + off +
+        ' title="' + (c[1] ? '' : 'Your style from My settings. ') + (quick ? 'Written again from the verified facts in a few seconds' : 'HxSnap reads the chart again with this focus') + '; the new version goes to the report">' + esc(c[0]) + '</button>';
     }).join('') + '</div>';
 }
 function refreshChips() { var c = $('#chips'); if (c) c.innerHTML = chips(); }
@@ -639,7 +647,7 @@ function hxBody(acc) {
   var d = S.drafts[acc] || { text: '' }, r = live() ? LR[acc] : null, busy = running(acc), m = S.meta[acc] || {};
   var dl = m.delivery, sentAt = dl && dl.current ? dl.t : !live() && S.sent[acc] && S.sent[acc].text === d.text ? S.sent[acc].at : null;
   var badge = busy ? [r && r.focus ? 'Rewriting…' : 'Reading chart…', 'run'] : accState(acc)[0] === 'Sent' ? ['Sent' + (sentAt ? ' ' + hhmm(sentAt) : ''), 'ok'] : d.text ? ['Ready', 'ready'] : r && r.error ? ['Stopped', 'err'] : ['', ''];
-  var out = '<div class="hx-head">' + (d.origin === 'steered' ? '<span class="muted">Steered</span>' : '<span></span>') + (badge[0] ? '<span class="badge ' + badge[1] + '">' + esc(badge[0]) + '</span>' : '') + '</div>';
+  var out = '<div class="hx-head">' + (d.origin === 'steered' ? '<span class="muted">Steered</span>' : d.origin === 'restored' ? '<span class="muted">Restored</span>' : '<span></span>') + (badge[0] ? '<span class="badge ' + badge[1] + '">' + esc(badge[0]) + '</span>' : '') + '</div>';
   var linked = Object.keys(usedLines(acc)).length > 0;
   if (d.text) out += '<p class="hxtext' + (linked ? ' linked' : '') + '" id="hxText"' + (linked ? ' role="button" tabindex="0" data-act="show-used" aria-pressed="' + !!S.hlUsed + '" title="Highlight the briefing lines this history stands on"' : '') + '>' + esc(d.text) + '</p>';
   else if (r && r.error) out += '<p class="hxtext none">HxSnap stopped: ' + esc(r.error.message) + ' Nothing was sent; the report shows the order’s indication.</p>';
@@ -650,8 +658,10 @@ function hxBody(acc) {
   if (d.text) out += '<div class="row"><button type="button" class="btn small' + (late ? ' primary' : '') + '" data-act="copy">Copy</button>' + deliveryText(acc) + '</div>';
   var vs = m.versions || [];
   if (vs.length > 1) {
-    out += '<details class="vers"><summary>' + plural(vs.length, 'version') + '</summary><ol class="vlist">' + vs.map(function (v) {
-      return '<li><span class="muted">v' + v.n + ' · ' + hhmm(v.t) + ' · ' + (v.origin === 'steered' ? 'steered: “' + esc(v.focus || '') + '”' : 'automatic') + '</span><span>' + esc(v.text) + '</span></li>';
+    out += '<details class="vers"' + (S.versOpen ? ' open' : '') + '><summary>' + plural(vs.length, 'version') + '</summary><ol class="vlist">' + vs.map(function (v) {
+      var current = v.text === d.text && v.n === vs[0].n;
+      return '<li><span class="muted">v' + v.n + ' · ' + hhmm(v.t) + ' · ' + (v.origin === 'steered' ? 'steered: “' + esc(v.focus || '') + '”' : v.origin === 'restored' ? 'restored from ' + esc(v.focus || 'an earlier version') : 'automatic') + (current ? ' · current' : '') + '</span><span>' + esc(v.text) + '</span>' +
+        (current || v.text === d.text || !canSteer() || busy ? '' : '<span><button type="button" class="btn small" data-act="restore" data-n="' + v.n + '" title="Make this the current history; it goes to the report again">Use this version</button></span>') + '</li>';
     }).join('') + '</ol></details>';
   }
   return out;
@@ -1258,6 +1268,8 @@ document.addEventListener('click', function (ev) {
   if (!acc) return;
   if (a === 'dictate') { toggleDictation(t.getAttribute('data-field')); return; }
   if (a === 'rerun' && live()) { audit(acc, 'clinician', 'Ran HxSnap again', null); startLive(acc, false); return; }
+  if (a === 'rewrite') { quickRewrite(t.getAttribute('data-focus')); return; }
+  if (a === 'restore') { restoreVersion(acc, +t.getAttribute('data-n'), t); return; }
   if (a === 'steer') { if (t.hasAttribute('data-focus')) steerWith(t.getAttribute('data-focus')); else steerFromField('rewrite'); return; }
   if (a === 'ask') { if (t.hasAttribute('data-q')) askChart(t.getAttribute('data-q')); else steerFromField('ask'); return; }
   if (a === 'add-answer') { var q = S.answers[acc]; if (q && q.question) steerWith('Include the answer to: “' + q.question + '”'); return; }
@@ -1279,6 +1291,29 @@ function steerWith(focus) {
   delete HX_ERR[acc]; delete S.answers[acc];
   stopDictation();
   startLive(acc, false, focus.slice(0, 300));
+}
+/* A rewrite from the verified facts: shorter, or the radiologist's own style (no focus). */
+function quickRewrite(focus) {
+  var acc = S.cur; focus = String(focus || '').trim();
+  if (!acc || !canSteer() || running(acc)) return;
+  delete HX_ERR[acc]; delete S.answers[acc];
+  stopDictation();
+  startLive(acc, false, focus.slice(0, 300) || null, 'rewrite');
+}
+/* An earlier version made current again: no model call, but it goes to the report again, so
+   the button asks once before it does. */
+function restoreVersion(acc, n, btn) {
+  if (!btn.classList.contains('confirm')) {
+    btn.classList.add('confirm', 'primary'); btn.textContent = 'Send v' + n + ' to the report?';
+    setTimeout(function () { if (btn.isConnected) { btn.classList.remove('confirm', 'primary'); btn.textContent = 'Use this version'; } }, 5000);
+    return;
+  }
+  btn.disabled = true;
+  api('POST', '/api/studies/' + acc + '/restore', { n: n }).then(function (j) {
+    S.drafts[acc] = { text: j.draft.text, origin: 'restored' };
+    if (!D.ehr) sendToDictation(acc, j.draft.text); // no interface engine: this page sends it
+    loadMeta(acc).then(function () { paint(acc); });
+  }).catch(function (err) { hxError('Not restored: ' + err.message); });
 }
 /* Enter: a question (ends in "?") asks the chart; anything else rewrites (glance.js). */
 function steerFromField(how) {
@@ -1361,6 +1396,8 @@ document.addEventListener('keydown', function (ev) {
   // Enter asks a question (ends in "?") or rewrites; Shift+Enter is a new line.
   if (ev.key === 'Enter' && !ev.shiftKey && ev.target.id === 'steerField') { ev.preventDefault(); steerFromField(); }
 });
+// The versions list stays open when the card is redrawn (it is, every few seconds, until sent).
+document.addEventListener('toggle', function (ev) { if (ev.target.classList && ev.target.classList.contains('vers')) S.versOpen = ev.target.open; }, true);
 document.addEventListener('focusout', function (ev) { if (fieldName(ev.target.id)) CARET[ev.target.id] = ev.target.selectionStart; });
 render();
 })();
