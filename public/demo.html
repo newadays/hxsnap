@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="HxSnap's reading room demo on one page: the HxSnap widget beside a simulated dictation system. Synthetic data only.">
+<title>HxSnap reading room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600;6..72,700&display=swap">
+<link rel="stylesheet" href="ui.css">
+<script src="theme.js"></script>
+<script src="room.js"></script>
+<script src="auth.js"></script>
+<script>HxAuth.guard();</script>
+<style>
+/* The reading room on one page: HxSnap's widget on the left, following the study open in the
+   simulated dictation system on the right (FHIRcast, same browser), so a visitor needs no second
+   window. Both panes are the ordinary pages, framed. */
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(--text)}
+header{display:flex;align-items:center;gap:18px 28px;padding:12px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;color:var(--text);text-decoration:none;flex:none}
+.brand i{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--blue);color:var(--accent-ink);font-style:normal;font-weight:800}
+.steps{display:flex;gap:14px 32px;flex:1;flex-wrap:wrap;margin:0;padding:0;list-style:none;min-width:0}
+.steps li{display:flex;align-items:center;gap:12px;min-width:0}
+.steps .n{width:38px;height:38px;border-radius:50%;background:var(--blue);color:var(--accent-ink);display:grid;place-items:center;font-size:19px;font-weight:700;flex:none}
+.steps b{display:block;font-size:20px;line-height:1.2}
+.steps small{display:block;font-size:14px;color:var(--muted)}
+header nav{display:flex;gap:16px;font-size:14px;flex:none}
+header nav a{color:var(--blue)}
+.room{flex:1;display:grid;grid-template-columns:minmax(360px,30%) minmax(0,1fr);min-height:0}
+.pane{display:flex;flex-direction:column;min-height:0;min-width:0}
+.pane + .pane{border-left:2px solid var(--line-strong)}
+.pane h2{margin:0;padding:6px 14px;font-family:var(--sans);font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--sunk);border-bottom:1px solid var(--line)}
+.pane iframe{flex:1;width:100%;border:0;display:block;min-height:0;background:var(--bg)}
+/* Narrow screens: one pane above the other, dictation first (step 1). */
+@media (max-width:900px){
+  body{height:auto}
+  .room{display:flex;flex-direction:column}
+  .pane.dict{order:1}.pane.hx{order:2}
+  .pane + .pane{border-left:0;border-top:2px solid var(--line-strong)}
+  .pane iframe{flex:none;height:85vh}
+  .steps b{font-size:17px}
+  .side{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html" title="Home"><i aria-hidden="true">H</i>HxSnap</a>
+  <ol class="steps" aria-label="How to use this demo">
+    <li><span class="n" aria-hidden="true">1</span><span><b>Open a study in the dictation system</b><small><span class="side">On the right. </span>Its Clinical History is already in the report.</small></span></li>
+    <li><span class="n" aria-hidden="true">2</span><span><b>Read it in HxSnap</b><small><span class="side">On the left: </span>sources, conflicts, ask the chart, rewrite.</small></span></li>
+  </ol>
+  <nav aria-label="HxSnap"><a href="help.html" target="hxsnap-help">Help</a><a href="index.html#reading">Chart detail</a><a href="index.html">Home</a></nav>
+</header>
+<main class="room">
+  <section class="pane hx" aria-label="HxSnap widget"><h2>HxSnap</h2><iframe src="widget.html" title="HxSnap widget"></iframe></section>
+  <section class="pane dict" aria-label="Dictation system"><h2>Dictation system (simulated PowerScribe One)</h2><iframe src="powerscribe.html" title="Simulated dictation system"></iframe></section>
+</main>
+</body>
+</html>

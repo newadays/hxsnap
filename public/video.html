@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="HxSnap in 90 seconds: the right clinical history for the right exam, in the report before the radiologist opens the study. Synthetic patients only.">
+<title>HxSnap in 90 seconds</title>
+<link rel="stylesheet" href="ui.css">
+<script src="theme.js"></script>
+<style>
+/* The pitch video, open to anyone (no sign-in): judges play it from the project page on a phone. */
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;background:var(--bg);color:var(--text)}
+main{width:100%;max-width:1100px;box-sizing:border-box;padding:28px 16px 40px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;color:var(--text);text-decoration:none}
+.brand i{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--blue);color:var(--accent-ink);font-style:normal;font-weight:800}
+h1{font-size:30px;margin:18px 0 6px}
+p.lead{color:var(--muted);margin:0 0 18px;font-size:16px}
+video{width:100%;height:auto;aspect-ratio:16/9;border-radius:14px;background:#000;display:block}
+.next{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:20px;font-size:16px}
+.next a{color:var(--blue);font-weight:600}
+.foot{margin-top:18px;font-size:13px;color:var(--faint)}
+</style>
+</head>
+<body>
+<main>
+  <a class="brand" href="index.html"><i aria-hidden="true">H</i>HxSnap</a>
+  <h1>HxSnap in 90 seconds</h1>
+  <p class="lead">The right history for the right exam, in the report before the radiologist opens the study.</p>
+  <video controls playsinline preload="metadata" poster="media/hxsnap-pitch-cover.jpg">
+    <source src="media/hxsnap-pitch.mp4" type="video/mp4">
+    Your browser cannot play this video: <a href="media/hxsnap-pitch.mp4">download it</a>.
+  </video>
+  <div class="next">
+    <a href="demo.html">Try the reading room →</a>
+    <a href="help.html">How to use HxSnap</a>
+    <a href="https://github.com/newadays/hxsnap">Code on GitHub</a>
+  </div>
+  <p class="foot">Research prototype for the RSNA 2026 hackathon · synthetic patients only · interface recreated for the video · not for clinical use</p>
+</main>
+</body>
+</html>
