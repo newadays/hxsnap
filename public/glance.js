@@ -71,7 +71,8 @@
   function docLabel(d, quote, withDate) {
     if (!d) return 'Note';
     var p = page(d, quote), when = withDate && d.date ? ' · ' + shortDate(d.date) : '';
-    if (d.scan) return 'Scan' + (p ? ' p.' + p : '') + ' · ' + d.title + when;
+    // A scan's record title carries "(scanned) · OCR, 1 page" and often "(faxed)": the chip says Scan.
+    if (d.scan) return 'Scan' + (p ? ' p.' + p : '') + ' · ' + String(d.title || '').replace(/\s*\((scanned|faxed)\)[\s\S]*$/i, '') + when;
     var kind = d.title || 'Note';
     for (var i = 0; i < KINDS.length; i++) if (KINDS[i][0].test(kind)) { kind = KINDS[i][1]; break; }
     return kind + (d.date ? ' · ' + shortDate(d.date) : '');
