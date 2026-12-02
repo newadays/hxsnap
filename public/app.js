@@ -322,12 +322,12 @@ function blankLive(acc) {
   Object.keys(e).forEach(function (k) { x[k] = e[k]; });
   x.steps = []; x.sections = e.sections.map(function (s) { return { key: s.key, title: s.title, items: [] }; });
   x.missing = []; x.discrepancies = []; x.leftOut = []; x.leftOutCount = 0; x.sensitiveHidden = 0;
-  x.macro = ''; x.question = ''; x.kept = 0;
+  x.macro = ''; x.question = ''; x.kept = 0; x.docs = null;
   return x;
 }
 function applyBriefing(acc, b) {
   var x = L[acc];
-  ['sections', 'missing', 'discrepancies', 'leftOut', 'leftOutCount', 'sensitiveHidden', 'kept', 'technique', 'profileName', 'question'].forEach(function (k) { if (b[k] !== undefined) x[k] = b[k]; });
+  ['sections', 'missing', 'discrepancies', 'leftOut', 'leftOutCount', 'sensitiveHidden', 'kept', 'technique', 'profileName', 'question', 'docs'].forEach(function (k) { if (b[k] !== undefined) x[k] = b[k]; });
   LR[acc].briefing = true;
 }
 /* Opening a study: show its stored run if it has one, otherwise start one. */
