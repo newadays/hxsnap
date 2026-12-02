@@ -554,7 +554,7 @@ describe('the review pass', () => {
 				}),
 		});
 		expect(summary.ok).toBe(true);
-		expect(calls.filter((c) => c.kind === 'history')).toHaveLength(3); // the omission asked for twice, then accepted
+		expect(calls.filter((c) => c.kind === 'history')).toHaveLength(4); // the omission asked for three times, then accepted
 		expect(events.find((e) => e.event === 'history_draft')!.data).toEqual(GOOD_HISTORY);
 		const review = events.find((e) => e.event === 'step' && e.data.chip.startsWith('Review:'))!.data as { payload: { ignored: string[] } };
 		expect(review.payload.ignored).toHaveLength(3);
@@ -576,17 +576,17 @@ describe('the review pass', () => {
 		expect(unread.events.some((e) => e.event === 'history_draft')).toBe(false);
 		// The last draft's first review objects and its second cannot be read: the objection stands.
 		const objection = { kind: 'misstatement', words: 'a known seizure disorder', fact: '', fact_says: '', fix: 'The seizure disorder is family history.' };
-		const second = await run({ ...happy, history: () => text(GOOD_HISTORY), review: (_b, n) => (n === 4 ? text('not json') : text({ problems: [objection] })) });
+		const second = await run({ ...happy, history: () => text(GOOD_HISTORY), review: (_b, n) => (n === 5 ? text('not json') : text({ problems: [objection] })) });
 		expect(second.summary.ok).toBe(false);
 		expect(second.events.some((e) => e.event === 'history_draft')).toBe(false);
 	});
 
 	it('accepts the last draft when a second review does not confirm the error', async () => {
-		// Reviews 1 to 3 object; the second review of the last draft (call 4) finds nothing.
+		// Reviews 1 to 4 object; the second review of the last draft (call 5) finds nothing.
 		const objection = { kind: 'misstatement', words: 'a known seizure disorder', fact: '', fact_says: '', fix: 'Write the date exactly.' };
-		const { events, summary, calls } = await run({ ...happy, history: () => text(GOOD_HISTORY), review: (_b, n) => text({ problems: n <= 3 ? [objection] : [] }) });
+		const { events, summary, calls } = await run({ ...happy, history: () => text(GOOD_HISTORY), review: (_b, n) => text({ problems: n <= 4 ? [objection] : [] }) });
 		expect(summary.ok).toBe(true);
-		expect(calls.filter((c) => c.kind === 'review')).toHaveLength(4);
+		expect(calls.filter((c) => c.kind === 'review')).toHaveLength(5);
 		expect(events.find((e) => e.event === 'history_draft')!.data).toEqual(GOOD_HISTORY);
 		expect(events.some((e) => e.event === 'step' && /no error confirmed; draft accepted/.test((e.data as { chip: string }).chip))).toBe(true);
 	});

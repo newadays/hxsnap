@@ -1,0 +1,30 @@
+style: fax
+fax_header: FROM: BROOKFIELD VALLEY ED  FAX 555-0112   09/04/2023 10:26
+pages: 1
+
+BROOKFIELD VALLEY EMERGENCY & IMAGING (fictional) - RADIOLOGY
+XR RIGHT FOREARM, 2 VIEWS
+PATIENT: TRANTOW, FREDDIE
+DOB: 1960-06-13
+
+EXAM: XR RIGHT FOREARM, AP AND LATERAL
+DATE: 2023-08-14
+
+HISTORY: Laceration of R forearm. Evaluate for radiopaque foreign body or fracture.
+
+TECHNIQUE: AP and lateral views of the right forearm.
+
+COMPARISON: None.
+
+FINDINGS:
+BONES: No acute fracture or dislocation of the radius or ulna. Elbow and wrist alignment preserved.
+SOFT TISSUES: Focal soft tissue irregularity along the dorsal mid forearm consistent with the clinical laceration. No radiopaque foreign body. No subcutaneous gas beyond the wound site.
+JOINTS: Mild degenerative change at the radiocarpal joint.
+
+IMPRESSION:
+1. Soft tissue laceration of the R forearm without radiopaque foreign body.
+2. No acute fracture.
+
+Electronically signed by: Denise R. Okafor, MD
+Signed: 2023-08-14 21:17
+FAXED TO RECEIVING FACILITY: 2023-08-15

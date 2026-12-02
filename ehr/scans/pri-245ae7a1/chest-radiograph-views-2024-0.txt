@@ -1,0 +1,31 @@
+style: fax
+fax_header: FROM: BAYVIEW URGENT IMAGING  FAX 555-0110   07/29/2024 10:12
+pages: 1
+
+BAYVIEW URGENT IMAGING (fictional) - RADIOLOGY
+CHEST RADIOGRAPH, 2 VIEWS
+PATIENT: HUELS, VICKIE
+DOB: 05/20/1960
+
+EXAM: XR chest PA and lateral
+DATE: 07/26/2024
+
+HISTORY: 64F with cough and congestion. Hx HTN, DM2, CKD.
+
+TECHNIQUE: PA and lateral views of the chest.
+
+COMPARISON: None.
+
+FINDINGS:
+Lines/tubes: None.
+Lungs: Clear. No focal consolidation, edema or nodule.
+Pleura: No pleural effusion or pneumothorax.
+Heart/mediastinum: Cardiomediastinal silhouette within normal limits.
+Bones/soft tissues: No acute osseous abnormality.
+
+IMPRESSION:
+1. No acute cardiopulmonary process.
+
+Electronically signed: Marcus T. Delahunt, MD
+07/26/2024 16:42
+PAGE 1 OF 1

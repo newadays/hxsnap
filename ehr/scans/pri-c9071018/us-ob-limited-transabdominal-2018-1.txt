@@ -1,0 +1,34 @@
+style: fax
+fax_header: FROM: LAKEVIEW WOMEN'S IMAGING  FAX 555-0111   12/01/2018 10:19
+pages: 1
+
+LAKEVIEW WOMEN'S IMAGING (fictional) - RADIOLOGY
+US OB LIMITED, TRANSABDOMINAL
+
+PATIENT: BORER, MOZELLE
+DOB: 05/18/1992
+
+DATE OF EXAM: 11/19/2018
+
+HISTORY: Pregnant patient presenting for obstetric emergency evaluation. Assess fetal well-being.
+
+TECHNIQUE: Limited transabdominal grayscale and M-mode ultrasound of the gravid uterus.
+
+COMPARISON: None available.
+
+FINDINGS:
+Fetus: Single live intrauterine pregnancy. Fetal cardiac activity present, FHR 142 bpm by M-mode. Fetal movement observed.
+Presentation: Cephalic.
+Placenta: Posterior, no previa. No sonographic evidence of retroplacental hematoma.
+Amniotic fluid: Subjectively normal volume.
+Cervix: Not assessed on this limited exam.
+Adnexa: No adnexal mass identified on limited views.
+
+IMPRESSION:
+1. Single live intrauterine pregnancy, cephalic presentation.
+2. Normal amniotic fluid volume. No placenta previa.
+
+Electronically signed by: Priya Venkataraman, MD
+11/19/2018 09:47
+
+PAGE 1 OF 1

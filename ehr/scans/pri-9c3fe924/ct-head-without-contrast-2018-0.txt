@@ -1,0 +1,31 @@
+style: fax
+fax_header: FROM: LARCHMONT REGIONAL  FAX 555-0110   01/02/2019 10:12
+pages: 1
+
+LARCHMONT REGIONAL MEDICAL CENTER (fictional) - RADIOLOGY
+CT HEAD WITHOUT CONTRAST
+PATIENT: KILBACK, GRAYCE
+DOB: 05/07/1971
+
+EXAM: CT head without contrast
+DATE: 12/30/2018
+
+HISTORY: 47-year-old female presenting to ED with suspected drug overdose, altered mental status. Hx migraine, HTN.
+
+TECHNIQUE: Axial noncontrast CT images of the head from skull base to vertex with coronal and sagittal reformats. Dose reduction technique used.
+
+COMPARISON: None.
+
+FINDINGS:
+Brain: No acute intracranial hemorrhage. No CT evidence of acute territorial infarct. Gray-white differentiation preserved. No mass effect or midline shift. No extra-axial fluid collection.
+Ventricles/cisterns: Ventricles and sulci normal in size and configuration for age. Basal cisterns patent.
+Calvarium/skull base: No acute osseous abnormality.
+Paranasal sinuses/mastoids: Clear. Mastoid air cells well aerated.
+Orbits/soft tissues: Unremarkable.
+
+IMPRESSION:
+1. No acute intracranial abnormality.
+2. Normal noncontrast CT of the head.
+
+Electronically signed by: Harold M. Venkatesan, MD
+Date/Time: 12/30/2018 04:52

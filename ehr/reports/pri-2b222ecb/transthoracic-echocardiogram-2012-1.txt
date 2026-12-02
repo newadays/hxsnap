@@ -1,0 +1,29 @@
+EXAM: Transthoracic echocardiogram, complete, with Doppler and color flow.
+DATE: 2012-11-15
+
+HISTORY: 46 y/o M with ischemic heart disease, hyperlipidemia. Assess LV function.
+
+TECHNIQUE: 2D, M-mode, spectral and color Doppler imaging from standard parasternal, apical and subcostal windows. Image quality adequate.
+
+COMPARISON: None.
+
+FINDINGS:
+LEFT VENTRICLE: Normal LV cavity size. Normal wall thickness. Mild hypokinesis of the basal to mid inferior wall. Remaining segments contract normally. Visually estimated LVEF 50-55%. Grade I diastolic dysfunction (impaired relaxation pattern).
+RIGHT VENTRICLE: Normal size and systolic function. TAPSE within normal limits.
+ATRIA: LA and RA normal in size. Interatrial septum intact by color Doppler.
+AORTIC VALVE: Trileaflet. No stenosis. No regurgitation.
+MITRAL VALVE: Structurally normal. Trace MR.
+TRICUSPID VALVE: Structurally normal. Trace TR. Estimated RVSP 24 mmHg, assuming RAP 3 mmHg.
+PULMONIC VALVE: Not well visualized; no significant regurgitation by Doppler.
+AORTA: Aortic root and ascending aorta normal in caliber.
+PERICARDIUM: No pericardial effusion.
+IVC: Normal caliber with >50% inspiratory collapse.
+
+IMPRESSION:
+1. Low-normal LV systolic function, LVEF 50-55%, with mild basal-mid inferior wall hypokinesis, consistent with known ischemic heart disease.
+2. Grade I diastolic dysfunction.
+3. Normal RV size and function. No significant valvular disease.
+4. No pericardial effusion.
+
+Electronically signed: Miriam K. Delacroix, M.D., FACC, Cardiology/Echocardiography
+2012-11-15 09:47

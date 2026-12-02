@@ -30,9 +30,13 @@ sends a short Clinical History to the dictation system:
   lines, conflicts and gaps). Opened as a small background window it follows the study open in
   the PACS or dictation system over FHIRcast; inside a web PACS it is a plugin the PACS points at
   the open study (`widget.html?acc=...`), as `pacs.html`, a simulated web PACS, shows.
-- **Every fact cited:** beside the PACS, HxSnap's page shows the briefing (history, labs,
-  pathology, procedures, medications, safety, gaps and conflicts), each line linked to its
-  record. It follows the study open in the dictation system over FHIRcast.
+- **Every fact cited:** beside the PACS, HxSnap's page shows the briefing (history, prior
+  imaging, labs, pathology, procedures, medications, safety, gaps and conflicts), each line linked
+  to its record; a citation of a note or scanned page opens it with the cited words marked. It
+  follows the study open in the dictation system over FHIRcast.
+- **Prior imaging:** earlier studies from radiology reports in the chart, faxed outside reports
+  (scanned) and studies only mentioned in notes, each with its impression and where it was found.
+  HxSnap never writes the report's COMPARISON.
 - **Steerable:** "lead with the surgical history" rewrites it; "when was the last PSA?" is
   answered from the verified facts; standing preferences apply per exam type. Steering changes
   emphasis, never the checks.

@@ -1,0 +1,34 @@
+style: fax
+fax_header: FROM: HARBORVIEW RIDGE IMAGING  FAX 555-0110   12/18/2017 10:12
+pages: 1
+
+HARBORVIEW RIDGE IMAGING (fictional) - RADIOLOGY
+CT HEAD WITHOUT CONTRAST
+PATIENT: KESSLER, THERESA
+DOB: 1969-01-19
+
+EXAM: CT head without contrast
+DATE: 2017-12-15
+
+HISTORY: 48-year-old female, head injury. Concussion, no LOC. Evaluate for intracranial hemorrhage.
+
+TECHNIQUE: Axial noncontrast CT of the head from skull base to vertex. Bone and soft tissue algorithm reconstructions. Coronal and sagittal reformats.
+
+COMPARISON: None.
+
+FINDINGS:
+Brain: No acute intracranial hemorrhage, mass effect or midline shift. Gray-white matter differentiation preserved. No CT evidence of acute territorial infarct.
+Extra-axial spaces: No extra-axial fluid collection.
+Ventricles: Normal size and configuration for age. Basal cisterns patent.
+Calvarium/skull base: No calvarial fracture.
+Sinuses/mastoids: Visualized paranasal sinuses and mastoid air cells clear.
+Orbits: Unremarkable.
+Soft tissues: Mild left frontal scalp soft tissue swelling. No radiopaque foreign body.
+
+IMPRESSION:
+1. No acute intracranial abnormality.
+2. Mild left frontal scalp soft tissue swelling without underlying fracture.
+
+Electronically signed: Marcus T. Ellery, MD
+Radiology, Harborview Ridge Imaging
+2017-12-15 22:41

@@ -1,0 +1,32 @@
+style: fax
+fax_header: FROM: RIVERBEND COMMUNITY HOSPITAL  FAX 555-0111   11/02/2019 10:19
+pages: 1
+
+RIVERBEND COMMUNITY HOSPITAL (fictional) - RADIOLOGY
+CT CHEST WITHOUT CONTRAST
+PATIENT: LITTLE, MODESTA
+DOB: 03/17/1985
+DATE OF EXAM: 10/21/2019
+REFERRING: Emergency Department
+
+HISTORY: 34 y/o F, status post lung transplant (12/2018), presenting with overdose. Evaluate for aspiration.
+
+TECHNIQUE: Axial CT images of the chest obtained without IV contrast. Coronal and sagittal reformats.
+
+COMPARISON: Outside chest radiograph 12/13/2018 not available for direct comparison at time of interpretation.
+
+FINDINGS:
+Lungs/airways: Postsurgical changes of bilateral lung transplantation. Bronchial anastomoses appear patent without stenosis or dehiscence. No consolidation, ground-glass opacity or dependent airspace disease to suggest aspiration. No bronchiectasis. 4 mm solid noncalcified nodule in the right lower lobe (series 3, image 182). No other pulmonary nodules.
+Pleura: No pleural effusion or pneumothorax. Minimal bilateral apical pleural thickening, postsurgical.
+Mediastinum/hila: No mediastinal or hilar lymphadenopathy by size criteria. Heart size normal. No pericardial effusion. Thoracic aorta normal in caliber.
+Upper abdomen: Limited images unremarkable.
+Bones/soft tissues: Thoracosternotomy closure wires intact. No acute osseous abnormality.
+
+IMPRESSION:
+1. No CT evidence of aspiration or acute cardiopulmonary process.
+2. Postsurgical changes of bilateral lung transplant with patent bronchial anastomoses.
+3. 4 mm solid right lower lobe pulmonary nodule, nonspecific. Recommend attention on follow-up chest CT per transplant program surveillance protocol.
+
+Electronically signed: Celia M. Okonjo-Reyes, MD
+Signed: 10/21/2019 23:18
+PAGE 1 OF 1

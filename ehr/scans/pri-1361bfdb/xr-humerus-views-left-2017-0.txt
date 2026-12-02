@@ -1,0 +1,31 @@
+style: fax
+fax_header: FROM: LAKESHORE URGENT IMAGING  FAX 555-0110   07/04/2017 10:12
+pages: 1
+
+LAKESHORE URGENT IMAGING (fictional) - RADIOLOGY
+XR HUMERUS 2 VIEWS, LEFT
+PATIENT: MOEN, DIA
+DOB: 04/25/2004
+
+EXAM: XR humerus, left, AP and lateral
+DATE: 07/01/2017
+
+HISTORY: 13-year-old female, fall onto outstretched arm. Arm pain. Evaluate for fracture.
+
+TECHNIQUE: AP and lateral radiographs of the left humerus, including the shoulder and elbow.
+
+COMPARISON: None.
+
+FINDINGS:
+Bones: The humeral head, neck, shaft and distal humerus are intact. No humeral fracture or periosteal reaction. Proximal humeral and elbow physes are open and appropriate for age, with no widening or step-off. Only the proximal radius and ulna are included at the edge of the field. They are partially obscured by positioning and are not adequately evaluated.
+Joints: Glenohumeral joint is congruent. No elbow joint effusion is evident on the lateral view, which is limited by positioning.
+Soft tissues: Mild soft tissue swelling about the distal arm and elbow region. No radiopaque foreign body.
+
+IMPRESSION:
+1. No acute fracture of the left humerus.
+2. Proximal forearm is incompletely included. If there is clinical concern for forearm injury, dedicated forearm radiographs are recommended.
+
+Electronically signed: Marcus T. Feld, MD
+Date/Time: 07/01/2017 15:42
+
+FAX RECEIVED - PAGE 1 OF 1

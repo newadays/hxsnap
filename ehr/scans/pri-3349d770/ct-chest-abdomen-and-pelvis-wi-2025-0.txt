@@ -1,0 +1,42 @@
+style: fax
+fax_header: FROM: LAKESHORE DIAGNOSTIC IMAGING  FAX 555-0110   04/04/2025 10:12
+pages: 1
+
+LAKESHORE DIAGNOSTIC IMAGING (fictional) - RADIOLOGY
+CT CHEST, ABDOMEN AND PELVIS WITH IV CONTRAST
+PATIENT: LEHNER, NEIDA
+DOB: 11/05/1968
+DATE OF EXAM: 04/01/2025
+
+HISTORY: 56F with newly diagnosed colonic malignancy following rectal polypectomy 03/20/2025; anemia. Preoperative staging.
+
+TECHNIQUE: Helical CT of the chest, abdomen and pelvis following 100 mL Omnipaque 350 IV, portal venous phase. Oral contrast administered. Coronal and sagittal reformats.
+
+COMPARISON: None.
+
+FINDINGS:
+CHEST:
+Lungs/airways: 3 mm calcified granuloma in the RLL (series 3, image 142). No suspicious pulmonary nodule or mass. No consolidation. No pleural effusion or pneumothorax. Central airways patent.
+Mediastinum/hila: No mediastinal, hilar or axillary lymphadenopathy. Heart size normal. No pericardial effusion. Thoracic aorta normal in caliber.
+Chest wall: Unremarkable.
+
+ABDOMEN/PELVIS:
+Liver: Normal size and attenuation. No focal hepatic lesion.
+Gallbladder/biliary: Gallbladder unremarkable. No biliary ductal dilatation.
+Pancreas, spleen, adrenals: Unremarkable.
+Kidneys: Symmetric enhancement. No hydronephrosis or renal mass.
+Bowel: Focal irregular circumferential wall thickening of the rectosigmoid colon over approx 4 cm, corresponding to the known neoplasm. Minimal adjacent pericolonic fat stranding. No bowel obstruction. Remainder of colon and small bowel unremarkable. Appendix normal.
+Lymph nodes: A few subcentimeter mesorectal/sigmoid mesenteric nodes, largest 6 mm short axis, nonspecific. No retroperitoneal or pelvic sidewall lymphadenopathy.
+Peritoneum: No ascites. No peritoneal nodularity. No free air.
+Pelvis: Bladder unremarkable. Uterus and adnexa unremarkable for age. Postsurgical clips at the bilateral fallopian tubes, consistent with prior tubal ligation.
+Vessels: Patent. No aneurysm.
+Bones: Mild lower lumbar degenerative change. No suspicious osseous lesion.
+
+IMPRESSION:
+1. Focal wall thickening of the rectosigmoid colon corresponding to the known colonic neoplasm. Few subcentimeter regional nodes, nonspecific.
+2. No evidence of distant metastatic disease in the chest, abdomen or pelvis.
+3. 3 mm calcified RLL granuloma, benign.
+
+Electronically signed: Marcus T. Feldhaus, MD
+Lakeshore Diagnostic Imaging
+04/01/2025 09:42

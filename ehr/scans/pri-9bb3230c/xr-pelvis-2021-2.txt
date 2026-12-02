@@ -1,0 +1,30 @@
+style: fax
+fax_header: FROM: LAKESHORE IMAGING CENTER  FAX 555-0112   04/16/2021 10:26
+pages: 1
+
+LAKESHORE IMAGING CENTER (fictional) - RADIOLOGY
+
+EXAM: XR PELVIS, AP
+PATIENT: STREICH, BARB
+DOB: 05/17/1954
+DATE OF SERVICE: 03/26/2021
+
+HISTORY: 66-year-old female, fall, right hip pain, unable to bear weight.
+
+TECHNIQUE: Single AP view of the pelvis.
+
+COMPARISON: None.
+
+FINDINGS:
+Bones: Acute displaced subcapital fracture of the right femoral neck with mild superior migration of the femoral shaft and varus angulation. Left proximal femur intact. Pelvic ring intact; no additional fracture identified. Mild diffuse osteopenia.
+Joints: Mild symmetric degenerative narrowing of the bilateral hip joints. SI joints and pubic symphysis unremarkable.
+Soft tissues: Unremarkable.
+
+IMPRESSION:
+1. Acute displaced subcapital fracture of the right femoral neck.
+2. Mild bilateral hip osteoarthritis. Osteopenia.
+
+Electronically signed by: Daniel K. Whitcombe, MD
+03/26/2021 14:52
+
+*** CONFIDENTIAL - FAXED REPORT ***

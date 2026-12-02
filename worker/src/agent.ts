@@ -37,6 +37,8 @@ const MAX_ITEMS = 8;
 const MAX_GAPS = 5;
 /** The history's hard limit; the prompt asks for about 30 words. */
 export const MAX_WORDS = 40;
+/** Drafts of the history before it is withheld (each checked by code, then reviewed). */
+const HISTORY_ATTEMPTS = 4;
 const REL_TYPES = ['Condition', 'Observation', 'Procedure', 'MedicationRequest', 'Encounter', 'DocumentReference'];
 const MODEL_SECTIONS: SectionKey[] = ['history', 'imaging', 'pathology', 'procedures', 'medications', 'safety'];
 const CACHE_TTL = 60 * 60 * 24 * 30;
@@ -827,9 +829,10 @@ class Run {
 		let lastReason = '';
 		// Provenance (code) and misstatements the review proves (it quotes the wrong words) always
 		// reject a draft. A draft over MAX_WORDS, or one the review says leaves out a key fact, gets
-		// a rewrite and is accepted on the last attempt rather than block the history.
-		for (let attempt = 0; attempt < 3 && !draft; attempt++) {
-			const last = attempt === 2;
+		// a rewrite and is accepted on the last attempt rather than block the history. Four
+		// attempts: the first is often rejected for length alone, before any review.
+		for (let attempt = 0; attempt < HISTORY_ATTEMPTS && !draft; attempt++) {
+			const last = attempt === HISTORY_ATTEMPTS - 1;
 			const res = await this.claude(this.sys.history, messages, { schema: HISTORY_SCHEMA, maxTokens: 1500 });
 			messages.push({ role: 'assistant', content: res.content });
 			const candidate = parseHistory(textOf(res));
@@ -864,7 +867,8 @@ class Run {
 				break;
 			}
 			await this.step('agent', 'agent', 'Draft rejected; asking for a corrected one', { reason: lastReason }, 4);
-			messages.push({ role: 'user', content: `That draft was rejected: ${lastReason} Write it again following the rules.` });
+			// Fix what was flagged and keep the rest: a free rewrite brings new errors in.
+			messages.push({ role: 'user', content: `That draft was rejected: ${lastReason} Write it again following the rules: change only what this names (rewording or removing those words) and keep the rest of the draft as it was.` });
 		}
 		if (!draft) throw new AgentError(4, `The drafted history did not pass verification: ${lastReason}`);
 		await this.step('model', 'agent', 'Clinical history drafted', { clinical_history: draft.text, fact_refs: draft.fact_refs }, 4);

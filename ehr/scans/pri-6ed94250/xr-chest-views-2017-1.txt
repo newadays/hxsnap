@@ -1,0 +1,32 @@
+style: fax
+fax_header: FROM: BROOKFIELD VALLEY MEDICAL CE  FAX 555-0111   02/19/2017 10:19
+pages: 1
+
+BROOKFIELD VALLEY MEDICAL CENTER (fictional) - RADIOLOGY
+XR CHEST 2 VIEWS (PA AND LATERAL)
+PATIENT: STEUBER, FREDDY
+DOB: 12/30/1947
+DATE OF EXAM: 02/07/2017
+LOCATION: Emergency Department
+
+HISTORY: 69-year-old male with chest discomfort. History of hypertension, type 2 diabetes, renal transplant.
+
+TECHNIQUE: PA and lateral views of the chest.
+
+COMPARISON: None available.
+
+FINDINGS:
+LINES/TUBES: None.
+HEART/MEDIASTINUM: Cardiac silhouette upper limits of normal. Mediastinal contours normal. Mild atherosclerotic calcification of the aortic arch.
+LUNGS: Clear. No focal consolidation. No pulmonary edema.
+PLEURA: No effusion or pneumothorax.
+BONES: Mild degenerative change of the thoracic spine. No acute osseous abnormality.
+
+IMPRESSION:
+1. No acute cardiopulmonary process.
+2. Heart size upper limits of normal.
+
+Electronically signed: Priya N. Delacourt, MD
+02/07/2017 21:18
+
+Page 1 of 1

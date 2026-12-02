@@ -1,0 +1,32 @@
+style: fax
+fax_header: FROM: LAKESIDE IMAGING CENTER  FAX 555-0110   01/13/2020 10:12
+pages: 1
+
+LAKESIDE IMAGING CENTER (fictional) - RADIOLOGY
+XR HUMERUS LEFT, 2 VIEWS
+PATIENT: MERTZ, ROSELEE
+DOB: 01/04/1950
+
+EXAM: XR humerus left, AP and lateral
+DATE: 01/10/2020
+
+HISTORY: 70F, fall onto outstretched arm, arm pain. Hx osteoporosis.
+
+TECHNIQUE: AP and lateral views of the left humerus.
+
+COMPARISON: None.
+
+FINDINGS:
+Bones: Diffuse osteopenia. No acute fracture of the humeral shaft, surgical neck or distal humerus. Cortices intact.
+Joints: Glenohumeral and elbow joints grossly congruent. Mild degenerative change at the AC joint.
+Soft tissues: No radiopaque foreign body. No joint effusion appreciated at the elbow.
+The distal forearm and wrist are not included in the field of view.
+
+IMPRESSION:
+1. No acute fracture of the left humerus.
+2. Diffuse osteopenia.
+3. Forearm not imaged. Dedicated forearm/wrist radiographs recommended if there is distal pain.
+
+Electronically signed: Gregory T. Halvorsen, MD
+Date signed: 01/10/2020 14:22
+FAXED TO REFERRING PROVIDER

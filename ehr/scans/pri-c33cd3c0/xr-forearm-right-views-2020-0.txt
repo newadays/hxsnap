@@ -1,0 +1,25 @@
+style: fax
+fax_header: FROM: LAKESHORE URGENT & EMERGENCY  FAX 555-0110   12/01/2020 10:12
+pages: 1
+
+LAKESHORE URGENT & EMERGENCY (fictional) - RADIOLOGY
+XR FOREARM RIGHT 2 VIEWS
+PATIENT: OCAMPO, YOLANDA
+DOB: 01/09/1983
+
+EXAM: XR forearm right, 2 views
+DATE: 11/28/2020
+HISTORY: 37F with laceration of R forearm. Eval for radiopaque FB, fx.
+TECHNIQUE: AP and lateral views of the R forearm.
+COMPARISON: None.
+
+FINDINGS:
+Bones: No acute fx or dislocation. Radius and ulna intact. No periosteal reaction.
+Joints: Elbow and wrist alignment maintained. No significant erosive change at the included wrist.
+Soft tissues: Soft tissue irregularity and small amount of subcutaneous gas along the dorsal mid forearm, c/w known laceration. No radiopaque foreign body.
+
+IMPRESSION:
+1. Soft tissue laceration of the dorsal mid R forearm without radiopaque foreign body.
+2. No acute osseous abnormality.
+
+Electronically signed: Marcus T. Whitfield, MD 11/28/2020 21:14

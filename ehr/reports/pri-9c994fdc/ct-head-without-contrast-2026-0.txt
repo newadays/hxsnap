@@ -1,0 +1,24 @@
+EXAM: CT head without contrast
+DATE: 2026-09-17
+
+HISTORY: 65-year-old female presenting to ED with lightheadedness and headache. History of hypertension, type 2 diabetes mellitus, ischemic heart disease.
+
+TECHNIQUE: Axial helical CT of the head without IV contrast. Coronal and sagittal reformats. Dose-reduction technique used.
+
+COMPARISON: None.
+
+FINDINGS:
+Brain parenchyma: No acute intracranial hemorrhage. No CT evidence of acute territorial infarct. No mass effect or midline shift. Gray-white differentiation preserved. Mild patchy periventricular and subcortical white matter hypoattenuation, nonspecific, most likely chronic microvascular ischemic change in a patient of this age with HTN and DM.
+Ventricles and extra-axial spaces: Ventricles and sulci appropriate for age. No hydrocephalus. No extra-axial fluid collection.
+Posterior fossa: Cerebellum and brainstem unremarkable.
+Vascular: Mild calcific atherosclerosis of the cavernous ICAs. No hyperdense vessel.
+Calvarium and skull base: No fracture or aggressive osseous lesion.
+Paranasal sinuses and mastoids: Clear. Mastoid air cells well aerated.
+Orbits and soft tissues: Unremarkable.
+
+IMPRESSION:
+1. No acute intracranial abnormality.
+2. Mild chronic microvascular ischemic white matter change.
+
+Electronically signed by: Daniel R. Okafor, MD, Radiology
+Signed: 2026-09-17 14:22

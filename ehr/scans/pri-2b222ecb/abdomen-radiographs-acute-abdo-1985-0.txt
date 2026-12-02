@@ -1,0 +1,32 @@
+style: fax
+fax_header: FROM: HARLOW VALLEY COMMUNITY HOSP  FAX 555-0110   03/12/1985 10:12
+pages: 1
+
+HARLOW VALLEY COMMUNITY HOSPITAL (fictional) - RADIOLOGY
+ABDOMEN, ACUTE SERIES (SUPINE AND UPRIGHT ABDOMEN, PA CHEST)
+PATIENT: NOLAN, AGUSTIN
+DOB: 10/13/1966
+
+EXAM: Acute abdominal series: supine and upright abdomen, upright PA chest.
+DATE: 03/09/1985
+
+HISTORY: 18 y/o M with RLQ pain, nausea. R/O obstruction, free air. Clinical concern for appendicitis.
+
+TECHNIQUE: Supine and upright AP views of the abdomen. Upright PA view of the chest.
+
+COMPARISON: None.
+
+FINDINGS:
+CHEST: No free subdiaphragmatic air. Lungs clear. Heart size nl.
+BOWEL GAS: Nonspecific bowel gas pattern. A few mildly prominent small bowel loops in the RLQ with scattered short air-fluid levels on upright view, suggesting localized ileus. No dilated bowel loops to suggest obstruction. Gas and stool are seen throughout the colon to the rectum.
+CALCIFICATIONS: No calcified appendicolith identified. No renal or ureteral calculi seen.
+SOFT TISSUES: Psoas margins are preserved bilaterally. No abnormal soft tissue mass effect.
+BONES: Visualized osseous structures unremarkable for age.
+
+IMPRESSION:
+1. No free intraperitoneal air. No evidence of bowel obstruction.
+2. Mildly prominent RLQ small bowel loops with air-fluid levels, nonspecific, may represent localized ileus. Findings do not exclude appendicitis in the appropriate clinical setting.
+3. No appendicolith identified.
+
+Dictated and electronically signed by: Raymond T. Okafor, M.D., Radiology
+03/09/1985 14:22

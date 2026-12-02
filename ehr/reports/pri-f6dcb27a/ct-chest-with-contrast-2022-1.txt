@@ -1,0 +1,22 @@
+EXAM: CT chest with IV contrast
+DATE: 2022-05-01
+
+HISTORY: 66F with colon malignancy, preoperative staging. Hx COVID-19 pneumonia 12/2020.
+
+TECHNIQUE: Axial CT images of the chest obtained following IV contrast administration. Multiplanar reformats reviewed.
+
+COMPARISON: XR chest portable AP, 2020-12-03 (outside).
+
+FINDINGS:
+Lungs/airways: Interval resolution of previously described bilateral airspace opacities. Minimal linear subsegmental atelectasis at the lung bases. No consolidation. No suspicious pulmonary nodule or mass. Central airways patent.
+Pleura: No pleural effusion or pneumothorax.
+Mediastinum/hila: No mediastinal, hilar or axillary lymphadenopathy by size criteria. Heart normal in size. No pericardial effusion. Thoracic aorta normal in caliber.
+Upper abdomen: See separately reported CT abdomen/pelvis of same date.
+Bones/soft tissues: Mild multilevel degenerative change of the thoracic spine. No suspicious osseous lesion.
+
+IMPRESSION:
+1. No evidence of intrathoracic metastatic disease.
+2. Resolution of prior bilateral pneumonia; minimal bibasilar subsegmental atelectasis.
+
+Electronically signed: Priya N. Castellano, MD, Radiology
+2022-05-01 09:18

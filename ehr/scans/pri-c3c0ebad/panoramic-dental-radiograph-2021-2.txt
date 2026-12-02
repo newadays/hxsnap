@@ -1,0 +1,29 @@
+style: fax
+fax_header: FROM: LAKESHORE ORAL IMAGING  FAX 555-0112   07/16/2021 10:26
+pages: 1
+
+LAKESHORE ORAL IMAGING (fictional) - RADIOLOGY
+PANORAMIC DENTAL RADIOGRAPH
+PATIENT: BAILEY, FREEMAN
+DOB: 12/16/1979
+DATE OF EXAM: 06/25/2021
+
+HISTORY: 41M with posterior jaw pain, ED referral. Evaluate for impacted molars.
+
+TECHNIQUE: Single panoramic radiograph.
+
+COMPARISON: None.
+
+FINDINGS:
+Dentition: Mesioangularly impacted mandibular third molars bilaterally (#17, #32), partially bony impacted, with roots in close proximity to the inferior alveolar canals. Maxillary third molars (#1, #16) are vertically impacted. No periapical lucency. Mild generalized horizontal alveolar bone loss.
+Mandible/maxilla: No fracture, lytic or sclerotic lesion. TMJ condyles symmetric.
+Sinuses: Mild mucosal thickening along the floors of both maxillary sinuses, compatible with chronic sinusitis. No air-fluid level.
+
+IMPRESSION:
+1. Bilateral impacted mandibular third molars, mesioangular, near the inferior alveolar canals. Impacted maxillary third molars.
+2. Mild bilateral maxillary sinus mucosal thickening, consistent with chronic sinusitis.
+
+Electronically signed: Gregory T. Mendel, DDS, MS, Oral and Maxillofacial Radiology
+06/25/2021 16:05
+
+PAGE 1 OF 1

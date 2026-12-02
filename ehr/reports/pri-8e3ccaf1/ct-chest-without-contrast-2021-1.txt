@@ -1,0 +1,23 @@
+EXAM: CT CHEST WITHOUT CONTRAST
+DATE: 2021-02-08
+
+HISTORY: 25M, SARS-CoV-2 positive, hypoxemia requiring supplemental O2, admitted for isolation. Evaluate extent of pneumonia.
+
+TECHNIQUE: Axial CT images of the chest without IV contrast. Multiplanar reformats. Dose reduction techniques employed.
+
+COMPARISON: Outside XR chest 2 views, Brookfield Urgent Care & Imaging, 2021-02-08.
+
+FINDINGS:
+Lungs/airways: Multifocal bilateral ground-glass opacities with peripheral and subpleural predominance, involving all lobes, most extensive in the RLL and LLL. Superimposed interlobular septal thickening (crazy-paving) in the lower lobes. Small areas of early consolidation posterior RLL. Estimated involvement approx 30-40% of lung parenchyma. No cavitation. No discrete nodule. Central airways patent. No bronchiectasis.
+Pleura: No pleural effusion. No pneumothorax.
+Mediastinum/hila: No lymphadenopathy by size criteria. Thyroid unremarkable.
+Heart/vessels: Heart size normal. No pericardial effusion. Thoracic aorta normal caliber. Main PA normal caliber.
+Upper abdomen: Limited noncontrast evaluation unremarkable.
+Bones/soft tissues: No acute osseous abnormality.
+
+IMPRESSION:
+1. Multifocal bilateral peripheral GGOs with crazy-paving and early lower lobe consolidation, typical appearance of COVID-19 pneumonia; moderate extent (approx 30-40%).
+2. No pleural effusion, pneumothorax or lymphadenopathy.
+
+Electronically signed by: Priya N. Whitcombe, MD
+Date/Time: 2021-02-08 16:27

@@ -1,0 +1,30 @@
+style: fax
+fax_header: FROM: BROOKFIELD URGENT IMAGING  FAX 555-0111   10/30/2024 10:19
+pages: 1
+
+BROOKFIELD URGENT IMAGING (fictional) - RADIOLOGY
+XR ANKLE LEFT, 3 VIEWS
+
+PATIENT: REYNOLDS, HIROKO
+DOB: 01/11/1973
+DATE OF SERVICE: 10/18/2024
+
+HISTORY: Inversion injury of the left ankle. Lateral ankle pain and swelling.
+
+TECHNIQUE: AP, mortise and lateral views of the left ankle.
+
+COMPARISON: None.
+
+FINDINGS:
+BONES: No acute fracture. No osseous avulsion fragment. Distal fibula, distal tibia and talus intact. Base of the fifth metatarsal intact on the included field.
+JOINTS: Ankle mortise is congruent. No widening of the medial clear space. Tibiotalar joint space preserved.
+SOFT TISSUES: Soft tissue swelling over the lateral malleolus. No radiopaque foreign body.
+
+IMPRESSION:
+1. Lateral soft tissue swelling without acute fracture or dislocation.
+2. Mortise intact.
+
+Electronically signed: Teresa M. Vandermolen, MD
+10/18/2024 14:15
+
+PAGE 1 OF 1

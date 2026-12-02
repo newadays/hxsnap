@@ -1,0 +1,33 @@
+style: fax
+fax_header: FROM: BAYVIEW REGIONAL MEDICAL CEN  FAX 555-0110   03/15/2025 10:12
+pages: 1
+
+BAYVIEW REGIONAL MEDICAL CENTER (fictional) - RADIOLOGY
+CHEST RADIOGRAPH, 2 VIEWS (PA AND LATERAL)
+PATIENT: STROSIN, OLEN
+DOB: 12/16/1970
+
+EXAM: XR chest PA and lateral
+DATE: 03/12/2025
+
+HISTORY: 54-year-old male, hospital admission. History of anemia. Baseline chest.
+
+TECHNIQUE: Upright PA and lateral views of the chest.
+
+COMPARISON: None.
+
+FINDINGS:
+Lines/tubes: None.
+Lungs: Clear. No focal consolidation, mass or nodule. No pulmonary edema.
+Pleura: No pleural effusion or pneumothorax.
+Heart/mediastinum: Cardiomediastinal silhouette within normal limits. Hila normal.
+Bones/soft tissues: Mild multilevel degenerative endplate spurring of the thoracic spine. No acute osseous abnormality.
+
+IMPRESSION:
+1. No acute cardiopulmonary process.
+2. Mild thoracic spondylosis.
+
+Electronically signed: Margaret L. Huang, MD
+Date signed: 03/12/2025 14:22
+
+PAGE 1 OF 1 -- FAXED REPORT

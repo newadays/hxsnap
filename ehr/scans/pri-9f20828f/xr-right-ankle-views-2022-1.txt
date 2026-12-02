@@ -1,0 +1,30 @@
+style: fax
+fax_header: FROM: LAKESHORE URGENT IMAGING  FAX 555-0111   08/18/2022 10:19
+pages: 1
+
+LAKESHORE URGENT IMAGING (fictional) - RADIOLOGY
+XR RIGHT ANKLE, 3 VIEWS
+
+PATIENT: HARVEY, ELLIS
+DOB: 1987-12-27
+
+EXAM: XR RIGHT ANKLE, 3 VIEWS (AP, MORTISE, LATERAL)
+DATE: 2022-08-06
+
+HISTORY: 34-year-old male, inversion injury of right ankle, lateral pain and swelling. Evaluate for fracture.
+
+TECHNIQUE: AP, mortise and lateral radiographs of the right ankle.
+
+COMPARISON: None.
+
+FINDINGS:
+Bones: No acute fracture or dislocation. Distal tibia, distal fibula and talus intact. Base of fifth metatarsal intact on included views.
+Joint: Ankle mortise congruent. No widening of medial clear space or tibiofibular syndesmosis. Talar dome intact.
+Soft tissues: Mild lateral malleolar soft tissue swelling. No radiopaque foreign body. No joint effusion evident.
+
+IMPRESSION:
+1. No acute fracture or malalignment of the right ankle.
+2. Lateral soft tissue swelling, consistent with clinical history of sprain.
+
+Electronically signed by: Priya N. Ramaswamy, MD
+2022-08-06 16:12

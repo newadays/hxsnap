@@ -584,6 +584,18 @@ EXTRA = [
 
 # ------------------------------------------------------------------ FHIR resources
 
+def priors():
+    """Prior imaging for the other Synthea patients on the worklist (worker/scripts/make-priors.mjs
+    writes ehr/priors.json and the report and scan texts): reports filed in the chart, and outside
+    reports filed as faxed scans."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "priors.json")
+    if not os.path.exists(path):
+        return []
+    return [dict(key=m["key"], patient=m["patient"], name=tuple(m["name"]), sex=m["sex"], born=m["born"],
+                 items=[RF(i["title"], i["date"], i["name"]) if i["form"] == "report" else S(i["title"], i["date"], i["filed"], i["name"]) for i in m["items"]])
+            for m in json.load(open(path))]
+
+
 def rid(*parts):
     return str(uuid.uuid5(NS, "/".join(str(p) for p in parts)))
 
@@ -740,7 +752,7 @@ def load(base):
         raise SystemExit(f"{len(bad)} failed, e.g. {bad[0]}")
     print(f"loaded {len(SCENARIOS)} scenario patients and orders ({len(entries)} resources) into {base}")
     docs, missing = [], []
-    for x in EXTRA:
+    for x in EXTRA + priors():
         try:
             http("GET", f"{base.rstrip('/')}/Patient/{x['patient']}")
         except SystemExit:  # http() exits on an HTTP error: 404, this cohort lacks the patient
@@ -752,7 +764,7 @@ def load(base):
         bad = [e["response"]["status"] for e in resp["entry"] if not e["response"]["status"].startswith(("200", "201"))]
         if bad:
             raise SystemExit(f"{len(bad)} documents failed, e.g. {bad[0]}")
-    print(f"added {len(docs)} notes and scanned documents to {len(EXTRA) - len(missing)} Synthea patients" + (f"; not in this EHR: {', '.join(missing)}" if missing else ""))
+    print(f"added {len(docs)} notes, reports and scanned documents to {len(EXTRA) + len(priors()) - len(missing)} Synthea patients" + (f"; not in this EHR: {', '.join(missing)}" if missing else ""))
 
 
 # ------------------------------------------------------------------ eval

@@ -1,0 +1,22 @@
+EXAM: US renal transplant with duplex Doppler
+DATE: 2025-05-07
+
+HISTORY: 75F, POD 0 deceased/living donor renal transplant. Assess graft perfusion.
+
+TECHNIQUE: Grayscale, color and spectral Doppler US of the right lower quadrant renal allograft.
+
+COMPARISON: CT abdomen and pelvis without contrast, 2025-05-07.
+
+FINDINGS:
+Allograft: Transplant kidney in the right iliac fossa, measuring 11.2 cm. Normal corticomedullary differentiation. No hydronephrosis. No focal parenchymal lesion.
+Perinephric: Trace perinephric fluid, expected in the immediate postoperative period. No organized collection.
+Vascular: Main renal artery patent with brisk upstroke; PSV 112 cm/s at the anastomosis. Intrarenal arterial resistive indices 0.66-0.72. Main renal vein patent with normal phasic flow. Global color flow to the cortex.
+Bladder: Decompressed with Foley catheter.
+
+IMPRESSION:
+1. Normally perfused renal allograft with patent main renal artery and vein. RIs within normal limits.
+2. No hydronephrosis.
+3. Trace perinephric fluid, expected postoperatively. No collection.
+
+Electronically signed: Daniel K. Oyelaran, MD
+Date signed: 2025-05-07 19:05

@@ -1,0 +1,29 @@
+style: fax
+fax_header: FROM: BAYVIEW COMMUNITY HOSPITAL  FAX 555-0111   04/10/1984 10:19
+pages: 1
+
+BAYVIEW COMMUNITY HOSPITAL (fictional) - RADIOLOGY
+CT HEAD WITHOUT CONTRAST
+PATIENT: WYMAN, HWA
+DOB: 08/16/1954
+DATE OF EXAM: 03/29/1984
+
+HISTORY: 29F presenting to ED after seizure. Eval for intracranial abnormality.
+
+TECHNIQUE: Axial 10 mm sections from skull base to vertex without IV contrast.
+
+COMPARISON: None.
+
+FINDINGS:
+Brain: Gray-white differentiation preserved. No intracranial hemorrhage, mass effect or midline shift. No focal area of abnormal attenuation identified.
+Ventricles/extra-axial spaces: Ventricles and sulci normal in size and configuration for age. No extra-axial fluid collection.
+Posterior fossa: Unremarkable within limits of technique.
+Bones/sinuses: Calvarium intact. Visualized paranasal sinuses and mastoid air cells clear.
+
+IMPRESSION:
+1. No acute intracranial abnormality.
+2. No structural lesion identified to account for seizure; MRI may be more sensitive if clinically indicated.
+
+Dictated and electronically signed by: Ronald K. Aberle, MD
+Department of Radiology
+PAGE 1 OF 1

@@ -1,0 +1,31 @@
+style: fax
+fax_header: FROM: HARBORVIEW URGENT IMAGING  FAX 555-0111   06/29/2019 10:19
+pages: 1
+
+HARBORVIEW URGENT IMAGING (fictional) - RADIOLOGY
+
+XR FOOT LEFT, 3 VIEWS
+
+PATIENT: BOYER, AWILDA
+DOB: 1994-04-16
+DATE OF EXAM: 2019-06-17
+
+HISTORY: 25-year-old female, laceration of the plantar left foot after stepping on broken glass. Evaluate for retained radiopaque foreign body.
+
+TECHNIQUE: AP, oblique and lateral views of the left foot. Skin marker placed at the laceration site.
+
+COMPARISON: None available.
+
+FINDINGS:
+Soft tissues: Skin marker over the plantar forefoot at the level of the 2nd-3rd metatarsal heads. Mild soft tissue irregularity and swelling at the marked site, compatible with the reported laceration. No radiopaque foreign body. No soft tissue gas beyond the wound tract.
+Bones: No acute fracture or dislocation. No periosteal reaction or osseous erosion.
+Joints: Tarsometatarsal, metatarsophalangeal and interphalangeal joints preserved and normally aligned.
+
+IMPRESSION:
+1. No radiopaque foreign body at the plantar left forefoot laceration site. Radiography does not exclude radiolucent foreign material.
+2. No acute osseous abnormality.
+
+Electronically signed by: Priya R. Okonkwo-Hale, MD
+Date signed: 2019-06-17 21:08
+
+** FAXED COPY - PAGE 1 OF 1 **

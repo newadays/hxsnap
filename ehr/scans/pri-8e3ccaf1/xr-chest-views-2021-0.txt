@@ -1,0 +1,31 @@
+style: fax
+fax_header: FROM: BROOKFIELD URGENT CARE  FAX 555-0110   02/11/2021 10:12
+pages: 1
+
+BROOKFIELD URGENT CARE & IMAGING (fictional) - RADIOLOGY
+XR CHEST 2 VIEWS (PA AND LATERAL)
+PATIENT: HOPPE, STANFORD
+DOB: 04/06/1995
+
+DATE OF EXAM: 02/08/2021
+
+HISTORY: 25-year-old male with fever, cough, myalgias, dyspnea. Rule out pneumonia. COVID-19 suspected.
+
+TECHNIQUE: PA and lateral views of the chest.
+
+COMPARISON: None.
+
+FINDINGS:
+Lines/tubes: None.
+Lungs: Patchy hazy opacities in the bilateral mid and lower lung zones, peripheral predominant, R > L. No lobar consolidation. No pleural effusion. No pneumothorax.
+Heart/mediastinum: Cardiomediastinal silhouette normal in size and contour. Hila unremarkable.
+Bones/soft tissues: No acute osseous abnormality.
+
+IMPRESSION:
+1. Bilateral peripheral patchy opacities, mid/lower zones, suspicious for multifocal viral pneumonia including COVID-19 in the appropriate clinical setting.
+2. No pleural effusion or pneumothorax.
+
+Electronically signed: Marcus T. Delacroix, MD
+02/08/2021 11:42
+
+*** FAXED REPORT - PAGE 1 OF 1 ***

@@ -1,0 +1,31 @@
+EXAM: CT abdomen and pelvis with IV contrast
+DATE: 2026-06-07
+
+HISTORY: 50-year-old male with primary colon malignancy diagnosed after colonoscopy and polypectomy 2026-05. Preoperative staging.
+
+TECHNIQUE: Axial CT images of the abdomen and pelvis in portal venous phase after IV contrast. Oral contrast administered. Coronal and sagittal reformats reviewed.
+
+COMPARISON: None.
+
+FINDINGS:
+Liver: Normal size and attenuation. 8 mm simple-appearing hypodense lesion in hepatic segment 6, fluid attenuation, compatible with a simple cyst. No suspicious hepatic lesion.
+Gallbladder/biliary: Gallbladder unremarkable. No biliary ductal dilatation.
+Pancreas: Unremarkable.
+Spleen: Normal size.
+Adrenals: Unremarkable.
+Kidneys/ureters: Symmetric enhancement. No hydronephrosis or renal mass.
+Bowel: Short-segment, asymmetric circumferential wall thickening of the sigmoid colon over approximately 3.5 cm, corresponding to the known primary malignancy. Mild adjacent pericolic fat stranding. No bowel obstruction. No pneumoperitoneum. Appendix normal.
+Peritoneum: No ascites. No peritoneal nodularity.
+Lymph nodes: Few subcentimeter pericolic nodes adjacent to the sigmoid lesion, nonspecific. No retroperitoneal or pelvic sidewall lymphadenopathy.
+Vessels: Abdominal aorta normal in caliber. Mesenteric and portal veins patent.
+Bladder/pelvic organs: Bladder unremarkable. Prostate normal in size.
+Bones/soft tissues: Mild dextroconvex lumbar scoliosis. No suspicious osseous lesion. Abdominal wall unremarkable.
+
+IMPRESSION:
+1. Short-segment sigmoid colonic wall thickening consistent with known primary colon malignancy. Mild pericolic stranding.
+2. Few subcentimeter pericolic lymph nodes, nonspecific.
+3. No evidence of hepatic or distant metastatic disease in the abdomen or pelvis.
+4. Incidental 8 mm simple hepatic cyst.
+
+Electronically signed: Anika L. Sorensen, MD
+Radiology, 2026-06-07 09:55

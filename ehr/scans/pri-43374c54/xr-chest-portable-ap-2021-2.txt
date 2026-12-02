@@ -1,0 +1,31 @@
+style: fax
+fax_header: FROM: RIVERBEND COMMUNITY HOSPITAL  FAX 555-0112   09/01/2021 10:26
+pages: 1
+
+RIVERBEND COMMUNITY HOSPITAL (fictional) - RADIOLOGY
+XR CHEST PORTABLE AP
+
+PATIENT: HICKLE, KEELEY
+DOB: 05/15/1963
+
+EXAM DATE: 08/11/2021
+
+HISTORY: COVID-19 pneumonia, recently extubated, admitted for observation. Follow-up.
+
+TECHNIQUE: Single portable AP view of the chest.
+
+COMPARISON: Outside CTA chest PE protocol, 08/04/2021 (report reviewed).
+
+FINDINGS:
+Lines/tubes: None. Interval removal of ETT and enteric tube.
+Lungs: Persistent but improving bilateral peripheral and basilar hazy opacities. No new focal consolidation.
+Pleura: No significant pleural effusion. No pneumothorax.
+Heart/mediastinum: Cardiomediastinal silhouette within normal limits for AP technique.
+Bones: No acute osseous abnormality.
+
+IMPRESSION:
+1. Improving bilateral opacities consistent with resolving COVID-19 pneumonia.
+2. Interval extubation. No pneumothorax.
+
+Electronically signed by: Priya N. Halvorsen, MD
+Date/Time: 08/11/2021 09:40

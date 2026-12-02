@@ -1,0 +1,31 @@
+style: fax
+fax_header: FROM: LAKESHORE REGIONAL  FAX 555-0111   01/08/1988 10:19
+pages: 1
+
+LAKESHORE REGIONAL MEDICAL CENTER (fictional) - RADIOLOGY
+CHEST, PORTABLE AP SINGLE VIEW
+PATIENT: FRIESEN, IGNACIO
+DOB: 12/19/1937
+DATE OF EXAM: 12/27/1987
+
+HISTORY: 50-year-old male, chest pain, acute STEMI. Hx HTN.
+
+TECHNIQUE: Single portable AP semi-upright view of the chest.
+
+COMPARISON: None.
+
+FINDINGS:
+LINES/TUBES: Cardiac monitor leads overlie the chest.
+HEART/MEDIASTINUM: Cardiac silhouette upper limits of normal, accounting for AP portable technique. Mediastinal contours within normal limits. Aorta mildly unfolded.
+LUNGS: No focal consolidation. No pulmonary vascular congestion or interstitial edema.
+PLEURA: No pleural effusion. No pneumothorax.
+BONES/SOFT TISSUES: No acute osseous abnormality.
+
+IMPRESSION:
+1. No acute cardiopulmonary process. No pulmonary edema.
+2. Heart size upper limits of normal on portable AP technique.
+
+Dictated and electronically signed: Harold P. Vansickle, MD
+12/27/1987 03:18
+
+*** FAXED COPY - PAGE 1 OF 1 ***

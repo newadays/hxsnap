@@ -1,0 +1,24 @@
+EXAM: CT chest without contrast
+DATE: 2025-04-11
+
+HISTORY: 64F with pleuritic chest discomfort and dyspnea. Hx HTN, DM2, CKD stage 3. IV contrast withheld due to renal function.
+
+TECHNIQUE: Axial CT images of the chest without IV contrast. Multiplanar reformats reviewed. Dose reduction technique utilized.
+
+COMPARISON: Chest radiograph 2024-07-26 (outside).
+
+FINDINGS:
+Lungs/airways: 5 mm solid noncalcified nodule in the RLL posterior basal segment (series 3, image 212). No consolidation, ground-glass opacity or interstitial abnormality. Central airways patent.
+Pleura: No pleural effusion or pneumothorax.
+Heart/vessels: Heart size normal. No pericardial effusion. Thoracic aorta normal in caliber. Evaluation of the pulmonary arteries limited without contrast.
+Mediastinum/hila: No mediastinal or hilar lymphadenopathy by size criteria.
+Chest wall/axilla: No axillary lymphadenopathy.
+Upper abdomen: Limited noncontrast evaluation is unremarkable.
+Bones: No acute osseous abnormality. No suspicious osseous lesion.
+
+IMPRESSION:
+1. No acute cardiopulmonary abnormality to explain symptoms.
+2. 5 mm solid noncalcified RLL nodule, not visible on prior radiograph. Recommend follow-up CT chest per Fleischner Society guidelines based on patient risk factors.
+
+Electronically signed by: Gregory A. Whitcombe, MD
+2025-04-11 21:05

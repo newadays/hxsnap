@@ -1,0 +1,23 @@
+EXAM: CT head without contrast
+DATE: 2022-08-18
+
+HISTORY: 60F, ED presentation for overdose, decreased responsiveness. Known epilepsy. R/o acute intracranial abnormality.
+
+TECHNIQUE: Axial noncontrast CT head with multiplanar reformats.
+
+COMPARISON: CT head without contrast, 2021-09-09 (outside study, Harborview Ridge Imaging).
+
+FINDINGS:
+Brain parenchyma: No intracranial hemorrhage. No mass, mass effect or midline shift. Gray-white differentiation maintained. No acute infarct. No focal lesion. Unchanged from prior.
+Ventricles/CSF spaces: Normal size and configuration. No hydrocephalus. No extra-axial fluid collection.
+Posterior fossa: Brainstem and cerebellum unremarkable.
+Bones: Calvarium intact. No fracture.
+Sinuses/mastoids: Mild bilateral maxillary sinus mucosal thickening, similar to prior. No air-fluid levels. Mastoids clear.
+Soft tissues: No scalp hematoma.
+
+IMPRESSION:
+1. No acute intracranial abnormality. Stable exam compared to 2021-09-09.
+2. Stable mild bilateral maxillary sinus mucosal thickening, consistent with chronic sinusitis.
+
+Electronically signed: Priya L. Venkataraman, MD, Radiology
+2022-08-18 03:17

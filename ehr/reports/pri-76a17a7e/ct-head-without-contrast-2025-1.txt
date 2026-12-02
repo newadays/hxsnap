@@ -1,0 +1,23 @@
+EXAM: CT head without contrast
+DATE: 2025-04-01
+
+HISTORY: 54M, acute neurologic deficit, stroke alert. Evaluate for hemorrhage.
+
+TECHNIQUE: Axial noncontrast CT of the head with coronal and sagittal reformats. Dose reduction technique used.
+
+COMPARISON: None.
+
+FINDINGS:
+Brain: No intracranial hemorrhage. Subtle loss of gray-white differentiation in the left insular cortex, compatible with early acute ischemia. No mass effect or midline shift. ASPECTS 9.
+Ventricles/extra-axial spaces: Ventricles and sulci normal in size for age. No extra-axial collection.
+Calvarium/skull base: Intact.
+Sinuses/mastoids: Visualized paranasal sinuses and mastoid air cells clear.
+Orbits: Unremarkable.
+
+IMPRESSION:
+1. Subtle early ischemic change in the left insular cortex, consistent with acute infarct in the clinical setting. ASPECTS 9.
+2. No intracranial hemorrhage or mass effect.
+Findings discussed with ED provider at time of interpretation.
+
+Electronically signed: Daniel R. Okafor, MD, Radiology
+2025-04-01 09:48
