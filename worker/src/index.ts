@@ -33,8 +33,7 @@
  * Sign-in (src/auth.ts): every /api route but /api/auth/* needs a session (Bearer token) except
  * from localhost (the interface engine). /api/auth/login, /logout, /me, /config; single sign-on
  * /api/auth/sso/start, /callback, /redeem; the simulated identity provider /api/auth/idp/*.
- * Administrators only: PUT /api/settings, POST /api/settings/test, preferences, prompt edits and
- * subspecialty edits.
+ * Administrators only: PUT /api/settings, POST /api/settings/test, preferences and prompt edits.
  *   GET  /api/me/settings               the signed-in radiologist's settings; PUT to save
  *   GET  /api/specialties               subspecialty guidance and questions; PUT /:key (any radiologist)
  *   GET  /api/prompts                   the system prompts as rule cards; PUT /:key, POST
