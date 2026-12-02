@@ -24,12 +24,14 @@ import {
 	addVersion,
 	allDrafts,
 	allMarks,
+	hasMarks,
 	marksOf,
 	putMarks,
 	deletePreference,
 	deliveredTexts,
 	getDraft,
 	latestDelivery,
+	latestRunEvent,
 	latestRunEvents,
 	listAudit,
 	listFeedback,
@@ -132,25 +134,27 @@ export async function patient(env: Env, id: string): Promise<Response> {
 
 export async function study(env: Env, acc: string): Promise<Response> {
 	const order = getOrder(acc)!;
-	const [latest, draft, delivery, runs, patientInfo, versions, marks] = await Promise.all([
+	// Only this study's rows: the reading room fetches every study, so whole-table reads here
+	// spent D1's daily row-read allowance on 2026-12-02.
+	const [latest, draft, delivery, runEvent, patientInfo, versions, marked] = await Promise.all([
 		env.RUNS.get<LatestRun>(latestKey(acc), 'json'),
 		getDraft(env.DB, acc),
 		latestDelivery(env.DB, acc),
-		latestRunEvents(env.DB),
+		latestRunEvent(env.DB, acc),
 		patientSummary(env.FHIR, order.patientId),
 		listVersions(env.DB, acc),
-		allMarks(env.DB),
+		hasMarks(env.DB, acc),
 	]);
 	const events = latest?.events ?? [];
 	const last = <K extends AgentEvent['event']>(kind: K) => [...events].reverse().find((e) => e.event === kind) as Extract<AgentEvent, { event: K }> | undefined;
 	const briefing = last('briefing')?.data as Briefing | undefined;
 	// A run from before the worklist's marks: mark it now that it is opened.
-	if (briefing && !marks.has(acc)) await putMarks(env.DB, acc, marksOf(briefing));
+	if (briefing && !marked) await putMarks(env.DB, acc, marksOf(briefing));
 	const stages = [1, 2, 3, 4, 5].map((n) => {
 		const e = [...events].reverse().find((x) => x.event === 'stage' && x.data.stage === n) as Extract<AgentEvent, { event: 'stage' }> | undefined;
 		return { stage: n, status: e?.data.status ?? 'pending', detail: e?.data.detail ?? '' };
 	});
-	const status = statusOf(runs.get(acc), draft, delivery?.text);
+	const status = statusOf(runEvent ?? undefined, draft, delivery?.text);
 	return json({
 		acc,
 		order: orderFields(order),
