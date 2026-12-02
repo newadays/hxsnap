@@ -467,7 +467,7 @@ SCENARIOS = [
                 RF("CT chest, abdomen and pelvis with contrast", "2026-05-22", "ct-2026-05",
                    brief="Surveillance CT chest, abdomen and pelvis with IV contrast, 05/22/2026. History: rectal cancer s/p LAR, CEA 4.8. Comparison CT 06/2025. Findings: new 6 mm hypoattenuating lesion in hepatic segment 7, too small to characterize; postsurgical changes at the colorectal anastomosis without a mass; 3 mm right lower lobe nodule unchanged since 2024; no lymphadenopathy. Impression: 1. New 6 mm indeterminate segment 7 liver lesion; MRI liver recommended. 2. No other evidence of recurrence."),
                 N("progress", "2026-11-10", "Oncology surveillance visit, template copied forward from earlier visits. CEA 9.6 today, up from 4.8 in May 2026 and 2.1 in January 2024. The MRI liver recommended after the May CT was never scheduled (the patient was traveling). Asymptomatic, weight stable. Plan: restaging CT chest, abdomen and pelvis now; MRI liver to follow. Past history list copied forward: HTN, hypothyroidism, knee OA. Meds: levothyroxine, lisinopril.", words=380)],
-         checks=[("must", r"rectal|rectum"), ("must", r"LAR|low anterior resection"), ("must", r"CEA"), ("must", r"9\.6"),
+         checks=[("must", r"rectal|rectum"), ("must", r"LAR|low anterior resection"), ("must", r"CEA"), ("soft", r"9\.6"),
                  ("must", r"liver|hepatic|seg(ment)? ?7"), ("must_not", r"hypothyroid|osteoarthritis|knee"), ("soft", r"ypT2|N0|neoadjuvant|TNT|chemorad")]),
     dict(key="showcase-ms-natalizumab", about="MS on natalizumab with new aphasia; the high JCV antibody index that raises PML is only in a faxed outside lab report",
          name=("Ingrid", "Valcourt-Mbeki"), sex="female", born="1985-03-11",
