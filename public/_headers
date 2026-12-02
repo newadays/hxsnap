@@ -1,0 +1,7 @@
+# Security headers for every page (Cloudflare Pages and Workers static assets read this file).
+# No X-Frame-Options or frame-ancestors: a web PACS embeds widget.html in a frame.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), geolocation=(), payment=(), usb=(), microphone=(self)
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
