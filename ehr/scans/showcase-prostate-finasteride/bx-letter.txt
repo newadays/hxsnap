@@ -1,0 +1,68 @@
+style: fax
+fax_header: FROM: KINGSBRIDGE UROLOGY  FAX 555-0147   07/02/2024 14:22
+pages: 2
+
+KINGSBRIDGE UROLOGY (fictional)
+Kingsbridge Medical Arts Bldg, Suite 310
+Ph 555-0146   Fax 555-0147
+
+06/18/2024
+
+RE: Augustin Delacroix-Mensah   DOB: 02/17/1962
+
+Dear Dr. Okonkwo-Hale,
+
+Thank you for referring Mr. Delacroix-Mensah, 62 y/o M, for
+eval of elevated PSA (5.6). mpMRI 05/06/2024 showed a 9 mm
+PI-RADS 3 lesion, L posterolateral peripheral zone, mid gland,
+w/ TZ BPH nodules, prostate vol 62 mL, PSAD 0.09.
+
+On 06/18/2024 he underwent MRI-fusion targeted plus
+systematic transrectal prostate biopsy, 14 cores total.
+Pt tolerated the procedure well, no immediate complications.
+
+Pathology: all 14 cores BENIGN. Chronic inflammation noted
+in 2 cores. Targeted cores from the L peripheral zone lesion
+showed benign prostatic tissue. No carcinoma, no ASAP,
+no HGPIN reported. Full report attached (pg 2).
+
+Plan:
+ - PSA every 6 months
+ - Repeat MRI prostate if PSA rises
+ - Pt counseled re: results, verbalized understanding
+
+Please call w/ any questions.
+
+Sincerely,
+
+[signed] R. Thibodeaux-Lindqvist, MD
+Rowan Thibodeaux-Lindqvist, MD
+Kingsbridge Urology (fictional)
+
+cc: chart
+---page---
+KINGSBRIDGE UROLOGY (fictional) - SURGICAL PATHOLOGY
+Patient: Augustin Delacroix-Mensah   DOB: 02/17/1962
+Procedure date: 06/18/2024
+Specimen: Prostate needle bx, MRI-fusion targeted + systematic
+Clinical hx: elevated PSA, PI-RADS 3 lesion L PZ mid gland
+
+FINAL DIAGNOSIS:
+A. Prostate, L PZ lesion, targeted (2 cores):
+   Benign prostatic tissue.
+B. R base (1 core): Benign prostatic tissue w/ chronic
+   inflammation.
+C. R mid (1 core): Benign prostatic tissue w/ chronic
+   inflammation.
+D. R apex, R lat base/mid/apex (4 cores): Benign.
+E. L base, L mid, L apex, L lat base/mid/apex (6 cores):
+   Benign.
+
+Total cores: 14. Benign in 14/14.
+Chronic inflammation in 2 cores (B, C).
+Negative for carcinoma.
+
+Gross: Received in 14 labeled containers, tan cores.
+
+[signed] M. Achterberg-Sowande, MD
+Pathologist, Kingsbridge Urology (fictional)

@@ -1,0 +1,69 @@
+HEPATOLOGY CLINIC - PROGRESS NOTE
+Date of service: 2026-11-12
+Pt: Desmond Okafor-Lindgren   DOB: 1959-01-27   Sex: M
+Provider: Renata Vasquez-Holm, MD (Hepatology)
+
+CC: HCC f/u, lab review
+
+HPI:
+67 y/o M w/ cirrhosis 2/2 chronic HCV (GT1a, s/p ledipasvir-sofosbuvir, SVR12) c/b HCC seg 8 s/p cTACE, here for routine f/u. Feels "about the same." Denies abd pain, jaundice, melena, confusion. Mild fatigue, chronic per pt. Appetite ok. No new swelling per pt, though he notes pants "a little snug" some days.
+
+AFP today 22.5, up from 8.0 in May 2026 (14.2 at dx Dec 2025). Last imaging was post-TACE CT showing LR-TR nonviable seg 8 lesion and LR-3 seg 6 obs.
+
+PMH:
+- Cirrhosis, HCV-related (HCV cured)
+- HCC seg 8, s/p TACE
+- Type 2 diabetes mellitus
+- GERD
+- Hyperlipidemia
+- OA knees
+
+PSH: s/p cTACE seg 8 (IR)
+
+Meds:
+metformin 1000 mg PO BID
+omeprazole 20 mg PO daily
+acetaminophen 500 mg PO q8h prn (max 2 g/day, reviewed)
+loratadine 10 mg PO daily prn
+
+Allergies: NKDA
+
+ROS: 10-pt ROS neg except as per HPI.
+
+Vitals: BP 132/78 | HR 74 | T 36.7 | RR 16 | SpO2 98% RA | Wt 91.2 kg
+
+Exam:
+Gen: NAD, A&O x3
+HEENT: anicteric sclera
+CV: RRR, no m/r/g
+Resp: CTAB
+Abd: soft, NT, mild distension, no fluid wave apprecaited, no HSM palpable
+Ext: trace BLE edema
+Neuro: no asterixis
+
+Labs: AFP 22.5 (today). CMP/CBC/INR reviewed in chart.
+Child-Pugh A6
+MELD 10
+
+A/P:
+67M w/ HCV cirrhosis (SVR), Child-Pugh A6, MELD 10, h/o HCC seg 8 s/p TACE, now w/ rising AFP.
+
+1. HCC surveillance / rising AFP: AFP 22.5, up from 8.0 in May 2026. Concern for recurrence vs progression of the seg 6 LR-3 obs.
+- Surveillance CT now (multiphase liver protocol)
+- Repeat AFP w/ next labs
+- Will present at tumor board pending imaging
+
+2. Cirrhosis, compensated: Child-Pugh A6, MELD 10. Cont current mgmt, low-Na diet reviewed.
+
+3. Transplant: listed for transplant evaluation at Lakeview. Will forward today's labs and CT once resulted.
+
+4. T2DM: on metformin, cont. A1c per PCP.
+
+5. GERD / HLD: stable, per PCP.
+
+F/u: clinic after CT, sooner prn. Pt verbalized understanding.
+
+Reviewed and agree w/ above.
+Renata Vasquez-Holm, MD
+Hepatology
+Electronically signed 2026-11-12

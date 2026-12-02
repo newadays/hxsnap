@@ -1,0 +1,66 @@
+style: fax
+fax_header: FROM: GRANITE BAY IMAGING  FAX 555-0147   05/28/2026 14:32
+pages: 2
+
+GRANITE BAY IMAGING (fictional)
+Diagnostic Radiology - CT / MRI / Ultrasound / X-ray
+2210 Quarry Ridge Rd, Ste 4   Tel 555-0146   Fax 555-0147
+------------------------------------------------------------
+PATIENT: STRZELECKI-AMADI, LEOPOLD        DOB: 09/14/1968
+GBI MRN: 00418832      Sex: M      Accession: GB2605120318
+Exam date: 05/12/2026  Referring: Dr. Talia Wren-Okafor, IM
+------------------------------------------------------------
+
+EXAM: CT CHEST WITHOUT CONTRAST
+
+INDICATION: Lung nodule screening f/u. h/o asbestos exposure.
+
+TECHNIQUE: Helical axial CT of the chest from thoracic inlet
+through upper abdomen w/o IV contrast. Coronal and sagittal
+reformats reviewed. CTDIvol 3.1 mGy.
+
+COMPARISON: Screening CT chest, 2024.
+
+FINDINGS:
+LUNGS/AIRWAYS: New 9 mm solid nodule in the right upper lobe
+(series 3, image 41). Not present on the 2024 screening CT.
+Mild centrilobular emphysema. Central airways patent. No
+consolidation.
+
+PLEURA: Bilateral calcified pleural plaques, diaphragmatic
+and posterolateral, consistent with prior asbestos exposure.
+No pleural effusion. No pneumothorax.
+
+                                   (continued on page 2)
+Page 1 of 2
+---page---
+GRANITE BAY IMAGING (fictional) - CT CHEST w/o CONTRAST
+PATIENT: STRZELECKI-AMADI, LEOPOLD        DOB: 09/14/1968
+Exam date: 05/12/2026                Accession: GB2605120318
+------------------------------------------------------------
+
+MEDIASTINUM/HILA: No enlarged lymph nodes by size criteria.
+Heart size normal. No pericardial effusion.
+
+UPPER ABDOMEN: Limited noncontrast evaluation, unremarkable.
+
+BONES/SOFT TISSUES: Mild degenerative changes thoracic spine.
+No acute osseous abnormality.
+
+IMPRESSION:
+1. New 9 mm solid RUL nodule, Lung-RADS 4A. Recommend CT
+   chest in 3 months or PET/CT.
+2. Bilateral calcified pleural plaques, diaphragmatic and
+   posterolateral, c/w prior asbestos exposure.
+3. Mild centrilobular emphysema.
+
+Findings communicated to referring office by fax.
+
+Electronically signed:
+Marcus Delahunt-Ibe, MD  -  Diagnostic Radiology
+Granite Bay Imaging (fictional)    05/12/2026 16:08
+
+------------------------------------------------------------
+This fax contains confidential health information. If rec'd
+in error pls notify sender at 555-0146 and destroy.
+Page 2 of 2

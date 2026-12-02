@@ -1,0 +1,47 @@
+GASTROENTEROLOGY - PRE-PROCEDURE PROGRESS NOTE
+Date of service: 11/24/2026
+Pt: Moreau-Adeyemi, Philippa   DOB: 12/05/1953   Sex: F
+
+Reason for visit: pre-procedure eval / anticoag plan prior to colonoscopy w/ polypectomy, scheduled 11/28/2026.
+
+HPI: 72 y/o F w/ h/o atrial fibrillation on apixaban, here for periprocedural planning. Pt reports no new GI sx. Denies melena, hematochezia, abd pain. Tolerating diet. Has bowel prep instructions, reviewed again today w/ pt.
+
+PMH:
+- Atrial fibrillation, CHA2DS2-VASc 5
+- Hyperlipidemia
+- GERD
+- Osteoarthritis, knees
+- Seasonal allergies
+
+Meds (reviewed):
+- apixaban 5 mg PO BID (HOLD, see plan)
+- atorvastatin
+- omeprazole
+- loratadine prn
+- acetaminophen prn
+
+Allergies: NKDA
+
+ROS: neg for CP, SOB, palpitations, bleeding/bruising, fevers. Otherwise neg x10 as per HPI.
+
+Vitals: BP 134/78  HR 76 irreg  T 36.7  RR 16  SpO2 97% RA  Wt 68 kg
+
+Exam:
+Gen: NAD, pleasant
+CV: irreg irreg, no m/r/g
+Lungs: CTAB
+Abd: soft, NT/ND, +BS
+Ext: no edema
+
+Assessment/Plan:
+72F w/ AF (CHA2DS2-VASc 5) on apixaban, for colonoscopy w/ polypectomy 11/28/2026.
+1. Anticoagulation: apixaban held starting 11/24, last dose taken evening of 11/23, per periprocedural protocol. No bridging. Resume timing per endoscopist post-polypectomy, depending on number/size of polyps removed.
+2. Pt counseled to call or go to ED for any new neuro sx (face droop, arm/leg weakness, speech change), chest pain, or bleeding while off anticoag. Pt verbalized understanding.
+3. Bowel prep reviewed. Clear liquids day prior.
+4. Cont other home meds.
+
+Reviewed and agree w/ plan.
+
+Electronically signed:
+Dana R. Whitcombe, NP - Gastroenterology
+Attending: Marcus T. Ellery, MD

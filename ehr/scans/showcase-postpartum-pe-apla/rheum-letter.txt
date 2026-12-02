@@ -1,0 +1,64 @@
+style: fax
+fax_header: FROM: CEDAR HOLLOW RHEUMATOLOGY  FAX 555-0147   10/19/2021 14:32
+pages: 2
+
+CEDAR HOLLOW RHEUMATOLOGY (fictional)
+2210 Larkspur Ave, Suite 300 | Ph 555-0146 | Fax 555-0147
+------------------------------------------------------------
+Date: 10/04/2021
+
+RE: Noemi Castellanos-Whitfield     DOB: 06/30/1992
+
+To: Dr. Imogen Bracewell, Primary Care (fictional)
+
+Dear Dr. Bracewell,
+
+Thank you for referring Ms. Castellanos-Whitfield, a 29 y/o
+female, for eval of thrombophilia after a left
+femoral-popliteal DVT in August 2021. She is currently on
+warfarin, tolerating it w/o bleeding. Leg swelling improving.
+No c/o rash, oral ulcers, joint pain. Exam unremarkable today,
+L calf mildly fuller than R, nontender.
+
+Labs:
+ - Lupus anticoagulant: POSITIVE
+ - Anticardiolipin IgG: 68
+ - Anti-beta2 glycoprotein I IgG: 54
+Repeat testing at 12 weeks confirmed persistent positivity.
+
+Assessment: Antiphospholipid syndrome, triple positive
+(LA +, aCL IgG +, anti-b2GPI IgG +), w/ provoking event of
+L fem-pop DVT as above.
+
+Plan:
+1. Continue warfarin, goal INR 2 to 3, for at least 6 months.
+   INR monitoring per your office / anticoag clinic.
+2. Given triple positivity, I would favor reassessment rather
+   than automatic d/c at 6 mo - will discuss at f/u.
+3. Avoid estrogen-containing contraception.
+---page---
+CEDAR HOLLOW RHEUMATOLOGY (fictional)
+RE: Noemi Castellanos-Whitfield     DOB: 06/30/1992   Pg 2
+------------------------------------------------------------
+
+4. Pregnancy: pt counseled. In any future pregnancy she will
+   need low-molecular-weight heparin through pregnancy and
+   for 6 weeks postpartum. Warfarin should be stopped and
+   switched to LMWH before/at confirmation of pregnancy -
+   pls have her contact us or OB promptly if pregnant.
+5. F/u in our clinic in 3 months, sooner prn.
+
+Please don't hesitate to call w/ questions.
+
+Sincerely,
+
+
+/s/ Theodora Vance-Okafor, MD
+Theodora Vance-Okafor, MD (fictional)
+Rheumatology, Cedar Hollow Rheumatology
+
+cc: patient chart
+
+CONFIDENTIALITY NOTICE: This fax contains protected health
+information intended only for the named recipient. If rcvd
+in error pls notify sender at 555-0146 and destroy.

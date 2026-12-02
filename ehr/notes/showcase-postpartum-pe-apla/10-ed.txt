@@ -1,0 +1,54 @@
+EMERGENCY DEPARTMENT PHYSICIAN NOTE
+Pt: Castellanos-Whitfield, Noemi    DOB: 06/30/1992    Sex: F
+Date of service: 11/27/2026
+Arrival mode: ambulatory, triaged ESI 2
+
+CC: SOB, chest pain
+
+HPI:
+34 y/o F, 3 wks s/p c-section, p/w 2 days of dyspnea and pleuritic CP, worse w/ deep breath. Reports she stopped her enoxaparin injections about a week ago d/t bruising at injection sites. Denies hemoptysis, fever. No syncope. Currently breastfeeding.
+
+PMH: seasonal allergies, GERD
+PSH: c-section (see HPI)
+Meds: enoxaparin SQ daily (pt stopped, see HPI), PNV, loratadine prn
+Allergies: NKDA (per triage)
+Social: lives w/ husband + newborn, no tobacco/etoh
+
+ROS:
+Const: neg fever/chills, + fatigue
+CV: + CP (pleuritic), neg palpitations
+Resp: + SOB, neg cough
+GI: neg n/v
+GU: lochia decreasing per pt
+MSK: neg
+All other systems reviewed and neg except as per HPI
+
+Vitals: T 37.0  HR 118  BP 124/78  RR 22  SpO2 93% on RA
+
+Exam:
+Gen: uncomfortable appearing, speaking full sentences
+HEENT: NCAT, MMM
+CV: tachy, regular, no m/r/g
+Lungs: CTAB, no wheezes, mildly tachypneic
+Abd: soft, low transverse incision c/d/i, no erythema/drainage
+Ext: scattered ecchymoses abd wall at inj sites, no obvious LE edema, calves nontender
+Neuro: A&Ox3, nonfocal
+
+Labs: D-dimer elevated. CBC/BMP pending.
+ECG: sinus tach, no acute ST changes
+
+A/P:
+34F 3 wks postpartum s/p c-section, off enoxaparin ~1 wk, now w/ dyspnea, pleuritic CP, tachycardia, borderline hypoxia, elevated D-dimer. Concern for PE.
+- CTA chest to r/o PE
+- O2 prn to keep sat >92%
+- trend vitals on monitor
+- further mgmt pending imaging
+- pt breastfeeding, pharmacy to review meds for lactation compatibility
+- d/w pt, she agrees w/ plan
+
+Triage note reviewed and agree.
+
+Electronically signed:
+Dariela Montferrand, MD
+Emergency Medicine, Harlow Ridge Regional Medical Center
+11/27/2026

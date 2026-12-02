@@ -1,0 +1,70 @@
+style: fax
+fax_header: FROM: ST. BRENDAN VASCULAR  FAX 555-0147   04/02/2019 14:22
+pages: 2
+
+ST. BRENDAN VASCULAR (fictional)
+Vascular & Endovascular Surgery
+Main OR / Ambulatory Surgery Records
+
+OPERATIVE REPORT
+Patient: Philippa Moreau-Adeyemi     DOB: 12/05/1953
+Date of procedure: 03/20/2019
+Surgeon: Desmond K. Halloran, MD
+Asst: R. Okonkwo, PA-C
+Anesthesia: General endotracheal
+
+PREOPERATIVE DIAGNOSIS:
+Symptomatic right internal carotid artery stenosis, 80%
+(right hemispheric TIA).
+
+POSTOPERATIVE DIAGNOSIS: Same.
+
+PROCEDURE:
+Right carotid endarterectomy with bovine pericardial
+patch angioplasty.
+
+INDICATIONS:
+65 y/o F w/ right hemispheric TIA, workup showing 80% right
+ICA stenosis. Contralateral left ICA 40 to 50%. PMH also
+hyperlipidemia, GERD, seasonal allergies. Risks/benefits/
+alternatives d/w pt incl stroke, MI, nerve injury, bleeding,
+infection. Pt wishes to proceed, consent signed.
+
+FINDINGS:
+Heavily calcified, ulcerated plaque at the right carotid
+bifurcation extending into prox ICA, causing approx 80%
+luminal narrowing. Good backbleeding from ICA. Distal
+endpoint clean and tacked down well.
+---page---
+ST. BRENDAN VASCULAR (fictional) - OPERATIVE REPORT, p.2
+Patient: Philippa Moreau-Adeyemi     DOB: 12/05/1953
+
+DESCRIPTION OF PROCEDURE:
+Pt supine, neck extended, head turned to left. Right neck
+prepped and draped sterile. Incision along ant border of
+SCM. Platysma divided. Facial vein ligated and divided.
+CCA, ECA and ICA dissected out and controlled; hypoglossal
+and vagus nn identified and preserved. Vessels clamped.
+Longitudinal arteriotomy CCA into ICA. Endarterectomy
+performed in standard fashion, plaque removed en bloc.
+Arteriotomy closed with bovine pericardial patch, running
+6-0 Prolene. Flushed and clamps released in sequence (ECA
+first). Good Doppler signals in ICA and ECA. Hemostasis
+obtained. Platysma and skin closed in layers.
+
+EBL: 75 mL.   Complications: none apparent.
+Specimen: carotid plaque to pathology.
+
+Pt awoke in OR moving all extremities, tongue midline,
+no new neuro deficit. To PACU in stable cond.
+
+PLAN: Neuro checks, BP control, cont aspirin and statin,
+f/u clinic 2 wks w/ carotid duplex. Surveillance of left
+ICA 40 to 50% stenosis.
+
+Electronically signed:
+Desmond K. Halloran, MD
+Vascular Surgery, St. Brendan Vascular (fictional)
+03/20/2019
+
+cc: PCP

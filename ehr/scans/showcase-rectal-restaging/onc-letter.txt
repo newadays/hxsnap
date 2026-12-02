@@ -1,0 +1,65 @@
+style: fax
+fax_header: FROM: HARBORVIEW CANCER INSTITUTE  FAX 555-0142   03/09/2023 14:17
+pages: 2
+
+HARBORVIEW CANCER INSTITUTE (fictional)
+Division of Medical Oncology
+1200 Waterline Ave, Ste 400   Tel 555-0141   Fax 555-0142
+
+RE: Rosalind Achterberg-Nkemelu      DOB: 05/19/1964
+                                              Page 1 of 2
+03/02/2023
+
+To: Marguerite Ellison-Faye, MD
+    Lakeshore Family Medicine
+
+Dear Dr. Ellison-Faye,
+
+Thank you for referring Ms. Achterberg-Nkemelu, a pleasant
+58 y/o woman whom I saw today in consultation for newly dx'd
+rectal adenocarcinoma. Outside colonoscopy/bx (02/08/2023)
+reviewed.
+
+STAGING:
+ - MRI pelvis: cT3N1, mesorectal fascia clear.
+ - CT chest/abd/pelvis: no distant metastases.
+ - Baseline CEA 6.2.
+ Clinical stage: cT3N1M0.
+
+PMH: HTN, hypothyroidism, knee OA, seasonal allergies
+Meds: levothyroxine, lisinopril, loratadine prn
+Allergies: NKDA
+Social: Retired teacher. Never smoker. Lives w/ husband.
+Exam: well appearing, ECOG 0. Abd soft, NT/ND.
+---page---
+HARBORVIEW CANCER INSTITUTE (fictional)
+Division of Medical Oncology
+
+RE: Rosalind Achterberg-Nkemelu      DOB: 05/19/1964
+                                              Page 2 of 2
+
+ASSESSMENT/PLAN:
+Locally advanced rectal adenocarcinoma, cT3N1, MRF clear, no
+distant dz. We discussed total neoadjuvant therapy (TNT) at
+length and she is agreeable:
+ 1. Long-course chemoradiation 50.4 Gy w/ concurrent
+    capecitabine, March to April 2023 (rad onc to coordinate
+    sim/start).
+ 2. Then FOLFOX x 4 cycles.
+ 3. Then surgery - will refer to colorectal surgery for
+    planning after restaging.
+Will trend CEA thru treatment. Pt given written info on
+capecitabine toxicites (hand-foot, diarrhea). She knows to
+call w/ any concerns.
+
+Thank you for this kind referal. I will keep you updated as
+she proceeds through treatment.
+
+Sincerely,
+
+/s/ Tobias Vanterpool-Reyes, MD
+Medical Oncology
+Harborview Cancer Institute (fictional)
+Dictated 03/02/2023, not read back
+
+cc: Radiation Oncology

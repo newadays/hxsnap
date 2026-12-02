@@ -1,0 +1,37 @@
+SURGICAL PATHOLOGY REPORT
+
+Patient: Achterberg-Nkemelu, Rosalind    DOB: 05/19/1964    Sex: F
+Accession: SP23-048817    Report date: 07/21/2023
+Attending surgeon: see OR record
+
+SPECIMEN:
+Rectum, low anterior resection
+
+CLINICAL HISTORY:
+Rectal adenocarcinoma s/p total neoadjuvant therapy. Near-complete clinical response. LAR w/ diverting loop ileostomy.
+
+GROSS DESCRIPTION:
+Received fresh, labeled with pt name and "rectum, LAR," a segment of rectosigmoid w/ attached mesorectum, stapled at both ends. A tan-pink ulcerated scar-like area w/ mild puckering is located toward the distal end. The serosa is smooth and glistening away from the lesion. The radial/mesorectal surface is inked blue. Dissection of the mesorectal fat yields 18 lymph nodes. Representative sections are submitted, with the entire tumor bed submitted.
+
+MICROSCOPIC DESCRIPTION:
+Sections show treatment effect w/ fibrosis and mucin pools in the bowel wall. Small residual groups of moderately differentiated adenocarcinoma are present and extend into the muscularis propria. No lymphovascular or perineural invasion is identified. All lymph nodes are negative for carcinoma.
+
+DIAGNOSIS:
+Rectum, low anterior resection:
+- Residual adenocarcinoma, moderately differentiated, w/ treatment effect.
+- All margins negative for carcinoma.
+- Eighteen lymph nodes negative for carcinoma (0/18).
+
+SYNOPTIC SUMMARY:
+Procedure: Low anterior resection
+Histologic type: Adenocarcinoma
+Histologic grade: Moderately differentiated
+Treatment effect: Tumor regression grade 1 (near-complete response)
+Lymphovascular invasion: Not identified
+Perineural invasion: Not identified
+Margins: All negative
+Distal margin: 2.5 cm
+Regional lymph nodes: 0/18 involved
+Pathologic stage: ypT2 N0
+
+Electronically signed by: Thaddeus Vorlicek-Amari, MD, Anatomic Pathology, 07/21/2023 15:42

@@ -1,0 +1,63 @@
+ONCOLOGY PROGRESS NOTE - SURVEILLANCE
+Date of service: 11/10/2026
+Patient: Achterberg-Nkemelu, Rosalind   DOB: 05/19/1964   Sex: F
+Provider: Tamsin Olabode-Reyes, MD, Medical Oncology
+
+CHIEF COMPLAINT: Routine surveillance f/u, rectal adenocarcinoma
+
+ONCOLOGIC HISTORY (copied forward):
+- Rectal adenocarcinoma dx 02/2023, mod diff, MMR proficient. Staged cT3N1, MRF clear, no distant mets. Baseline CEA 6.2.
+- TNT: LCCRT 50.4 Gy w/ capecitabine, then FOLFOX x4.
+- s/p lap LAR w/ diverting loop ileostomy 07/18/2023. Path ypT2N0 (0/18), TRG 1, margins neg, no LVI/PNI.
+- On surveillance. CEA normal, no evidence of recurrence.
+
+INTERVAL HISTORY:
+Pt here for routine surveillance. Feels well, no complaints. Denies abd pain, wt loss, rectal bleeding, change in bowel habits, cough. Wt stable. Of note, MRI liver recommended after 05/22/2026 CT was never scheduled. Pt states she was traveling and it fell through the cracks.
+
+ROS: 10-pt ROS neg except as per HPI.
+
+PMH (copied forward): HTN, hypothyroidism, knee OA
+Social: retired teacher, never smoker
+
+MEDICATIONS:
+levothyroxine PO daily
+lisinopril PO daily
+
+Allergies: NKDA
+
+VITALS: BP 132/78  HR 74  T 98.1  RR 16  SpO2 98% RA  Wt stable vs prior
+
+EXAM:
+Gen: NAD, well appearing
+HEENT: anicteric, MMM
+Neck: no LAD, no supraclav nodes
+CV: RRR, no m/r/g
+Lungs: CTAB
+Abd: soft, NT/ND, well healed lap incisions, no HSM, no masses
+Ext: no edema
+Neuro: A&O x3, nonfocal
+
+LABS:
+CEA today 9.6
+CEA 05/2026 4.8
+CEA 01/2024 2.1
+
+IMAGING:
+CT CAP 05/22/2026: new 6 mm hypoattenuating lesion hepatic seg 7, too small to characterize, MRI liver recommended. Anastomosis w/o mass. 3 mm RLL nodule stable since 2024. No LAD.
+MRI liver: NOT DONE
+
+ASSESSMENT:
+61 yo F w/ h/o rectal adenocarcinoma, ypT2N0 s/p TNT and LAR 07/2023, on surveillance. CEA rising, 2.1 (01/2024) -> 4.8 (05/2026) -> 9.6 today. Combined w/ the indeterminate 6 mm seg 7 liver lesion on May CT, never worked up, concerning for recurrence. Clinically asymptomatic, wt stable.
+
+PLAN:
+1. Restaging CT chest/abd/pelvis w/ contrast now, ordered today.
+2. MRI liver to follow. Scheduling to call pt directly. Discussed importance of not missing this again.
+3. Will review results w/ pt at f/u visit, and refer to tumor board if recurrence is confirmed.
+4. HTN, hypothyroidism: continue lisinopril, levothyroxine per PCP.
+5. RTC after imaging.
+
+Pt verbalized understanding, all questions answered.
+
+Tamsin Olabode-Reyes, MD
+Medical Oncology
+Electronically signed 11/10/2026 15:42

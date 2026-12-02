@@ -1,0 +1,62 @@
+style: fax
+fax_header: FROM: MILLBROOK COMMUNITY HOSPITAL ED  FAX 555-0137   11/27/2026 08:14
+pages: 3
+
+MILLBROOK COMMUNITY HOSPITAL (fictional)
+Emergency Department - 1200 Orchard Rd - Tel 555-0136
+INTERHOSPITAL TRANSFER FORM                       Page 1 of 3
+
+Pt: FERREIRA-ASHDOWN, Bartholomew    DOB: 08/02/1945   Sex: M
+Date: 11/27/2026        Arrived from: Willow Creek nursing fac.
+
+Age 81 y/o M from Willow Creek nursing facility.
+HPI: unwitnessed fall at 05:30, found on floor by staff.
+h/o dementia per facility. Brought in by EMS.
+Initial GCS 14. C-collar per EMS.
+
+Reason for transfer: NO NEUROSURGERY AVAILABLE at this facility
+Dx: acute R SDH - see CT report attached (pg 2)
+Anticoag: APIXABAN - see MAR attached (pg 3)
+Reversal: NOT given here, deferred to receiving hospital
+Accepting svc: Neurosurgery / ED
+Mode: ALS ambulance
+
+Sending MD: ______________________________
+            R. Okonkwo-Vale, MD  (ED attending)
+---page---
+MILLBROOK COMMUNITY HOSPITAL (fictional)
+Department of Radiology                           Page 2 of 3
+
+Pt: FERREIRA-ASHDOWN, Bartholomew    DOB: 08/02/1945
+Exam: CT HEAD WITHOUT CONTRAST     Date/Time: 11/27/2026 06:40
+Indication: fall, on anticoagulation
+
+FINDINGS:
+Acute right frontoparietal subdural hematoma, max thickness
+7 mm. 3 mm leftward midline shift.
+No skull fracture identified.
+Chronic small vessel ischemic chg, age approp vol loss.
+
+IMPRESSION:
+1. Acute R frontoparietal SDH, 7 mm, w/ 3 mm leftward MLS.
+2. No skull fracture.
+Results called to ED physician.
+
+Electronically signed: T. Haverlund-Price, MD  (Radiology)
+---page---
+WILLOW CREEK NURSING FACILITY - MEDICATION ADMIN RECORD
+(copy attached by Millbrook Community Hospital (fictional) ED)
+                                                  Page 3 of 3
+Resident: FERREIRA-ASHDOWN, Bartholomew   DOB: 08/02/1945
+
+Apixaban 5 mg PO BID
+   last dose given 11/26 21:00 ... initials MK
+Donepezil PO ................... per MAR
+Metoprolol PO .................. per MAR
+Amlodipine PO .................. per MAR
+
+NOTE: apixaban reversal not given at Millbrook - deferred to
+receiving hospital.
+
+Reviewed: ______________________________
+          R. Okonkwo-Vale, MD   11/27/2026

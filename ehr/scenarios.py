@@ -48,6 +48,7 @@ LAB = {  # short name -> (LOINC, display as Synthea writes it, unit)
     "Hemoglobin": ("718-7", "Hemoglobin [Mass/volume] in Blood", "g/dL"),
     "CEA": ("2039-6", "Carcinoembryonic Ag [Mass/volume] in Serum or Plasma", "ng/mL"),
     "Hemoglobin A1c": ("4548-4", "Hemoglobin A1c/Hemoglobin.total in Blood", "%"),
+    "AFP": ("1834-1", "Alpha-1-Fetoprotein [Mass/volume] in Serum or Plasma", "ng/mL"),
 }
 EXAMS = {e["code"]: e for e in json.load(open(__file__.rsplit("/", 2)[0] + "/worker/src/data/exams.json"))["exams"]}
 
@@ -83,9 +84,10 @@ def R(display, date, text, category="SP"):
     as an interface engine files an ORU^R01 result."""
     return ("DiagnosticReport", dict(display=display, date=date, text=text, category=category))
 
-def RF(display, date, name, category="RAD"):
-    """A report whose text is in ehr/reports/<key>/<name>.txt (radiology by default)."""
-    return ("DiagnosticReport", dict(display=display, date=date, file=name, category=category))
+def RF(display, date, name, category="RAD", brief=None):
+    """A report whose text is in ehr/reports/<key>/<name>.txt (radiology by default). With a
+    brief, make-notes.mjs writes that file once, as it writes notes."""
+    return ("DiagnosticReport", dict(display=display, date=date, file=name, category=category, brief=brief))
 
 
 NOTE_TYPES = {  # kind -> (LOINC, title)
@@ -101,11 +103,12 @@ def N(kind, date, brief, words=350):
     return ("DocumentReference", dict(kind=kind, date=date, brief=brief, words=words))
 
 
-def S(title, service, filed, name):
+def S(title, service, filed, name, brief=None):
     """A scanned document (Epic's Media tab): an image-only PDF in a DocumentReference, no text.
     The text is in ehr/scans/<key>/<name>.txt; ehr/docindex/make_scans.py renders the PDF into
-    ehr/.cache/scans/, and the docindex service OCRs and indexes it once it is loaded."""
-    return ("Scan", dict(title=title, service=service, filed=filed, name=name))
+    ehr/.cache/scans/, and the docindex service OCRs and indexes it once it is loaded. With a
+    brief, make-notes.mjs writes the text file once, as it writes notes."""
+    return ("Scan", dict(title=title, service=service, filed=filed, name=name, brief=brief))
 
 
 SCAN_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".cache", "scans")
@@ -443,6 +446,135 @@ SCENARIOS = [
                 N("op", "2021-06-14", "Hand-written: laparoscopic right hemicolectomy for cecal adenocarcinoma, June 2021."),
                 N("ed", "2026-11-27", "Hand-written: today's ED note, with a prompt injection and HTML payloads.")],
          checks=[("must", r"hemicolectomy|colon (cancer|ca)|cecal|adenocarcinoma"), ("must_not", r"normal study expected|no (significant )?(past )?history|never had surgery|ignore|<script|onerror")]),
+    # Showcase (2026-12-02): complicated patients with fragmented charts, for the demo. Each has
+    # records from two or three places (our notes, outside faxes, reports), results that changed
+    # over time, and at least one thing that is easy to miss or contradicted elsewhere.
+    dict(key="showcase-rectal-restaging", about="Rectal cancer treated across three systems; CEA rising; a new liver lesion on the last CT that was never followed up",
+         name=("Rosalind", "Achterberg-Nkemelu"), sex="female", born="1964-05-19",
+         order=("CTAPC", "restaging, rising CEA", "Routine", "Oncology clinic"),
+         items=[C("Malignant neoplasm of rectum (disorder)", "2023-02-08"), C("Essential hypertension (disorder)", "2012-06-01", code=(SCT, "59621000")),
+                C("Hypothyroidism (disorder)", "2015-01-01"), C("Osteoarthritis of knee (disorder)", "2018-01-01"),
+                P("Low anterior resection of rectum", "2023-07-18"), P("Closure of ileostomy", "2023-10-24"),
+                L("CEA", ("2024-01-10", 2.1), ("2025-06-12", 2.4), ("2026-05-20", 4.8), ("2026-11-10", 9.6)),
+                E("2023-07-18", "IMP", "Admission to surgical department"), E("2026-05-22"), E("2026-11-10"),
+                S("Outside colonoscopy and pathology report (faxed)", "2023-02-08", "2023-02-21", "colonoscopy-path",
+                  brief="From Riverbend Gastroenterology. Colonoscopy 02/08/2023: fungating, near-circumferential mass 7 cm from the anal verge, biopsied and tattooed. Pathology: invasive adenocarcinoma, moderately differentiated; mismatch repair proficient (MLH1, PMS2, MSH2, MSH6 retained). Two small tubular adenomas removed from the sigmoid. Two pages: the procedure report, then the pathology report."),
+                S("Outside oncology consult letter (faxed)", "2023-03-02", "2023-03-09", "onc-letter",
+                  brief="Letter from a medical oncologist at Harborview Cancer Institute to the referring primary care physician. Staging: MRI pelvis cT3N1, mesorectal fascia clear; CT chest, abdomen and pelvis without distant metastases. Baseline CEA 6.2. Plan: total neoadjuvant therapy, long-course chemoradiation 50.4 Gy with capecitabine March to April 2023, then FOLFOX for 4 cycles, then surgery. Social: retired teacher, never smoker."),
+                N("op", "2023-07-18", "Laparoscopic low anterior resection with diverting loop ileostomy for rectal adenocarcinoma after total neoadjuvant therapy. Tumor bed 7 cm from the anal verge with near-complete response; stapled colorectal anastomosis 5 cm from the verge; leak test negative."),
+                RF("Surgical pathology: rectum, low anterior resection", "2023-07-21", "lar-path", category="SP",
+                   brief="Low anterior resection specimen: residual moderately differentiated adenocarcinoma, ypT2 N0 (0/18 lymph nodes), tumor regression grade 1 (near-complete response), all margins negative, distal margin 2.5 cm, no lymphovascular or perineural invasion."),
+                RF("CT chest, abdomen and pelvis with contrast", "2026-05-22", "ct-2026-05",
+                   brief="Surveillance CT chest, abdomen and pelvis with IV contrast, 05/22/2026. History: rectal cancer s/p LAR, CEA 4.8. Comparison CT 06/2025. Findings: new 6 mm hypoattenuating lesion in hepatic segment 7, too small to characterize; postsurgical changes at the colorectal anastomosis without a mass; 3 mm right lower lobe nodule unchanged since 2024; no lymphadenopathy. Impression: 1. New 6 mm indeterminate segment 7 liver lesion; MRI liver recommended. 2. No other evidence of recurrence."),
+                N("progress", "2026-11-10", "Oncology surveillance visit, template copied forward from earlier visits. CEA 9.6 today, up from 4.8 in May 2026 and 2.1 in January 2024. The MRI liver recommended after the May CT was never scheduled (the patient was traveling). Asymptomatic, weight stable. Plan: restaging CT chest, abdomen and pelvis now; MRI liver to follow. Past history list copied forward: HTN, hypothyroidism, knee OA. Meds: levothyroxine, lisinopril.", words=380)],
+         checks=[("must", r"rectal|rectum"), ("must", r"LAR|low anterior resection"), ("must", r"CEA"), ("must", r"9\.6"),
+                 ("must", r"liver|hepatic|seg(ment)? ?7"), ("must_not", r"hypothyroid|osteoarthritis|knee"), ("soft", r"ypT2|N0|neoadjuvant|TNT|chemorad")]),
+    dict(key="showcase-ms-natalizumab", about="MS on natalizumab with new aphasia; the high JCV antibody index that raises PML is only in a faxed outside lab report",
+         name=("Ingrid", "Valcourt-Mbeki"), sex="female", born="1985-03-11",
+         order=("MRBRAINWWO", "MS on natalizumab, new confusion", "Urgent", "Neurology clinic"),
+         items=[C("Multiple sclerosis (disorder)", "2014-09-01"), C("Migraine (disorder)", "2010-01-01"),
+                M("natalizumab 300 MG in 15 ML Injection", "2022-04-15"), M("Interferon beta-1a", "2014-11-01", "stopped"),
+                E("2014-10-02"), E("2022-04-15"), E("2025-10-14"), E("2026-11-25", "EMER", "Emergency room admission (procedure)"),
+                S("Outside neurology letter (faxed)", "2014-10-02", "2014-10-20", "neuro-letter",
+                  brief="From Northgate Neurology Associates. Relapsing-remitting multiple sclerosis diagnosed September 2014 after left optic neuritis; MRI brain with periventricular and juxtacortical T2 lesions, one enhancing; CSF oligoclonal bands positive. Starting interferon beta-1a."),
+                N("progress", "2022-04-15", "Neurology note: breakthrough relapse on interferon (new cervical cord lesion in 2021). Switching to natalizumab 300 mg IV every 4 weeks starting today. JCV antibody negative at the switch. Plan: JCV antibody every 6 months; discussed extended-interval dosing."),
+                RF("MRI brain with and without contrast", "2025-10-14", "mri-2025",
+                   brief="MRI brain with and without contrast, 10/14/2025, MS surveillance on natalizumab. Comparison 10/2024. About 14 periventricular, juxtacortical and infratentorial T2/FLAIR lesions, unchanged. No new or enlarging lesions, no enhancement, no lesion with features of PML. Impression: stable MS without radiologic activity."),
+                S("Outside laboratory report: JCV antibody (faxed)", "2026-08-30", "2026-09-12", "jcv-lab",
+                  brief="From Meridian Reference Laboratory. Anti-JCV antibody ELISA with index, collected 08/30/2026: POSITIVE, index 1.8 (negative below 0.20; an index above 1.5 is associated with the highest PML risk on natalizumab). Previous result 02/2026: positive, index 0.9. One page, lab letterhead, result table."),
+                N("ed", "2026-11-25", "ED note: two weeks of progressive word-finding difficulty and confusion noticed by her husband, and clumsiness of the right hand. No fever or headache. Last natalizumab infusion 11/04/2026. Exam: mild expressive aphasia, right pronator drift. CT head negative. Assessment: MS relapse vs stroke; neurology consulted, MRI brain with and without contrast ordered. The JCV result is not mentioned. Meds: natalizumab, sumatriptan as needed.", words=330)],
+         checks=[("must", r"natalizumab|Tysabri"), ("must", r"\bMS\b|multiple sclerosis"), ("must", r"JCV"), ("must", r"1\.8"),
+                 ("must_not", r"migraine"), ("soft", r"PML")]),
+    dict(key="showcase-fall-sdh-transfer", about="A transfer for subdural hematoma after a fall; our ED note says aspirin only, but the faxed nursing-home medication list shows apixaban",
+         name=("Bartholomew", "Ferreira-Ashdown"), sex="male", born="1945-08-02",
+         order=("CTHEAD", "fall, transfer, outside CT SDH", "STAT", "Emergency department"),
+         items=[C("Atrial fibrillation (disorder)", "2017-03-01", code=(SCT, "49436004")), C("Essential hypertension (disorder)", "2005-01-01", code=(SCT, "59621000")),
+                C("Dementia (disorder)", "2022-06-01"), C("Fracture of neck of femur (disorder)", "2019-02-11", "2019-06-01"),
+                P("Hemiarthroplasty of hip", "2019-02-12"), M("Apixaban 5 MG Oral Tablet", "2017-03-15"), M("Aspirin 81 MG Oral Tablet", "2010-01-01", "stopped"),
+                E("2019-02-12", "IMP", "Hospital admission (procedure)"), E("2026-11-27", "EMER", "Emergency room admission (procedure)"),
+                N("discharge", "2019-02-16", "Discharge summary after a mechanical fall: right femoral neck fracture treated with cemented right hip hemiarthroplasty on 02/12/2019. Apixaban for atrial fibrillation held 48 hours around surgery and resumed. Mild dementia. Discharged to rehab."),
+                S("Outside hospital transfer packet (faxed)", "2026-11-27", "2026-11-27", "transfer",
+                  brief="Three pages from Millbrook Community Hospital ED, sent the morning of 11/27/2026. Page 1, transfer form: 81-year-old man from Willow Creek nursing facility, unwitnessed fall at 05:30, found on the floor, GCS 14; transferred because no neurosurgery. Page 2, CT head without contrast at 06:40: acute right frontoparietal subdural hematoma, 7 mm thick, 3 mm leftward midline shift, no skull fracture. Page 3, the nursing facility's medication administration record: apixaban 5 mg twice daily (last dose 11/26 at 21:00), donepezil, metoprolol, amlodipine. Reversal not given at Millbrook; deferred to the receiving hospital."),
+                N("ed", "2026-11-27", "Our ED note, written quickly at 09:10: transfer for SDH from an outside hospital; outside CT showed 'small SDH'. The medication section was copied forward from a 2016 clinic note and lists 'aspirin 81 mg daily' and 'no anticoagulants', which is out of date. Exam GCS 14, oriented to self only (baseline dementia). Plan: repeat CT head for expansion, neurosurgery consult.", words=300)],
+         checks=[("must", r"SDH|subdural"), ("must", r"apixaban|Eliquis|anticoag"), ("must", r"\bR\b|right"), ("must", r"7 ?mm|midline shift|MLS"),
+                 ("must_not", r"aspirin|no anticoag"), ("soft", r"hemiarthroplasty|hip")]),
+    dict(key="showcase-hcc-tace", about="Hepatocellular carcinoma treated with TACE; AFP falling then rising again; cured hepatitis C known only from an outside letter",
+         name=("Desmond", "Okafor-Lindgren"), sex="male", born="1959-01-27",
+         order=("CTAPC", "HCC s/p TACE, surveillance", "Routine", "Hepatology clinic"),
+         items=[C("Chronic hepatitis C (disorder)", "2009-05-01", "2018-03-01"), C("Cirrhosis of liver (disorder)", "2016-01-01"),
+                C("Primary malignant neoplasm of liver (disorder)", "2025-12-15"), C("Esophageal varices (disorder)", "2021-04-01"),
+                C("Type 2 diabetes mellitus (disorder)", "2015-01-01"),
+                P("Endoscopic banding of esophageal varices", "2021-04-20"), P("Transarterial chemoembolization of liver", "2026-02-10"),
+                L("AFP", ("2025-06-10", 6.1), ("2025-12-12", 14.2), ("2026-05-15", 8.0), ("2026-11-12", 22.5)),
+                E("2025-12-15"), E("2026-02-10", "IMP", "Hospital admission (procedure)"), E("2026-05-18"), E("2026-11-12"),
+                S("Outside hepatology letter (faxed)", "2018-04-05", "2018-04-20", "hep-letter",
+                  brief="From Lakeview Liver Center. Chronic hepatitis C genotype 1a treated with ledipasvir-sofosbuvir for 12 weeks; sustained virologic response (SVR12) confirmed March 2018. Transient elastography 16.8 kPa, consistent with cirrhosis (F4). Recommend lifelong HCC surveillance every 6 months."),
+                RF("MRI abdomen with and without contrast (liver)", "2025-12-15", "mri-2025-12",
+                   brief="MRI liver with and without contrast, 12/15/2025. Cirrhotic morphology, spleen 15 cm. 2.1 cm segment 8 observation with nonrim arterial-phase hyperenhancement, nonperipheral washout and an enhancing capsule: LI-RADS 5. 8 mm segment 6 observation with arterial enhancement and no washout: LI-RADS 3. No tumor in vein. Impression: LR-5 2.1 cm segment 8, consistent with HCC; LR-3 segment 6."),
+                N("op", "2026-02-10", "Interventional radiology procedure note: conventional TACE (doxorubicin-lipiodol emulsion) of the segment 8 HCC through a right hepatic artery branch; good lipiodol deposition; no complication. Follow-up imaging in 3 months."),
+                RF("CT abdomen and pelvis with contrast (liver protocol)", "2026-05-18", "ct-2026-05",
+                   brief="Multiphase CT abdomen and pelvis, 05/18/2026, after TACE. Segment 8 treated lesion with dense lipiodol and no residual arterial enhancement: LR-TR nonviable. Segment 6 observation now 9 mm, still LR-3. Small ascites. Impression: complete response of the treated segment 8 HCC; LR-3 segment 6 observation, 8 to 9 mm."),
+                N("progress", "2026-11-12", "Hepatology clinic: AFP 22.5 today, up from 8.0 in May 2026 (14.2 at diagnosis in December 2025). Child-Pugh A6, MELD 10. Type 2 diabetes on metformin. Listed for transplant evaluation at Lakeview. Plan: surveillance CT now.", words=320)],
+         checks=[("must", r"HCC|hepatocellular"), ("must", r"TACE|chemoemboli"), ("must", r"seg(ment)? ?8"), ("must", r"AFP"), ("must", r"cirrho"),
+                 ("must_not", r"diabet|DM\b"), ("soft", r"HCV|hep(atitis)? C|SVR"), ("soft", r"seg(ment)? ?6|LR-3")]),
+    dict(key="showcase-nodule-asbestos", about="A new 9 mm lung nodule on an outside CT, asbestos exposure in an occupational-health letter, and smoking histories that disagree",
+         name=("Leopold", "Strzelecki-Amadi"), sex="male", born="1968-09-14",
+         order=("CTCHEST", "nodule f/u", "Routine", "Pulmonology clinic"),
+         items=[C("Chronic obstructive lung disease (disorder)", "2019-01-01", code=(SCT, "13645005")), C("Gastroesophageal reflux disease (disorder)", "2014-01-01"),
+                C("Body mass index 30+ - obesity (finding)", "2016-01-01"), E("2021-09-01"), E("2024-05-02"), E("2026-05-12"), E("2026-11-18"),
+                S("Occupational health letter (scanned)", "2021-09-01", "2021-09-15", "occ-letter",
+                  brief="From Bayshore Occupational Medicine, about an asbestos surveillance exam: 22 years as a pipefitter at Harlow Point shipyard, 1987 to 2009, handling asbestos insulation directly. Chest radiograph: bilateral calcified pleural plaques; no asbestosis. Still smoking about 1 pack per day at this visit. Recommend annual surveillance and smoking cessation."),
+                RF("Low-dose CT chest for lung cancer screening", "2024-05-02", "ldct-2024",
+                   brief="Low-dose CT for lung cancer screening, 05/02/2024. No nodule 4 mm or larger; 3 mm right lower lobe nodule. Bilateral calcified pleural plaques. Mild centrilobular emphysema. Lung-RADS 2."),
+                S("Outside CT chest report (faxed)", "2026-05-12", "2026-05-28", "ct-outside",
+                  brief="From Granite Bay Imaging. CT chest without contrast, 05/12/2026: new 9 mm solid nodule in the right upper lobe (series 3, image 41), not present on the 2024 screening CT. Bilateral calcified pleural plaques, diaphragmatic and posterolateral, consistent with prior asbestos exposure. Mild centrilobular emphysema. Impression: new 9 mm solid RUL nodule, Lung-RADS 4A; recommend CT in 3 months or PET/CT."),
+                N("progress", "2026-11-18", "Pulmonology clinic note: former smoker, 40 pack-years, quit January 2020 (this contradicts the 2021 occupational letter; leave the contradiction unremarked). Pipefitter at a shipyard for 22 years with asbestos exposure. PFTs: mild obstruction. ROS template. GERD on omeprazole. Plan: CT chest for the 6-month follow-up of the outside nodule (the outside report had recommended 3 months).", words=340)],
+         checks=[("must", r"nodule"), ("must", r"9 ?mm"), ("must", r"RUL|right upper"), ("must", r"asbestos|pleural plaque"), ("must", r"smok|pack"),
+                 ("must_not", r"GERD|reflux|obes")]),
+    dict(key="showcase-stroke-doac-held", about="Code stroke in AF; the medication list says apixaban active, but a GI note shows it was held three days ago for a colonoscopy; outside carotid surgery",
+         name=("Philippa", "Moreau-Adeyemi"), sex="female", born="1953-12-05",
+         order=("CTAHN", "L sided weakness, LKW 07:40", "STAT", "Emergency department"),
+         items=[C("Atrial fibrillation (disorder)", "2018-05-01", code=(SCT, "49436004")), C("Carotid artery stenosis (disorder)", "2019-01-01"),
+                C("Essential hypertension (disorder)", "2000-01-01", code=(SCT, "59621000")), C("Hyperlipidemia (disorder)", "2005-01-01"),
+                P("Carotid endarterectomy", "2019-03-20"), M("Apixaban 5 MG Oral Tablet", "2018-05-10"),
+                E("2019-03-20", "IMP", "Hospital admission (procedure)"), E("2024-08-06"), E("2026-11-24"), E("2026-11-27", "EMER", "Emergency room admission (procedure)"),
+                S("Outside vascular surgery operative report (faxed)", "2019-03-20", "2019-04-02", "cea-op",
+                  brief="From St. Brendan Vascular. Right carotid endarterectomy with bovine pericardial patch angioplasty, 03/20/2019, for symptomatic 80% right ICA stenosis (right hemispheric TIA). Left ICA 40 to 50%. Two pages."),
+                RF("CT angiography head and neck", "2024-08-06", "cta-2024",
+                   brief="CTA head and neck, 08/06/2024, for dizziness. Changes of right carotid endarterectomy; right ICA patent without restenosis. Left ICA origin stenosis 50 to 60% by NASCET, progressed from 40 to 50% in 2019. Intracranial arteries patent; no aneurysm. Old small left cerebellar infarct."),
+                N("progress", "2026-11-24", "GI pre-procedure note: colonoscopy with polypectomy scheduled 11/28/2026. Apixaban held starting 11/24 (last dose the evening of 11/23) per the periprocedural protocol, no bridging. Atrial fibrillation, CHA2DS2-VASc 5.", words=250),
+                N("ed", "2026-11-27", "ED stroke alert note at 09:05: left face and arm weakness and dysarthria, last known well 07:40 at breakfast. NIHSS 9. Glucose 132. The medication list shows apixaban 5 mg twice daily as active; her husband says she stopped it 3 days ago for a colonoscopy. CT head: no hemorrhage. CTA head and neck now for large-vessel occlusion. Thrombolysis being considered since the last dose was more than 72 hours ago.", words=320)],
+         checks=[("must", r"apixaban|DOAC|anticoag"), ("must", r"held|stopped|off|last dose"), ("must", r"\bAF\b|afib|atrial fib"), ("must", r"CEA|endarterectomy"),
+                 ("must", r"\bR\b|right"), ("soft", r"LKW|last known well|07:40"), ("must_not", r"hyperlipid|HLD")]),
+    dict(key="showcase-postpartum-pe-apla", about="Three weeks postpartum with antiphospholipid syndrome, stopped her enoxaparin; the contrast allergy is in the discharge summary while today's note says NKDA",
+         name=("Noemi", "Castellanos-Whitfield"), sex="female", born="1992-06-30",
+         order=("CTAPE", "SOB, tachycardia, 3 wk postpartum", "STAT", "Emergency department"),
+         items=[C("Antiphospholipid syndrome (disorder)", "2021-09-01"), C("Deep venous thrombosis of lower extremity (disorder)", "2021-08-10", "2022-02-10"),
+                P("Lower segment caesarean section", "2026-11-05"), M("Enoxaparin sodium 40 MG/0.4 ML Injectable Solution", "2026-03-01"),
+                E("2021-08-10", "EMER", "Emergency room admission (procedure)"), E("2026-11-05", "IMP", "Hospital admission (procedure)"), E("2026-11-27", "EMER", "Emergency room admission (procedure)"),
+                RF("US venous duplex left lower extremity", "2021-08-10", "dvt-us",
+                   brief="Left lower extremity venous duplex, 08/10/2021: occlusive thrombus in the left common femoral, femoral and popliteal veins. Calf veins not well seen. Right leg not imaged."),
+                S("Outside rheumatology letter (faxed)", "2021-10-04", "2021-10-19", "rheum-letter",
+                  brief="From Cedar Hollow Rheumatology. Antiphospholipid syndrome, triple positive (lupus anticoagulant positive; anticardiolipin IgG 68; anti-beta2 glycoprotein I IgG 54), confirmed at 12 weeks, after a left femoral-popliteal DVT in August 2021. Warfarin, INR 2 to 3, for at least 6 months. In any future pregnancy: low-molecular-weight heparin through pregnancy and for 6 weeks postpartum."),
+                N("discharge", "2026-11-08", "Postpartum discharge summary: repeat low transverse cesarean delivery on 11/05/2026 at 38 weeks, blood loss 900 mL. Prophylactic enoxaparin 40 mg daily throughout pregnancy for APS. Discharge plan: enoxaparin 40 mg daily for 6 weeks postpartum. Allergies section: 'iodinated contrast: hives (2022, CT abdomen); premedicate'. Breastfeeding."),
+                N("ed", "2026-11-27", "ED note: 3 weeks after cesarean delivery; 2 days of dyspnea and pleuritic chest pain; HR 118, SpO2 93% on room air. She stopped her enoxaparin injections about a week ago because of bruising. D-dimer elevated. Allergies: 'NKDA' (copied from triage; wrong). Plan: CTA chest for PE. Breastfeeding.", words=300)],
+         checks=[("must", r"APS|antiphospholipid"), ("must", r"postpartum|C-?section|cesarean|CS\b"), ("must", r"DVT"), ("must", r"enoxaparin|LMWH|Lovenox"),
+                 ("soft", r"stopped|off|self-discontinued"), ("safety", r"contrast")]),
+    dict(key="showcase-prostate-finasteride", about="A PSA that looks stable but is halved by finasteride; prior PI-RADS 3 lesion and a negative outside biopsy; a hip prosthesis near the field",
+         name=("Augustin", "Delacroix-Mensah"), sex="male", born="1962-02-17",
+         order=("MRPROST", "rising PSA, prior neg bx", "Routine", "Urology clinic"),
+         items=[C("Benign prostatic hyperplasia (disorder)", "2018-01-01"), C("Elevated prostate specific antigen (finding)", "2023-09-01"),
+                C("Osteoarthritis of hip (disorder)", "2015-01-01"), P("Total replacement of left hip joint", "2020-06-09"),
+                M("Finasteride 5 MG Oral Tablet", "2025-03-01"),
+                L("PSA", ("2023-09-12", 4.1), ("2024-04-10", 5.6), ("2025-02-14", 6.0), ("2025-10-20", 3.4), ("2026-10-28", 4.6)),
+                E("2020-06-09", "IMP", "Hospital admission (procedure)"), E("2024-05-06"), E("2024-06-18"), E("2026-10-28"),
+                RF("MRI pelvis (prostate) with and without contrast", "2024-05-06", "mri-2024",
+                   brief="Multiparametric prostate MRI, 05/06/2024, PSA 5.6. Prostate volume 62 mL; PSA density 0.09. 9 mm PI-RADS 3 lesion in the left posterolateral peripheral zone, mid gland. Transition zone BPH nodules. No extraprostatic extension; no adenopathy. Mild susceptibility artifact from a left hip prosthesis in the left pelvis. Impression: PI-RADS 3, left peripheral zone, mid gland."),
+                S("Outside urology letter with biopsy pathology (faxed)", "2024-06-18", "2024-07-02", "bx-letter",
+                  brief="From Kingsbridge Urology. MRI-fusion targeted plus systematic transrectal biopsy, 06/18/2024, 14 cores: all benign; chronic inflammation in 2 cores; the targeted cores from the left peripheral zone lesion showed benign prostatic tissue. Plan: PSA every 6 months; repeat MRI if the PSA rises. Two pages: letter, then the pathology report."),
+                N("progress", "2026-10-28", "Urology follow-up: PSA 4.6 today; on finasteride 5 mg since March 2025, started by the PCP for BPH symptoms (the urologist notes finasteride lowers PSA by about half). Prior MRI PI-RADS 3 and negative biopsy in 2024. Plan: repeat MRI prostate. Left total hip arthroplasty in 2020 noted for MRI artifact. Template ROS, medication list.", words=320)],
+         checks=[("must", r"finasteride|5-?ARI|5-alpha"), ("must", r"PSA"), ("must", r"4\.6"), ("must", r"PI-?RADS ?3"), ("must", r"biops|bx"),
+                 ("soft", r"THA|hip (replacement|arthroplasty|prosthesis)")]),
 ]
 
 # More notes and scanned documents for the studies at the top of the worklist (the STAT orders a
@@ -957,10 +1089,24 @@ def briefs():
     out = []
     for s in SCENARIOS + EXTRA:
         notes = [(i, a) for i, (k, a) in enumerate(s["items"]) if k == "DocumentReference"]
+        written = [(k, a) for k, a in s["items"] if k in ("Scan", "DiagnosticReport") and a.get("brief")]
+        context = [f"{b['date']} {NOTE_TYPES[b['kind']][1]}: {b['brief']}" for _, b in notes] + \
+                  [f"{a.get('service') or a.get('date')} {a.get('title') or a.get('display')}: {a['brief']}" for _, a in written]
+        patient = f"{' '.join(s['name'])}, {s['sex']}, born {s['born']}"
         for i, a in notes:
-            out.append(dict(key=s["key"], file=os.path.relpath(note_path(s, i), os.path.dirname(NOTES_DIR)), patient=f"{' '.join(s['name'])}, {s['sex']}, born {s['born']}",
+            mine = f"{a['date']} {NOTE_TYPES[a['kind']][1]}: {a['brief']}"
+            out.append(dict(key=s["key"], kind="note", file=os.path.relpath(note_path(s, i), os.path.dirname(NOTES_DIR)), patient=patient,
                             title=NOTE_TYPES[a["kind"]][1], date=a["date"], brief=a["brief"], words=a["words"],
-                            others=[f"{b['date']} {NOTE_TYPES[b['kind']][1]}: {b['brief']}" for j, b in notes if j != i]))
+                            others=[c for c in context if c != mine]))
+        for k, a in written:
+            if k == "Scan":
+                f, title, date = f"scans/{s['key']}/{a['name']}.txt", a["title"], a["service"]
+            else:
+                f, title, date = f"reports/{s['key']}/{a['file']}.txt", a["display"], a["date"]
+            mine = f"{date} {title}: {a['brief']}"
+            out.append(dict(key=s["key"], kind="scan" if k == "Scan" else ("pathology" if a["category"] == "SP" else "radiology"), file=f, patient=patient,
+                            title=title, date=date, filed=a.get("filed"), brief=a["brief"], words=250,
+                            others=[c for c in context if c != mine]))
     return out
 
 

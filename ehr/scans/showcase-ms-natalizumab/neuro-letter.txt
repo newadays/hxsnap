@@ -1,0 +1,68 @@
+style: fax
+fax_header: FROM: NORTHGATE NEUROLOGY ASSOCIATES  FAX 555-0147   10/20/2014 14:32
+pages: 2
+
+NORTHGATE NEUROLOGY ASSOCIATES (fictional)
+Multiple Sclerosis & Neuroimmunology Clinic
+2200 Larkspur Ave, Suite 310  Ph 555-0146  Fax 555-0147
+
+Date: 10/02/2014
+
+To: Dr. Helena Ostrowski, Family Medicine
+    Brookfield Primary Care (fictional)
+
+RE: Ingrid Valcourt-Mbeki    DOB: 03/11/1985
+
+Dear Dr. Ostrowski,
+
+Thank you for referring Ms. Valcourt-Mbeki, a 29 y/o woman,
+whom I saw in f/u today. As you know she presented with L
+optic neuritis (blurred vision, pain w/ eye movement, OS).
+Vision has largely recovered, mild residual color
+desaturation OS.
+
+Workup:
+- MRI brain w/ and w/o contrast: multiple periventricular
+  and juxtacortical T2 hyperintense lesions, one enhancing
+  lesion.
+- LP: CSF oligoclonal bands POSITIVE.
+
+Dx: Relapsing-remitting multiple sclerosis, diagnosed
+September 2014 after L optic neuritis.
+
+Exam today: alert, fluent speech. Mild red desat OS, no
+RAPD appreciated today. EOM full. Strength 5/5 x4, reflexes
+2+ symmetric, toes down. Sensation intact. Gait nl, tandem
+ok.
+
+PMH otherwise: seasonal allergies, GERD.
+Meds: cetirizine prn, omeprazole 20 mg daily.
+---page---
+NORTHGATE NEUROLOGY ASSOCIATES (fictional)
+RE: Ingrid Valcourt-Mbeki    DOB: 03/11/1985    Page 2 of 2
+
+Plan:
+1. Starting interferon beta-1a (disease-modifying tx).
+   Injection teaching done by our RN. Discussed flu-like
+   sx, injection site rxn; may premedicate w/ acetaminophen
+   or ibuprofen prn.
+2. Baseline CBC, LFTs, TSH; recheck labs periodically
+   while on interferon.
+3. Repeat MRI brain to monitor for new activity.
+4. Pt to call for any new visual loss, weakness, numbness
+   or imbalance lasting >24 hrs.
+5. F/u in our clinic in 3 months, sooner prn.
+
+Pt verbalized understanding and agrees w/ plan.
+Thank you for allowing us to participate in her care.
+
+Sincerely,
+
+/s/ Tobias R. Lindqvist, MD
+Tobias R. Lindqvist, MD
+Northgate Neurology Associates (fictional)
+
+cc: patient chart
+
+CONFIDENTIAL: This fax contains protected health info. If
+received in error, notify sender at 555-0146 and destroy.

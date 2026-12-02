@@ -1,0 +1,45 @@
+style: fax
+fax_header: FROM: MERIDIAN REFERENCE LABORATORY  FAX 555-0147   09/12/2026 14:22
+pages: 2
+
+MERIDIAN REFERENCE LABORATORY (fictional)
+Specialty Immunology & Neurodiagnostics Division
+2210 Calloway Pkwy, Ste 400  Tel 555-0146  Fax 555-0147
+CLIA# 00D0000000 (fictional)   CAP Accredited
+----------------------------------------------------------------
+FINAL REPORT                                  Page 1 of 1
+Patient: VALCOURT-MBEKI, INGRID         DOB: 03/11/1985
+Sex: F     Acct#: MRL-4471902      Req#: 26-0830-1187
+Ordering: Neurology Clinic (MS Program)
+Collected: 08/30/2026 09:41   Received: 08/31/2026 08:05
+Reported: 09/10/2026 16:30    Status: FINAL
+Specimen: Serum, SST x1   Fasting: N/A
+----------------------------------------------------------------
+TEST              RESULT     FLAG   REF RANGE     UNITS
+Anti-JCV Ab       POSITIVE   A      Negative
+ (ELISA, Stratify)
+JCV Ab Index      1.8        H      <0.20         index
+----------------------------------------------------------------
+PRIOR RESULTS
+02/2026   Anti-JCV Ab  POSITIVE   Index 0.9
+----------------------------------------------------------------
+INTERPRETIVE COMMENT:
+Anti-JCV antibodies DETECTED. Index values below 0.20 are
+reported as negative. In anti-JCV antibody positive patients
+treated w/ natalizumab, an index above 1.5 is associated with
+the highest risk of progressive multifocal leukoencephalopathy
+(PML). Index has increased since prior specimen (0.9 -> 1.8).
+Clinical correlation recommended. Result should be reviewed by
+prescribing provider re: ongoing therapy & risk stratificaton.
+
+Assay performed at Meridian Reference Laboratory. Not for use
+as sole basis for diagnosis.
+----------------------------------------------------------------
+Electronically verified by:
+Renata Okonkwo-Hale, PhD, D(ABMLI)
+Laboratory Director
+09/10/2026 16:30
+
+---page---
+CONFIDENTIAL: This fax contains protected health info. If
+received in error, call 555-0146 and destroy all copies.

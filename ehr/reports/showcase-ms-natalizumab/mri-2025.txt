@@ -1,0 +1,29 @@
+EXAM: MRI BRAIN WITH AND WITHOUT CONTRAST
+DATE: 10/14/2025
+
+PATIENT: VALCOURT-MBEKI, INGRID   DOB: 03/11/1985   SEX: F
+ORDERING: Neurology, MS clinic
+
+CLINICAL HISTORY: Multiple sclerosis on natalizumab. Surveillance imaging.
+
+TECHNIQUE: Multiplanar multisequence MRI of the brain on 3T: sagittal 3D FLAIR with axial and coronal reformats, axial T2, axial DWI/ADC, axial SWI, axial T1 pre-contrast, and post-contrast axial and sagittal 3D T1 after IV gadolinium (gadobutrol 7 mL). No immediate contrast reaction.
+
+COMPARISON: MRI brain 10/2024.
+
+FINDINGS:
+White matter: Approx 14 T2/FLAIR hyperintense lesions in periventricular, juxtacortical and infratentorial locations, unchanged in number, size and distribution compared with prior. No new or enlarging T2/FLAIR lesions. No lesion with features suggestive of PML, specifically no new ill-defined subcortical or juxtacortical FLAIR signal, no lesion extending into U-fibers, and no new diffusion restriction.
+Enhancement: No abnormal parenchymal or leptomeningeal enhancement.
+Brain parenchyma: No acute infarct on DWI. No hemorrhage on SWI. No mass effect or midline shift.
+Ventricles/extra-axial spaces: Ventricles and sulci normal in size for age. No extra-axial collection.
+Posterior fossa: Infratentorial lesions as above, stable. Cerebellar tonsils normally positioned.
+Vascular: Normal flow voids.
+Orbits/sinuses/mastoids: Visualized orbits unremarkable. Mild mucosal thickening of the R maxillary sinus, incidental. Mastoids clear.
+Calvarium/skull base: Unremarkable marrow signal.
+
+IMPRESSION:
+1. Stable multiple sclerosis without radiologic activity. Approx 14 periventricular, juxtacortical and infratentorial T2/FLAIR lesions, unchanged from 10/2024.
+2. No new or enlarging lesions and no enhancing lesions.
+3. No lesion with imaging features of PML.
+
+Electronically signed by: Tobias Renfrew-Okafor, MD, Neuroradiology
+Signed: 10/14/2025

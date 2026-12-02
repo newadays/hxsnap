@@ -1,0 +1,32 @@
+EXAM: CT ABDOMEN AND PELVIS WITH IV CONTRAST (LIVER PROTOCOL, MULTIPHASE)
+DATE: 05/18/2026
+
+PATIENT: OKAFOR-LINDGREN, DESMOND   DOB: 01/27/1959   SEX: M
+
+CLINICAL HISTORY: 67 y/o M w/ cirrhosis (h/o HCV, s/p SVR), segment 8 HCC s/p TACE. Post-treatment response assessment.
+
+TECHNIQUE: Multiphase CT of the abdomen and pelvis: noncontrast, late arterial, portal venous and 3 min delayed phases following IV contrast. No oral contrast. Dose reduction technique utilized per departmental protocol.
+
+COMPARISON: MRI liver w/ and w/o contrast 12/15/2025.
+
+FINDINGS:
+LIVER: Cirrhotic morphology, unchanged. Segment 8 treated lesion w/ dense lipiodol deposition. No residual arterial phase enhancement in or along the margins of the treated zone; dense lipiodol limits fine evaluation but no nodular enhancing component is seen. LI-RADS treatment response: LR-TR Nonviable. Segment 6 observation now measures 9 mm (previously 8 mm). It shows arterial enhancement and no washout. No capsule. Remains LR-3. No new observation identified.
+VASCULATURE: No tumor in vein.
+BILIARY: No intra- or extrahepatic ductal dilatation.
+SPLEEN: Splenomegaly, similar to prior.
+PANCREAS/ADRENALS/KIDNEYS: Unremarkable. No hydronephrosis.
+PERITONEUM: Small volume ascites, mainly perihepatic. No free air.
+BOWEL: Nondilated. No obstruction.
+LYMPH NODES: No pathologically enlarged nodes.
+PELVIS: Bladder decompressed, otherwise unremarkable. Prostate normal in size.
+BONES/SOFT TISSUES: Mild degenerative changes of the lumbar spine. No aggressive osseous lesion.
+LUNG BASES: Clear.
+
+IMPRESSION:
+1. Complete response of the treated segment 8 HCC: dense lipiodol, no residual arterial enhancement, LR-TR Nonviable.
+2. LR-3 segment 6 observation, 8 to 9 mm. Continued imaging surveillance recommended.
+3. Small ascites.
+
+Electronically signed by: Theodora V. Ashcombe, MD
+Department of Radiology, Abdominal Imaging
+05/18/2026 16:42
