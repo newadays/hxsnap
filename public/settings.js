@@ -1,5 +1,5 @@
 /* HxSnap settings (settings.html). Every radiologist: their subspecialty, writing style, guidance
-   lines and the quick questions the widget shows, and a preview of what the model is told for a
+   lines and the quick questions the workspace and the widget show, and a preview of what the model is told for a
    study. Administrators also: the system prompts as rule cards (versions, revert, try on a
    study), the subspecialty standards, the institution's standing guidance, the model and the
    daily budget, and sign-in and single sign-on. The API checks every role (worker/src/auth.ts).
@@ -151,7 +151,7 @@
     loadMe().then(function () {
       var own = DRAFT.questions !== null, list = own ? DRAFT.questions : defaultQuestions(DRAFT.specialty);
       var sp = ME.specialties.filter(function (x) { return x.key === DRAFT.specialty; })[0];
-      main.innerHTML = head('Quick questions', 'The buttons under <i>Ask the chart</i> in the widget. Each asks about the open study; the answer comes only from facts HxSnap verified, with its sources.') +
+      main.innerHTML = head('Quick questions', 'The buttons beside <i>Ask</i> in the workspace and under <i>Ask the chart</i> in the widget. Each asks about the open study; the answer comes only from facts HxSnap verified, with its sources.') +
         '<section class="card"><h2>Your buttons</h2><p class="sub">' + (own ? 'Your own list.' : 'The ' + esc(sp ? sp.name : 'general') + ' defaults. Change one to make the list your own.') + '</p>' +
           '<div class="chips">' + list.map(function (q, i) { return '<span class="chip">' + esc(q) + '<button type="button" data-act="q-del" data-i="' + i + '" aria-label="Remove ' + esc(q) + '">✕</button></span>'; }).join('') + '</div>' +
           '<form class="add" data-form="q-add"><label class="sr-only" for="qNew">New question</label><input class="input" id="qNew" maxlength="80" placeholder="Add a question, e.g. “Prior hardware?”"' + (list.length >= 8 ? ' disabled' : '') + '><button class="btn" type="submit"' + (list.length >= 8 ? ' disabled' : '') + '>Add</button></form>' +
