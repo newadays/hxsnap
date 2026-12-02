@@ -29,6 +29,9 @@ declare global {
 		AUTH?: string;
 		RAD_PASSWORD?: string;
 		ADMIN_PASSWORD?: string;
+		/** TEMPORARY, for the RSNA 2026 hackathon judging: "1" (wrangler.jsonc) lets "demo" sign in
+		 *  to both demo accounts even where RAD_PASSWORD or ADMIN_PASSWORD is set. Remove after judging. */
+		DEMO_LOGINS?: string;
 		OIDC_ISSUER?: string;
 		OIDC_CLIENT_ID?: string;
 		OIDC_CLIENT_SECRET?: string;
@@ -193,8 +196,16 @@ function config(env: Env) {
 	const real = !!env.OIDC_ISSUER;
 	return {
 		sso: { enabled: true, simulated: !real, name: real ? env.OIDC_NAME || 'your organization' : 'Demo Health System' },
-		demoAccounts: !env.RAD_PASSWORD && !env.ADMIN_PASSWORD,
+		demoAccounts: env.DEMO_LOGINS === '1' || (!env.RAD_PASSWORD && !env.ADMIN_PASSWORD),
 	};
+}
+
+/** A demo account's password, or "demo" while DEMO_LOGINS is "1" (temporary, for the hackathon
+ *  judging). Compares even for an unknown user, so the answer takes as long either way. */
+async function passwordOk(env: Env, a: (typeof ACCOUNTS)[string] | undefined, password: string): Promise<boolean> {
+	const own = await same(password, a ? a.password(env) : random());
+	const demo = await same(password, env.DEMO_LOGINS === '1' ? 'demo' : random());
+	return !!a && (own || demo);
 }
 
 async function login(request: Request, env: Env): Promise<Response> {
@@ -202,9 +213,7 @@ async function login(request: Request, env: Env): Promise<Response> {
 	const name = str(body, 'user', { max: 80, required: true })!.trim().toLowerCase();
 	const password = str(body, 'password', { max: 200, required: true, allowEmpty: true })!;
 	const a = ACCOUNTS[name];
-	// Compare even for an unknown user, so the answer takes as long either way.
-	const ok = await same(password, a ? a.password(env) : random());
-	if (!a || !ok) throw new HttpError(401, 'bad_credentials', 'That user name and password do not match');
+	if (!(await passwordOk(env, a, password))) throw new HttpError(401, 'bad_credentials', 'That user name and password do not match');
 	return json(await newSession(env, { user: name, name: a.name, role: a.role }, 'password'));
 }
 
@@ -388,8 +397,7 @@ async function demoAuthorize(request: Request, env: Env, url: URL): Promise<Resp
 	if (request.method !== 'POST') return demoPage(params);
 	const name = (params.get('username') ?? '').trim().toLowerCase();
 	const a = ACCOUNTS[name];
-	const ok = await same(params.get('password') ?? '', a ? a.password(env) : random());
-	if (!a || !ok) return demoPage(params, 'That user name and password do not match.');
+	if (!(await passwordOk(env, a, params.get('password') ?? ''))) return demoPage(params, 'That user name and password do not match.');
 	const code = random(24);
 	await putPending(env, `idp:${code}`, { user: name, challenge: params.get('code_challenge'), nonce: params.get('nonce') ?? '', redirect: params.get('redirect_uri') });
 	const to = new URL(params.get('redirect_uri')!);
