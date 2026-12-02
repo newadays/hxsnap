@@ -27,9 +27,9 @@ ln -sfn "$W/node_modules" "$SNAP/node_modules"
   const { config, error } = ts.parseConfigFileTextToJson("wrangler.jsonc", fs.readFileSync("wrangler.jsonc", "utf8"));
   if (error) throw new Error("cannot read wrangler.jsonc");
   delete config.$schema; delete config.assets;
-  config.vars = { ...config.vars, FHIR_BASE_URL: process.argv[1] };
+  config.vars = { ...config.vars, FHIR_BASE_URL: process.argv[1], SCANS_URL: process.argv[3] };
   fs.writeFileSync(process.argv[2], JSON.stringify(config, null, 1) + "\n");
-' "$FHIR" "$SNAP/wrangler.json")
+' "$FHIR" "$SNAP/wrangler.json" "http://127.0.0.1:${DOCINDEX_PORT:-8793}")
 
 cd "$SNAP"
 npx wrangler d1 migrations apply hxsnap --local -c wrangler.json --persist-to state < /dev/null > /dev/null
