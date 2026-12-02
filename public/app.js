@@ -158,7 +158,7 @@ function viewHome() {
       '<a class="card door" href="powerscribe.html" target="hxsnap-dictation"><span class="door-ic">' + IC.mic + '</span><span class="door-t"><b>Dictation <small>\u2197</small></b><span>The simulated PowerScribe report. HxSnap\u2019s history arrives in its Clinical History field. Opens in its own window.</span></span></a>' +
       '<a class="card door" href="settings.html"><span class="door-ic">' + IC.gear + '</span><span class="door-t"><b>Settings</b><span>Your style, your quick questions and your subspecialty\u2019s standards' + (S.user.role === 'admin' ? '; the admin console' : '') + '.</span></span></a>' +
     '</div>' +
-    '<p class="home-foot">Research prototype \u00b7 synthetic patients only (Synthea) \u00b7 not for clinical use</p>' +
+    '<p class="home-foot"><a href="help.html">How to use HxSnap</a> \u00b7 Research prototype \u00b7 synthetic patients only (Synthea) \u00b7 not for clinical use</p>' +
     '</main>';
 }
 function homeStat(n, ready) { return n + (n === 1 ? ' study' : ' studies') + ' on today\u2019s worklist' + (live() && ready ? ' \u00b7 ' + ready + ' with a history ready' : ''); }
@@ -248,7 +248,7 @@ function bar(home) {
   var u = S.user, admin = u.role === 'admin';
   var menu = '<details class="umenu"><summary aria-label="Your account"><span class="avatar" style="width:30px;height:30px;font-size:11px">' + esc(initials(u.name)) + '</span><span class="whoname">' + esc(u.name) + '</span></summary>' +
     '<div class="umenu-pop" role="menu"><div class="umenu-who"><b>' + esc(u.name) + '</b><span>' + (admin ? 'Administrator' : 'Radiologist') + (u.via === 'sso' ? ' · single sign-on' : '') + '</span></div>' +
-    '<a role="menuitem" href="#home">Home</a><button type="button" role="menuitem" data-act="keys">Keyboard shortcuts <kbd>?</kbd></button><a role="menuitem" href="settings.html">My settings</a><a role="menuitem" href="settings.html#questions">Quick questions</a>' +
+    '<a role="menuitem" href="#home">Home</a><a role="menuitem" href="help.html">How to use HxSnap</a><button type="button" role="menuitem" data-act="keys">Keyboard shortcuts <kbd>?</kbd></button><a role="menuitem" href="settings.html">My settings</a><a role="menuitem" href="settings.html#questions">Quick questions</a>' +
     (admin ? '<a role="menuitem" href="settings.html#prompts">Admin console</a>' : '') +
     '<div class="umenu-theme" role="group" aria-label="Appearance"><span>Appearance</span><span class="modesw">' +
       [['light', 'Light'], ['dark', 'Dark'], ['system', 'System']].map(function (t) { return '<button type="button" data-act="theme" data-theme="' + t[0] + '" aria-pressed="' + (HxTheme.get() === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</span></div>' +
