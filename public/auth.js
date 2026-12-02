@@ -41,7 +41,10 @@
     try { if (store) { if (s) store.setItem(KEY, JSON.stringify(s)); else store.removeItem(KEY); } } catch (e) { /* in memory only */ }
   }
   function session() { var s = read(); return valid(s, Date.now()) ? s : null; }
+  var leaving = false;   // once: a second redirect would cancel the first
   function toLogin(why) {
+    if (leaving) return;
+    leaving = true;
     var here = location.pathname + location.search + location.hash;
     location.replace('login.html?next=' + encodeURIComponent(here) + (why ? '&why=' + encodeURIComponent(why) : ''));
   }
@@ -50,12 +53,17 @@
   var realFetch = root.fetch.bind(root);
   root.fetch = function (input, init) {
     var url = typeof input === 'string' ? input : input && input.url;
+    if (!isApi(url, API, location.origin)) return realFetch(input, init);
     var s = session();
-    if (!s || !isApi(url, API, location.origin)) return realFetch(input, init);
-    init = init || {};
-    var headers = new Headers(init.headers || (typeof input !== 'string' && input.headers) || {});
-    if (!headers.has('Authorization')) headers.set('Authorization', 'Bearer ' + s.token);
-    return realFetch(input, Object.assign({}, init, { headers: headers })).then(function (r) {
+    if (s) {
+      init = init || {};
+      var headers = new Headers(init.headers || (typeof input !== 'string' && input.headers) || {});
+      if (!headers.has('Authorization')) headers.set('Authorization', 'Bearer ' + s.token);
+      init = Object.assign({}, init, { headers: headers });
+    }
+    // A 401 sends the page to sign in, also when the session ran out while it was open (then no
+    // token went with the call): a page left open must not keep failing quietly.
+    return realFetch(input, init).then(function (r) {
       if (r.status === 401 && !/\/api\/auth\//.test(url)) { write(null); toLogin('expired'); }
       return r;
     });
