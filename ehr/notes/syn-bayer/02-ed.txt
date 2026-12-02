@@ -12,7 +12,7 @@ HPI: 46M w/ hx COVID ARDS 2021 (intubated) c/b PE (treated 3 mo, off AC since 5/
 PMH: COVID ARDS 2021, PE 2021, AKI 2021 (recovered?), mild restrictive lung dz post-ARDS, appendiceal carcinoid 2016 (appendectomy)
 Meds: none
 All: NKDA
-SH: never smoker
+SH: ex-smoker (quit as a teen)
 
 VS: HR 122 BP 132/84 RR 22 SpO2 93% RA T 37.2
 Exam: tachy reg, lungs few fine crackles bases (baseline?), no leg edema.

@@ -14,7 +14,7 @@ PMH: HTN, metabolic syndrome, chronic LBP, sepsis 2017 (source unk - CT A/P then
 PSH: lap R inguinal hernia 2019
 Meds: OxyContin 10 q12, fentanyl 25 mcg patch, hydrocodone/APAP prn, HCTZ 25
 All: NKDA
-SH: no tob/EtOH
+SH: no tob, EtOH most nights
 
 VS: T 38.7 HR 106 BP 118/72 RR 18 SpO2 98%
 Exam: LLQ TTP w/ voluntary guarding, no rebound. Fentanyl patch L upper arm.

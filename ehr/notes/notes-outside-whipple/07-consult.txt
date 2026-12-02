@@ -4,7 +4,7 @@ HPB SURGICAL ONCOLOGY - SURVEILLANCE VISIT
 Pt: Mendoza-Hart, Rafael   DOB 11/30/1968   55 M
 DOS 09/23/2024   Provider: L. Vasquez-Pryor, MD
 
-Dx: well-differentiated pancreatic neuroendocrine tumor, head, G2 (Ki-67 8%), 2.6 cm, pT2 N1 (2/14 LN), margins neg - s/p pylorus-preserving Whipple 08/10/2022. No adjuvant tx.
+Dx: well-differentiated pancreatic neuroendocrine tumor, head, G1 (Ki-67 2%), 2.3 cm, pT2 N0 (0/14 LN), margins neg - s/p pylorus-preserving Whipple 08/10/2022. No adjuvant tx.
 Preop: MRI abd 7/2022 2.4 cm enhancing panc head mass; Ga-68 DOTATATE PET 7/2022 avid primary, no distant dz.
 Surveillance: CT A/P 9/2023 NED. CT A/P 9/2024 (today, our read): NED, stable postop changes.
 Chromogranin A wnl.
