@@ -1,0 +1,15 @@
+HEMATOLOGY-ONCOLOGY FOLLOW UP
+Harborview Cancer Center (fictional) - note sent via HIE
+
+Pt: Stracke, Dominick   DOB 10/10/1979   45 M
+DOS 07/08/2025   Provider: Ingeborg Lavoie-Mensah, MD
+
+Dx: follicular lymphoma, grade 1-2, stage IIIA, FLIPI 1 (low). Dx 4/2022 (L axillary excisional bx). GELF criteria not met.
+Management: watch and wait since 2022.
+
+Imaging: PET/CT 5/2022 staging (nodes neck/axillae/mesentery/RP, largest mesenteric 3.9 cm). CT neck/chest/abd/pelvis 6/2025: "stable, mesenteric mass 3.7 cm, no new nodes" (our read, in Harborview system).
+Labs: CBC normal, LDH normal.
+
+Interval: no B sx. Cycling. Hx DVT 2020 (COVID) - no AC now.
+
+A/P: continue observation. CT yearly or for sx. RTC 6 mo.

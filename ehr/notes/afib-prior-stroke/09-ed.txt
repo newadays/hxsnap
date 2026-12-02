@@ -1,0 +1,27 @@
+BROOKMERE VALLEY MEDICAL CENTER - EMERGENCY DEPARTMENT
+CODE STROKE NOTE
+
+Pt: Achebe, Dorothy   DOB 10/10/1948   78 F
+DOS 11/27/2026   Arrival 09:12 via EMS   Code stroke activated 09:14
+Attending: Saoirse Batumbya, MD   Neuro: stroke team at bedside 09:19
+
+HPI:
+78F w/ AF on apixaban, prior L MCA stroke 2024 (s/p thrombectomy, mild residual R hand weakness), brought by EMS for NEW L-sided weakness and slurred speech. LKW 08:20 (daughter spoke w/ her at breakfast, normal). Found 08:55 slumped in chair, L arm not moving.
+Last apixaban dose: last night ~21:00 per daughter (pill box AM dose not yet taken).
+
+NIHSS 11: L facial droop, L arm drift/no effort against gravity, L leg drift, dysarthria, L sensory loss, mild neglect.
+Glucose 138. BP 182/96.
+
+PMH: AF; stroke 2024 L MCA; HTN; OA; L breast ca 2010 (lumpectomy/XRT)
+PSH: L TKA 2019, L lumpectomy 2010
+Meds: apixaban 5 BID, metoprolol, atorvastatin
+Allergies: PCN
+
+IMPRESSION: acute stroke, R hemisphere (new, opposite side to prior), within window.
+- On apixaban, last dose ~12 hrs ago -> NOT a candidate for IV thrombolysis per stroke team
+- CT head non-con STAT, CTA head/neck for LVO -> thrombectomy eval
+- BP goal <185/110 pre-intervention, labetalol prn
+- Anti-Xa / apixaban level sent
+- Kidney fxn: BMP pending; last eGFR 61 (09/2026)
+
+Signed S. Batumbya MD 09:24

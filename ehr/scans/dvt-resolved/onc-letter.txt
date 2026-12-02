@@ -1,0 +1,27 @@
+style: letter
+title: Oncology surveillance letter
+stamp: RECEIVED APR 04 2023
+pages: 1
+
+HARBORVIEW CANCER CENTER (fictional)
+Genitourinary Oncology
+
+March 28, 2023
+
+Re: Marcus DELACROIX     DOB 07/19/1980
+
+Dear Dr. Ellery,
+
+Mr. Delacroix has now completed 5 years of surveillance for
+stage IA classic seminoma of the right testis (orchiectomy
+February 2018, no adjuvant therapy).
+
+Staging CT chest/abdomen/pelvis 2018 was negative. Annual CT
+abdomen/pelvis through 03/2022 showed no recurrence. Tumor
+markers remain normal.
+
+He is discharged from oncology follow-up. Please continue
+routine testicular self-exam. Smoking cessation discussed.
+
+Sincerely,
+Delphine Kariuki-Novak, MD

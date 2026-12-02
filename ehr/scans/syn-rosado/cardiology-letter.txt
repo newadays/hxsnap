@@ -1,0 +1,25 @@
+style: fax
+fax_header: FROM: BROOKMERE HEART ASSOC  FAX 555-0193   01/06/2026 10:15
+pages: 1
+
+BROOKMERE HEART ASSOCIATES (fictional)
+
+December 29, 2025
+
+RE: ROSADO, JAVIER     DOB 09/24/1960
+
+Dear Dr. Fortunato,
+
+I saw Mr. Rosado for routine follow-up of coronary artery disease,
+status post CABG x3 (LIMA-LAD, SVG-OM1, SVG-PDA) in January 2017.
+
+He reports no angina. Uses nitroglycerin rarely (none this year).
+Echo today: LVEF 50-55%, mild inferior hypokinesis, unchanged.
+Stress testing not indicated at this time.
+
+Medications: continue clopidogrel 75 mg, metoprolol succinate
+100 mg, simvastatin. Consider higher-intensity statin.
+
+Follow-up in 12 months.
+
+Caspian Adeyemi-Ross, MD, FACC

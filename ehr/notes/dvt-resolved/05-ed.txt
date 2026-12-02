@@ -1,0 +1,30 @@
+EMERGENCY DEPARTMENT NOTE
+Brookmere Valley Medical Center
+
+Pt: DELACROIX, MARCUS   DOB 07/19/1980   34 M
+DOS: 04/03/2015   Attending: Gideon Moraes-Clark, MD
+
+CC: L leg swelling
+
+HPI: 34M healthy p/w 3 days L leg swelling + calf pain after driving 14 hrs from Florida (stopped 2x). Denies CP/SOB. No prior clots. No FHx clotting per pt (maybe an aunt?). No recent surgery or injury.
+
+ROS: neg except HPI. 10 pt ROS otherwise neg.
+PMH: none. PSH: tonsillectomy as child
+Meds: none. All: NKDA
+SH: warehouse supervisor, smokes 1/2 ppd x10 yr, EtOH weekends
+
+VS: T 36.9 HR 88 BP 132/84 RR 16 SpO2 99%
+Exam: L calf 3.5 cm > R, pitting edema to knee, TTP popliteal fossa. Lungs clear. Heart RRR.
+
+Duplex LLE (see vascular lab report): occlusive thrombus L common femoral vein extending through femoral and popliteal veins.
+
+A/P:
+Acute L femoral-popliteal DVT, provoked (prolonged travel).
+- enoxaparin 1 mg/kg SC BID bridge
+- warfarin 5 mg daily start tonight, INR goal 2-3
+- anticoag clinic referral, first INR 4/6
+- smoking cessation counseled
+- d/c home, return for CP/SOB/bleeding
+Plan 6 months tx.
+
+Signed G. Moraes-Clark MD 04/03/2015 22:40

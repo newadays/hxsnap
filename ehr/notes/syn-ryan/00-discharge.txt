@@ -1,0 +1,20 @@
+DISCHARGE SUMMARY
+Brookmere Valley Medical Center - Hospital Medicine
+
+Pt: RYAN, TEODORO   DOB 10/25/1971   49 M
+Admit 12/22/2020   Discharge 12/31/2020
+Attending: Hollis Abernathy-Oduya, MD
+
+DIAGNOSES:
+1. COVID-19 pneumonia, hypoxemia (max 6L NC + awake proning)
+2. Acute PE - RLL/RML subsegmental + segmental (CTA 12/29/2020)
+3. AKI, severe, prerenal/ATN - NO dialysis needed, improving at d/c
+4. HTN, chronic sinusitis, joint pains (viral)
+
+COURSE: SARS-CoV-2 +, hypoxia. Dex, awake prone positioning. On 12/29 sudden worse O2 + tachycardia -> CTA: PE as above. Enoxaparin then apixaban.
+AKI: Cr rose to very high values 12/29-12/31 (renal fxn severely reduced, nephrology consulted, no HD indication, UOP maintained). Lisinopril HELD. Apixaban dose: per pharmacy.
+**Needs BMP within 3-5 days of d/c and PCP to decide on restarting lisinopril**
+
+D/C MEDS: apixaban 5 mg BID x 3 months; acetaminophen prn; HOLD lisinopril
+F/U: PCP + labs this week; nephrology clinic 4-6 wks
+Signed H. Abernathy-Oduya MD 12/31/2020

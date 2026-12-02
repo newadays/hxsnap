@@ -1,0 +1,27 @@
+style: fax
+fax_header: FROM: BROOKMERE VASCULAR LAB  FAX 555-0161   04/06/2015 09:31
+pages: 1
+
+BROOKMERE VALLEY VASCULAR LABORATORY
+VENOUS DUPLEX - LOWER EXTREMITY, LEFT
+
+PATIENT: DELACROIX, MARCUS          DOB: 07/19/1980
+EXAM DATE: 04/03/2015               ORDERED BY: ED
+INDICATION: L leg swelling, calf pain
+
+FINDINGS:
+Common femoral vein: noncompressible, echogenic intraluminal
+thrombus, no flow augmentation.
+Femoral vein (proximal, mid, distal): noncompressible thrombus.
+Popliteal vein: noncompressible thrombus.
+Posterior tibial / peroneal veins: compressible.
+Greater saphenous vein: patent.
+Right CFV (for comparison): compressible, normal phasic flow.
+
+IMPRESSION:
+ACUTE OCCLUSIVE DEEP VEIN THROMBOSIS OF THE LEFT COMMON FEMORAL,
+FEMORAL AND POPLITEAL VEINS.
+
+Critical result called to ED attending 04/03/2015 19:12.
+
+Interpreted by: Halvard Nwachukwu, MD, RPVI

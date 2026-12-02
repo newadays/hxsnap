@@ -1,0 +1,23 @@
+BROOKMERE VALLEY MEDICAL CENTER - EMERGENCY DEPARTMENT
+ED PROVIDER NOTE
+
+Pt: Rosado, Javier   DOB 09/24/1960   66 M
+DOS 11/27/2026   Arrival 09:15   ESI 2
+Attending: Rowan Achterberg, MD   Interpreter: Spanish, in person
+
+CC: fever
+
+HPI: 66M w/ CAD s/p CABG 2017, DM2, HTN p/w fever 39.1 x3d, rigors, productive cough, fatigue. Daughter says "not himself." Uses wheelchair for long distances (deconditioning since 2021 hospital stay). No urinary sx, no diarrhea, no rash. No recent travel. Came to US as a refugee 1994; PPD status unknown.
+
+PMH: CAD s/p CABG x3 (2017), DM2, HTN, HLD, B12 deficiency, chronic sinusitis, burn R arm 2021, R rotator cuff injury 2023, colon ca 2015 (R hemicolectomy)
+Meds: clopidogrel 75, metoprolol succ 100, simvastatin, metformin ER, lisinopril 10, nitro SL prn, B12 inj monthly
+All: NKDA
+SH: former cook, ex-smoker, EtOH daily per daughter (pt says "a little")
+
+VS: T 39.0 HR 112 BP 104/62 RR 24 SpO2 92% RA
+Exam: ill-appearing. Sternotomy scar well healed. Coarse crackles R base. No murmur. R leg vein harvest scar.
+Labs: WBC 16.4, lactate 2.4, procalcitonin elevated. BMP pending. Blood cx x2.
+CXR: ?RLL opacity, limited.
+
+MDM: sepsis, likely pneumonia, but fever source not certain (CXR equivocal) -> CT chest w IV contrast. ? TB risk (refugee hx) - airborne precautions until CT read. Sepsis bundle, ceftriaxone + azithro after cx.
+Signed R. Achterberg MD 09:44

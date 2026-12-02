@@ -38,7 +38,7 @@ const MAX_GAPS = 5;
 /** The history's hard limit; the prompt asks for about 30 words. */
 export const MAX_WORDS = 40;
 const REL_TYPES = ['Condition', 'Observation', 'Procedure', 'MedicationRequest', 'Encounter', 'DocumentReference'];
-const MODEL_SECTIONS: SectionKey[] = ['history', 'pathology', 'procedures', 'medications', 'safety'];
+const MODEL_SECTIONS: SectionKey[] = ['history', 'imaging', 'pathology', 'procedures', 'medications', 'safety'];
 const CACHE_TTL = 60 * 60 * 24 * 30;
 
 /** build.py's question per profile, used only if the model never states one. */
@@ -87,6 +87,17 @@ export interface Briefing {
 	kept: number;
 	technique: string;
 	metrics: { resourceTypes: number; screened: number; kept: number };
+	/** The notes and scanned documents the agent read, by ref, for the citations' labels and the
+	    Documents list: cited when a line here relies on it; a scan's page for each quote. */
+	docs?: Record<string, BriefingDoc>;
+}
+
+export interface BriefingDoc {
+	title: string;
+	date: string;
+	cited: boolean;
+	/** Scanned (OCR text): its pages, and the page each quoted passage is on. */
+	scan?: { pages: number; quotePage: Record<string, number> };
 }
 
 export type AgentEvent =
@@ -723,7 +734,9 @@ class Run {
 		// it. Giving an earlier event the note's date ("~5 yrs ago" written as the note's year) is
 		// a matter of meaning, which the review pass checks against the quote.
 		const fromNotes = notes.length ? [evidenceIn(quotes.join(' \n ')), ...notes.map((r) => evidenceFrom(this.seen.get(r)!))] : [];
-		const named = [...src.filter((r) => !this.notes.has(r)).map((r) => this.seen.get(r)!), ...(notes.length ? [{ ref: '', date: '', display: quotes.join(' '), code: '', system: '' }] : [])];
+		// A fact may name a cited note or report by its title ("CT angiography chest"): the record's
+		// own name, like a coded record's display.
+		const named = [...src.map((r) => this.seen.get(r)!), ...(notes.length ? [{ ref: '', date: '', display: quotes.join(' '), code: '', system: '' }] : [])];
 		const why = unsupported(text, mergeEvidence([...coded, ...fromNotes])) ?? nameUnsupported(text, named);
 		if (why) return why;
 		if (key === 'safety' && src.every((r) => this.ruleChecks!.safety.some((i) => i.src.includes(r)))) return 'already in the briefing from code';
@@ -756,7 +769,30 @@ class Run {
 			kept: keptCount,
 			technique: technique(this.order),
 			metrics: { resourceTypes: REL_TYPES.filter((t) => this.manifest.counts[t]).length, screened, kept: keptCount },
+			docs: this.docs([...sections.flatMap((s): { src: string[]; quote?: string }[] => s.items), ...this.conflicts]),
 		};
+	}
+
+	/** Every note read, with its title and date, whether a line cites it, and for a scan the page
+	    each quote is on (scanText labels pages "[page N of M · OCR …]"). */
+	private docs(items: { src: string[]; quote?: string }[]): Record<string, BriefingDoc> {
+		const out: Record<string, BriefingDoc> = {};
+		for (const [ref, text] of this.notes) {
+			const rec = this.seen.get(ref);
+			const doc: BriefingDoc = { title: rec?.display ?? 'Note', date: rec?.date ?? '', cited: false };
+			const pages = text.split(/^\[page (\d+) of \d+[^\]]*\]\n?/m);
+			if (pages.length > 1) doc.scan = { pages: (pages.length - 1) / 2, quotePage: {} };
+			for (const it of items) {
+				if (!it.src.includes(ref)) continue;
+				doc.cited = true;
+				if (!doc.scan || !it.quote) continue;
+				for (const q of it.quote.split(' … ')) {
+					for (let i = 1; i < pages.length; i += 2) if (quoteIn(q, pages[i + 1])) { doc.scan.quotePage[q] = Number(pages[i]); break; }
+				}
+			}
+			out[ref] = doc;
+		}
+		return out;
 	}
 
 	private async sendBriefing(b: Briefing) {
@@ -940,7 +976,7 @@ export function briefingFacts(b: Briefing, patient: { birthDate: string; gender:
 		{ id: 'P', text: ageSex(patient.birthDate, patient.gender), src: [], evidence: evidenceIn(ageSex(patient.birthDate, patient.gender)) },
 		{ id: 'Q', text: b.question, src: [], evidence: { dates: [], numbers: [] } },
 	];
-	const prefix: Record<SectionKey, string> = { history: 'H', labs: 'L', pathology: 'C', procedures: 'R', medications: 'M', safety: 'S' };
+	const prefix: Record<SectionKey, string> = { history: 'H', imaging: 'I', labs: 'L', pathology: 'C', procedures: 'R', medications: 'M', safety: 'S' };
 	for (const s of b.sections) {
 		s.items.forEach((item, i) => {
 			const text =
@@ -1142,7 +1178,7 @@ function parseHistory(text: string): { text: string; fact_refs: string[] } | str
 }
 
 function emptySections(): Record<SectionKey, Item[]> {
-	return { history: [], labs: [], pathology: [], procedures: [], medications: [], safety: [] };
+	return { history: [], imaging: [], labs: [], pathology: [], procedures: [], medications: [], safety: [] };
 }
 
 /** What the model sees of a record: the compact fields without the code system. */

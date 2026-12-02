@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HxSnap note</title>
+<meta name="description" content="One note or scanned document from the chart, as written, with the words HxSnap cited marked.">
+<link rel="stylesheet" href="ui.css">
+<script src="theme.js"></script>
+<style>
+/* The raw note behind a citation, opened from the widget (or any link):
+   note.html?ref=DocumentReference/<id>&patient=<id>&q=<cited words>&q=... The note as written,
+   with the cited words marked; a scanned document shows its page images beside the OCR text.
+   Signed in first (auth.js). Synthetic data only. */
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0 0 2px}
+.sub{color:var(--muted);margin:0 0 12px;font-size:13px}
+.cited{margin:0 0 12px;padding:8px 12px;border-left:3px solid var(--blue);background:var(--blue-soft);border-radius:4px;font-size:13px}
+.cited p{margin:2px 0}
+.wrap{display:grid;gap:16px}
+.wrap.scan{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:760px){.wrap.scan{grid-template-columns:1fr}}
+pre{white-space:pre-wrap;word-wrap:break-word;margin:0;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:8px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+mark{background:#ffe08a;color:#1b1b1b;border-radius:2px;padding:0 1px}
+.pages img{width:100%;border:1px solid var(--line);border-radius:6px;background:#fff;margin-bottom:10px}
+.pages figcaption{font-size:12px;color:var(--muted);margin:-6px 0 12px}
+.err{color:var(--red)}
+</style>
+</head>
+<body>
+<main id="m" aria-live="polite"><p class="sub">Loading the note…</p></main>
+<script src="room.js"></script>
+<script src="auth.js"></script>
+<script src="cites.js"></script>
+<script>
+(function () {
+  'use strict';
+  if (!HxAuth.guard()) return;
+  var q = new URLSearchParams(location.search), API = HxRoom.api, m = document.getElementById('m');
+  var ref = q.get('ref') || '', patient = q.get('patient'), quotes = q.getAll('q').filter(Boolean);
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function fdate(iso) { var x = String(iso || '').slice(0, 10).split('-'); return x.length === 3 ? MON[+x[1] - 1] + ' ' + (+x[2]) + ', ' + x[0] : ''; }
+  if (!/^(DocumentReference|DiagnosticReport)\/[0-9a-f-]{36}$/.test(ref)) { m.innerHTML = '<p class="err">No note named: open this page from a citation.</p>'; return; }
+  fetch(API + '/api/sources/' + ref + (patient ? '?patient=' + encodeURIComponent(patient) : '')).then(function (r) {
+    if (!r.ok) throw new Error(r.status === 404 ? 'This note is not in the chart.' : 'The note could not be loaded (' + r.status + ').');
+    return r.json();
+  }).then(function (doc) {
+    var rec = doc.record || {}, text = doc.text || '';
+    var title = rec.display || (doc.scan ? 'Scanned document' : 'Note');
+    document.title = title + ' · HxSnap';
+    // The cited words, marked (cites.js finds them across line breaks and OCR spacing).
+    var cites = quotes.map(function (x) { return { text: '', quote: x }; }), html = esc(text), found = [];
+    if (cites.length && text) {
+      var r = HxCites.marks(text, cites), at = 0; html = '';
+      r.marks.forEach(function (mk) { html += esc(text.slice(at, mk.a)) + '<mark>' + esc(text.slice(mk.a, mk.b)) + '</mark>'; at = mk.b; });
+      html += esc(text.slice(at)); found = r.found;
+    }
+    var pages = doc.scan ? doc.scan.pages : [];
+    m.innerHTML = '<h1>' + esc(title) + '</h1>' +
+      '<p class="sub">' + (doc.scan ? 'Scanned document · date of service ' + esc(fdate(rec.date) || 'not documented') + (doc.scan.filed ? ' · filed ' + esc(fdate(doc.scan.filed)) : '') + ' · OCR text beside the pages'
+        : 'Clinical note · ' + esc(fdate(rec.date) || 'date not documented')) + '</p>' +
+      (quotes.length ? '<div class="cited"><b>Cited by HxSnap</b>' + quotes.map(function (x, i) { return '<p>“' + esc(x) + '”' + (found[i] === false ? ' <span class="sub">(not found in this text)</span>' : '') + '</p>'; }).join('') + '</div>' : '') +
+      '<div class="wrap' + (pages.length ? ' scan' : '') + '"><pre>' + (html || 'This note has no text.') + '</pre>' +
+      (pages.length ? '<div class="pages">' + pages.map(function (p) {
+        return '<figure style="margin:0"><img alt="Page ' + esc(p.n) + ' of the scanned document" loading="lazy" src="' + esc(HxAuth.img(API + '/api/scans/' + ref.split('/')[1] + '/' + encodeURIComponent(p.n) + '.png')) + '"><figcaption>Page ' + esc(p.n) + ' · OCR ' + esc(Math.round(p.conf)) + '%</figcaption></figure>';
+      }).join('') + '</div>' : '') + '</div>';
+    var first = m.querySelector('mark'); if (first) first.scrollIntoView({ block: 'center' });
+  }).catch(function (e) { m.innerHTML = '<p class="err">' + esc(e.message) + '</p>'; });
+})();
+</script>
+</body>
+</html>

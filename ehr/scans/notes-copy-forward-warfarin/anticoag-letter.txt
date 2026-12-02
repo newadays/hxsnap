@@ -1,0 +1,24 @@
+style: fax
+fax_header: FROM: MAPLECREST ANTICOAG CLINIC  FAX 555-0175   01/21/2020 08:55
+pages: 1
+
+MAPLECREST ANTICOAGULATION CLINIC (fictional)
+
+DISCHARGE FROM ANTICOAGULATION CLINIC
+
+Patient: FAIRWEATHER, GLENDA       DOB: 06/21/1964
+Indication: provoked LLE DVT (07/2019)
+Agent: warfarin, INR goal 2.0-3.0
+Start date: 07/08/2019
+Stop date: 01/15/2020 (per PCP, Dr. Ellery)
+
+Time in therapeutic range: 71%
+Bleeding events: none (minor bruising)
+
+Warfarin has been DISCONTINUED. Patient instructed to stop
+warfarin and discard remaining tablets. No further INR monitoring.
+Patient discharged from clinic.
+
+Please update the medication list in the patient's chart.
+
+Wendeline Arroyo-Baptiste, RN, CACP

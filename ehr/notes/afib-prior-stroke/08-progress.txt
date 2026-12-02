@@ -1,0 +1,32 @@
+CARDIOLOGY CLINIC NOTE
+Brookmere Heart Associates
+
+Dorothy Achebe   DOB 10/10/1948   77 F
+DOS 09/01/2026   Seen by: Caspian Adeyemi-Ross, MD
+
+Reason: AF f/u
+
+Interval hx: Doing ok. Lives w/ daughter. No palpitations, no CP, mild DOE w/ hills (baseline). No bleeding on apixaban - occasional bruising arms. Daughter fills pill box weekly, "hasn't missed a dose since the stroke."
+Residual: R hand clumsy w/ buttons, speech back to normal per family.
+
+PMH (carried fwd):
+- Paroxysmal AF dx 1/2019, CHA2DS2-VASc 6 (age, F, HTN, stroke)
+- L MCA stroke 3/2024 s/p thrombectomy - mild residual R hand weakness
+- HTN
+- OA knees
+- R hemiparesis (resolved - see above)   <- copied fwd, pt only has hand weakness
+
+Meds: apixaban 5 mg BID, metoprolol succ 25 mg daily, atorvastatin 40 mg daily, vit D
+Allergy: PCN (rash)
+
+Exam: BP 134/76 HR 68 irreg irreg. Lungs clear. No edema.
+ECG: AF, rate 70, no acute ST changes.
+Labs 9/1/26: eGFR 61, Hgb 12.4.
+
+A/P:
+1. AF - rate controlled. Continue apixaban 5 mg BID (dose criteria reviewed: age <80, wt 64 kg, Cr ok - full dose appropriate).
+2. Hx stroke - secondary prevention, cont statin.
+3. HTN - controlled.
+RTC 6 mo.
+
+e-signed C. Adeyemi-Ross MD

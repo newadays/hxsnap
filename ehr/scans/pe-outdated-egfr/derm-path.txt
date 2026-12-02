@@ -1,0 +1,22 @@
+style: fax
+fax_header: FROM: LAKESHORE DERMATOLOGY  FAX 555-0122   03/15/2023 09:12
+pages: 1
+
+LAKESHORE DERMATOPATHOLOGY (fictional)
+DERMATOPATHOLOGY REPORT
+
+PATIENT: KOWALCZYK, DENNIS         DOB: 06/30/1971
+ACCESSION: DP23-01844              COLLECTED: 03/08/2023
+SPECIMEN: Skin, right dorsal forearm, wide local excision
+
+DIAGNOSIS:
+- MALIGNANT MELANOMA, superficial spreading type,
+  Breslow thickness 0.6 mm, Clark level III.
+- No ulceration. Mitoses <1/mm2.
+- Margins free; closest peripheral margin 9 mm.
+- pT1a.
+
+Comment: Sentinel node biopsy not indicated at this depth.
+Recommend skin exams every 6 months.
+
+Electronically signed: Corinne Vasilakis, MD

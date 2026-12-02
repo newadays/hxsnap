@@ -1,0 +1,23 @@
+style: letter
+title: Mohs micrographic surgery report
+stamp: RECEIVED MAY 09 2022
+pages: 1
+
+LAKESHORE DERMATOLOGY & MOHS SURGERY (fictional)
+
+May 3, 2022
+
+Re: Mariano ORTA       DOB 11/04/1976
+
+Dear Colleague,
+
+Mr. Orta underwent Mohs surgery today for a nodular basal
+cell carcinoma of the left nasal ala (biopsy 03/2022).
+
+Clear margins after 2 stages. Final defect 1.1 x 0.9 cm,
+repaired with a bilobed flap. He tolerated it well.
+
+Plan: suture removal 1 week; full skin exam yearly.
+
+Sincerely,
+Corinne Vasilakis, MD

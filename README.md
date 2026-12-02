@@ -62,10 +62,13 @@ sends a short Clinical History to the dictation system:
   documents), exported from the simulated EHR ([ehr/README.md](ehr/README.md#the-public-demo)). Sign in as
   `rad` / `demo` (radiologist) or `admin` / `demo` (administrator), or through the simulated
   single sign-on. Steering, questions and settings work there, within the daily model budget.
-- **After sign-in:** a home page leads to the workspace (the worklist; per study the patient,
-  the history sent to the report, its safety lines and conflicts, and every fact with its
-  source), the simulated dictation system, the widget and settings. In the workspace, a line
-  ending in "?" asks the chart; anything else rewrites the history. **Shorter** and **My style**
+- **After sign-in:** a home page leads first to HxSnap, the study open in the dictation system
+  or PACS: the history sent to the report, its sources (each a link to the note or scanned page, cited words
+  marked), conflicts, gaps and the technologist's protocol safety. The same page runs as a small
+  window or a PACS panel. **Chart detail** (formerly the workspace) has the worklist and, per
+  study, every fact with its source, prior imaging, the documents read, versions and the activity
+  log; the home page also leads to the simulated dictation system and settings. A line ending in
+  "?" asks the chart; anything else rewrites the history. **Shorter** and **My style**
   rewrite from the facts already verified in a few seconds; other rewrites read the chart again.
   An earlier version can be made current again from the versions list. Press `?` for shortcuts.
 - **Demo video:** `ehr/demo-video/` records it from the live system ([README](ehr/demo-video/README.md)).

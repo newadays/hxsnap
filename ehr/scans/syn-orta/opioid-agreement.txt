@@ -1,0 +1,17 @@
+style: form
+title: CONTROLLED SUBSTANCE AGREEMENT
+facility: Ridgeview Spine & Pain (fictional)
+pages: 1
+
+Patient name :: Mariano Orta
+Date of birth :: 11/04/1976
+Date :: 04/02/2026
+Medications covered :: oxycontin 10, fentanyl 25 patch, hydrocodone
+[x] One prescriber, one pharmacy :: Brookmere Rx, Main St
+[x] Random urine drug screens :: agree
+[x] No early refills / lost meds replaced :: understand
+[x] Naloxone at home :: yes - given today
+[ ] Other controlled meds from other doctors :: none
+[x] Taper plan discussed :: start w/ hydrocodone ER
+Patient signature :: M. Orta
+Witness :: R. Lindgren MA

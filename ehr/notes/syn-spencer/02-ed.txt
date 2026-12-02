@@ -1,0 +1,20 @@
+BROOKMERE VALLEY MEDICAL CENTER - EMERGENCY DEPARTMENT
+ED PROVIDER NOTE
+
+Pt: Spencer, Doloris   DOB 06/03/1969   57 F
+DOS 11/27/2026   Arrival 10:40 by EMS (backboard removed, c-collar on)   ESI 2
+Attending: Rowan Achterberg, MD
+
+CC: MVC, headache
+
+HPI: 57F restrained driver, rear-ended at a light by vehicle ~30 mph, airbags did not deploy. Head struck headrest. +HA 6/10, posterior neck pain. No LOC per pt and EMS. No vomiting. Ambulatory at scene w/ cane (baseline). Not on anticoagulants or antiplatelets.
+
+PMH: HTN, DM2, metabolic syndrome, R hip OA (uses cane/wheelchair for distance), concussion 2019, colon polyps (polypectomy 9/2025), R breast ca 2016 on letrozole, cervical spondylosis (MRI 2022)
+Meds: lisinopril 10, amlodipine 2.5, letrozole, acetaminophen-codeine prn (hip), naproxen prn
+All: NKDA
+
+VS: HR 90 BP 168/94 GCS 15
+Exam: no scalp hematoma. Midline C-spine TTP C6. Neuro intact. Chest/abd: seatbelt mark absent, nontender.
+
+MDM: age, mechanism, midline TTP -> CT C-spine. CT head for persistent HA after MVC (age >55?, no high-risk features per CCHR otherwise; ordered given HA + codeine use). Keep collar until cleared.
+Signed R. Achterberg MD 11:02

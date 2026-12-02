@@ -1,0 +1,23 @@
+style: fax
+fax_header: FROM: RIVERBEND IMAGING  FAX 555-0164   10/11/2022 09:57
+pages: 1
+
+RIVERBEND IMAGING CENTER (fictional)
+MRI CERVICAL SPINE WITHOUT CONTRAST
+
+PATIENT: SPENCER, DOLORIS         DOB: 06/03/1969
+DATE OF EXAM: 10/05/2022
+HISTORY: Neck pain, R arm tingling x3 mo.
+
+FINDINGS: Alignment: mild loss of lordosis.
+C4-5: small disc bulge, no stenosis.
+C5-6: disc osteophyte complex, mild central canal stenosis
+(AP 9 mm), moderate right foraminal narrowing.
+C6-7: mild disc bulge, mild left foraminal narrowing.
+Cord: normal signal.
+
+IMPRESSION: Multilevel cervical spondylosis, worst at C5-6
+with mild canal stenosis and moderate right foraminal
+narrowing. No cord signal abnormality.
+
+Signed: Olusegun Pettersson, MD

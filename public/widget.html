@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HxSnap widget</title>
-<meta name="description" content="HxSnap's compact panel: the Clinical History and safety lines for the study open in the PACS or dictation system.">
+<title>HxSnap</title>
+<meta name="description" content="HxSnap, the radiologist's view, or a compact panel: the Clinical History and safety lines for the study open in the PACS or dictation system.">
 <style>
 /* HxSnap's widget: a small panel for the reading room, in one of two places.
    1. A background web page (its own small window) that follows the study open in the PACS or the
@@ -12,7 +12,7 @@
    2. A web PACS plugin: the PACS shows it in an iframe or side panel and puts the study in the
       URL, widget.html?acc=ACC-833141 (no FHIRcast needed).
    Either way it shows the history and safety lines, and answers questions about the patient
-   ("Oncologic history?") from the facts HxSnap verified, as HxSnap's workspace does.
+   ("Oncologic history?") from the facts HxSnap verified, as HxSnap's chart detail does.
    ?theme=light|dark (default: the reader's choice in HxSnap, dark unless they chose otherwise), ?topic= a FHIRcast topic. Synthetic data only.
    Signed in first (auth.js). The quick questions are the radiologist's own (settings.html). */
 :root{
@@ -27,6 +27,10 @@
   --bg:#15181c;--card:#1d2126;--line:#2e343b;--text:#e7eaee;--muted:#9aa3ad;
   --blue:#8fc6f5;--blue-soft:#1b2a3a;--flag:#f0b46a;--flag-soft:#2e2418;--ok:#6fd39b;color-scheme:dark}
 *{box-sizing:border-box}
+.srcline{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin-top:10px;font-size:12.5px}
+.srcline .lab{color:var(--muted);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:11px}
+.nlink{color:var(--blue);text-decoration:underline;text-underline-offset:2px}
+.nlink.scan{text-decoration-style:dashed}
 body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
 header{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg)}
 .mark{width:20px;height:20px;border-radius:5px;background:var(--blue);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:12px}
@@ -34,7 +38,11 @@ header b{font-size:13px}
 .mode{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12.5px;white-space:nowrap}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
 .dot.on{background:var(--ok)}
-main{padding:12px;display:flex;flex-direction:column;gap:10px}
+main{padding:12px;display:flex;flex-direction:column;gap:10px;max-width:640px;width:100%;margin:0 auto}
+header .nav{display:flex;gap:10px;margin-left:6px;font-size:12.5px}
+header .nav a{color:var(--muted);text-decoration:none}
+header .nav a:hover{color:var(--blue);text-decoration:underline}
+.empty a{color:var(--blue)}
 .ident{display:flex;flex-direction:column;gap:2px}
 .who{font-weight:700;font-size:16px}
 .who span{font-weight:500;color:var(--muted);font-size:14px}
@@ -80,7 +88,7 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
 </style>
 </head>
 <body>
-<header><span class="mark" aria-hidden="true">H</span><b>HxSnap</b><span class="mode" id="mode"><span class="dot"></span>Starting…</span><a class="who-me" id="me" href="settings.html" target="hxsnap-settings" title="Your settings and quick questions"></a></header>
+<header><span class="mark" aria-hidden="true">H</span><b>HxSnap</b><nav class="nav" aria-label="HxSnap"><a href="index.html#reading" target="hxsnap" title="The worklist, and every fact with its source">Chart detail ↗</a><a href="index.html#home" target="hxsnap" title="Dictation, chart detail and settings">Home ↗</a></nav><span class="mode" id="mode"><span class="dot"></span>Starting…</span><a class="who-me" id="me" href="settings.html" target="hxsnap-settings" title="Your settings and quick questions"></a></header>
 <main id="main" aria-live="polite"><p class="empty">Loading…</p></main>
 <script src="room.js"></script>
 <script src="auth.js"></script>
@@ -107,7 +115,7 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
   var topic = HxRoom.topic;
   var cur = fixed, data = null, ws = null, retry = 0, poller = null, polls = 0;
   // Questions to the chart, per study: [{q, pending, a, err}]. Answered only from the facts HxSnap
-  // verified for the study (POST /api/studies/:acc/ask), as in HxSnap's own workspace.
+  // verified for the study (POST /api/studies/:acc/ask), as in HxSnap's chart detail.
   var asks = {}, asking = false;
   // The radiologist's own quick questions (settings.html), or their subspecialty's.
   var PROMPTS = ['Oncologic history?', 'Surgical history?', 'Any implanted device?'];
@@ -122,7 +130,7 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
 
   function render() {
     var m = $('main');
-    if (!cur) { m.innerHTML = '<p class="empty">Open a study in the PACS or the dictation system: HxSnap shows its history here.</p>'; return; }
+    if (!cur) { m.innerHTML = '<p class="empty">Open a study in the PACS or the <a href="powerscribe.html" target="hxsnap-dictation">dictation system ↗</a>: HxSnap shows its history here.<br>Or pick one from today\u2019s worklist in <a href="index.html#reading" target="hxsnap">Chart detail ↗</a>.</p>'; return; }
     if (!data) { m.innerHTML = '<p class="empty">Loading ' + esc(cur) + '…</p>'; return; }
     var st = HxGlance.status(data.status, { error: !!(data.error && data.error.stage), ready: !!((data.draft && data.draft.text) || (data.history && data.history.text)) });
     if (data.error === 'not_found') { m.innerHTML = '<p class="empty">' + esc(cur) + ': ' + esc(data.message || 'not on HxSnap’s worklist') + '.</p>'; return; }
@@ -135,16 +143,34 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
       '<div class="sub">' + (o.indication ? 'Ordered for “' + esc(o.indication) + '”.' : 'No indication on the order.') + (data.question ? ' Reading for: ' + esc(data.question) : '') + '</div></section>';
     html += '<section class="card"><h2>Clinical history <span class="status ' + st.cls + '">' + esc(st.text || 'Not written yet') + '</span></h2>' +
       (text ? '<div class="hx" id="hx">' + esc(text) + '</div><div class="row"><button type="button" class="primary" id="copy">Copy</button>' +
-        '<a class="btn" href="index.html#reading-' + encodeURIComponent(o.acc) + '" target="hxsnap" rel="noopener">Open in HxSnap ↗</a></div>' +
+        '<a class="btn" href="index.html#reading-' + encodeURIComponent(o.acc) + '" target="hxsnap" rel="noopener" title="Every fact with its source, the versions and the activity log">Chart detail ↗</a></div>' +
+        (b ? sourcesHtml(b) : '') +
         (data.status === 'Agent running' ? '<p class="sub" style="margin:8px 0 0">Rewriting…</p>' : '<div class="steer" role="group" aria-label="Rewrite"><span class="lab">Rewrite</span>' + REWRITES.map(function (r) { return '<button type="button" data-steer="' + esc(r[1]) + '" data-how="' + (r[2] ? 'rewrite' : 'steer') + '">' + esc(r[0]) + '</button>'; }).join('') + '</div>')
         : '<p class="sub">Not written yet.' + (data.error ? ' ' + esc(data.error.message || '') : '') + '</p><div class="row"><button type="button" id="run">Read the chart</button>' +
-          '<a class="btn" href="index.html#reading-' + encodeURIComponent(o.acc) + '" target="hxsnap" rel="noopener">Open in HxSnap ↗</a></div>') + '</section>';
+          '<a class="btn" href="index.html#reading-' + encodeURIComponent(o.acc) + '" target="hxsnap" rel="noopener" title="Every fact with its source, the versions and the activity log">Chart detail ↗</a></div>') + '</section>';
     if (b) html += askHtml(o.acc);
     if (b && (b.missing || []).length) html += '<details class="card"><summary>' + b.missing.length + ' gap' + (b.missing.length === 1 ? '' : 's') + ' in the record</summary><ul>' + b.missing.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul></details>';
     html += pinsHtml(b); // conflicts and the technologist's safety lines, last
     var box = $('q'), typed = box ? box.value : '', focused = box && document.activeElement === box;
     m.innerHTML = html;
     if (typed && $('q')) { $('q').value = typed; if (focused) $('q').focus(); }
+  }
+
+  /* A citation: a link to the note itself (note.html), named by kind and date or scan page, opened
+     beside the panel with the cited words marked. */
+  function noteLink(ref, quote, withDate) {
+    var b = data && data.briefing, d = b && b.docs ? b.docs[ref] : null;
+    if (!d) return '';
+    var url = 'note.html?ref=' + encodeURIComponent(ref) + (data.patient && data.patient.id ? '&patient=' + encodeURIComponent(data.patient.id) : '') +
+      String(quote || '').split(' … ').filter(Boolean).map(function (x) { return '&q=' + encodeURIComponent(x); }).join('');
+    return '<a class="nlink' + (d.scan ? ' scan' : '') + '" href="' + esc(url) + '" target="hxnote" rel="noopener" title="Open the ' + (d.scan ? 'scanned document' : 'note') + ', cited words marked">' + esc(HxGlance.docLabel(d, quote, withDate)) + ' ↗</a>';
+  }
+  /* The notes and scans the history stands on (its fact ids, when they belong to the text shown). */
+  function sourcesHtml(b) {
+    var h = data.history || {}, d = data.draft || {};
+    var refs = h.text && (!d.text || d.text === h.text) ? h.fact_refs : d.fact_refs || null;
+    var srcs = HxGlance.sources(b, refs);
+    return srcs.length ? '<div class="srcline"><span class="lab">Sources</span>' + srcs.map(function (x) { return noteLink(x.ref, x.quote, true); }).join('') + '</div>' : '';
   }
 
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -168,7 +194,8 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
         out += '<div class="a' + (x.a.found ? '' : ' none') + '">' + esc(x.a.answer) + '</div>';
         if ((x.a.facts || []).length) out += '<ol>' + x.a.facts.map(function (f) {
           var n = (f.src || []).length;
-          return '<li>' + esc(f.text) + (n ? ' · ' + n + ' record' + (n === 1 ? '' : 's') : '') + '</li>'; }).join('') + '</ol>';
+          var links = (f.src || []).map(function (r) { return noteLink(r, f.quote); }).filter(Boolean);
+          return '<li>' + esc(f.text) + (links.length ? ' ' + links.join(' ') : n ? ' · ' + n + ' record' + (n === 1 ? '' : 's') : '') + '</li>'; }).join('') + '</ol>';
       }
       return out + '</div>';
     }).join('') +
@@ -207,7 +234,7 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
       var same = JSON.stringify(j) === JSON.stringify(data);
       data = j; if (!same) render();
       // While HxSnap is reading the chart, check every 4 s for up to five minutes. Until the history
-      // is sent, check every 12 s: a run may start later, or a rewrite come from the workspace.
+      // is sent, check every 12 s: a run may start later, or a rewrite come from chart detail.
       clearTimeout(poller);
       polls = j.status === 'Agent running' ? polls + 1 : 0;
       if (polls && polls < 75) poller = setTimeout(load, 4000);

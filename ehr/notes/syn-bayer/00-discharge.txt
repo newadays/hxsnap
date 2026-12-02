@@ -1,0 +1,18 @@
+DISCHARGE SUMMARY - MICU
+Brookmere Valley Medical Center
+
+Pt: BAYER, EFREN   DOB 12/19/1979   41 M
+Admit 02/05/2021   Discharge 02/26/2021
+Attending: Fenella Okonkwo-Marsh, MD (MICU) / Hollis Abernathy-Oduya, MD (floor)
+
+DIAGNOSES:
+1. COVID-19 pneumonia -> ARDS, intubated 2/18 - 2/24/2021, proning x3 sessions
+2. Acute PE, R lower lobe segmental (CTA 2/15/2021)
+3. AKI - severe, no RRT, recovering
+4. ICU deconditioning
+
+COURSE: COVID dx 1/28 as outpt, admitted 2/5 w/ hypoxemia. Worsened, 2/15 CTA: R segmental PE -> heparin. 2/18 intubated for ARDS (videolaryngoscope, grade 1 view), lung-protective vent, proned. Extubated 2/24 to HFNC -> NC -> RA 2/25. AKI peaked 2/22, nonoliguric.
+Transitioned heparin -> apixaban 2/25.
+
+D/C MEDS: apixaban 5 mg BID (after 10 mg BID x7d done inpatient) - 3 MONTHS; acetaminophen prn
+F/U: pulm clinic 3-4 mo w/ PFTs; PCP 1 wk w/ BMP; pulm rehab referral

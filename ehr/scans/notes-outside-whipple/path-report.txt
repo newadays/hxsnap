@@ -1,0 +1,31 @@
+style: fax
+fax_header: FROM: BRAMWELL VALLEY MC PATHOLOGY  FAX 555-0139   08/24/2022 11:07
+pages: 2
+
+BRAMWELL VALLEY MEDICAL CENTER - DEPARTMENT OF PATHOLOGY
+SURGICAL PATHOLOGY REPORT
+
+PATIENT: MENDOZA-HART, RAFAEL       DOB: 11/30/1968
+MRN (outside): BV-00483 1729       ACCESSION: S22-18834
+COLLECTED: 08/10/2022              REPORTED: 08/12/2022
+SURGEON: L. Vasquez-Pryor, MD
+
+SPECIMEN: Pancreas, head, and duodenum (pancreaticoduodenectomy)
+
+FINAL DIAGNOSIS:
+- WELL-DIFFERENTIATED NEUROENDOCRINE TUMOR (PanNET),
+  GRADE 1, PANCREATIC HEAD
+- Tumor size: 2.3 cm
+- Mitotic rate: <2 per 2 mm2; Ki-67 index: 2%
+- Lymphovascular invasion: not identified
+- Margins: all margins negative (closest 0.6 cm, uncinate)
+- Lymph nodes: 0 of 14 positive
+- pTNM: pT2 pN0
+---page---
+COMMENT: Synaptophysin and chromogranin positive in tumor cells.
+Findings discussed with Dr. Vasquez-Pryor 08/12/2022.
+
+Electronically signed: Cordelia Hathaway-Osei, MD, Pathologist
+08/12/2022 16:44
+
+*** CONFIDENTIAL - faxed to PCP per patient release ***

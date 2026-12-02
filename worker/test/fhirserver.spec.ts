@@ -140,7 +140,7 @@ describe('orders from the FHIR server', () => {
 		expect(data.ehr).toEqual({ host: 'ehr.test' });
 		expect(data.patients).toEqual([expect.objectContaining({ id: PID, name: 'Johnathon Cronin', mrn: 'SYN-8584191', sex: 'male', age: 65 })]);
 		expect(data.exams[0]).toMatchObject({ acc: 'ACC-933101', patient: PID, profileName: 'Chest · PE, infection and dyspnea', macro: '', steps: [] });
-		expect(data.exams[0].sections.map((s: { key: string }) => s.key)).toEqual(['history', 'labs', 'pathology', 'procedures', 'medications', 'safety']);
+		expect(data.exams[0].sections.map((s: { key: string }) => s.key)).toEqual(['history', 'imaging', 'labs', 'pathology', 'procedures', 'medications', 'safety']);
 	});
 
 	it('computes the MRN the way the data pipeline does', async () => {

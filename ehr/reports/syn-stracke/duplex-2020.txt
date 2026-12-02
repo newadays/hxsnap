@@ -1,0 +1,12 @@
+EXAM: VENOUS DUPLEX, LEFT LOWER EXTREMITY   DATE: 11/28/2020 13:20
+HISTORY: 41M inpatient COVID-19, new L calf swelling.
+FINDINGS:
+Common femoral, femoral veins: compressible, normal flow.
+Popliteal vein: noncompressible with echogenic intraluminal thrombus, partially occlusive.
+Posterior tibial veins: noncompressible, occlusive thrombus.
+Peroneal veins: compressible.
+Right common femoral vein: normal Doppler waveform.
+
+IMPRESSION: Acute deep venous thrombosis, left popliteal and posterior tibial veins.
+
+Electronically signed: Henrik Salvesen-Adeyemi, MD

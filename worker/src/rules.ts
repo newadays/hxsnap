@@ -74,6 +74,7 @@ export interface Discrepancy {
 
 export const SECTION_TITLES = {
 	history: 'Clinical history and symptoms',
+	imaging: 'Prior imaging',
 	labs: 'Laboratory values and trends',
 	pathology: 'Surgical pathology and oncologic history',
 	procedures: 'Surgeries and procedures',

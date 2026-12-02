@@ -1,0 +1,20 @@
+style: fax
+fax_header: FROM: MAPLECREST URGENT CARE  FAX 555-0176   03/24/2026 15:40
+pages: 1
+
+MAPLECREST URGENT CARE (fictional)
+VISIT RECORD
+
+PATIENT: HAHN, WARD              DOB: 08/08/1979
+DATE OF VISIT: 03/21/2026        PROVIDER: L. Petrakis-Odu, PA-C
+
+CC: headache, dizzy since fall yesterday
+HPI: fell off ladder 3/20, seen in ED, told concussion, no CT.
+Today HA 4/10, mild dizziness w/ head turning. No vomiting.
+No blood thinners.
+
+EXAM: GCS 15, neuro nonfocal, gait steady, Dix-Hallpike neg.
+
+ASSESSMENT: post-concussive headache and dizziness.
+PLAN: acetaminophen, meclizine 12.5 mg prn #10, rest.
+Return or ED for vomiting, worsening HA, confusion.

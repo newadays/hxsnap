@@ -1,0 +1,21 @@
+style: fax
+fax_header: FROM: BROOKMERE GI PATH LAB  FAX 555-0151   10/29/2021 13:02
+pages: 1
+
+BROOKMERE GASTROINTESTINAL PATHOLOGY (fictional)
+SURGICAL PATHOLOGY REPORT
+
+PATIENT: RYAN, TEODORO            DOB: 10/25/1971
+ACCESSION: GP21-07712             COLLECTED: 10/25/2021
+PROCEDURE: colonoscopy with polypectomy
+
+SPECIMEN: Rectum, polyp at 8 cm, cold snare
+
+DIAGNOSIS:
+- TUBULAR ADENOMA (0.7 cm)
+- No high-grade dysplasia.
+- Margins of resection appear free.
+
+Recommendation per endoscopist.
+
+Electronically signed: Rosalind Okoye-Fenwick, MD

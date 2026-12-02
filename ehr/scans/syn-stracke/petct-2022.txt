@@ -1,0 +1,26 @@
+style: fax
+fax_header: FROM: HARBORVIEW CANCER CTR IMAGING  FAX 555-0172   05/23/2022 17:02
+pages: 2
+
+HARBORVIEW CANCER CENTER (fictional) - NUCLEAR MEDICINE
+FDG PET/CT SKULL BASE TO MID-THIGH
+
+PATIENT: STRACKE, DOMINICK        DOB: 10/10/1979
+DATE OF EXAM: 05/17/2022
+HISTORY: Follicular lymphoma, L axillary node biopsy 4/2022. Staging.
+
+FINDINGS:
+Neck: bilateral level II-III nodes up to 1.4 cm, SUVmax 4.1.
+Chest: L axillary nodes up to 2.2 cm (SUVmax 5.6), R axillary
+1.1 cm. No mediastinal nodes. Lungs clear.
+---page---
+Abdomen/pelvis: mesenteric nodal cluster 3.9 x 2.6 cm
+(SUVmax 5.9). Para-aortic nodes up to 1.6 cm. Spleen 12 cm,
+no focal uptake. No marrow uptake.
+
+IMPRESSION: FDG-avid lymphadenopathy above and below the
+diaphragm (neck, axillae, mesentery, retroperitoneum),
+consistent with lymphoma, stage III. No extranodal disease.
+No lesion above SUVmax 10 to suggest transformation.
+
+Signed: Rosalind Okoye-Fenwick, MD

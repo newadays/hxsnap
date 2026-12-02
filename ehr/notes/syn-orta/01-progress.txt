@@ -1,0 +1,31 @@
+PAIN MANAGEMENT CLINIC - FOLLOW UP
+Ridgeview Spine & Pain (fictional)
+
+Pt: Orta, Mariano   DOB 11/04/1976   49 M
+DOS: 04/02/2026   Provider: Severin Malakov-Tan, MD
+
+CC: chronic LBP, med f/u
+
+HPI: 49M w/ chronic mechanical low back pain (>5 yrs, lumbar spondylosis on prior MRI per pt, outside) on long-acting opioid regimen. Pain 6/10 avg. Functional: works part time, walks dog. No new weakness, no bowel/bladder sx. Constipation - takes senna.
+
+Current regimen (per PDMP, verified):
+- OxyContin 10 mg q12h
+- fentanyl patch 25 mcg/hr q72h
+- hydrocodone ER 10 mg q12h  (?? duplicate LA opioids - see plan)
+- hydrocodone/APAP 5/300 prn breakthrough
+MME high.
+Other meds: HCTZ 25 mg daily (HTN, per PCP)
+
+PMH: HTN, metabolic syndrome, chronic LBP, sepsis 2017 (ICU, source unknown), anemia
+All: NKDA
+SH: never smoker, EtOH "few beers most nights" - counseled re: opioids + alcohol, no illicit drugs. UDS today: appropriate.
+
+Exam: BP 142/88. Lumbar paraspinal TTP, SLR neg bilat, strength 5/5, reflexes symmetric.
+
+A/P:
+1. Chronic LBP - high MME, 3 overlapping long-acting opioids. Plan TAPER: stop hydrocodone ER first, then reassess. Naloxone rx given. Controlled substance agreement re-signed today (scanned).
+2. Opioid-induced constipation - senna + PEG.
+3. HTN - per PCP.
+RTC 4 wks.
+
+e-signed S. Malakov-Tan MD

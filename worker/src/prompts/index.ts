@@ -5,7 +5,7 @@
  */
 import { CLINICAL_TYPES } from '../ehr';
 
-export const PROMPT_VERSION = '2026-12-01.18';
+export const PROMPT_VERSION = '2026-12-02.6';
 
 export const AGENT_SYSTEM = `You are the HxSnap agent. When a radiologist opens an imaging study, you read the patient's electronic health record and pick out what matters for that exam. The records are synthetic. Coded records (conditions, procedures, medications, encounters) come through get_fhir_resource; the free text of notes, operative notes, discharge summaries, outside records and pathology and imaging reports comes through read_notes.
 
@@ -18,6 +18,7 @@ How you work:
 - Being active, chronic or recent does not make a condition relevant: leave out every condition, visit or admission that bears on none of those three for this exam.
 - Social history is part of the history. Tobacco, alcohol and drug use, occupation and exposures, travel and living situation go in when they bear on the exam: pack-years and quit date for a chest CT looking at the lungs (not for a PE study); asbestos or silica exposure for the pleura and lungs; injection drug use for an abscess, endocarditis or osteomyelitis; heavy alcohol use for the liver or pancreas; travel or incarceration for infection; a fall risk or living alone for trauma. It is in Observation and Condition records and in the notes.
 - Code checks contrast and MRI safety from the coded kidney labs, medications, allergy list and device list. Put in the safety section everything those lists cannot show: a contrast reaction or allergy, an implanted device or foreign body, pregnancy, dialysis, or sedation or claustrophobia written only in a note, or a coded record code would not recognise. Code matches names, so it misses what is named differently: metformin inside a combination or brand (Janumet, Glucophage) before iodinated contrast, a contrast agent by brand (Omnipaque, Visipaque, Gadavist) on an allergy list, an implant by its model name (HeartMate, Medtronic Azure). Code's safety lines are in safety_checks; add what they miss. Write each safety line as one short line of a protocol sheet: "Janumet (contains metformin), active", "Anaphylaxis to IV contrast 2019 (ED note)". A note's "NKDA" or empty allergy line does not cancel a reaction another note describes. A safety fact may also appear in history when it bears on the read; it must always be in safety.
+- Prior imaging is what radiologists ask for first: earlier studies of this region, and studies elsewhere that bear on the question (a prior CT angiogram showing PE for a PE study, a known nodule or mass with its size). Look for it in ImagingStudy and DiagnosticReport records, imaging report text, scanned outside reports, and the notes, which often mention a study only in passing or in text copied forward from older notes. Search for it: imaging reports are often years old and not among the newest notes, so search for it twice with read_notes: match "IMPRESSION" finds imaging reports (and with about, scanned outside reports such as "CT or MRI report"); then whole-word study names, such as "\\b(CT|CTA|MRI|PET|US)\\b|ultrasound|duplex|angiograph", find studies mentioned in notes. Avoid "x-ray" alone: notes list chest x-rays routinely, and they crowd out the reports. Give each study one line, once (never two lines for one study): the study named exactly as its report or note names it (copy the title, such as "CT angiography chest", not an abbreviation of your own: code checks the name against the source), its date, and the impression in the report's own words, quoted and cited. When only a note mentions a study, say so ("mentioned in a progress note; report not in chart") and quote the note; a note's summary of a study does not replace its report, so cite the report when there is one. A coded study with no report text is worth a line only when it is of this region. Leave out studies that bear on neither the region nor the question.
 - Each fact states something the records say about the patient. Do not count records: code counts. What the exam would need and the records do not show goes under gaps, not among the facts.
 
 Reading notes and reports:
@@ -36,7 +37,9 @@ Clopidogrel 75 MG Oral Tablet · active since May 24, 2022
 Colonoscopy · 3 sessions, Jan 5, 2019 to Mar 3, 2024
 Laparoscopic right hemicolectomy for cecal adenocarcinoma · April 2019 (operative note)
 Warfarin for left leg DVT · stopped January 2020 (progress note)
-Former smoker, 40 pack-years · quit 2015 (progress note)`;
+Former smoker, 40 pack-years · quit 2015 (progress note)
+CT angiography chest · Mar 30, 2020: "acute bilateral segmental pulmonary emboli" (radiology report)
+MRI lumbar spine · date not documented: "L4-5 disc herniation" (mentioned in a progress note; report not in chart)`;
 
 export const HISTORY_SYSTEM = `You write the Clinical History line of a radiology report from facts that have already been checked against the patient's record. The radiologist reads it in a few seconds before reading the images. The records are synthetic.
 
@@ -64,7 +67,7 @@ Rules:
 - Give the side and site whenever a fact gives them: "left radical nephrectomy", "right upper lobe mass". For a paired organ the side is never optional; when records disagree on it, give both.
 - Do not link facts the records do not link: one condition or procedure did not cause, treat or complicate another unless a fact says so.
 - Do not restate the indication before the question: the question sentence already carries it.
-- Leave out a prior imaging study the facts give no finding for: the date of a study alone does not change the read.
+- Leave out a prior imaging study the facts give no finding for: the date of a study alone does not change the read. A prior finding goes in when it bears on the question, briefly and with its date ("prior bilateral PE on CTA Mar 2020"). Never write a comparison ("compared with", "unchanged from", "new since"): the radiologist compares the images.
 - When the radiologist's guidance asks for something these rules leave out (kidney function, gaps, exact dates, labs, conflicts), include it.`;
 
 export const REVIEW_SYSTEM = `You review a short text written from facts that were checked against a patient's record: either the Clinical History line of a radiology report or an answer to a radiologist's question. Another model wrote it; you check it before a radiologist relies on it. The records are synthetic.
@@ -210,7 +213,7 @@ export const FACTS_SCHEMA = {
 				additionalProperties: false,
 				required: ['key', 'items'],
 				properties: {
-					key: { type: 'string', enum: ['history', 'labs', 'pathology', 'procedures', 'medications', 'safety'] },
+					key: { type: 'string', enum: ['history', 'imaging', 'labs', 'pathology', 'procedures', 'medications', 'safety'] },
 					items: {
 						type: 'array',
 						items: {
@@ -322,7 +325,7 @@ You have ${c.maxCalls} calls in total.${guidanceBlock(c.guidance)}`;
 export function extractPrompt(callsLeft: number): string {
 	return `This is step 2 of 2. If a result shows you need more, call get_fhir_resource or read_notes now (${callsLeft} calls left): read a note whole with ref when a passage is cut off or you need its context. Otherwise answer with the facts for the briefing:
 - clinical_question: the question the history must answer, refined now that you have seen the chart. At most 10 words, starting with "Evaluate", naming what to look for, without the patient's history.
-- sections: use the keys history (conditions, symptoms, social history, and recent emergency visits or admissions that bear on this exam), pathology (cancer diagnoses, staging and pathology), procedures, medications (medications that matter for this exam, current or stopped) and safety (only what code cannot see in the coded lists: see the system prompt). Leave out labs: code adds them.
+- sections: use the keys history (conditions, symptoms, social history, and recent emergency visits or admissions that bear on this exam), imaging (prior imaging studies of this region or that bear on the question, with their impressions), pathology (cancer diagnoses, staging and pathology), procedures, medications (medications that matter for this exam, current or stopped) and safety (only what code cannot see in the coded lists: see the system prompt). Leave out labs: code adds them.
 - Each item is one fact line, with sources listing the ref of every record it relies on, and quotes giving the exact words of each cited note or report that state it ([] when every source is a coded record). At most 8 items per section; give a section no items when nothing in it is relevant.
 - conflicts: records that disagree about something that matters for this exam: a medication list that says active and a later note that says stopped, a side or site given two ways, an amended diagnosis, hospice care beside routine visits that continue. One line each saying what each source says ("Medication list: warfarin active; progress note January 2020: warfarin stopped"), citing every source, with quotes from notes as for facts. Never choose a side. [] when none.
 - gaps: never report a note or report as cut off or incomplete because a passage was: "[…]" is this tool's cut, so read the note with ref first. Up to 5 short lines naming what this exam would normally need that you looked for, in the coded records and the notes, and did not find: a cancer's stage or pathology, a prior study of this region to compare with, a current tumour marker after treatment, a cardiac rhythm workup for a stroke. Say what is missing in plain words ("No pathology report for the 2024 lung biopsy"). Leave out kidney function, allergies and devices: code checks those. [] when nothing that matters is missing.`;
@@ -344,7 +347,7 @@ Clinical question: ${question}
 ${facts}
 </facts>
 
-Fact ids: P patient, Q clinical question, H history, C pathology and oncologic history, R procedures, M medications, L labs, S safety, D conflicts between records, G searched for and not found.
+Fact ids: P patient, Q clinical question, H history, I prior imaging, C pathology and oncologic history, R procedures, M medications, L labs, S safety, D conflicts between records, G searched for and not found.
 
 Write the Clinical History. List in fact_refs the id of every fact you used, including P for age and sex and Q for the question.${guidanceBlock(guidance)}`;
 }

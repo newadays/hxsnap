@@ -17,7 +17,8 @@
     var base = apiBase ? new URL(apiBase).origin : origin;
     return u.origin === base && u.pathname.indexOf('/api/') === 0 && u.pathname.indexOf('/api/auth/login') !== 0;
   }
-  /* Where to go after signing in: a page of this site only. */
+  /* Where to go after signing in: a page of this site only; the home page unless the visitor was
+     on its way somewhere. */
   function safeNext(next, loc) {
     if (!next) return 'index.html';
     var u;

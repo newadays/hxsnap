@@ -1,0 +1,27 @@
+style: letter
+title: Urology clinic letter
+stamp: RECEIVED MAR 04 2024
+pages: 1
+
+RIDGEVIEW UROLOGY (fictional)
+
+February 26, 2024
+
+Re: Ward HAHN       DOB 08/08/1979
+
+Dear Dr. Szabo-Reyes,
+
+Mr. Hahn returned for surveillance cystoscopy. He had TURBT
+on 02/09/2022 for a 1.5 cm papillary tumor of the right lateral
+wall: LOW-GRADE NON-INVASIVE PAPILLARY UROTHELIAL CARCINOMA
+(pTa), muscle present and uninvolved. Single post-op instillation
+of gemcitabine given.
+
+Office cystoscopy today: no recurrence. Urine cytology negative.
+Cystoscopies 2022-2024 have all been clear.
+
+Plan: cystoscopy yearly. Upper tract imaging only if hematuria.
+He does not smoke.
+
+Sincerely,
+Florian Adebayo-Kristensen, MD

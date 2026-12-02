@@ -1,0 +1,16 @@
+EXAM: CT CHEST WITH IV CONTRAST   DATE: 05/28/2024 02:10
+CLINICAL HISTORY: 32M fever, pleuritic chest pain, injection drug use, MSSA bacteremia.
+COMPARISON: None.
+
+FINDINGS:
+Lungs: At least 11 peripheral nodules in both lungs, 0.6 to 1.8 cm, several cavitating, some with feeding vessels. Small wedge-shaped peripheral opacity right lower lobe.
+Pleura: Small bilateral pleural effusions.
+Heart: Normal size. No pericardial effusion.
+Mediastinum: No adenopathy. Small residual anterior mediastinal soft tissue, likely thymic/post-treatment change (history of Hodgkin lymphoma).
+Bones: No osteomyelitis seen.
+
+IMPRESSION:
+1. Multiple bilateral peripheral cavitating nodules, consistent with septic pulmonary emboli in this setting.
+2. Small bilateral effusions.
+
+Electronically signed: Henrik Salvesen-Adeyemi, MD
