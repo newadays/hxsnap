@@ -1,0 +1,28 @@
+DISCHARGE SUMMARY
+Brookmere Valley Medical Center - Medicine / ICU step-down
+
+Pt: BOEHM, LINDSAY   DOB 03/04/1967   53 M
+Admit 03/21/2020   Discharge 04/04/2020
+Attending: Hollis Abernathy-Oduya, MD
+
+DIAGNOSES:
+1. COVID-19 pneumonia w/ acute hypoxemic respiratory failure
+2. Sepsis d/t viral infection - resolved
+3. Acute PE, bilateral segmental (dx 3/30/2020 on CTA)
+4. DM2 - hyperglycemia on steroids, insulin sliding scale inpatient
+5. Hypertriglyceridemia, metabolic syndrome
+6. Anemia, chronic, stable
+
+COURSE (brief):
+53M w/ DM2 p/w fever, cough, SOB x6d, SARS-CoV-2 PCR +. Hypoxic to 84% RA, HFNC up to 40L, did NOT require intubation. Dexamethasone x10d. Sepsis physiology on admit, resolved w/ fluids.
+HD10 (3/30) new tachycardia + worsening O2 -> CTA chest: bilateral segmental PE, no RV strain. Heparin gtt -> apixaban.
+Weaned to RA 4/3. Ambulating w/ PT.
+
+D/C MEDS:
+- apixaban 10 mg BID x7d then 5 mg BID - plan 3 MONTHS (provoked: COVID)
+- metformin ER 500 mg daily (home)
+- glucose meter supplies
+ALLERGIES: shellfish (hives)
+
+F/U: PCP 1-2 wks, pulm clinic 6 wks, repeat CT chest 3 mo for GGO resolution
+Signed H. Abernathy-Oduya MD 04/04/2020

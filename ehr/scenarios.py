@@ -433,6 +433,91 @@ SCENARIOS = [
          checks=[("safety", r"contrast|iopamidol"), ("safety", r"anaphyla")]),
 ]
 
+# More notes and scanned documents for the studies at the top of the worklist (the STAT orders a
+# radiologist sees first), so every one of them has a messy chart to read. Written by hand from
+# each patient's records: noise, templates and copied-forward text around facts the records
+# already hold, and nothing that changes an answer key. Appended, so earlier items keep their ids.
+MORE = {
+    "pe-outdated-egfr": [
+        N("discharge", "2020-12-16", "Discharge summary: CAP with RLL segmental PE 12/11/2020, AKI (eGFR 38 on 12/13), apixaban started; repeat BMP in a week advised."),
+        N("progress", "2021-03-15", "PCP: three months of apixaban done for a provoked PE, apixaban stopped; pt declined labs today."),
+        N("ed", "2026-11-27", "ED today: pleuritic chest pain and SOB; PE in 2020, finished anticoagulation; no current meds; BMP pending."),
+        S("Anticoagulation service discharge letter (scanned)", "2021-03-15", "2021-03-22", "anticoag-letter")],
+    "dvt-resolved": [
+        N("ed", "2015-04-03", "ED 2015: L leg swelling after a long drive, duplex L femoral-popliteal DVT; enoxaparin bridge and warfarin."),
+        N("progress", "2015-10-01", "PCP: six months of warfarin done, repeat duplex resolved, warfarin stopped."),
+        N("ed", "2026-11-27", "ED today: SOB and pleuritic pain; DVT 2015, treated, not on anticoagulation."),
+        S("Vascular lab duplex report (faxed)", "2015-04-03", "2015-04-06", "duplex-2015")],
+    "afib-prior-stroke": [
+        N("discharge", "2024-03-09", "Discharge summary: L MCA M1 occlusion 3/2/2024, thrombectomy, no thrombolysis (on apixaban); mild R hand weakness, apixaban resumed."),
+        N("progress", "2026-09-01", "Cardiology: AF rate controlled on apixaban; residual R hand weakness."),
+        N("ed", "2026-11-27", "ED code stroke today: new L-sided weakness and dysarthria; last apixaban dose last night."),
+        S("Rehabilitation facility discharge summary (scanned)", "2024-03-29", "2024-04-02", "rehab-discharge")],
+    "contrast-allergy": [
+        N("ed", "2018-03-02", "ED 2018: hives and lip swelling minutes after IV contrast for a CT abdomen; treated; allergy added."),
+        N("progress", "2023-05-10", "PCP annual: migraine without aura, seasonal allergies; allergy list IV contrast (hives, lip swelling)."),
+        N("ed", "2026-11-27", "ED today: pleuritic chest pain after a flight; contrast allergy, accelerated premedication discussed with radiology."),
+        S("Contrast reaction report (scanned form)", "2018-03-02", "2018-03-05", "contrast-reaction-form")],
+    "notes-outside-whipple": [
+        N("progress", "2024-02-14", "PCP: GERD; PSH copied forward as 'Whipple 2022 (OSH), benign per pt'; on pancrelipase and pantoprazole."),
+        S("Outside surgical pathology report (faxed)", "2022-08-10", "2022-08-24", "path-report")],
+    "notes-copy-forward-warfarin": [
+        N("progress", "2025-09-16", "Urgent care: URI; PMH and med list copied forward 'DVT on warfarin', not reconciled."),
+        S("Anticoagulation clinic discharge letter (faxed)", "2020-01-15", "2020-01-21", "anticoag-letter")],
+    "notes-ivdu-abscess": [
+        N("progress", "2022-05-03", "PCP: HCV antibody and RNA positive; injects heroin; referred to hepatology and harm reduction."),
+        S("Community health center intake form (scanned)", "2022-04-20", "2022-05-03", "intake-form")],
+}
+for _s in SCENARIOS:
+    _s["items"] = _s["items"] + MORE.get(_s["key"], [])
+
+# Notes and scanned documents added to Synthea patients whose orders are on the worklist's first
+# screen. Their records come from the Synthea cohort; these documents only describe what those
+# records hold, with the noise real notes have. Loaded only when the patient is in the EHR.
+EXTRA = [
+    dict(key="syn-boehm", patient="4618617b-50a9-175c-dea5-7cee808d13f5", name=("Lindsay", "Boehm"), sex="male", born="1967-03-04", items=[
+        N("discharge", "2020-04-04", "COVID pneumonia, hypoxemic respiratory failure and sepsis 3/21-4/4/2020; bilateral segmental PE 3/30; apixaban for three months."),
+        N("progress", "2026-07-18", "PCP: DM2 with retinopathy, hyperlipidemia; PE copied forward as 'on apixaban' though it ended in 2020."),
+        N("ed", "2026-11-27", "ED today: SOB, tachycardia, hypoxia; PE 2020; shellfish allergy; no anticoagulant."),
+        S("Ophthalmology consult letter (scanned)", "2026-02-04", "2026-02-11", "eye-letter")]),
+    dict(key="syn-orta", patient="cce6c4c0-de0e-fde0-8bb5-c9abc5a54a64", name=("Mariano", "Orta"), sex="male", born="1976-11-04", items=[
+        N("discharge", "2017-07-30", "ICU stay for sepsis, source not found, July 2017."),
+        N("progress", "2026-04-02", "Pain clinic: chronic low back pain on long-acting opioids; HTN on HCTZ."),
+        N("op", "2026-11-05", "Screening colonoscopy to the cecum: no polyps, small internal hemorrhoids."),
+        N("ed", "2026-11-27", "ED today: fever and LLQ pain four days, colonoscopy three weeks ago; chronic opioids."),
+        S("Controlled substance agreement (scanned form)", "2026-04-02", "2026-04-02", "opioid-agreement")]),
+    dict(key="syn-hahn", patient="c168f7ab-1c83-7d76-c11b-4e5f5509452d", name=("Ward", "Hahn"), sex="male", born="1979-08-08", items=[
+        N("ed", "2026-03-20", "ED: fall from a ladder, concussion without LOC, CT not indicated by rule."),
+        N("progress", "2026-06-01", "PCP: post-concussive symptoms resolved."),
+        N("ed", "2026-11-27", "ED today: fall on ice, occipital strike; EMS says 'on blood thinners', patient denies; none on the med list."),
+        S("Urgent care visit record (faxed)", "2026-03-21", "2026-03-24", "urgent-care")]),
+    dict(key="syn-ryan", patient="e4698bb8-b131-e96b-fff5-e946104228b7", name=("Teodoro", "Ryan"), sex="male", born="1971-10-25", items=[
+        N("discharge", "2020-12-31", "COVID pneumonia with hypoxemia, proned; PE 12/29/2020; severe AKI without dialysis; apixaban three months."),
+        N("progress", "2026-04-20", "PCP annual: HTN on lisinopril, chronic sinusitis, adenoma follow-up colonoscopy 2023 clear; PE 2020 treated."),
+        N("ed", "2026-11-27", "ED today: SOB and pleuritic chest pain; PE in 2020."),
+        S("Outside pathology report, rectal polyp (faxed)", "2021-10-25", "2021-10-29", "polyp-path")]),
+    dict(key="syn-rosado", patient="7c7e4fdc-9349-7004-8abf-49b9ca99cfc1", name=("Javier", "Rosado"), sex="male", born="1960-09-24", items=[
+        N("op", "2017-01-02", "CABG x3 (LIMA-LAD, SVG-OM1, SVG-PDA) by median sternotomy, sternal wires."),
+        N("discharge", "2021-01-20", "Partial-thickness burns of the R forearm and hand from cooking, January 2021; PT and OT."),
+        N("ed", "2026-11-27", "ED today: fever three days, cough, rigors; CAD s/p CABG on clopidogrel; DM2."),
+        S("Cardiology clinic letter (faxed)", "2025-12-29", "2026-01-06", "cardiology-letter")]),
+    dict(key="syn-bayer", patient="e6381322-e73e-84f1-5332-24315cf43d66", name=("Efren", "Bayer"), sex="male", born="1979-12-19", items=[
+        N("discharge", "2021-02-26", "COVID ARDS, intubated 2/18-2/24/2021, proned; segmental PE 2/15; AKI without dialysis; apixaban three months."),
+        N("progress", "2021-06-08", "Pulmonology: apixaban finished May 2021; mild restriction on PFTs."),
+        N("ed", "2026-11-27", "ED today: SOB and tachycardia; PE 2021; not on anticoagulation."),
+        S("Pulmonary rehabilitation discharge summary (scanned)", "2021-05-14", "2021-05-20", "pulm-rehab")]),
+    dict(key="syn-spencer", patient="f1ec446b-c9bc-783a-17fd-fcb6191d2bff", name=("Doloris", "Spencer"), sex="female", born="1969-06-03", items=[
+        N("ed", "2019-04-08", "ED 2019: slipped on stairs, concussion without LOC."),
+        N("consult", "2023-02-05", "Orthopedics: R hip osteoarthritis, injection, naproxen; wheelchair for distances."),
+        N("ed", "2026-11-27", "ED today: restrained driver rear-ended, headache and neck pain, no LOC; not anticoagulated."),
+        S("EMS patient care report (scanned form)", "2026-11-27", "2026-11-27", "ems-report")]),
+    dict(key="syn-stracke", patient="9ddc8446-1e14-ef8b-e78e-264529257bb7", name=("Dominick", "Stracke"), sex="male", born="1979-10-10", items=[
+        N("discharge", "2020-12-02", "COVID pneumonia with hypoxemia; LLE DVT 11/28/2020; apixaban three months."),
+        N("progress", "2025-10-29", "PCP annual: DVT 2020 treated; appendectomy 2003; concussion 2023 resolved."),
+        N("ed", "2026-11-27", "ED today: hypoxia; says urgent care found a leg clot last week and started a blood thinner, name unknown, no record here."),
+        S("Outside operative report, appendectomy (scanned)", "2003-12-29", "2004-01-12", "appendectomy-op")]),
+]
+
 
 # ------------------------------------------------------------------ FHIR resources
 
@@ -507,26 +592,8 @@ def resources(s):
             if a["reason"]:
                 r["reasonCode"] = [coding(a["reason"], None, kind)]
             out.append(r)
-        elif kind == "DocumentReference":
-            path = note_path(s, i)
-            if not os.path.exists(path):
-                raise SystemExit(f"{path} is missing: write it with worker/scripts/make-notes.mjs ({s['key']})")
-            loinc, title = NOTE_TYPES[a["kind"]]
-            out.append(dict(base, id=rid(s["key"], i), status="current", docStatus="final",
-                            type={"coding": [{"system": LOINC, "code": loinc, "display": title}], "text": title},
-                            category=[{"coding": [{"system": "http://hl7.org/fhir/us/core/CodeSystem/us-core-documentreference-category", "code": "clinical-note", "display": "Clinical Note"}]}],
-                            date=dt(a["date"], 16),
-                            content=[{"attachment": {"contentType": "text/plain", "data": base64.b64encode(open(path).read().encode()).decode()}}]))
-        elif kind == "Scan":
-            path = os.path.join(SCAN_DIR, s["key"], a["name"] + ".pdf")
-            if not os.path.exists(path):
-                raise SystemExit(f"{path} is missing: run `docker compose run --rm docindex python make_scans.py` in ehr/")
-            out.append(dict(base, resourceType="DocumentReference", id=rid(s["key"], i), status="current", docStatus="final", description=a["title"],
-                            type={"coding": [{"system": LOINC, "code": "34109-9", "display": "Note"}], "text": "Scanned document"},
-                            category=[{"coding": [{"system": "http://hl7.org/fhir/us/core/CodeSystem/us-core-documentreference-category", "code": "clinical-note", "display": "Clinical Note"}]}],
-                            date=dt(a["filed"], 15), context={"period": {"start": dt(a["service"])}},
-                            content=[{"attachment": {"contentType": "application/pdf", "title": a["title"], "creation": dt(a["filed"], 15),
-                                                     "data": base64.b64encode(open(path, "rb").read()).decode()}}]))
+        elif kind in ("DocumentReference", "Scan"):
+            out.append(document(s, i, kind, a, base))
         elif kind == "DiagnosticReport":
             cat = {"SP": "Surgical Pathology", "RAD": "Radiology"}[a["category"]]
             out.append(dict(base, id=rid(s["key"], i), status="final",
@@ -534,6 +601,36 @@ def resources(s):
                             code=coding(a["display"], (LOINC, "60567-5" if a["category"] == "SP" else "18748-4"), kind), effectiveDateTime=dt(a["date"]), issued=dt(a["date"], 15),
                             presentedForm=[{"contentType": "text/plain", "data": base64.b64encode(a["text"].encode()).decode()}]))
     return out
+
+
+def document(s, i, kind, a, base):
+    """A note (text) or a scanned document (image-only PDF) as a DocumentReference."""
+    if kind == "DocumentReference":
+        path = note_path(s, i)
+        if not os.path.exists(path):
+            raise SystemExit(f"{path} is missing: write it with worker/scripts/make-notes.mjs ({s['key']})")
+        loinc, title = NOTE_TYPES[a["kind"]]
+        return dict(base, id=rid(s["key"], i), status="current", docStatus="final",
+                        type={"coding": [{"system": LOINC, "code": loinc, "display": title}], "text": title},
+                        category=[{"coding": [{"system": "http://hl7.org/fhir/us/core/CodeSystem/us-core-documentreference-category", "code": "clinical-note", "display": "Clinical Note"}]}],
+                        date=dt(a["date"], 16),
+                        content=[{"attachment": {"contentType": "text/plain", "data": base64.b64encode(open(path).read().encode()).decode()}}])
+    elif kind == "Scan":
+        path = os.path.join(SCAN_DIR, s["key"], a["name"] + ".pdf")
+        if not os.path.exists(path):
+            raise SystemExit(f"{path} is missing: run `docker compose run --rm docindex python make_scans.py` in ehr/")
+        return dict(base, resourceType="DocumentReference", id=rid(s["key"], i), status="current", docStatus="final", description=a["title"],
+                        type={"coding": [{"system": LOINC, "code": "34109-9", "display": "Note"}], "text": "Scanned document"},
+                        category=[{"coding": [{"system": "http://hl7.org/fhir/us/core/CodeSystem/us-core-documentreference-category", "code": "clinical-note", "display": "Clinical Note"}]}],
+                        date=dt(a["filed"], 15), context={"period": {"start": dt(a["service"])}},
+                        content=[{"attachment": {"contentType": "application/pdf", "title": a["title"], "creation": dt(a["filed"], 15),
+                                                 "data": base64.b64encode(open(path, "rb").read()).decode()}}])
+
+
+def extra_resources(x):
+    """EXTRA's notes and scanned documents, filed to a patient already in the EHR."""
+    base = {"resourceType": "DocumentReference", "subject": {"reference": f"Patient/{x['patient']}"}}
+    return [document(x, i, kind, a, base) for i, (kind, a) in enumerate(x["items"])]
 
 
 def service_request(i, s):
@@ -573,6 +670,20 @@ def load(base):
     if bad:
         raise SystemExit(f"{len(bad)} failed, e.g. {bad[0]}")
     print(f"loaded {len(SCENARIOS)} scenario patients and orders ({len(entries)} resources) into {base}")
+    docs, missing = [], []
+    for x in EXTRA:
+        try:
+            http("GET", f"{base.rstrip('/')}/Patient/{x['patient']}")
+        except SystemExit:  # http() exits on an HTTP error: 404, this cohort lacks the patient
+            missing.append(x["key"])
+            continue
+        docs += [{"resource": r, "request": {"method": "PUT", "url": f"DocumentReference/{r['id']}"}} for r in extra_resources(x)]
+    if docs:
+        resp = json.loads(http("POST", base.rstrip("/"), json.dumps({"resourceType": "Bundle", "type": "transaction", "entry": docs}).encode()))
+        bad = [e["response"]["status"] for e in resp["entry"] if not e["response"]["status"].startswith(("200", "201"))]
+        if bad:
+            raise SystemExit(f"{len(bad)} documents failed, e.g. {bad[0]}")
+    print(f"added {len(docs)} notes and scanned documents to {len(EXTRA) - len(missing)} Synthea patients" + (f"; not in this EHR: {', '.join(missing)}" if missing else ""))
 
 
 # ------------------------------------------------------------------ eval
@@ -755,7 +866,7 @@ def briefs():
     kind, date and brief, the other notes' briefs (so a copied-forward note can repeat one) and
     the file to write."""
     out = []
-    for s in SCENARIOS:
+    for s in SCENARIOS + EXTRA:
         notes = [(i, a) for i, (k, a) in enumerate(s["items"]) if k == "DocumentReference"]
         for i, a in notes:
             out.append(dict(key=s["key"], file=os.path.relpath(note_path(s, i), os.path.dirname(NOTES_DIR)), patient=f"{' '.join(s['name'])}, {s['sex']}, born {s['born']}",

@@ -1,0 +1,21 @@
+PROCEDURE NOTE - COLONOSCOPY
+Brookmere Valley Endoscopy Center
+
+Patient: Mariano Orta   DOB 11/04/1976   50 M
+Date: 11/05/2026   Endoscopist: Leopold Achebe-Riordan, MD
+Indication: average risk colorectal cancer screening, first colonoscopy
+Sedation: MAC (propofol), anesthesia
+Prep quality: fair (BBPS 2-2-2) - opioid-related constipation noted pre-proc
+
+FINDINGS:
+- Cecum reached, confirmed by appendiceal orifice and ileocecal valve. Withdrawal time 9 min.
+- No polyps or masses seen.
+- Scattered sigmoid diverticula, few.
+- Small non-bleeding internal hemorrhoids on retroflexion.
+- No biopsies taken.
+
+COMPLICATIONS: none
+IMPRESSION: Normal colonoscopy except few sigmoid diverticula and small internal hemorrhoids.
+RECOMMENDATIONS: repeat colonoscopy in 10 yrs (5 yrs if prep concerns). High fiber diet. Resume home meds.
+
+L. Achebe-Riordan MD   e-signed 11/05/2026 10:12

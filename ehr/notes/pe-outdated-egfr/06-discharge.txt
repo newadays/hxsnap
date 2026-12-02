@@ -1,0 +1,35 @@
+DISCHARGE SUMMARY
+Brookmere Valley Medical Center - Hospital Medicine
+
+Pt: KOWALCZYK, DENNIS     DOB: 06/30/1971    Sex: M
+Admit: 12/11/2020    Discharge: 12/16/2020
+Attending: Priyanka Desrosiers, MD     Author: Tomasz Ilunga, MD (PGY-2)
+
+ADMISSION DX: CAP, RLL; acute PE
+DISCHARGE DX:
+1. Community acquired pneumonia RLL - improving
+2. Acute pulmonary embolism, RLL segmental, no RV strain
+3. AKI - improving, likely prerenal + contrast
+4. Seasonal allergies (chronic, stable)
+
+HPI / BRIEF HOSPITAL COURSE:
+49M no significant PMH p/w 5d cough, fever, pleuritic R sided CP. CXR RLL consolidation. CTA chest 12/11: RLL segmental PE, RLL consolidation, no RV strain. Started on heparin gtt + ceftriaxone/azithro. Transitioned to apixaban 10 mg BID x7d then 5 mg BID on 12/14. O2 weaned to RA 12/15.
+AKI: Cr up on HD2-3, eGFR 38 on 12/13 (baseline unknown, no prior labs in our system). Held nephrotoxins, IVF. Improving at d/c per renal fxn trend - did NOT recheck day of d/c (lab draw missed). **Needs repeat BMP in 1 wk**
+PE felt to be provoked (pneumonia, immobility at home x1 wk). Plan 3 mo AC then reassess.
+
+DISCHARGE MEDS:
+- apixaban 10 mg PO BID through 12/20 then 5 mg PO BID
+- amoxicillin-clavulanate 875 mg PO BID x3 more days
+- benzonatate 100 mg TID prn cough
+- loratadine 10 mg daily prn (home med)
+
+ALLERGIES: NKDA
+CODE STATUS: Full
+
+FOLLOW UP:
+- PCP 1-2 wks, **BMP at that visit**
+- Anticoag service referral placed
+- Repeat CXR 6-8 wks to document resolution
+
+Electronically signed: Tomasz Ilunga, MD 12/16/2020 13:51
+Attending attestation: I saw and examined the pt, agree w/ above. P. Desrosiers MD

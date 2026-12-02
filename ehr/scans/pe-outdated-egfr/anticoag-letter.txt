@@ -1,0 +1,33 @@
+style: letter
+title: Anticoagulation service discharge letter
+stamp: RECEIVED MAR 22 2021
+pages: 1
+
+NORTHGATE ANTICOAGULATION SERVICE
+44 Weller Street, Springfield (fictional)
+Tel 555-0187   Fax 555-0188
+
+March 15, 2021
+
+Re: KOWALCZYK, Dennis    DOB 06/30/1971
+
+Dear Ms. Fortunato,
+
+Your patient was followed by our service for anticoagulation
+after a provoked right lower lobe pulmonary embolism diagnosed
+12/11/2020 during an admission for pneumonia.
+
+Agent: apixaban 10 mg twice daily x 7 days, then 5 mg twice daily.
+Duration: 3 months, completed 03/15/2021.
+
+Per your note of today, apixaban has been DISCONTINUED. No bleeding
+events were reported during therapy. He is discharged from our
+service. Please re-refer if anticoagulation is restarted.
+
+Of note, no renal function was obtained by our service after
+hospital discharge. Last result on file: eGFR 38 (12/13/2020).
+
+Sincerely,
+
+Beatrix Lindqvist-Amari, PharmD, CACP
+Northgate Anticoagulation Service

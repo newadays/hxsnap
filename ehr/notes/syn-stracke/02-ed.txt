@@ -1,0 +1,21 @@
+BROOKMERE VALLEY MEDICAL CENTER - EMERGENCY DEPARTMENT
+ED PROVIDER NOTE
+
+Pt: Stracke, Dominick   DOB 10/10/1979   47 M
+DOS 11/27/2026   Arrival 11:20   ESI 2
+Attending: Saoirse Batumbya, MD
+
+CC: SOB, low O2
+
+HPI: 47M p/w SOB x1d, SpO2 88% on home pulse ox. Reports he went to an urgent care "last week, Thursday or Friday" for R calf pain, "they did an ultrasound and said I have a clot" and started "a blood thinner, starts with X?". Has been taking it BID. Bottle not with him. NO record of this visit or rx in our system; pharmacy fill hx pending. Prior LLE DVT 2020 (w/ COVID, completed 3 mo AC).
+
+PMH: DVT 2020 (provoked), COVID 2020, appendectomy 2003, concussion 2023, chronic sinusitis
+Meds: ?anticoagulant (pt report, unverified), albuterol prn
+All: NKDA
+
+VS: HR 116 BP 128/80 RR 24 SpO2 89% RA -> 95% 4L
+Exam: R calf swollen, TTP. Lungs clear.
+Labs: trop mildly elevated, BNP pending.
+
+MDM: high concern PE despite reported anticoagulation (?failure vs nonadherence vs wrong dose). CTA PE protocol. Do not start additional AC until med clarified - pharmacy contacted. R LE duplex.
+Signed S. Batumbya MD

@@ -1,0 +1,19 @@
+style: form
+title: EMS PATIENT CARE REPORT
+facility: Brookmere Fire & Rescue - Medic 4 (fictional)
+pages: 1
+
+Patient name :: Doloris Spencer
+Date of birth :: 06/03/1969
+Date / time :: 11/27/2026  10:12
+Mechanism :: MVC rear-end, ~30 mph, restrained driver
+[ ] Airbag deployment :: no
+[ ] Loss of consciousness :: no per pt + bystander
+[x] Complaint :: HA, neck pain
+GCS :: 15  (4/5/6)
+Vitals :: BP 172/96  HR 92  RR 16  SpO2 98%
+[x] C-collar applied :: yes, pain w/ palpation C-spine
+[ ] Blood thinners :: no
+Meds :: BP pills, tylenol #3 for hip
+Transport :: Brookmere Valley ED, no lights
+Medic signature :: K. Oduya-Brandt EMT-P

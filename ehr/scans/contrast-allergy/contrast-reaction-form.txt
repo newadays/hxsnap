@@ -1,0 +1,19 @@
+style: form
+title: CONTRAST REACTION REPORT
+facility: Brookmere Valley Medical Center - Radiology (fictional)
+pages: 1
+
+Patient name :: Sandra Petrov
+Date of birth :: 12/12/1975
+Date / time :: 03/02/2018  15:05
+Exam :: CT abd/pelvis w IV contrast
+Agent / volume :: iohexol 350  100 mL IV
+[x] Urticaria / hives :: diffuse chest + arms
+[x] Facial / lip swelling :: lips, mild
+[ ] Bronchospasm / wheeze :: no
+[ ] Hypotension :: no
+[ ] Laryngeal edema :: no
+[x] Treatment given :: benadryl 50 IV, solumedrol 125 IV, pepcid 20 IV
+Severity (mild / moderate / severe) :: MODERATE
+Recommendation :: premedicate for future contrast; consider alternative
+Reported by :: J. Abernethy RT(R)

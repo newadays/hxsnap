@@ -1,0 +1,26 @@
+style: letter
+title: Ophthalmology consult letter
+stamp: RECEIVED FEB 11 2026
+pages: 1
+
+LAKEVIEW EYE CARE (fictional)
+Diabetic eye examination
+
+February 4, 2026
+
+Re: Lindsay BOEHM     DOB 03/04/1967
+
+Dear Colleague,
+
+Mr. Boehm was seen today for his annual diabetic eye exam.
+
+Visual acuity: 20/25 OD, 20/30 OS with correction.
+IOP: 16 / 17 mmHg. Gonioscopy: open angles.
+Dilated fundus exam and OCT: mild nonproliferative diabetic
+retinopathy both eyes, a few dot-blot hemorrhages, unchanged
+from last year. No macular edema on OCT. No neovascularization.
+
+Plan: continue glycemic and BP control. Return in 12 months.
+
+Sincerely,
+Ingrid Achterhof-Bello, OD

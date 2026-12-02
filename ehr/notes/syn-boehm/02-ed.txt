@@ -1,0 +1,27 @@
+BROOKMERE VALLEY MEDICAL CENTER - EMERGENCY DEPARTMENT
+ED PROVIDER NOTE
+
+Pt: Boehm, Lindsay   DOB 03/04/1967   59 M
+DOS 11/27/2026   Arrival 08:02   ESI 2
+Attending: Rowan Achterberg, MD
+
+CC: SOB
+
+HPI: 59M w/ DM2, hx PE 2020 (w/ COVID, treated 3 mo, off AC) p/w SOB x3 days, worse today, HR in triage 122. Mild L pleuritic pain. Recent sedentary - "sat in a car 9 hrs for Thanksgiving trip" 4 days ago. No fever. Dry cough. No hemoptysis. Not on any anticoagulant.
+
+PMH: DM2 w/ retinopathy, HLD, HTG, anemia, PE 2020, COVID 2020
+Meds: metformin ER, simvastatin
+Allergies: SHELLFISH (hives). No known contrast allergy.
+SH: never smoker
+
+VS: T 37.3 HR 122 BP 148/90 RR 24 SpO2 90% RA -> 95% 3L
+
+Exam: tachypneic, speaking short sentences. Tachy reg. Lungs: scattered crackles bases. Legs: no edema, calves soft.
+
+Labs: troponin mildly elevated. BNP pending. CBC: Hgb 11.9 (baseline ~12). BMP pending.
+ECG: sinus tach 120, S1Q3T3? no, nonspecific TWI V1-V3.
+
+MDM: high pretest prob recurrent PE (prior PE, tachy, hypoxia, travel). CTA PE protocol STAT. Start heparin per protocol now given high suspicion (no bleeding risk). Ddx also PNA, ACS (trop), CHF.
+Shellfish allergy is NOT a contraindication to IV contrast - no premed needed.
+
+Signed R. Achterberg MD 08:31

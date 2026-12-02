@@ -1,0 +1,24 @@
+style: letter
+title: Pulmonary rehabilitation discharge summary
+stamp: RECEIVED MAY 20 2021
+pages: 1
+
+HARBORVIEW PULMONARY REHABILITATION (fictional)
+
+Discharge summary - outpatient pulmonary rehabilitation
+
+Patient: Efren BAYER          DOB: 12/19/1979
+Program dates: 03/08/2021 - 05/14/2021 (20 sessions)
+Referring diagnosis: post-COVID-19 ARDS, deconditioning
+
+Six-minute walk: 290 m at entry, 455 m at discharge.
+Resting SpO2 96% RA; nadir with exertion 91% at discharge.
+Dyspnea score improved from 3 to 1.
+
+CT chest 05/03/2021 (performed at our affiliated hospital):
+bilateral lower-lobe ground-glass and reticular opacities,
+improved from February. No new consolidation.
+
+Recommendations: home exercise 5x/week, pulmonary follow-up.
+
+Mirela Castellanos-Hart, RRT, Program Coordinator

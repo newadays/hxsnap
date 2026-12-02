@@ -1,0 +1,34 @@
+style: letter
+title: Rehabilitation facility discharge summary
+stamp: RECEIVED APR 02 2024
+pages: 2
+
+WILLOWMERE ACUTE REHABILITATION HOSPITAL (fictional)
+Inpatient Rehabilitation Discharge Summary
+
+Patient: Dorothy ACHEBE        DOB: 10/10/1948
+Admitted: 03/09/2024          Discharged: 03/29/2024
+Rehab diagnosis: Left MCA ischemic stroke s/p thrombectomy (03/02/2024)
+
+FUNCTIONAL STATUS AT DISCHARGE
+Mobility: independent with rolling walker, household distances.
+Stairs: 12 steps with rail, supervision.
+ADLs: modified independent; needs help with buttons (R hand).
+Speech: mild word-finding pauses, comprehension intact.
+Swallow: regular diet, thin liquids.
+
+MEDICAL ISSUES DURING STAY
+- Atrial fibrillation: rate controlled, apixaban 5 mg BID
+  continued, no bleeding.
+- BP well controlled on home regimen.
+- One fall (03/17) without injury, no head strike.
+---page---
+DISCHARGE PLAN
+Home with daughter. Outpatient PT/OT/SLP 2x/week x 6 weeks.
+Medications unchanged from acute hospital discharge:
+apixaban, metoprolol succinate, atorvastatin.
+
+Follow-up: Stroke clinic (Dr. Okonkwo-Marsh) 04/15/2024.
+
+Ines Faraday-Musa, MD
+Physical Medicine and Rehabilitation

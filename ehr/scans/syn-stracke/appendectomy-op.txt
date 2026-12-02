@@ -1,0 +1,22 @@
+style: letter
+title: Outside operative report (appendectomy)
+stamp: RECEIVED JAN 12 2004
+pages: 1
+
+ST. ALDRIC COMMUNITY HOSPITAL (fictional)
+OPERATIVE REPORT
+
+Patient: STRACKE, Dominick       DOB: 10/10/1979
+Date of operation: 12/29/2003
+Surgeon: Wendell Asante-Muir, MD
+
+Preoperative diagnosis: acute appendicitis.
+Postoperative diagnosis: acute suppurative appendicitis,
+non-perforated.
+Procedure: laparoscopic appendectomy.
+
+Findings: inflamed, non-perforated appendix, no abscess,
+minimal free fluid. Base stapled. Three ports.
+
+Estimated blood loss: minimal. Complications: none.
+Disposition: home postoperative day 1.

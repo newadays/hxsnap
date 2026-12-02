@@ -1,0 +1,28 @@
+PRIMARY CARE PROGRESS NOTE
+Cedar Hollow Internal Medicine
+
+Patient: Marcus Delacroix   DOB: 07/19/1980   35 y/o M
+Date: 10/01/2015   Provider: Imogen Szabo-Reyes, MD
+
+CC: f/u DVT, done w/ coumadin?
+
+HPI:
+35M w/ provoked L femoral-popliteal DVT 4/2015 after long drive, on warfarin since 4/3/2015 via anticoag clinic, INRs mostly in range (2 subtherapeutic early on). Repeat LLE duplex 9/28/2015: L femoral and popliteal veins compressible, no residual thrombus. Leg swelling gone. Wears compression sock sometimes.
+
+ROS: neg. No bleeding.
+
+PMH: DVT L leg 4/2015 (provoked)
+Meds: warfarin 5 mg daily (to stop today)
+SH: still smoking ~5 cig/day, "cutting down"
+
+PE: BP 124/78 HR 70. Legs symmetric, no edema. Lungs clear.
+
+A/P:
+1. Provoked LLE DVT - 6 months completed, duplex resolved.
+   - D/C warfarin today. Anticoag clinic notified, discharged from clinic.
+   - No further AC indicated. Counseled re: hydration/walking on long drives.
+2. Tobacco - counseled, nicotine patch rx offered, declined for now.
+
+RTC 1 yr.
+
+Electronically signed: Imogen Szabo-Reyes, MD 10/01/2015

@@ -1,0 +1,32 @@
+BROOKMERE VALLEY MEDICAL CENTER - EMERGENCY DEPARTMENT
+ED PROVIDER NOTE
+
+Pt: Delacroix, Marcus    DOB: 07/19/1980   46 y/o M
+DOS: 11/27/2026   Arrival 07:55   ESI 2
+Attending: Rowan Achterberg, MD
+
+CC: SOB
+
+HPI:
+46M w/ hx DVT (L leg 2015, provoked, treated 6 mo, off AC since 2015) p/w SOB since last night, L-sided pleuritic CP this AM. Reports "felt winded" climbing stairs x2 days. No leg swelling now. No recent travel or surgery. No cough/fever. Not on any blood thinners.
+
+ROS: + SOB, + CP. Neg fever, hemoptysis, leg pain. All else neg.
+
+PMH: DVT LLE 2015 - completed tx; tobacco use
+PSH: tonsillectomy
+Meds: none
+Allergies: NKDA
+Social: smokes ~1/2 ppd (restarted 2019), EtOH weekends, warehouse manager
+FHx: aunt w/ "blood clots" (unclear)
+
+VS: T 37.0 HR 112 BP 138/86 RR 22 SpO2 94% RA
+
+Exam: anxious, mild tachypnea. Tachy regular, no murmur. Lungs CTAB. Legs: no asymmetry, no edema, calves NT.
+
+Labs: D-dimer elevated. Trop <ULN. CBC nl. BMP: Cr nl, eGFR 92.
+
+MDM: Wells moderate (HR>100, prior DVT). PERC positive. Need CTA r/o PE. Kidney fxn nl for contrast.
+
+Plan: CTA chest PE protocol. If neg consider pneumothorax/pleurisy, CXR done (no PTX on prelim). Dispo pending.
+
+Electronically signed: Rowan Achterberg, MD 11/27/2026 08:41

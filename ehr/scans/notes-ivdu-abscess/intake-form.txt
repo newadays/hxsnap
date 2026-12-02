@@ -1,0 +1,19 @@
+style: form
+title: NEW PATIENT INTAKE QUESTIONNAIRE
+facility: Riverbend Community Health Center (fictional)
+pages: 1
+
+Name :: Dorian Felsted
+Date of birth :: 07/19/1991
+Date :: 04/20/2022
+Reason for visit :: get checked, hep C test
+[ ] Do you have a regular doctor? :: no
+[x] Tobacco :: 1 pack a day
+[x] Alcohol :: sometimes, weekends
+[x] Drug use (which, how) :: heroin - IV, daily
+[x] Ever shared needles or works? :: yes, sometimes
+[ ] Prior hepatitis test :: never
+[ ] Allergies :: none
+[ ] Current medications :: claritin
+Emergency contact :: sister - Marla F.
+Patient signature :: D. Felsted

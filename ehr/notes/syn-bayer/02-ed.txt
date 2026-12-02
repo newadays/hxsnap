@@ -1,0 +1,22 @@
+BROOKMERE VALLEY MEDICAL CENTER - EMERGENCY DEPARTMENT
+ED PROVIDER NOTE
+
+Pt: Bayer, Efren   DOB 12/19/1979   46 M
+DOS 11/27/2026   Arrival 10:01   ESI 2
+Attending: Saoirse Batumbya, MD
+
+CC: SOB, palpitations
+
+HPI: 46M w/ hx COVID ARDS 2021 (intubated) c/b PE (treated 3 mo, off AC since 5/2021) p/w SOB x2d, palpitations, HR 120s. Viral sinus infection in summer, bronchitis 2024. No fever now. No leg swelling. Sedentary office job, long flight from Phoenix 6 days ago.
+
+PMH: COVID ARDS 2021, PE 2021, AKI 2021 (recovered?), mild restrictive lung dz post-ARDS
+Meds: none
+All: NKDA
+SH: never smoker
+
+VS: HR 122 BP 132/84 RR 22 SpO2 93% RA T 37.2
+Exam: tachy reg, lungs few fine crackles bases (baseline?), no leg edema.
+Labs: D-dimer elevated, trop neg, BMP pending.
+
+MDM: recurrent PE high on ddx (prior PE, flight, tachycardia, hypoxia). CTA PE protocol. Last creatinine in our system is from 2/2021 ICU stay; no outpt labs since. Radiology to proceed per protocol after point-of-care creatinine.
+Signed S. Batumbya MD

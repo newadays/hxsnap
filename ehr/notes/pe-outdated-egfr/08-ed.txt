@@ -1,0 +1,49 @@
+BROOKMERE VALLEY MEDICAL CENTER - EMERGENCY DEPARTMENT
+ED PROVIDER NOTE
+
+Pt: Kowalczyk, Dennis    DOB: 06/30/1971   55 y/o M
+Date of service: 11/27/2026   Arrival: 06:58 by private vehicle   ESI 2
+Attending: Rowan Achterberg, MD
+
+CC: SOB, R chest pain
+
+HPI:
+55M w/ h/o PE (2020, after pneumonia, finished AC 2021) p/w 2 days of SOB and R-sided pleuritic CP, worse today. Mild dry cough. Denies fever. Denies hemoptysis. R calf "a little sore" since a long drive from Ohio 4 days ago. No recent surgery. Not on any blood thinner now - "stopped it years ago after 3 months".
+
+ROS:
+Const: no f/c
+CV: + CP, no palpitations, no syncope
+Resp: + SOB, + cough, no hemoptysis
+GI/GU: neg
+MSK: + R calf soreness
+All other ROS reviewed and neg
+
+PMH: PE 2020 (provoked, treated); pneumonia 2020; seasonal allergies
+PSH: none
+Meds: loratadine prn. No anticoagulants.
+Allergies: NKDA
+Social: electrician. Never smoker. EtOH socially.
+FHx: father MI age 70
+
+VS: T 37.2  HR 108  BP 141/88  RR 22  SpO2 93% RA -> 96% 2L NC
+
+EXAM:
+Gen: mild resp distress, speaking full sentences
+CV: tachy, regular
+Lungs: CTAB, splinting w/ deep breath R side
+Ext: R calf 1 cm larger than L, mild TTP, no erythema
+Neuro: nonfocal
+
+LABS:
+D-dimer elevated. Trop neg x1. CBC unremarkable.
+BMP: drawn, PENDING - hemolyzed, redraw sent 07:40
+No prior creatinine in our system since 12/2020 admission.
+
+MDM:
+Wells moderate-high (prior PE, HR>100, calf findings). PERC not applicable. Concern for recurrent PE. CTA chest PE protocol ordered. Discussed w/ radiology: pt has no recent kidney function; last eGFR from 12/2020 was 38 (during AKI). Radiology to decide on proceeding vs waiting for redraw.
+Bilateral LE duplex ordered.
+Hold on empiric heparin pending CTA timing; reassess.
+
+Dispo: pending imaging.
+
+Electronically signed: Rowan Achterberg, MD 11/27/2026 07:52
