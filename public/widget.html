@@ -213,14 +213,21 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
     var acc = cur;
     fetch(API + '/api/studies/' + encodeURIComponent(acc), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
       if (acc !== cur) return;
-      data = j; render();
-      // While HxSnap is reading the chart, check again, for up to five minutes. A study with no
-      // run in progress is not polled: "Read the chart" starts one.
+      // Redraw only when something changed, so a half-typed question or an open list is kept.
+      var same = JSON.stringify(j) === JSON.stringify(data);
+      data = j; if (!same) render();
+      // While HxSnap is reading the chart, check every 4 s for up to five minutes. Until the history
+      // is sent, check every 12 s: a run may start later, or a rewrite come from the workspace.
       clearTimeout(poller);
       polls = j.status === 'Agent running' ? polls + 1 : 0;
       if (polls && polls < 75) poller = setTimeout(load, 4000);
+      else if (j.status !== 'Sent') poller = setTimeout(function () { if (!document.hidden) load(); else poller = null; }, 12000);
     }).catch(function () { if (acc === cur) { data = { error: { message: 'HxSnap’s API is not reachable.' } }; render(); } });
   }
+
+  // Back to this window (or its tab shown again): check the study now.
+  window.addEventListener('focus', function () { if (cur && !asking) load(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && cur && !asking) load(); });
 
   function show(acc) { if (acc === cur) return; cur = acc; data = null; polls = 0; render(); load(); }
 

@@ -241,7 +241,7 @@ function bar() {
   var u = S.user, admin = u.role === 'admin';
   var menu = '<details class="umenu"><summary aria-label="Your account"><span class="avatar" style="width:30px;height:30px;font-size:11px">' + esc(initials(u.name)) + '</span><span class="whoname">' + esc(u.name) + '</span></summary>' +
     '<div class="umenu-pop" role="menu"><div class="umenu-who"><b>' + esc(u.name) + '</b><span>' + (admin ? 'Administrator' : 'Radiologist') + (u.via === 'sso' ? ' · single sign-on' : '') + '</span></div>' +
-    '<a role="menuitem" href="#about">About HxSnap</a><a role="menuitem" href="settings.html">My settings</a><a role="menuitem" href="settings.html#questions">Quick questions</a>' +
+    '<button type="button" role="menuitem" data-act="keys">Keyboard shortcuts <kbd>?</kbd></button><a role="menuitem" href="#about">About HxSnap</a><a role="menuitem" href="settings.html">My settings</a><a role="menuitem" href="settings.html#questions">Quick questions</a>' +
     (admin ? '<a role="menuitem" href="settings.html#prompts">Admin console</a>' : '') +
     '<div class="umenu-theme" role="group" aria-label="Appearance"><span>Appearance</span><span class="modesw">' +
       [['light', 'Light'], ['dark', 'Dark'], ['system', 'System']].map(function (t) { return '<button type="button" data-act="theme" data-theme="' + t[0] + '" aria-pressed="' + (HxTheme.get() === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</span></div>' +
@@ -354,8 +354,10 @@ function hydrate(acc, s) {
 }
 /* focus: steer this run (POST /steer); otherwise a plain run. */
 function startLive(acc, opened, focus) {
-  var r = LR[acc] = { done: false, stages: [], error: null, got: 0, focus: focus || null };
-  L[acc] = blankLive(acc);
+  // A rewrite or a new run keeps the last briefing on screen, dimmed, until the new one arrives.
+  var prev = LR[acc] && LR[acc].briefing && L[acc];
+  var r = LR[acc] = { done: false, stages: [], error: null, got: 0, focus: focus || null, stale: !!prev };
+  L[acc] = prev || blankLive(acc);
   delete S.done[acc];
   if (opened) audit(acc, 'clinician', 'Opened the study', { accession: acc });
   paint(acc);
@@ -399,7 +401,7 @@ function onLiveEvent(acc, r, kind, data) {
   r.got++;
   if (kind === 'step') L[acc].steps.push(data);
   else if (kind === 'stage') { if (data.stage <= 4) r.stages[data.stage - 1] = { status: data.status, detail: data.detail }; }
-  else if (kind === 'briefing') applyBriefing(acc, data);
+  else if (kind === 'briefing') { r.stale = false; applyBriefing(acc, data); paint(acc); } // verified results, shown at once
   else if (kind === 'history_draft') { L[acc].macro = data.text; (S.meta[acc] = S.meta[acc] || {}).refs = data.fact_refs || null; }
   // An API from before automatic delivery ends a run with waiting_for_approval instead of done
   // (the public prototype runs on it until its next deploy).
@@ -539,7 +541,7 @@ function followChip(acc) {
 /* Flagged safety lines and conflicts. "None flagged" is said only once the safety lines were checked. */
 function pinsHtml(acc) {
   var e = exam(acc), lr = live() ? LR[acc] : null;
-  var have = live() ? !!(lr && lr.briefing) || !!S.done[acc] : !!S.done[acc];
+  var have = live() ? !!(lr && (lr.briefing || lr.stale)) || !!S.done[acc] : !!S.done[acc];
   if (!have) {
     var stopped = lr && lr.error;
     return '<div class="pins none" role="status">' + (stopped ? IC.alert + 'Safety not checked: HxSnap stopped before it read the chart.' : '<span class="spin" aria-hidden="true"></span>Checking safety and conflicts…') + '</div>';
@@ -603,7 +605,8 @@ function hxBody(acc) {
   var d = S.drafts[acc] || { text: '' }, r = live() ? LR[acc] : null, busy = running(acc), m = S.meta[acc] || {};
   var badge = busy ? [r && r.focus ? 'Rewriting…' : 'Reading the chart…', 'run'] : accState(acc)[0] === 'Sent' ? ['Sent', 'ok'] : d.text ? ['Ready', 'warn'] : ['', ''];
   var out = '<div class="hx-head">' + (d.origin === 'steered' ? '<span class="muted">Steered</span>' : '<span></span>') + (badge[0] ? '<span class="badge ' + badge[1] + '">' + esc(badge[0]) + '</span>' : '') + '</div>';
-  if (d.text) out += '<p class="hxtext" id="hxText">' + esc(d.text) + '</p>';
+  var linked = Object.keys(usedLines(acc)).length > 0;
+  if (d.text) out += '<p class="hxtext' + (linked ? ' linked' : '') + '" id="hxText"' + (linked ? ' role="button" tabindex="0" data-act="show-used" aria-pressed="' + !!S.hlUsed + '" title="Highlight the briefing lines this history stands on"' : '') + '>' + esc(d.text) + '</p>';
   else if (r && r.error) out += '<p class="hxtext none">HxSnap stopped: ' + esc(r.error.message) + ' Nothing was sent; the report shows the order’s indication.</p>';
   else out += '<p class="hxtext none">' + (busy ? 'The history appears here and in the report when HxSnap finishes.' : 'Nothing yet.') + '</p>';
   if (HX_ERR[acc]) out += '<p class="err" role="alert">' + esc(HX_ERR[acc]) + '</p>';
@@ -639,7 +642,7 @@ function askHtml(acc) {
   if (a.error) return '<div class="answer err" role="alert">' + esc(a.error) + '</div>';
   return '<div class="answer"><p class="flabel">“' + esc(a.question) + '”</p><p>' + esc(a.answer) + '</p>' +
     (a.facts.length ? '<div class="items">' + a.facts.map(function (f) { return '<div class="it"><span class="t">' + esc(f.text) + '</span>' + srcChips(f.src, f.text) + '</div>'; }).join('') + '</div>' : '') +
-    '<div class="row">' + (a.found ? '<button type="button" class="btn small" data-act="add-answer">Add to the history</button>' : '<span class="hint">Not in the verified facts. Steer the history with it to search the chart.</span>') + '</div></div>';
+    '<div class="row">' + (a.found ? '<button type="button" class="btn small" data-act="add-answer">Add to the history</button>' : '<span class="hint">Not in the verified facts.</span><button type="button" class="btn small" data-act="search-chart" title="Run HxSnap again with this as the focus: it searches the whole chart and writes a new version">Search the whole chart</button>') + '</div></div>';
 }
 function fbHtml(acc) {
   if (S.fbDone === acc) return '<p class="hint">Thanks: saved for the test set.</p>';
@@ -653,19 +656,27 @@ function ctxHtml(acc) {
   var e = exam(acc), ident = '';
   var lr = live() ? LR[acc] : null;
   if (lr && lr.error) {
-    return '<div class="ctx-head"><h2>Clinical context</h2><span class="ctxstat err">' + IC.alert + 'HxSnap stopped</span></div>' + ident +
+    return '<div class="ctx-head"><h2>Clinical context</h2><span class="ctxstat err">' + IC.alert + 'HxSnap stopped</span></div>' + ctxLinks() +
       '<div class="callout err" role="alert"><h3>' + IC.alert + ' HxSnap could not finish reading the chart</h3><p>' + esc(lr.error.message) + '</p><p>' +
       (lr.briefing ? 'What it had checked before it stopped is shown below. ' : 'Nothing had been checked yet. ') + (LIVE_ONLY ? 'Run it again.</p>' : 'Run it again, or switch to Replay to see a recorded result.</p>') +
       '<div class="row"><button type="button" class="btn small" data-act="rerun">Run again</button>' + (LIVE_ONLY ? '' : '<button type="button" class="btn small" data-act="mode-replay">Switch to Replay</button>') + '</div></div>' +
-      (lr.briefing ? ctxFacts(e) : '') + ctxFoot();
+      (lr.briefing ? ctxFacts(e) : '');
+  }
+  var busy = lr && !lr.done;
+  if (busy && (lr.briefing || lr.stale)) {
+    // The briefing is verified before the history is written: show it now. During a rewrite the
+    // previous one stays, dimmed, until the new one arrives.
+    return '<div class="ctx-head"><h2>Clinical context</h2><span class="ctxstat run"><span class="spin" aria-hidden="true"></span>' + (lr.stale ? (lr.focus ? 'Rewriting…' : 'Reading the chart again…') : 'Writing the history…') + '</span></div>' + ctxLinks() +
+      '<div class="' + (lr.stale ? 'stale' : '') + '" aria-busy="' + !!lr.stale + '">' + ctxFacts(e) + '</div>';
   }
   if (!S.done[acc]) {
     return '<div class="ctx-head"><h2>Clinical context</h2><span class="ctxstat run"><span class="spin" aria-hidden="true"></span>Reading the chart…</span></div>' + ident +
       '<div class="skeleton" aria-hidden="true"><span style="width:90%"></span><span style="width:74%"></span><span style="width:84%"></span><span style="width:60%"></span><span style="width:80%"></span></div>';
   }
-  return '<div class="ctx-head"><h2>Clinical context</h2><span class="ctxstat ok">' + IC.check + e.kept + ' facts, all cited</span><button type="button" class="qtoggle" data-act="quotes" aria-pressed="' + !!S.quotes + '">' + (S.quotes ? 'Hide quotes' : 'Show quotes') + '</button></div>' + ident + ctxFacts(e) + ctxFoot();
+  return '<div class="ctx-head"><h2>Clinical context</h2><span class="ctxstat ok">' + IC.check + e.kept + ' facts, all cited</span><button type="button" class="qtoggle" data-act="quotes" aria-pressed="' + !!S.quotes + '">' + (S.quotes ? 'Hide quotes' : 'Show quotes') + '</button></div>' + ctxLinks() + ctxFacts(e);
 }
-function ctxFoot() { return '<div class="ctx-foot"><button type="button" class="linkbtn" data-act="chart">Full chart</button><button type="button" class="linkbtn" data-act="notes">Notes</button><button type="button" class="linkbtn" data-act="log">Activity log</button><button type="button" class="linkbtn" data-act="export">What was sent</button></div>'; }
+/* The chart, notes, activity log and what was sent: in the panel's header, not under every fact. */
+function ctxLinks() { return '<div class="ctx-links"><button type="button" class="linkbtn" data-act="chart">Full chart</button><button type="button" class="linkbtn" data-act="notes">Notes</button><button type="button" class="linkbtn" data-act="log">Activity log</button><button type="button" class="linkbtn" data-act="export">What was sent</button></div>'; }
 
 /* ---------- Sending the history to the dictation system (export.js, powerscribe.html) ----------
    The history goes out as an HL7 ORM^O01, the way an interface engine carries it into PowerScribe
@@ -1179,6 +1190,9 @@ document.addEventListener('click', function (ev) {
   if (a === 'signout') { HxAuth.signOut(); return; }
   if (a === 'theme') { HxTheme.set(t.getAttribute('data-theme')); $$('[data-act="theme"]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === t)); }); return; }
   if (a === 'closeDrawer') { closeDrawer(); return; }
+  if (a === 'keys') { onKey({ key: '?', target: document.body }); return; }
+  if (a === 'show-used') { showUsed(!S.hlUsed); return; }
+  if (a === 'search-chart') { var sq = S.answers[acc]; if (sq && sq.question) steerWith('Search the whole chart for: ' + sq.question); return; }
   if (a === 'quotes') { S.quotes = !S.quotes; document.body.classList.toggle('showq', !!S.quotes); t.setAttribute('aria-pressed', String(S.quotes)); t.textContent = S.quotes ? 'Hide quotes' : 'Show quotes'; return; }
   if (a === 'fc') { fcToggle(); return; }
   if (a === 'demo-order') { placeDemo(); return; }
@@ -1205,6 +1219,12 @@ document.addEventListener('click', function (ev) {
   if (a === 'fb') { giveFeedback(acc, t.getAttribute('data-kind')); return; }
   if (a === 'fb-send') { var n = $('#fbNote'); sendFeedback(acc, S.fbKind, n ? n.value : ''); return; }
 });
+/* The briefing lines the history cites, highlighted (and the first one brought into view). */
+function showUsed(on) {
+  S.hlUsed = on; document.body.classList.toggle('hlused', on);
+  var t = $('#hxText'); if (t) t.setAttribute('aria-pressed', String(on));
+  var first = on && $('.used'); if (first) first.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
+}
 /* Steering: a new run with the radiologist's focus. Its history becomes a new version and is sent. */
 function steerWith(focus) {
   var acc = S.cur; focus = String(focus || '').trim();
@@ -1260,8 +1280,29 @@ document.addEventListener('input', function (ev) { if (ev.target.id === 'steerFi
 document.addEventListener('change', function (ev) {
   if (ev.target.name === 'prov') { var box = $('#localBox'); if (box) box.hidden = ev.target.value !== 'local'; }
 });
+/* Workspace keys (glance.js): never while typing in a field. */
+function inField(t) { return !!(t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))); }
+function studyOrder() { return $$('#accList [data-acc]').map(function (b) { return b.getAttribute('data-acc'); }); }
+function onKey(ev) {
+  var act = HxGlance.shortcut({ key: ev.key, ctrlKey: ev.ctrlKey, metaKey: ev.metaKey, altKey: ev.altKey, inField: inField(ev.target) });
+  if (!act || !/^#reading/.test(location.hash || '#reading')) return false;
+  if (act === 'help') { drawer('Keyboard shortcuts', 'Workspace', '<dl class="keys">' + HxGlance.SHORTCUTS.map(function (k) { return '<dt><kbd>' + esc(k[0]) + '</kbd></dt><dd>' + esc(k[1]) + '</dd>'; }).join('') + '</dl><p class="hint">They do nothing while you type in a field.</p>'); return true; }
+  if (act === 'next' || act === 'prev') {
+    var list = studyOrder(), i = list.indexOf(S.cur), n = act === 'next' ? i + 1 : i - 1;
+    if (i < 0) n = 0;
+    if (list[n]) { location.hash = '#reading-' + list[n]; var b = $('[data-acc="' + list[n] + '"]'); if (b) b.scrollIntoView({ block: 'nearest' }); }
+    return true;
+  }
+  if (!S.cur || drawerRoot.innerHTML) return false;
+  var el = act === 'focus-steer' ? $('#steerField') : act === 'copy' ? $('[data-act="copy"]') : act === 'quotes' ? $('[data-act="quotes"]') : act === 'chip' ? $$('.qchip.ask')[+ev.key - 1] : null;
+  if (!el || el.disabled) return false;
+  if (act === 'focus-steer') el.focus(); else el.click();
+  return true;
+}
 document.addEventListener('keydown', function (ev) {
   if (ev.key === 'Escape' && drawerRoot.innerHTML) closeDrawer();
+  if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.id === 'hxText' && ev.target.getAttribute('data-act')) { ev.preventDefault(); showUsed(!S.hlUsed); return; }
+  if (onKey(ev)) { ev.preventDefault(); return; }
   // Alt+D (Option+D on a Mac) starts or stops dictation into the steering box.
   if (ev.altKey && !ev.ctrlKey && !ev.metaKey && ev.code === 'KeyD' && S.cur && $('#steerField') && !$('#steerField').disabled) {
     ev.preventDefault();

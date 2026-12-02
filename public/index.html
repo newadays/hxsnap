@@ -480,7 +480,14 @@ details.sec[open] > summary::after{transform:rotate(-135deg);margin-bottom:-2px}
 .lab small{display:block;color:var(--muted);font-size:12px;font-weight:400}
 .lab .v small{display:inline}
 .lab-r{display:flex;gap:6px;align-items:center}
-.ctx-foot{display:flex;gap:16px;border-top:1px solid var(--line);padding-top:12px}
+.ctx-links{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:-6px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.stale{opacity:.55;transition:opacity .2s}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;align-items:center;margin:0 0 12px}
+.keys dd{margin:0}
+kbd{font-family:var(--code);font-size:12.5px;padding:2px 7px;border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:6px;background:var(--sunk)}
+.hlused .used{background:var(--blue-soft)}
+#hxText.linked{cursor:pointer}
+#hxText.linked:hover{text-decoration:underline dotted var(--blue-mid);text-underline-offset:4px}
 .linkbtn{background:none;border:0;padding:0;min-height:32px;color:var(--blue);font-weight:600;font-size:13px}
 .linkbtn:hover{text-decoration:underline}
 .drawer.wide{width:min(760px,100%)}
