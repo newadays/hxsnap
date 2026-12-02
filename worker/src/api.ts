@@ -11,7 +11,7 @@ import { EhrError, getDocument, getFhirResources, getPatientManifest, parseRef, 
 import { r2ScanPage } from './demo';
 import { json } from './http';
 import { getPatientRecord } from './patients';
-import { getPrompts, type PromptKey, checkSegments, withDraft } from './promptstore';
+import { getPrompts, checkSegments, keyOf, withDraft } from './promptstore';
 import { usesLocal, withModel } from './settings';
 import { getMine, myGuidance, specialtyGuidance } from './specialties';
 import { ageOn } from './rules';
@@ -387,7 +387,7 @@ export async function tryPromptRoute(env: Env, request: Request, user: User, fet
 	let prompts = await getPrompts(env);
 	if (body.segments !== undefined) {
 		if (user.role !== 'admin') throw new HttpError(403, 'forbidden', 'Only an administrator can try a draft prompt');
-		const key = str(body, 'key', { max: 20, required: true }) as PromptKey;
+		const key = keyOf(str(body, 'key', { max: 20, required: true })!);
 		prompts = withDraft(prompts, key, checkSegments(key, body.segments));
 	}
 	const { guidance } = await guidanceFor(env, acc, null, user);

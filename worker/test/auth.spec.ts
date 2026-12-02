@@ -59,6 +59,9 @@ describe('sign-in', () => {
 		expect((await call('/api/worklist', {}, undefined, 'http://localhost:8787')).status).toBe(200);
 		// Through a reverse proxy, a browser is not the machine.
 		expect((await call('/api/worklist', { headers: { 'X-Forwarded-For': '192.0.2.7' } }, undefined, 'http://localhost:8787')).status).toBe(401);
+		// Only the FHIRcast WebSocket is open without a session, not any route that claims an upgrade.
+		expect((await call('/api/worklist', { headers: { Upgrade: 'websocket' } })).status).toBe(401);
+		expect((await call(`/api/studies/${ACC}/ask`, { method: 'POST', headers: { Upgrade: 'websocket' }, body: JSON.stringify({ question: 'x' }) })).status).toBe(401);
 		expect((await call('/api/auth/login', { method: 'POST', body: JSON.stringify({ user: 'rad', password: 'wrong' }) })).status).toBe(401);
 		expect((await call('/api/auth/login', { method: 'POST', body: JSON.stringify({ user: 'nobody', password: 'demo' }) })).status).toBe(401);
 		const t = await signIn('rad');

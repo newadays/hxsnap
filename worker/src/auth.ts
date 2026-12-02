@@ -137,7 +137,7 @@ function isOpen(request: Request, url: URL): boolean {
 		p === '/launch' ||
 		p === '/data.js' ||
 		!p.startsWith('/api/') ||
-		request.headers.get('Upgrade')?.toLowerCase() === 'websocket'
+		(p.startsWith('/api/hub/ws/') && request.headers.get('Upgrade')?.toLowerCase() === 'websocket')
 	);
 }
 
