@@ -60,7 +60,7 @@ const status = async () => ((await getJson('/api/worklist')).orders as { acc: st
 
 beforeAll(seedFhir);
 beforeEach(async () => {
-	await env.DB.batch(['audit', 'drafts', 'versions', 'deliveries', 'preferences', 'feedback'].map((t) => env.DB.prepare(`DELETE FROM ${t}`)));
+	await env.DB.batch(['audit', 'drafts', 'versions', 'deliveries', 'preferences', 'feedback', 'marks'].map((t) => env.DB.prepare(`DELETE FROM ${t}`)));
 	await env.RUNS.delete(`latest:${ACC}`);
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -79,6 +79,8 @@ describe('GET /api/worklist', () => {
 			priority: 'STAT',
 			patient: { id: PID, name: 'Johnathon Cronin', age: 65, sex: 'male', mrn: 'SYN-8584191' },
 			status: 'Not opened',
+			stopped: false,
+			marks: null,
 		});
 		expect(body.orders.every((o) => o.patientId === undefined)).toBe(true);
 	});
@@ -128,6 +130,20 @@ describe('POST /api/studies/:acc/run', () => {
 		expect(await status()).toBe('History ready');
 	});
 
+	it('marks the study on the worklist: its safety lines and conflicts, also for a run from before the marks', async () => {
+		await runStudy();
+		const order = async () => ((await getJson('/api/worklist')).orders as Record<string, any>[]).find((o) => o.acc === ACC)!; // eslint-disable-line @typescript-eslint/no-explicit-any
+		const b = (await getJson(`/api/studies/${ACC}`)).briefing as Briefing;
+		const safety = b.sections.find((x) => x.key === 'safety')?.items ?? [];
+		const want = { safety: safety.map((i) => ({ text: 'text' in i ? i.text : '', flag: !!i.flag })), conflicts: b.discrepancies.length };
+		expect(await order()).toMatchObject({ stopped: false, marks: want });
+		// A run stored before the marks table: opening the study marks it.
+		await env.DB.prepare('DELETE FROM marks').run();
+		expect((await order()).marks).toBeNull();
+		await getJson(`/api/studies/${ACC}`);
+		expect((await order()).marks).toEqual(want);
+	});
+
 	it('does not add a version when a run writes the same text again', async () => {
 		await runStudy();
 		await runStudy();
@@ -144,7 +160,7 @@ describe('POST /api/studies/:acc/run', () => {
 		expect(s.error).toMatchObject({ stage: 2, partial: true });
 		expect(s.stages[1]).toMatchObject({ stage: 2, status: 'failed' });
 		expect(s.status).toBe('Not opened');
-		expect(s.versions).toEqual([]);
+		expect(s.versions).toEqual([]);		expect(((await getJson('/api/worklist')).orders as { acc: string; stopped: boolean }[]).find((o) => o.acc === ACC)!.stopped).toBe(true);
 	});
 
 	it('404s an unknown accession and 405s other methods', async () => {

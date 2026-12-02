@@ -31,7 +31,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 system-ui,-a
 header{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg)}
 .mark{width:20px;height:20px;border-radius:5px;background:var(--blue);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:12px}
 header b{font-size:13px}
-.mode{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--muted);font-size:11.5px;white-space:nowrap}
+.mode{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12.5px;white-space:nowrap}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
 .dot.on{background:var(--ok)}
 main{padding:12px;display:flex;flex-direction:column;gap:10px}
@@ -48,10 +48,10 @@ main{padding:12px;display:flex;flex-direction:column;gap:10px}
 .pins.none,.pins.clear{background:var(--card);border:1px solid var(--line);color:var(--muted);font-weight:500;font-size:12.5px}
 .pins.clear{color:var(--ok)}
 .steer .lab{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);align-self:center}
-.sub{color:var(--muted);font-size:12px}
+.sub{color:var(--muted);font-size:13px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.card h2{margin:0 0 6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px}
-.hx{font-size:14px;line-height:1.5}
+.card h2{margin:0 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px}
+.hx{font-size:16px;line-height:1.5}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
 button,.btn{font:inherit;font-size:12px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;text-decoration:none}
 button.primary{background:var(--blue);border-color:var(--blue);color:var(--bg)}
@@ -60,7 +60,7 @@ li{margin:3px 0}
 .status.ok{background:transparent;color:var(--ok)}.status.run{background:transparent;color:var(--muted)}.status.err{background:var(--flag-soft);color:var(--flag)}
 .warn{background:var(--flag-soft);border-color:transparent}
 .empty{color:var(--muted);text-align:center;padding:28px 12px}
-.status{font-size:11px;padding:1px 7px;border-radius:999px;background:var(--blue-soft);color:var(--blue);text-transform:none;letter-spacing:0}
+.status{font-size:12px;padding:1px 7px;border-radius:999px;background:var(--blue-soft);color:var(--blue);text-transform:none;letter-spacing:0}
 details summary{cursor:pointer;color:var(--muted);font-size:12px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
 .chips button{border-radius:999px;padding:3px 10px;background:var(--blue-soft);border-color:transparent;color:var(--blue)}
@@ -79,7 +79,10 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
 .fb{display:flex;align-items:center;gap:6px;margin-top:8px;color:var(--muted);font-size:12px}
 .fb button{padding:2px 8px}
 .fb input{flex:1;min-width:0;font:inherit;font-size:12px;padding:4px 7px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
-.qa ol{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--muted)}
+.qa ol{margin:4px 0 0;padding-left:18px;font-size:13px;color:var(--muted)}
+.why{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.why button{border-radius:999px;padding:3px 10px;font-size:12.5px}
+.why button[aria-pressed="true"]{border-color:var(--blue);color:var(--blue);background:var(--blue-soft)}
 </style>
 </head>
 <body>
@@ -118,6 +121,7 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
   // One-tap rewrites (POST /steer), and feedback on the history.
   var REWRITES = [['Shorter', 'Make it shorter: one or two sentences'], ['Lead with oncologic', 'Lead with the oncologic history: diagnoses, stage, treatments and their dates'], ['Lead with surgical', 'Lead with the surgical history: operations and their dates']];
   var fb = {};  // acc -> 'good' | 'note' (writing what was wrong) | 'sent'
+  var why = []; // the reasons picked for a thumbs-down (glance.js)
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function mode(on, text) { $('mode').innerHTML = '<span class="dot' + (on ? ' on' : '') + '"></span>' + esc(text); }
@@ -163,8 +167,9 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
 
   function fbHtml(acc) {
     var st = fb[acc];
-    if (st === 'sent' || st === 'good') return '<div class="fb">Thanks: your feedback is in the activity log.</div>';
-    if (st === 'note') return '<form class="fb" id="fbForm"><label class="sr-only" for="fbNote">What was wrong</label><input id="fbNote" maxlength="300" placeholder="What was wrong or missing?"><button type="submit">Send</button></form>';
+    if (st === 'sent' || st === 'good') return '<div class="fb">Thanks: saved for the test set.</div>';
+    if (st === 'note') return '<div class="why" role="group" aria-label="What was wrong">' + HxGlance.REASONS.map(function (x) { return '<button type="button" data-why="' + esc(x) + '" aria-pressed="' + (why.indexOf(x) > -1) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
+      '<form class="fb" id="fbForm"><label class="sr-only" for="fbNote">Anything to add</label><input id="fbNote" maxlength="300" placeholder="Anything to add? (optional)"><button type="submit">Send</button></form>';
     return '<div class="fb">Right history? <button type="button" data-fb="good" aria-label="Yes">👍</button><button type="button" data-fb="wrong" aria-label="No">👎</button></div>';
   }
 
@@ -247,6 +252,8 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
       if (data) data.status = 'Agent running';
       polls = 0; render(); setTimeout(load, 3000);
     }
+    var w = ev.target.closest && ev.target.closest('[data-why]');
+    if (w) { var x = w.getAttribute('data-why'), at = why.indexOf(x); if (at > -1) why.splice(at, 1); else why.push(x); w.setAttribute('aria-pressed', String(at < 0)); }
     var f = ev.target.closest && ev.target.closest('[data-fb]');
     if (f && cur) {
       if (f.getAttribute('data-fb') === 'good') { fb[cur] = 'good'; sendFb(cur, 'good', ''); }
@@ -265,7 +272,7 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
   }
   document.addEventListener('submit', function (ev) {
     if (ev.target.id === 'askForm') { ev.preventDefault(); ask($('q').value); }
-    if (ev.target.id === 'fbForm') { ev.preventDefault(); var n = $('fbNote').value.trim(); if (!n) { $('fbNote').focus(); return; } sendFb(cur, 'wrong', n); fb[cur] = 'sent'; render(); }
+    if (ev.target.id === 'fbForm') { ev.preventDefault(); var n = HxGlance.feedbackNote(why, $('fbNote').value); if (!n) { $('fbNote').focus(); return; } sendFb(cur, 'wrong', n); fb[cur] = 'sent'; why = []; render(); }
   });
 
   /* Background-page mode: follow the study the PACS or dictation system opens (FHIRcast). */

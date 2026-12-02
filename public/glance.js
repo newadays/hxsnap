@@ -88,5 +88,19 @@
   }
   var SHORTCUTS = [['/', 'Steer or ask'], ['c', 'Copy the history'], ['j / k', 'Next or previous study'], ['1 to 4', 'Quick chips'], ['q', 'Show or hide quotes'], ['?', 'This list'], ['Alt+D', 'Dictate'], ['Esc', 'Close']];
 
-  root.HxGlance = { route: route, pinned: pinned, reassurance: reassurance, used: used, status: status, shortExam: shortExam, matches: matches, shortcut: shortcut, SHORTCUTS: SHORTCUTS, PREFIX: PREFIX };
+  /* One-tap reasons for a thumbs-down; the note is optional once a reason is picked. */
+  var REASONS = ['Wrong fact', 'Missing history', 'Not relevant', 'Too long'];
+  function feedbackNote(reasons, note) {
+    var r = (reasons || []).filter(function (x) { return REASONS.indexOf(x) > -1; }), n = String(note || '').trim();
+    return r.length ? r.join('; ') + (n ? ': ' + n : '') : n;
+  }
+
+  /* A worklist row's marks from the API's {safety, conflicts}: how many lines would be pinned. */
+  function marks(m) {
+    if (!m) return null;
+    var p = pinned({ sections: [{ key: 'safety', items: m.safety || [] }], discrepancies: new Array(m.conflicts || 0) });
+    return { safety: p.flags.length, conflicts: m.conflicts || 0 };
+  }
+
+  root.HxGlance = { route: route, pinned: pinned, reassurance: reassurance, used: used, status: status, shortExam: shortExam, matches: matches, shortcut: shortcut, SHORTCUTS: SHORTCUTS, PREFIX: PREFIX, REASONS: REASONS, feedbackNote: feedbackNote, marks: marks };
 })(typeof window !== 'undefined' ? window : globalThis);

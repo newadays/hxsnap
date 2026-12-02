@@ -42,7 +42,12 @@ var S = {
   cur: load('cur', null), back: null, // back: where Sign in returns to
   mode: load('mode', 'live'),   // 'live' (the HxSnap API) or 'replay' (data.js)
   fallback: null,               // why Live fell back to Replay, if it did
-  liveStatus: {}                // acc -> status from GET /api/worklist
+  liveStatus: {},               // acc -> status from GET /api/worklist
+  marks: {},                    // acc -> {safety, conflicts} from GET /api/worklist
+  stopped: {},                  // acc -> true when its last run stopped
+  q: '',                        // the worklist's search
+  fbWhy: [],                    // the reasons picked for a thumbs-down
+  listOpen: false               // following the dictation system: the worklist opened over the page
 };
 var RUNNING = {}; // Replay: acc -> timer while HxSnap reads the chart
 var LR = {};      // Live: acc -> {loading, done, error, briefing, elsewhere, got, stages} for its run
@@ -94,9 +99,12 @@ function fallBack(why) {
 /* The API must answer the worklist route; anything else (offline, not deployed, error) means Replay. */
 function checkLive() {
   return api('GET', '/api/worklist').then(function (w) {
-    w.orders.forEach(function (o) { S.liveStatus[o.acc] = o.status; });
-    refreshList();
+    takeWorklist(w);
   }).catch(function () { fallBack(LIVE_DOWN); });
+}
+function takeWorklist(w) {
+  w.orders.forEach(function (o) { S.liveStatus[o.acc] = o.status; S.marks[o.acc] = o.marks || null; S.stopped[o.acc] = !!o.stopped; });
+  refreshList();
 }
 var LAUNCH_MISS = (function () { try { return new URLSearchParams(location.search).get('notfound'); } catch (e) { return null; } })();
 function notice() {
@@ -247,10 +255,16 @@ function bar() {
       [['light', 'Light'], ['dark', 'Dark'], ['system', 'System']].map(function (t) { return '<button type="button" data-act="theme" data-theme="' + t[0] + '" aria-pressed="' + (HxTheme.get() === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</span></div>' +
     '<button type="button" role="menuitem" data-act="signout">Sign out</button></div></details>';
   return '<header class="bar"><div class="wrap"><a class="logo" href="#reading" title="The worklist">' + LOGO + 'HxSnap</a>' +
-    '<span class="spacer"></span><span class="syn" title="Every patient is synthetic (Synthea)">Synthetic data</span>' +
+    '<span class="spacer"></span><span id="fcChip">' + fcChip() + '</span>' + toolsMenu() + '<span class="syn" title="Every patient is synthetic (Synthea)">Synthetic data</span>' +
     '<a class="btn small dictlink" href="powerscribe.html" target="hxsnap-dictation" title="The simulated PowerScribe One report template, where HxSnap\u2019s history arrives. Opens in its own window.">' + IC.doc + '<span>Dictation</span></a>' +
     '<a class="btn small" href="widget.html" target="hxsnap-widget" title="HxSnap\u2019s compact panel: follows the open study in its own small window" onclick="window.open(this.href,\'hxsnap-widget\',\'popup,width=400,height=780\');return false;">Widget \u2197</a>' +
     menu + '</div></header>';
+}
+
+/* Demo tools, out of the way: how HxSnap runs (Live or Replay) and new test orders. */
+function toolsMenu() {
+  return '<details class="umenu tools"><summary>Demo tools</summary><div class="umenu-pop" role="group" aria-label="Demo tools">' +
+    '<div class="tool-row"><span>Runs on</span>' + modeSwitch() + '</div><div id="demoBox">' + demoBox() + '</div></div></details>';
 }
 
 /* ---------- background run: no steps on screen, everything goes to the activity log ---------- */
@@ -454,7 +468,7 @@ function pollOrders(once) {
 }
 setTimeout(pollOrders, 5000);
 function refreshStatuses() {
-  api('GET', '/api/worklist').then(function (w) { w.orders.forEach(function (o) { S.liveStatus[o.acc] = o.status; }); refreshList(); }).catch(function () {});
+  api('GET', '/api/worklist').then(takeWorklist).catch(function () {});
 }
 
 /* ---------- Live: the study's history, versions and delivery, from the API ---------- */
@@ -482,37 +496,55 @@ function loadMeta(acc) {
 function canSteer() { return live(); } // signed in (auth.js), so the API lets them steer
 var HX_ERR = {};
 function hxError(msg) { if (S.cur) { HX_ERR[S.cur] = msg; refreshHx(S.cur); } }
+/* One vocabulary everywhere (glance.js): Reading chart, Ready, Sent, Stopped. */
 function accState(acc) {
+  var st;
   if (live()) {
-    var r = LR[acc];
-    if (r && !r.done) return [r.focus ? 'Rewriting…' : 'Reading chart…', 'run'];
-    if (r && r.error && !(S.drafts[acc] && S.drafts[acc].text)) return ['Stopped', 'err'];
-    var srv = S.liveStatus[acc];
-    return srv === 'Sent' ? ['Sent', 'ok'] : srv === 'Agent running' ? ['Reading chart…', 'run'] : srv === 'History ready' ? ['History ready', 'ready'] : r && r.done ? ['History ready', 'ready'] : ['', ''];
+    var r = LR[acc], ready = !!(S.drafts[acc] && S.drafts[acc].text);
+    st = HxGlance.status(S.liveStatus[acc], { running: !!(r && !r.done), error: !!(r && r.error) || (!r && !!S.stopped[acc]), ready: ready || !!(r && r.done && !r.error) });
+    if (r && !r.done && r.focus) st = { text: 'Rewriting', cls: 'run' };
+  } else {
+    var sent = S.sent[acc] && S.drafts[acc] && S.sent[acc].text === S.drafts[acc].text;
+    st = HxGlance.status(RUNNING[acc] ? 'Agent running' : sent ? 'Sent' : S.done[acc] ? 'History ready' : '', {});
   }
-  if (RUNNING[acc]) return ['Reading chart…', 'run'];
-  if (S.sent[acc] && S.drafts[acc] && S.sent[acc].text === S.drafts[acc].text) return ['Sent', 'ok'];
-  if (S.done[acc]) return ['History ready', 'ready'];
-  return ['', ''];
+  return [st.text, st.cls];
 }
 
 /* ---------- workspace: accessions | PACS + report | clinical context ---------- */
 function viewReading() {
   var acc = S.cur && exam(S.cur) ? S.cur : null;
-  return bar() + '<main class="ws">' +
-    '<nav class="acc-col" aria-label="Accessions"><div class="acc-top"><h2 class="label">Open an accession</h2>' + modeSwitch() + '</div>' + notice() + '<div id="fcBar">' + fcBar() + '</div>' + '<div id="demoBox">' + demoBox() + '</div>' + '<div class="acc-list" id="accList">' + accList() + '</div></nav>' +
+  return bar() + '<main class="ws' + (following() ? ' follow' : '') + (S.listOpen ? ' listopen' : '') + '">' +
+    '<nav class="acc-col" aria-label="Worklist"><button type="button" class="rail" data-act="list-toggle" aria-expanded="' + !!S.listOpen + '" title="The worklist (the dictation system chooses the study)">' + IC.doc + '<span>Worklist</span></button>' +
+    '<div class="acc-top"><h2 class="label">Worklist <span class="cnt" id="accCount"></span></h2></div>' + notice() +
+    '<label class="sr-only" for="accSearch">Search the worklist</label><input type="search" id="accSearch" class="acc-search" placeholder="Search name, exam, accession, indication" value="' + esc(S.q) + '" autocomplete="off">' +
+    '<div class="acc-list" id="accList">' + accList() + '</div></nav>' +
     '<div class="center">' + (acc ? '<div id="glance">' + glanceHtml(acc) + '</div>' + centerHtml(acc) : emptyCenter()) + '</div>' +
     '<aside class="card ctx' + (S.quotes ? ' showq' : '') + '" id="ctx" aria-label="Clinical context" aria-live="polite">' + (acc ? ctxHtml(acc) : '<div class="ctx-empty"><h2>Clinical context</h2><p>Open an accession. HxSnap reads the chart in the background and sends the Clinical History to your report template.</p></div>') + '</aside>' +
     '</main>' + foot();
 }
 function prio(e) { return { STAT: 0, Urgent: 1, Routine: 2 }[e.priority]; }
 function accList() {
-  return D.exams.slice().sort(function (a, b) { return prio(a) - prio(b) || a.time.localeCompare(b.time); }).map(function (e) {
-    var p = patient(e.patient), st = accState(e.acc);
-    return '<button type="button" class="acc" data-acc="' + e.acc + '" title="' + esc(e.exam + ' · ' + e.acc) + '" aria-pressed="' + (e.acc === S.cur) + '">' +
-      '<span class="acc-exam">' + esc(e.exam) + '</span>' +
-      '<small><span class="prio ' + e.priority.toLowerCase() + '">' + esc(e.priority) + '</span> · ' + esc(p.name) + ' · ' + p.age + ' ' + sexShort(p) + (st[0] ? ' · <span class="ast ' + st[1] + '">' + esc(st[0]) + '</span>' : '') + '</small></button>';
+  var all = D.exams.slice().sort(function (a, b) { return prio(a) - prio(b) || a.time.localeCompare(b.time); });
+  var shown = all.filter(function (e) { var p = patient(e.patient); return HxGlance.matches(S.q, [e.acc, e.exam, e.indication, p.name, p.mrn]); });
+  var c = $('#accCount'); if (c) c.textContent = S.q ? shown.length + ' of ' + all.length : String(all.length);
+  if (!shown.length) return '<p class="hint">No study matches “' + esc(S.q) + '”.</p>';
+  return shown.map(function (e) {
+    var p = patient(e.patient), st = accState(e.acc), mk = rowMarks(e.acc);
+    var marks = (mk && mk.safety ? '<span class="mk safety" title="' + plural(mk.safety, 'safety line') + ' to check">' + IC.alert + mk.safety + '</span>' : '') +
+      (mk && mk.conflicts ? '<span class="mk conflict" title="' + plural(mk.conflicts, 'conflict') + ' in the record">' + plural(mk.conflicts, 'conflict') + '</span>' : '');
+    return '<button type="button" class="acc" data-acc="' + e.acc + '" title="' + esc(e.exam + ' · ' + e.acc + (e.indication ? ' · ' + e.indication : '')) + '" aria-pressed="' + (e.acc === S.cur) + '">' +
+      '<span class="acc-exam">' + esc(HxGlance.shortExam(e.exam)) + '</span>' +
+      '<small class="acc-who"><span class="prio ' + e.priority.toLowerCase() + '">' + esc(e.priority) + '</span> · ' + esc(p.name) + ' · ' + p.age + ' ' + sexShort(p) + '</small>' +
+      (e.indication ? '<small class="acc-ind">' + esc(e.indication) + '</small>' : '') +
+      (marks || st[0] ? '<span class="acc-marks">' + marks + (st[0] ? '<span class="ast ' + st[1] + '">' + esc(st[0]) + '</span>' : '') + '</span>' : '') + '</button>';
   }).join('');
+}
+/* The pinned-line count and conflicts for a row: the study's own briefing once loaded here,
+   otherwise the worklist's marks from the API. */
+function rowMarks(acc) {
+  var e = live() ? L[acc] : (S.done[acc] ? recorded(acc) : null);
+  if (e && (live() ? LR[acc] && LR[acc].briefing : true)) { var p = HxGlance.pinned(e); return { safety: p.flags.length, conflicts: p.conflicts.length }; }
+  return live() ? HxGlance.marks(S.marks[acc]) : null;
 }
 function refreshList() { var l = $('#accList'); if (l) l.innerHTML = accList(); }
 function emptyCenter() {
@@ -535,8 +567,8 @@ function glanceHtml(acc) {
 /* Whether the study on screen is the one open in the dictation system: a mismatch is a wrong-patient risk. */
 function followChip(acc) {
   if (FC.state !== 'on') return '';
-  if (FC.open && FC.open !== acc) return '<span class="follow warn" role="status">' + IC.alert + 'Dictation system has ' + esc(FC.open) + ' open</span>';
-  return '<span class="follow on"><i aria-hidden="true"></i>' + (FC.open === acc ? 'Following the dictation system' : 'Following the reading session') + '</span>';
+  if (FC.open && FC.open !== acc) return '<span class="fstate warn" role="status">' + IC.alert + 'Dictation system has ' + esc(FC.open) + ' open</span>';
+  return '<span class="fstate on"><i aria-hidden="true"></i>' + (FC.open === acc ? 'Following the dictation system' : 'Following the reading session') + '</span>';
 }
 /* Flagged safety lines and conflicts. "None flagged" is said only once the safety lines were checked. */
 function pinsHtml(acc) {
@@ -588,6 +620,8 @@ function centerHtml(acc) {
   return '<section class="card report hxcard" aria-labelledby="hxTitle">' +
       '<div class="report-head"><h2 class="label" id="hxTitle">Clinical History</h2></div>' +
       '<div class="field hx" id="hxBody">' + hxBody(acc) + '</div>' +
+    '</section>' +
+    '<section class="card report steercard" aria-label="Ask the chart or rewrite the history">' +
       '<form class="field steer" id="steerForm" autocomplete="off">' +
         '<div class="steerbox"><label class="sr-only" for="steerField">Steer the history or ask the chart</label>' +
         '<textarea id="steerField" rows="1" maxlength="300" placeholder="' + (ok ? 'Ask the chart, or say how to rewrite the history…' : 'Steering needs Live mode') + '"' + off + '></textarea>' +
@@ -603,14 +637,17 @@ function centerHtml(acc) {
 /* The history as sent, where it went, and its versions. */
 function hxBody(acc) {
   var d = S.drafts[acc] || { text: '' }, r = live() ? LR[acc] : null, busy = running(acc), m = S.meta[acc] || {};
-  var badge = busy ? [r && r.focus ? 'Rewriting…' : 'Reading the chart…', 'run'] : accState(acc)[0] === 'Sent' ? ['Sent', 'ok'] : d.text ? ['Ready', 'warn'] : ['', ''];
+  var dl = m.delivery, sentAt = dl && dl.current ? dl.t : !live() && S.sent[acc] && S.sent[acc].text === d.text ? S.sent[acc].at : null;
+  var badge = busy ? [r && r.focus ? 'Rewriting…' : 'Reading chart…', 'run'] : accState(acc)[0] === 'Sent' ? ['Sent' + (sentAt ? ' ' + hhmm(sentAt) : ''), 'ok'] : d.text ? ['Ready', 'ready'] : r && r.error ? ['Stopped', 'err'] : ['', ''];
   var out = '<div class="hx-head">' + (d.origin === 'steered' ? '<span class="muted">Steered</span>' : '<span></span>') + (badge[0] ? '<span class="badge ' + badge[1] + '">' + esc(badge[0]) + '</span>' : '') + '</div>';
   var linked = Object.keys(usedLines(acc)).length > 0;
   if (d.text) out += '<p class="hxtext' + (linked ? ' linked' : '') + '" id="hxText"' + (linked ? ' role="button" tabindex="0" data-act="show-used" aria-pressed="' + !!S.hlUsed + '" title="Highlight the briefing lines this history stands on"' : '') + '>' + esc(d.text) + '</p>';
   else if (r && r.error) out += '<p class="hxtext none">HxSnap stopped: ' + esc(r.error.message) + ' Nothing was sent; the report shows the order’s indication.</p>';
   else out += '<p class="hxtext none">' + (busy ? 'The history appears here and in the report when HxSnap finishes.' : 'Nothing yet.') + '</p>';
   if (HX_ERR[acc]) out += '<p class="err" role="alert">' + esc(HX_ERR[acc]) + '</p>';
-  if (d.text) out += '<div class="row"><button type="button" class="btn small" data-act="copy">Copy</button>' + deliveryText(acc) + '</div>';
+  // Sent after the report was opened: the report keeps its earlier text, so copying is the way in.
+  var late = live() && D.ehr && dl && dl.current && FC.open === acc && FC.openedAt && dl.t > FC.openedAt;
+  if (d.text) out += '<div class="row"><button type="button" class="btn small' + (late ? ' primary' : '') + '" data-act="copy">Copy</button>' + deliveryText(acc) + '</div>';
   var vs = m.versions || [];
   if (vs.length > 1) {
     out += '<details class="vers"><summary>' + plural(vs.length, 'version') + '</summary><ol class="vlist">' + vs.map(function (v) {
@@ -644,13 +681,15 @@ function askHtml(acc) {
     (a.facts.length ? '<div class="items">' + a.facts.map(function (f) { return '<div class="it"><span class="t">' + esc(f.text) + '</span>' + srcChips(f.src, f.text) + '</div>'; }).join('') + '</div>' : '') +
     '<div class="row">' + (a.found ? '<button type="button" class="btn small" data-act="add-answer">Add to the history</button>' : '<span class="hint">Not in the verified facts.</span><button type="button" class="btn small" data-act="search-chart" title="Run HxSnap again with this as the focus: it searches the whole chart and writes a new version">Search the whole chart</button>') + '</div></div>';
 }
+var FB_THANKS = 'Thanks: saved for the test set.'; // the widget says the same
 function fbHtml(acc) {
-  if (S.fbDone === acc) return '<p class="hint">Thanks: saved for the test set.</p>';
+  if (S.fbDone === acc) return '<p class="hint">' + FB_THANKS + '</p>';
   var k = S.fbKind;
   return '<div class="row"><span class="hint">Right history?</span>' +
     '<button type="button" class="btn small icon" data-act="fb" data-kind="good" aria-label="Yes, this history is right">👍</button>' +
     '<button type="button" class="btn small icon" data-act="fb" data-kind="wrong" aria-label="No, something is wrong or missing" aria-pressed="' + (k === 'wrong') + '">👎</button></div>' +
-    (k ? '<textarea id="fbNote" rows="2" maxlength="1000" placeholder="What is wrong or missing?"></textarea><div class="row"><button type="button" class="btn small primary" data-act="fb-send">Send</button></div>' : '');
+    (k ? '<div class="qchips" role="group" aria-label="What was wrong">' + HxGlance.REASONS.map(function (x) { return '<button type="button" class="qchip" data-act="fb-why" data-why="' + esc(x) + '" aria-pressed="' + (S.fbWhy.indexOf(x) > -1) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
+      '<textarea id="fbNote" rows="2" maxlength="1000" placeholder="Anything to add? (optional once a reason is picked)"></textarea><div class="row"><button type="button" class="btn small primary" data-act="fb-send">Send</button></div>' : '');
 }
 function ctxHtml(acc) {
   var e = exam(acc), ident = '';
@@ -862,7 +901,7 @@ function showSource(r, ref, refs, fact, warning) {
     (r.text ? citeList(noteCites, marked.found, fact) : fact ? '<div class="citefor"><p class="eyebrow" style="margin-bottom:4px">Cited for</p><p>“' + esc(fact) + '”</p></div>' : '') +
     '<dl>' + rows.map(function (x) { return '<dt>' + esc(x[0]) + '</dt><dd' + (cites(fact, x[0], r) ? ' class="cite"' : '') + '>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>' +
     noteBody + others +
-    '<div><p class="eyebrow" style="margin-bottom:6px">' + (r.resource ? 'FHIR resource' : 'Resource (abridged)') + '</p><pre class="raw" style="max-height:340px">' + hl(raw) + '</pre></div>', !!r.scan);
+    '<details class="rawbox"><summary class="eyebrow">' + (r.resource ? 'FHIR resource' : 'Resource (abridged)') + '</summary><pre class="raw" style="max-height:340px">' + hl(raw) + '</pre></details>', !!r.scan);
   var m = $('.drawer mark.cite.cur') || $('.drawer mark.cite'); if (m) m.scrollIntoView({ block: 'center' });
 }
 function openChart() {
@@ -1072,7 +1111,7 @@ function render() {
   closeDrawer();
   var h = (location.hash || '#reading').slice(1), m;
   if (h !== 'login') S.back = h;
-  S.fbKind = null; S.fbDone = null;
+  S.fbKind = null; S.fbDone = null; S.fbWhy = [];
   if (h === 'login') { location.replace('login.html'); return; }
   if (h === 'reading') { app.innerHTML = viewReading(); if (live()) checkLive(); }
   else if ((m = h.match(/^reading-(ACC-\d+)$/)) && exam(m[1])) { S.cur = m[1]; save('cur', S.cur); app.innerHTML = viewReading(); startRun(m[1]); refreshHx(m[1]); if (live()) checkLive(); }
@@ -1091,13 +1130,19 @@ window.addEventListener('hashchange', render);
 var FC = { topic: HxRoom.topicOf(API_BASE),
   want: load('fc', true), state: 'off', last: null, ws: null, retry: 0, timer: null };
 var FC_EVENTS = 'DiagnosticReport-open,DiagnosticReport-close,ImagingStudy-open,ImagingStudy-close';
-function fcBar() {
-  var head = { off: 'Not following the reading session', connecting: 'Connecting to the reading session\u2026', on: 'Following the reading session', down: 'Reading session unavailable' }[FC.state];
-  var sub = FC.state === 'on' ? (FC.last || 'Opens whatever study is open in the dictation system') : FC.state === 'down' ? 'FHIRcast hub unreachable; retrying' : FC.state === 'off' ? 'Turn on to follow the open study (FHIRcast)' : 'FHIRcast';
-  return '<button type="button" class="fcbar ' + FC.state + '" data-act="fc" aria-pressed="' + (FC.want ? 'true' : 'false') + '" title="FHIRcast topic: ' + esc(FC.topic) + '. Click to turn ' + (FC.want ? 'off' : 'on') + '.">' +
-    '<i aria-hidden="true"></i><span><b>' + head + '</b><small>' + esc(sub) + '</small></span></button>';
+/* The reading-session state as a chip in the header; click to turn following on or off. */
+function fcChip() {
+  var head = { off: 'Not following', connecting: 'Connecting\u2026', on: 'Following', down: 'Session unavailable' }[FC.state];
+  var sub = FC.state === 'on' ? (FC.last || 'Opens whatever study is open in the dictation system') : FC.state === 'down' ? 'FHIRcast hub unreachable; retrying' : FC.state === 'off' ? 'Turn on to follow the study open in the dictation system (FHIRcast)' : 'FHIRcast';
+  return '<button type="button" class="fcchip ' + FC.state + '" data-act="fc" aria-pressed="' + (FC.want ? 'true' : 'false') + '" title="' + esc(sub + '. FHIRcast topic: ' + FC.topic + '. Click to turn ' + (FC.want ? 'off' : 'on') + '.') + '"><i aria-hidden="true"></i>' + head + '</button>';
 }
-function fcPaint() { var el = document.getElementById('fcBar'); if (el) el.innerHTML = fcBar(); }
+/* The dictation system is choosing the study: connected, with a study open there. */
+function following() { return FC.state === 'on' && !!FC.open; }
+function fcPaint() {
+  var el = document.getElementById('fcChip'); if (el) el.innerHTML = fcChip();
+  var ws = $('.ws'); if (ws) ws.classList.toggle('follow', following());
+  if (S.cur) refreshGlance(S.cur);
+}
 function fcToggle() {
   FC.want = !FC.want; save('fc', FC.want);
   if (FC.want) fcStart(); else fcStop();
@@ -1185,7 +1230,7 @@ document.addEventListener('click', function (ev) {
   var t = ev.target.closest('[data-act],[data-src],[data-acc]');
   if (!t) return;
   if (t.hasAttribute('data-src')) { openSource(t.getAttribute('data-src'), t.getAttribute('data-all'), t.getAttribute('data-fact')); return; }
-  if (t.hasAttribute('data-acc')) { location.hash = '#reading-' + t.getAttribute('data-acc'); return; }
+  if (t.hasAttribute('data-acc')) { S.listOpen = false; location.hash = '#reading-' + t.getAttribute('data-acc'); return; }
   var a = t.getAttribute('data-act'), acc = S.cur;
   if (a === 'signout') { HxAuth.signOut(); return; }
   if (a === 'theme') { HxTheme.set(t.getAttribute('data-theme')); $$('[data-act="theme"]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === t)); }); return; }
@@ -1195,6 +1240,7 @@ document.addEventListener('click', function (ev) {
   if (a === 'search-chart') { var sq = S.answers[acc]; if (sq && sq.question) steerWith('Search the whole chart for: ' + sq.question); return; }
   if (a === 'quotes') { S.quotes = !S.quotes; document.body.classList.toggle('showq', !!S.quotes); t.setAttribute('aria-pressed', String(S.quotes)); t.textContent = S.quotes ? 'Hide quotes' : 'Show quotes'; return; }
   if (a === 'fc') { fcToggle(); return; }
+  if (a === 'list-toggle') { S.listOpen = !S.listOpen; var ws = $('.ws'); if (ws) ws.classList.toggle('listopen', S.listOpen); t.setAttribute('aria-expanded', String(S.listOpen)); if (S.listOpen) { var q = $('#accSearch'); if (q) q.focus(); } return; }
   if (a === 'demo-order') { placeDemo(); return; }
   if (a === 'chart') { S.notesAll = false; openChart(); return; }
   if (a === 'notes') { S.notesAll = false; S.chartAt = 'chartNotes'; openChart(); return; }
@@ -1217,7 +1263,8 @@ document.addEventListener('click', function (ev) {
   if (a === 'add-answer') { var q = S.answers[acc]; if (q && q.question) steerWith('Include the answer to: “' + q.question + '”'); return; }
   if (a === 'copy') { copyHistory(acc, t); return; }
   if (a === 'fb') { giveFeedback(acc, t.getAttribute('data-kind')); return; }
-  if (a === 'fb-send') { var n = $('#fbNote'); sendFeedback(acc, S.fbKind, n ? n.value : ''); return; }
+  if (a === 'fb-why') { var w = t.getAttribute('data-why'), at = S.fbWhy.indexOf(w); if (at > -1) S.fbWhy.splice(at, 1); else S.fbWhy.push(w); t.setAttribute('aria-pressed', String(at < 0)); return; }
+  if (a === 'fb-send') { var n = $('#fbNote'); sendFeedback(acc, S.fbKind, HxGlance.feedbackNote(S.fbWhy, n ? n.value : '')); return; }
 });
 /* The briefing lines the history cites, highlighted (and the first one brought into view). */
 function showUsed(on) {
@@ -1272,11 +1319,14 @@ function giveFeedback(acc, kind) {
 function sendFeedback(acc, kind, note) {
   note = String(note || '').trim();
   if (kind !== 'good' && !note) { var n = $('#fbNote'); if (n) n.focus(); return; }
-  var done = function () { S.fbKind = null; S.fbDone = acc; refreshHx(acc); };
+  var done = function () { S.fbKind = null; S.fbWhy = []; S.fbDone = acc; refreshHx(acc); };
   if (!live()) { audit(acc, 'clinician', 'Feedback on the Clinical History: ' + kind, { note: note, text: (S.drafts[acc] || {}).text }); done(); return; }
   api('POST', '/api/studies/' + acc + '/feedback', { kind: kind, note: note, by: clinicianName() }).then(done).catch(function (err) { hxError('Feedback not saved: ' + err.message); });
 }
-document.addEventListener('input', function (ev) { if (ev.target.id === 'steerField') steerLabel(); });
+document.addEventListener('input', function (ev) {
+  if (ev.target.id === 'steerField') steerLabel();
+  if (ev.target.id === 'accSearch') { S.q = ev.target.value; refreshList(); }
+});
 document.addEventListener('change', function (ev) {
   if (ev.target.name === 'prov') { var box = $('#localBox'); if (box) box.hidden = ev.target.value !== 'local'; }
 });

@@ -23,6 +23,9 @@ import {
 	addPreference,
 	addVersion,
 	allDrafts,
+	allMarks,
+	marksOf,
+	putMarks,
 	deletePreference,
 	deliveredTexts,
 	getDraft,
@@ -94,16 +97,24 @@ const patientSummary = async (bucket: R2Bucket, patientId: string) => {
 
 export async function worklist(env: Env): Promise<Response> {
 	const ids = [...new Set(ORDERS.map((o) => o.patientId))];
-	const [patients, runs, drafts, delivered] = await Promise.all([
+	const [patients, runs, drafts, delivered, marks] = await Promise.all([
 		Promise.all(ids.map((id) => patientSummary(env.FHIR, id))),
 		latestRunEvents(env.DB),
 		allDrafts(env.DB),
 		deliveredTexts(env.DB),
+		allMarks(env.DB),
 	]);
 	const byId = new Map(patients.map((p) => [p.id, p]));
 	return json({
 		date: TODAY,
-		orders: ORDERS.map((o) => ({ ...orderFields(o), patient: byId.get(o.patientId), status: statusOf(runs.get(o.acc), drafts.get(o.acc), delivered.get(o.acc)) })),
+		orders: ORDERS.map((o) => ({
+			...orderFields(o),
+			patient: byId.get(o.patientId),
+			status: statusOf(runs.get(o.acc), drafts.get(o.acc), delivered.get(o.acc)),
+			// The last run stopped (its history, if any, is an earlier one), and the worklist's marks.
+			stopped: runs.get(o.acc)?.action === RUN_FAILED,
+			marks: marks.get(o.acc) ?? null,
+		})),
 	});
 }
 
@@ -121,17 +132,20 @@ export async function patient(env: Env, id: string): Promise<Response> {
 
 export async function study(env: Env, acc: string): Promise<Response> {
 	const order = getOrder(acc)!;
-	const [latest, draft, delivery, runs, patientInfo, versions] = await Promise.all([
+	const [latest, draft, delivery, runs, patientInfo, versions, marks] = await Promise.all([
 		env.RUNS.get<LatestRun>(latestKey(acc), 'json'),
 		getDraft(env.DB, acc),
 		latestDelivery(env.DB, acc),
 		latestRunEvents(env.DB),
 		patientSummary(env.FHIR, order.patientId),
 		listVersions(env.DB, acc),
+		allMarks(env.DB),
 	]);
 	const events = latest?.events ?? [];
 	const last = <K extends AgentEvent['event']>(kind: K) => [...events].reverse().find((e) => e.event === kind) as Extract<AgentEvent, { event: K }> | undefined;
 	const briefing = last('briefing')?.data as Briefing | undefined;
+	// A run from before the worklist's marks: mark it now that it is opened.
+	if (briefing && !marks.has(acc)) await putMarks(env.DB, acc, marksOf(briefing));
 	const stages = [1, 2, 3, 4, 5].map((n) => {
 		const e = [...events].reverse().find((x) => x.event === 'stage' && x.data.stage === n) as Extract<AgentEvent, { event: 'stage' }> | undefined;
 		return { stage: n, status: e?.data.status ?? 'pending', detail: e?.data.detail ?? '' };
@@ -242,6 +256,8 @@ async function useHistory(env: Env, acc: string, text: string, focus: string | n
 async function record(env: Env, acc: string, e: AgentEvent, focus: string | null): Promise<void> {
 	if (e.event === 'step') {
 		await addAudit(env.DB, acc, { actor: e.data.frm, to: e.data.to, action: e.data.chip, stage: e.data.stage, detail: e.data.payload });
+	} else if (e.event === 'briefing') {
+		await putMarks(env.DB, acc, marksOf(e.data));
 	} else if (e.event === 'history_draft') {
 		await useHistory(env, acc, e.data.text, focus);
 	} else if (e.event === 'done') {
