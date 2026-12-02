@@ -23,7 +23,7 @@
 import { addUsage, callClaude, type ClaudeConfig, ClaudeError, type ClaudeResponse, type ContentBlock, type Message, textOf, toolUses, type Usage } from './claude';
 import { getOrder, type Order, type Profile, PROFILES, TODAY } from './config';
 import { isLocal } from './local';
-import { type CompactRecord, EhrError, getFhirResources, getPatientManifest, type Manifest, readNotes, scanSource } from './ehr';
+import { type CompactRecord, documentsOnFile, EhrError, getFhirResources, getPatientManifest, type Manifest, readNotes, scanSource } from './ehr';
 import type { SystemPrompts } from './promptstore';
 import { AGENT_SYSTEM, ASK_SCHEMA, ASK_SYSTEM, askPrompt, extractPrompt, FACTS_SCHEMA, HISTORY_SCHEMA, HISTORY_SYSTEM, historyPrompt, PROMPT_VERSION, repairPrompt, retrievePrompt, REVIEW_SCHEMA, REVIEW_SYSTEM, reviewPrompt, TOOLS } from './prompts';
 import { BudgetError } from './spend';
@@ -420,6 +420,8 @@ class Run {
 			.filter(([t]) => !['Claim', 'ExplanationOfBenefit', 'Provenance', 'Patient'].includes(t))
 			.map(([t, n]) => `${t}: ${n}`)
 			.join(' · ');
+		// What reports and scans exist, so an old one is not lost behind newer notes (a listing, no text).
+		const onFile = await documentsOnFile(this.env.FHIR, this.order.patientId, scanSource(this.env)).catch(() => '');
 		const prompt = retrievePrompt({
 			acc: order.acc,
 			exam: order.exam,
@@ -439,6 +441,7 @@ class Run {
 			labs: this.labs.items.map((l) => `${l.lab}: ${l.trend.length} shown, last ${l.last} ${l.unit} on ${l.date}${l.note ? `; ${l.note}` : ''}`).join('\n'),
 			safety: [...this.ruleChecks.safety.map((x) => x.text), ...this.ruleChecks.missing].join('\n'),
 			counts,
+			onFile,
 			maxCalls: MAX_TOOL_CALLS,
 			guidance: this.guidance,
 		});

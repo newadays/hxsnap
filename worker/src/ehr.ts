@@ -760,6 +760,18 @@ async function noteDocs(bucket: R2Bucket, patientId: string, scans?: ScanSource)
 	return docs.sort((a, b) => (b.rec.date || '').localeCompare(a.rec.date || ''));
 }
 
+/**
+ * The radiology reports (category RAD, as an interface engine files them) and scanned documents
+ * on file, newest first, one line each, for the agent's first look at the chart: so an old
+ * report or an outside fax is known to exist before any search, however many notes are newer.
+ */
+export async function documentsOnFile(bucket: R2Bucket, patientId: string, scans?: ScanSource, max = 30): Promise<string> {
+	checkPatientId(patientId);
+	const docs = (await noteDocs(bucket, patientId, scans)).filter((d) => d.rec.category === 'RAD' || d.rec.category === 'scanned');
+	const line = (d: { rec: CompactRecord }) => `- ${d.rec.date || 'date not documented'} ${d.rec.category === 'RAD' ? 'Radiology report' : 'Scanned'}: ${d.rec.display} (${d.rec.ref})`;
+	return docs.slice(0, max).map(line).join('\n') + (docs.length > max ? `\n- and ${docs.length - max} older` : '');
+}
+
 /** A note or text report in the chart's list: what it is, not its text. */
 export interface NoteListing {
 	ref: string;

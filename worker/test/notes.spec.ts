@@ -6,7 +6,7 @@ import { env } from 'cloudflare:workers';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { quoteIn } from '../src/agent';
 import { getOrder } from '../src/config';
-import { listNotes, readNotes, type ScanSource } from '../src/ehr';
+import { documentsOnFile, listNotes, readNotes, type ScanSource } from '../src/ehr';
 
 const fixtures = import.meta.glob('./fixtures/fhir/*/*', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 const PID = getOrder('ACC-260418')!.patientId;
@@ -89,6 +89,13 @@ describe('scanned documents', () => {
 		expect(asked.some((u) => u.endsWith('/search'))).toBe(true);
 		const listed = await listNotes(env.FHIR, PID, scans);
 		expect(listed.find((n) => n.ref === scan.ref)).toMatchObject({ scanned: true, date: '2021-03-14' });
+	});
+
+	it('lists them, with radiology reports and not clinical notes, as documents on file', async () => {
+		const lines = (await documentsOnFile(env.FHIR, PID, scans)).split('\n');
+		expect(lines).toContain(`- 2021-03-14 Scanned: Outside operative report (faxed) (scanned) · OCR, 1 page (${scan.ref})`);
+		expect(lines.every((l) => /^- .* (Scanned|Radiology report): /.test(l))).toBe(true);
+		expect(await documentsOnFile(env.FHIR, PID)).not.toMatch(/Clinical note|History and physical/);
 	});
 
 	it('works without an index (outside the simulated EHR) and when it is down', async () => {

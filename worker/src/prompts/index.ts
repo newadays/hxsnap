@@ -5,7 +5,7 @@
  */
 import { CLINICAL_TYPES } from '../ehr';
 
-export const PROMPT_VERSION = '2026-12-02.6';
+export const PROMPT_VERSION = '2026-12-02.7';
 
 export const AGENT_SYSTEM = `You are the HxSnap agent. When a radiologist opens an imaging study, you read the patient's electronic health record and pick out what matters for that exam. The records are synthetic. Coded records (conditions, procedures, medications, encounters) come through get_fhir_resource; the free text of notes, operative notes, discharge summaries, outside records and pathology and imaging reports comes through read_notes.
 
@@ -261,6 +261,8 @@ export interface StudyContext {
 	/** Code's safety lines and absences, so the model adds only what they miss. */
 	safety: string;
 	counts: string;
+	/** Radiology reports and scanned documents on file, one line each (code). */
+	onFile?: string;
 	maxCalls: number;
 	/** The radiologist's focus for this study and standing preferences (steering). */
 	guidance?: string[];
@@ -314,6 +316,10 @@ ${c.safety || 'None.'}
 <record_contents>
 ${c.counts}
 </record_contents>
+
+<documents_on_file from="code">
+${c.onFile ? `Radiology reports and scanned documents in the chart, newest first. Read the ones that bear on this exam with read_notes (ref for one; match "IMPRESSION" for all the reports at once).\n${c.onFile}` : 'No radiology reports or scanned documents.'}
+</documents_on_file>
 
 This is step 1 of 2. In this reply, do all three:
 1. Call state_clinical_question with the question the Clinical History must answer. When the indication is vague, such as "Weakness" or "Malignancy", work it out from the exam and the profile.
