@@ -45,6 +45,29 @@ anticoagulants", and HxSnap flags the conflict.
 
 The model decides what is relevant; code checks every fact. Details: [docs/design.md](docs/design.md).
 
+## Why it matters
+
+Published studies on the problem HxSnap works on (summarized by the team; see the papers for
+methods and limits):
+
+- **A ready history saves time.** Finding the clinical history took 2.03 minutes on average
+  without a boxed history and 0.57 minutes with one (p < 0.0001), about 4 times faster
+  (Shafique et al., *Journal of Digital Imaging*, 2023).
+- **Reaching the chart is slow, so it's often skipped.** Before EMR integration in PACS, opening
+  the chart took 52 seconds and radiologists opened it for 36.7% of studies; after, 6 seconds
+  and 44.9% (Mongan & Avrin, *Journal of Digital Imaging*, 2018).
+- **Radiologists prefer histories written by language models.** In a 20-radiologist reader study,
+  model-written indications were rated more comprehensive and factual than the referring
+  clinicians' (Serapio et al., *Radiology*, 2026). LLM-generated histories were "more complete
+  and were preferred by radiologists for imaging interpretation and perceived safety" than the
+  original requisitions (Bhayana et al., *Radiology*, 2025).
+- **The workflow is click-heavy before the history comes up.** Opening a CT study took
+  52.4 seconds and 9.5 clicks in a PACS-driven workflow, against 17.3 seconds and 4.8 clicks
+  after moving to an EHR-driven one (Wildman-Tobriner et al., *Academic Radiology*, 2020).
+
+HxSnap aims at all of these: the history is already in the report, with every fact cited, and
+the chart is one click away when the radiologist wants to check.
+
 ## Try it
 
 - **Video:** [HxSnap in 90 seconds](https://hxsnap.pages.dev/video) (no sign-in).
