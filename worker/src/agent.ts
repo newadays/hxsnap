@@ -867,8 +867,10 @@ class Run {
 				break;
 			}
 			await this.step('agent', 'agent', 'Draft rejected; asking for a corrected one', { reason: lastReason }, 4);
-			// Fix what was flagged and keep the rest: a free rewrite brings new errors in.
-			messages.push({ role: 'user', content: `That draft was rejected: ${lastReason} Write it again following the rules: change only what this names (rewording or removing those words) and keep the rest of the draft as it was.` });
+			// A misstatement or a provenance problem: fix those words and keep the rest, since a free
+			// rewrite brings new errors in. Length and omissions: rewrite as asked.
+			const fix = reason ? ' Change only what this names (rewording or removing those words) and keep the rest of the draft as it was.' : '';
+			messages.push({ role: 'user', content: `That draft was rejected: ${lastReason} Write it again following the rules.${fix}` });
 		}
 		if (!draft) throw new AgentError(4, `The drafted history did not pass verification: ${lastReason}`);
 		await this.step('model', 'agent', 'Clinical history drafted', { clinical_history: draft.text, fact_refs: draft.fact_refs }, 4);

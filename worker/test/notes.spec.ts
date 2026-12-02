@@ -91,11 +91,19 @@ describe('scanned documents', () => {
 		expect(listed.find((n) => n.ref === scan.ref)).toMatchObject({ scanned: true, date: '2021-03-14' });
 	});
 
-	it('lists them, with radiology reports and not clinical notes, as documents on file', async () => {
+	it('lists them, with radiology reports and not clinical notes or other reports, as documents on file', async () => {
 		const lines = (await documentsOnFile(env.FHIR, PID, scans)).split('\n');
 		expect(lines).toContain(`- 2021-03-14 Scanned: Outside operative report (faxed) (scanned) · OCR, 1 page (${scan.ref})`);
 		expect(lines.every((l) => /^- .* (Scanned|Radiology report): /.test(l))).toBe(true);
 		expect(await documentsOnFile(env.FHIR, PID)).not.toMatch(/Clinical note|History and physical/);
+		// A radiology report (category RAD, as an interface engine files it) is listed; a pathology one is not.
+		const pid = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
+		const report = (id: string, cat: string, title: string, date: string) => JSON.stringify({ resourceType: 'DiagnosticReport', id, status: 'final', subject: { reference: `Patient/${pid}` },
+			category: [{ coding: [{ system: 'http://terminology.hl7.org/CodeSystem/v2-0074', code: cat }] }], code: { coding: [{ system: 'http://loinc.org', code: '18748-4', display: title }], text: title }, effectiveDateTime: `${date}T09:00:00Z`,
+			presentedForm: [{ contentType: 'text/plain', data: btoa(`${title}\nIMPRESSION: Normal.`) }] });
+		await env.FHIR.put(`fhir/${pid}/DiagnosticReport.ndjson`, [report('11111111-0000-4000-8000-000000000001', 'RAD', 'CT angiography chest', '2020-03-30'), report('11111111-0000-4000-8000-000000000002', 'SP', 'Surgical pathology report', '2019-05-01')].join('\n'));
+		const listed = await documentsOnFile(env.FHIR, pid);
+		expect(listed).toBe('- 2020-03-30 Radiology report: CT angiography chest (DiagnosticReport/11111111-0000-4000-8000-000000000001)');
 	});
 
 	it('works without an index (outside the simulated EHR) and when it is down', async () => {

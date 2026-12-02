@@ -754,6 +754,9 @@ async function noteDocs(bucket: R2Bucket, patientId: string, scans?: ScanSource)
 			if (!t?.trim()) continue;
 			const rec = compactOf(r);
 			if (!rec.display) rec.display = type === 'DocumentReference' ? 'Clinical note' : 'Report';
+			// A report's department (v2-0074: RAD radiology, SP pathology), for the documents on file.
+			const dept = type === 'DiagnosticReport' ? r.category?.[0]?.coding?.[0]?.code : undefined;
+			if (dept && !rec.category) rec.category = dept;
 			docs.push({ rec, text: t.trim() });
 		}
 	}
