@@ -130,7 +130,13 @@ Three layers, all on synthetic data:
    to add, what is misstated, 1 to 5); scenario keys, steering and run-to-run stability are
    checked too. It stops at the budget. Runs record nothing and send nothing.
 
-Latest battery ([eval/battery-2026-11-30](eval/battery-2026-11-30/report.md), 800 runs, $38):
+Latest battery ([eval/battery-2026-12-02](eval/battery-2026-12-02/report.md), 312 runs, $41), on
+charts made busier on purpose (prior imaging reports and faxes for 57 of 107 orders, more notes and
+scans, a prompt-injection test patient): over three rounds of fixes the judge's mean rose from 4.13
+to 4.27, histories with noise fell from 25% to 13%, all 43 scenario keys pass, and the briefing
+names 82% of the prior studies of the exam's own region.
+
+Before that ([eval/battery-2026-11-30](eval/battery-2026-11-30/report.md), 800 runs, $38):
 over ten rounds of tuning the judge's mean score rose from 4.31 to 4.51–4.57 out of 5, with
 93–95% of histories scoring 4 or 5, no blocked runs, all 16 scenario keys passing and a
 median of 30 words on the final prompt. All reports: [eval/](eval/).
