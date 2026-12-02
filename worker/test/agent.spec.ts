@@ -5,7 +5,7 @@
 import { env } from 'cloudflare:workers';
 import { beforeAll, describe, expect, it } from 'vitest';
 import replayJs from '../../public/data.js?raw';
-import { type AgentEnv, type AgentEvent, type Briefing, MAX_TOOL_CALLS, cacheKey, runAgent } from '../src/agent';
+import { type AgentEnv, type AgentEvent, type Briefing, MAX_TOOL_CALLS, briefingFacts, cacheKey, runAgent } from '../src/agent';
 import { API_VERSION, type ContentBlock } from '../src/claude';
 import { PROFILES, SOCIAL, getOrder } from '../src/config';
 import { type FhirResource, getDocument } from '../src/ehr';
@@ -382,6 +382,29 @@ describe('facts from notes', () => {
 		expect(reasons).toMatch(/per the note: cites a note without quoting/);
 		expect(reasons).toMatch(/since \d{4}: date \d{4} is not in its sources/);
 		expect(events.some((e) => e.event === 'step' && /read_notes/.test((e.data as { chip: string }).chip))).toBe(true);
+	});
+
+	it('keeps prior imaging from a note in its own section, checked the same way, with I fact ids', async () => {
+		const facts = (b: Body) => {
+			const note = notesShown(b)[0];
+			const said = /[^.\n]*hypertension[^.\n]*/i.exec(note.text)![0].trim();
+			return text({
+				clinical_question: 'Evaluate for acute infarct.',
+				sections: [
+					{
+						key: 'imaging',
+						items: [
+							{ text: 'Hypertension · date not documented (mentioned in a note; report not in chart)', sources: [note.ref], quotes: [said] },
+							{ text: 'CT head · date not documented', sources: [note.ref], quotes: ['CT head showed old infarct'] }, // not in the note
+						],
+					},
+				],
+			});
+		};
+		const { briefing, summary } = await run({ retrieve: () => retrieve, facts, history: () => text(history) });
+		expect((section(briefing!, 'imaging') as Item[]).map((i) => i.text)).toEqual(['Hypertension · date not documented (mentioned in a note; report not in chart)']);
+		expect(summary.dropped.map((d) => d.text)).toContain('CT head · date not documented');
+		expect(briefingFacts(briefing!, { birthDate: '1960-01-01', gender: 'male' }).map((f) => f.id)).toContain('I1');
 	});
 
 	it('sends rejected facts back once with the reasons, and keeps a repair that passes the same checks', async () => {

@@ -738,7 +738,7 @@ function openExport() {
 }
 /* The question, conflicts, gaps, cited facts and what was left out. */
 /* Short section names for the panel (the briefing's own titles are longer). */
-var TITLE = { history: 'History', labs: 'Labs', pathology: 'Pathology', procedures: 'Procedures', medications: 'Medications', safety: 'Protocol safety (technologist)' };
+var TITLE = { history: 'History', imaging: 'Prior imaging', labs: 'Labs', pathology: 'Pathology', procedures: 'Procedures', medications: 'Medications', safety: 'Protocol safety (technologist)' };
 function ctxFacts(e) {
   // Conflicts are pinned at the bottom (pinsHtml), not repeated here. Safety lines are the
   // technologist's, before the scan: their section stays folded, with one kidney line (glance.js).

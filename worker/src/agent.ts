@@ -38,7 +38,7 @@ const MAX_GAPS = 5;
 /** The history's hard limit; the prompt asks for about 30 words. */
 export const MAX_WORDS = 40;
 const REL_TYPES = ['Condition', 'Observation', 'Procedure', 'MedicationRequest', 'Encounter', 'DocumentReference'];
-const MODEL_SECTIONS: SectionKey[] = ['history', 'pathology', 'procedures', 'medications', 'safety'];
+const MODEL_SECTIONS: SectionKey[] = ['history', 'imaging', 'pathology', 'procedures', 'medications', 'safety'];
 const CACHE_TTL = 60 * 60 * 24 * 30;
 
 /** build.py's question per profile, used only if the model never states one. */
@@ -940,7 +940,7 @@ export function briefingFacts(b: Briefing, patient: { birthDate: string; gender:
 		{ id: 'P', text: ageSex(patient.birthDate, patient.gender), src: [], evidence: evidenceIn(ageSex(patient.birthDate, patient.gender)) },
 		{ id: 'Q', text: b.question, src: [], evidence: { dates: [], numbers: [] } },
 	];
-	const prefix: Record<SectionKey, string> = { history: 'H', labs: 'L', pathology: 'C', procedures: 'R', medications: 'M', safety: 'S' };
+	const prefix: Record<SectionKey, string> = { history: 'H', imaging: 'I', labs: 'L', pathology: 'C', procedures: 'R', medications: 'M', safety: 'S' };
 	for (const s of b.sections) {
 		s.items.forEach((item, i) => {
 			const text =
@@ -1142,7 +1142,7 @@ function parseHistory(text: string): { text: string; fact_refs: string[] } | str
 }
 
 function emptySections(): Record<SectionKey, Item[]> {
-	return { history: [], labs: [], pathology: [], procedures: [], medications: [], safety: [] };
+	return { history: [], imaging: [], labs: [], pathology: [], procedures: [], medications: [], safety: [] };
 }
 
 /** What the model sees of a record: the compact fields without the code system. */

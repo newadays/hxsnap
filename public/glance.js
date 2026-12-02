@@ -40,7 +40,7 @@
 
   /* Fact ids as the API numbers them (worker/src/agent.ts, briefingFacts): a section's prefix and
      the line's place in it, D for conflicts. */
-  var PREFIX = { history: 'H', labs: 'L', pathology: 'C', procedures: 'R', medications: 'M', safety: 'S' };
+  var PREFIX = { history: 'H', imaging: 'I', labs: 'L', pathology: 'C', procedures: 'R', medications: 'M', safety: 'S' };
   /* The lines a history cites, as "section:index" (zero-based) and "conflict:index" keys. Ids that
      name no line (P the patient, Q the question, G gaps, or a line no longer there) are skipped. */
   function used(refs, b) {
