@@ -89,7 +89,7 @@ export function str(body: Record<string, unknown>, field: string, opts: { max: n
 const patientSummary = async (bucket: R2Bucket, patientId: string) => {
 	const m = await getPatientManifest(bucket, patientId);
 	const p = m.patient;
-	return { id: patientId, name: p.name, age: ageOn(p.birthDate), sex: p.gender, mrn: p.mrn, city: p.city, state: p.state };
+	return { id: patientId, name: p.name, age: ageOn(p.birthDate), birthDate: p.birthDate, sex: p.gender, mrn: p.mrn, city: p.city, state: p.state };
 };
 
 export async function worklist(env: Env): Promise<Response> {

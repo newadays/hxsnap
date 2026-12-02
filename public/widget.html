@@ -35,7 +35,19 @@ header b{font-size:13px}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
 .dot.on{background:var(--ok)}
 main{padding:12px;display:flex;flex-direction:column;gap:10px}
-.who{font-weight:600}
+.ident{display:flex;flex-direction:column;gap:2px}
+.who{font-weight:700;font-size:16px}
+.who span{font-weight:500;color:var(--muted);font-size:14px}
+.ids{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:13px}
+.ids small{color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.04em}
+.ex{font-size:13px;font-weight:600}
+.ex .prio{color:var(--flag);text-transform:uppercase;font-size:11px;letter-spacing:.04em}
+.pins{list-style:none;margin:0;padding:8px 12px;border-radius:10px;background:var(--flag-soft);color:var(--flag);font-weight:600;display:flex;flex-direction:column;gap:4px}
+.pins li{margin:0}
+.pins b{font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.pins.none,.pins.clear{background:var(--card);border:1px solid var(--line);color:var(--muted);font-weight:500;font-size:12.5px}
+.pins.clear{color:var(--ok)}
+.steer .lab{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);align-self:center}
 .sub{color:var(--muted);font-size:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .card h2{margin:0 0 6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px}
@@ -45,7 +57,7 @@ button,.btn{font:inherit;font-size:12px;padding:5px 10px;border-radius:7px;borde
 button.primary{background:var(--blue);border-color:var(--blue);color:var(--bg)}
 ul{margin:0;padding-left:16px}
 li{margin:3px 0}
-.safety li.flag{color:var(--flag)}
+.status.ok{background:transparent;color:var(--ok)}.status.run{background:transparent;color:var(--muted)}.status.err{background:var(--flag-soft);color:var(--flag)}
 .warn{background:var(--flag-soft);border-color:transparent}
 .empty{color:var(--muted);text-align:center;padding:28px 12px}
 .status{font-size:11px;padding:1px 7px;border-radius:999px;background:var(--blue-soft);color:var(--blue);text-transform:none;letter-spacing:0}
@@ -75,6 +87,7 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
 <main id="main" aria-live="polite"><p class="empty">Loading…</p></main>
 <script src="room.js"></script>
 <script src="auth.js"></script>
+<script src="glance.js"></script>
 <script>
 (function () {
   'use strict';
@@ -113,33 +126,39 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
     var m = $('main');
     if (!cur) { m.innerHTML = '<p class="empty">Open a study in the PACS or the dictation system: HxSnap shows its history here.</p>'; return; }
     if (!data) { m.innerHTML = '<p class="empty">Loading ' + esc(cur) + '…</p>'; return; }
+    var st = HxGlance.status(data.status, { error: !!(data.error && data.error.stage), ready: !!((data.draft && data.draft.text) || (data.history && data.history.text)) });
     if (data.error === 'not_found') { m.innerHTML = '<p class="empty">' + esc(cur) + ': ' + esc(data.message || 'not on HxSnap’s worklist') + '.</p>'; return; }
     var o = data.order || {}, p = data.patient || {}, b = data.briefing, text = (data.draft && data.draft.text) || (data.history && data.history.text) || '';
     var sex = p.sex === 'female' ? 'F' : p.sex === 'male' ? 'M' : '';
-    var html = '<div><div class="who">' + esc(p.name) + (p.age != null ? ', ' + esc(p.age) + ' ' + sex : '') + '</div>' +
-      '<div class="sub">' + esc(o.exam) + ' · ' + esc(o.acc) + (o.indication ? ' · “' + esc(o.indication) + '”' : '') + '</div></div>';
-    html += '<section class="card"><h2>Clinical history <span class="status">' + esc(data.status || '') + '</span></h2>' +
+    // Who and what first: a wrong patient must be obvious at a glance.
+    var html = '<section class="ident"><div class="who">' + esc(p.name) + (p.age != null ? ' <span>' + esc(p.age) + ' ' + sex + '</span>' : '') + '</div>' +
+      '<div class="ids">' + (p.mrn ? '<span><small>MRN</small> ' + esc(p.mrn) + '</span>' : '') + (p.birthDate ? '<span><small>DOB</small> ' + esc(fdate(p.birthDate)) + '</span>' : '') + '</div>' +
+      '<div class="ex">' + (o.priority && o.priority !== 'Routine' ? '<b class="prio">' + esc(o.priority) + '</b> ' : '') + esc(o.exam) + ' · ' + esc(o.acc) + '</div>' +
+      '<div class="sub">' + (o.indication ? 'Ordered for “' + esc(o.indication) + '”.' : 'No indication on the order.') + (data.question ? ' Reading for: ' + esc(data.question) : '') + '</div></section>';
+    html += pinsHtml(b, data);
+    html += '<section class="card"><h2>Clinical history <span class="status ' + st.cls + '">' + esc(st.text || 'Not written yet') + '</span></h2>' +
       (text ? '<div class="hx" id="hx">' + esc(text) + '</div><div class="row"><button type="button" class="primary" id="copy">Copy</button>' +
         '<a class="btn" href="index.html#reading-' + encodeURIComponent(o.acc) + '" target="hxsnap" rel="noopener">Open in HxSnap ↗</a></div>' +
-        (data.status === 'Agent running' ? '<p class="sub" style="margin:8px 0 0">Rewriting…</p>' : '<div class="steer" role="group" aria-label="Rewrite">' + REWRITES.map(function (r) { return '<button type="button" data-steer="' + esc(r[1]) + '">' + esc(r[0]) + '</button>'; }).join('') + '</div>') +
+        (data.status === 'Agent running' ? '<p class="sub" style="margin:8px 0 0">Rewriting…</p>' : '<div class="steer" role="group" aria-label="Rewrite"><span class="lab">Rewrite</span>' + REWRITES.map(function (r) { return '<button type="button" data-steer="' + esc(r[1]) + '">' + esc(r[0]) + '</button>'; }).join('') + '</div>') +
         fbHtml(o.acc)
         : '<p class="sub">Not written yet.' + (data.error ? ' ' + esc(data.error.message || '') : '') + '</p><div class="row"><button type="button" id="run">Read the chart</button>' +
           '<a class="btn" href="index.html#reading-' + encodeURIComponent(o.acc) + '" target="hxsnap" rel="noopener">Open in HxSnap ↗</a></div>') + '</section>';
     if (b) html += askHtml(o.acc);
-    if (b) {
-      var safety = (b.sections || []).filter(function (s) { return s.key === 'safety'; }).map(function (s) { return s.items; })[0] || [];
-      if (safety.length) {
-        html += '<section class="card"><h2>Safety</h2><ul class="safety">' + safety.slice(0, 6).map(function (it) {
-          return '<li' + (it.flag ? ' class="flag"' : '') + '>' + esc(it.text) + '</li>'; }).join('') + '</ul>' +
-          (safety.length > 6 ? '<p class="sub">' + (safety.length - 6) + ' more in HxSnap.</p>' : '') + '</section>';
-      }
-      var conf = b.discrepancies || [];
-      if (conf.length) html += '<section class="card warn"><h2>Conflicting information</h2><ul>' + conf.map(function (d) { return '<li>' + esc(d.text) + '</li>'; }).join('') + '</ul></section>';
-      if ((b.missing || []).length) html += '<details class="card"><summary>' + b.missing.length + ' gap' + (b.missing.length === 1 ? '' : 's') + ' in the record</summary><ul>' + b.missing.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul></details>';
-    }
+    if (b && (b.missing || []).length) html += '<details class="card"><summary>' + b.missing.length + ' gap' + (b.missing.length === 1 ? '' : 's') + ' in the record</summary><ul>' + b.missing.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul></details>';
     var box = $('q'), typed = box ? box.value : '', focused = box && document.activeElement === box;
     m.innerHTML = html;
     if (typed && $('q')) { $('q').value = typed; if (focused) $('q').focus(); }
+  }
+
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function fdate(iso) { var x = String(iso || '').split('-'); return x.length === 3 ? MONTHS[+x[1] - 1] + ' ' + (+x[2]) + ', ' + x[0] : esc(iso); }
+  /* Safety lines and conflicts, before the history (glance.js decides which are pinned). */
+  function pinsHtml(b, d) {
+    if (!b) return '<div class="pins none">' + (d.error && d.error.stage ? 'Safety not checked: HxSnap stopped before it read the chart.' : 'Safety and conflicts appear when HxSnap has read the chart.') + '</div>';
+    var pn = HxGlance.pinned(b);
+    if (!pn.flags.length && !pn.conflicts.length) return '<div class="pins clear">✓ No safety concerns or conflicts found</div>';
+    return '<ul class="pins" aria-label="Safety and conflicts">' + pn.flags.map(function (it) { return '<li>' + esc(it.text) + '</li>'; }).join('') +
+      pn.conflicts.map(function (c) { return '<li><b>Conflict</b> ' + esc(c.text) + '</li>'; }).join('') + '</ul>';
   }
 
   function fbHtml(acc) {

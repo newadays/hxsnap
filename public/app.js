@@ -241,12 +241,12 @@ function bar() {
   var u = S.user, admin = u.role === 'admin';
   var menu = '<details class="umenu"><summary aria-label="Your account"><span class="avatar" style="width:30px;height:30px;font-size:11px">' + esc(initials(u.name)) + '</span><span class="whoname">' + esc(u.name) + '</span></summary>' +
     '<div class="umenu-pop" role="menu"><div class="umenu-who"><b>' + esc(u.name) + '</b><span>' + (admin ? 'Administrator' : 'Radiologist') + (u.via === 'sso' ? ' · single sign-on' : '') + '</span></div>' +
-    '<a role="menuitem" href="settings.html">My settings</a><a role="menuitem" href="settings.html#questions">Quick questions</a>' +
+    '<a role="menuitem" href="#about">About HxSnap</a><a role="menuitem" href="settings.html">My settings</a><a role="menuitem" href="settings.html#questions">Quick questions</a>' +
     (admin ? '<a role="menuitem" href="settings.html#prompts">Admin console</a>' : '') +
     '<div class="umenu-theme" role="group" aria-label="Appearance"><span>Appearance</span><span class="modesw">' +
       [['light', 'Light'], ['dark', 'Dark'], ['system', 'System']].map(function (t) { return '<button type="button" data-act="theme" data-theme="' + t[0] + '" aria-pressed="' + (HxTheme.get() === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</span></div>' +
     '<button type="button" role="menuitem" data-act="signout">Sign out</button></div></details>';
-  return '<header class="bar"><div class="wrap"><a class="logo" href="#home">' + LOGO + 'HxSnap</a>' +
+  return '<header class="bar"><div class="wrap"><a class="logo" href="#reading" title="The worklist">' + LOGO + 'HxSnap</a>' +
     '<span class="spacer"></span><span class="syn" title="Every patient is synthetic (Synthea)">Synthetic data</span>' +
     '<a class="btn small dictlink" href="powerscribe.html" target="hxsnap-dictation" title="The simulated PowerScribe One report template, where HxSnap\u2019s history arrives. Opens in its own window.">' + IC.doc + '<span>Dictation</span></a>' +
     '<a class="btn small" href="widget.html" target="hxsnap-widget" title="HxSnap\u2019s compact panel: follows the open study in its own small window" onclick="window.open(this.href,\'hxsnap-widget\',\'popup,width=400,height=780\');return false;">Widget \u2197</a>' +
@@ -294,6 +294,7 @@ function finishRun(acc) {
 function paint(acc) {
   if (S.cur === acc && $('#ctx')) {
     $('#ctx').innerHTML = ctxHtml(acc);
+    refreshGlance(acc);
     refreshHx(acc);
   }
   refreshList();
@@ -340,7 +341,7 @@ function hydrate(acc, s) {
     stages: s.stages.slice(0, 4).map(function (x) { return x.status === 'pending' ? null : { status: x.status, detail: x.detail }; }) };
   L[acc] = blankLive(acc);
   if (s.briefing) applyBriefing(acc, s.briefing);
-  if (s.history) L[acc].macro = s.history.text;
+  if (s.history) { L[acc].macro = s.history.text; (S.meta[acc] = S.meta[acc] || {}).refs = s.history.fact_refs || null; }
   if (!r.error) S.done[acc] = true;
   // Without the simulated EHR there is no interface engine: the page sends a stored history to
   // the simulated dictation system itself, as it does for a run that finishes here.
@@ -399,7 +400,7 @@ function onLiveEvent(acc, r, kind, data) {
   if (kind === 'step') L[acc].steps.push(data);
   else if (kind === 'stage') { if (data.stage <= 4) r.stages[data.stage - 1] = { status: data.status, detail: data.detail }; }
   else if (kind === 'briefing') applyBriefing(acc, data);
-  else if (kind === 'history_draft') L[acc].macro = data.text;
+  else if (kind === 'history_draft') { L[acc].macro = data.text; (S.meta[acc] = S.meta[acc] || {}).refs = data.fact_refs || null; }
   // An API from before automatic delivery ends a run with waiting_for_approval instead of done
   // (the public prototype runs on it until its next deploy).
   else if (kind === 'done' || kind === 'waiting_for_approval') { r.done = true; finishRun(acc); refreshStatuses(); }
@@ -458,7 +459,7 @@ function refreshStatuses() {
 function takeStudy(acc, s) {
   S.liveStatus[acc] = s.status;
   if (s.draft && s.draft.text) S.drafts[acc] = { text: s.draft.text, origin: s.draft.origin };
-  S.meta[acc] = { versions: s.versions || [], delivery: s.delivery || null, steering: s.steering || null };
+  S.meta[acc] = { versions: s.versions || [], delivery: s.delivery || null, steering: s.steering || null, refs: s.history && s.history.fact_refs || null };
 }
 /* Reload the study's versions and delivery; while it is not yet sent, check again (the interface
    engine sends within seconds on the simulated EHR). */
@@ -466,8 +467,11 @@ var META_T = {};
 function loadMeta(acc) {
   clearTimeout(META_T[acc]);
   return api('GET', '/api/studies/' + acc).then(function (s) {
+    var before = JSON.stringify((S.meta[acc] || {}).refs || null);
     takeStudy(acc, s);
-    if (S.cur === acc) refreshHx(acc);
+    // The lines the history cites changed (a new version): mark them in the briefing.
+    if (S.cur === acc && JSON.stringify(S.meta[acc].refs) !== before) paint(acc);
+    else if (S.cur === acc) refreshHx(acc);
     refreshList();
     if (D.ehr && s.status === 'History ready' && S.cur === acc) META_T[acc] = setTimeout(function () { loadMeta(acc); }, 4000);
   }).catch(function () { /* the card keeps what it has */ });
@@ -495,7 +499,7 @@ function viewReading() {
   var acc = S.cur && exam(S.cur) ? S.cur : null;
   return bar() + '<main class="ws">' +
     '<nav class="acc-col" aria-label="Accessions"><div class="acc-top"><h2 class="label">Open an accession</h2>' + modeSwitch() + '</div>' + notice() + '<div id="fcBar">' + fcBar() + '</div>' + '<div id="demoBox">' + demoBox() + '</div>' + '<div class="acc-list" id="accList">' + accList() + '</div></nav>' +
-    '<div class="center">' + (acc ? centerHtml(acc) : emptyCenter()) + '</div>' +
+    '<div class="center">' + (acc ? '<div id="glance">' + glanceHtml(acc) + '</div>' + centerHtml(acc) : emptyCenter()) + '</div>' +
     '<aside class="card ctx' + (S.quotes ? ' showq' : '') + '" id="ctx" aria-label="Clinical context" aria-live="polite">' + (acc ? ctxHtml(acc) : '<div class="ctx-empty"><h2>Clinical context</h2><p>Open an accession. HxSnap reads the chart in the background and sends the Clinical History to your report template.</p></div>') + '</aside>' +
     '</main>' + foot();
 }
@@ -512,27 +516,83 @@ function refreshList() { var l = $('#accList'); if (l) l.innerHTML = accList(); 
 function emptyCenter() {
   return '<div class="pacs" role="note"><strong>Clinical History</strong><span>Select a study on the left to see the history HxSnap sent to its report.</span></div>';
 }
+/* ---------- the glance strip: who, what, why, and what must not be missed ----------
+   Identity (name, age and sex, MRN, date of birth, exam, accession, priority, whether HxSnap is
+   following the dictation system), the order's indication and the question HxSnap inferred, then
+   the flagged safety lines and the conflicts (glance.js), before the history. */
+function glanceHtml(acc) {
+  var e = exam(acc), p = patient(e.patient);
+  var id = '<div class="ident"><b class="pname">' + esc(p.name) + '</b><span>' + p.age + ' ' + sexShort(p) + '</span>' +
+    (p.mrn ? '<span><small>MRN</small> ' + esc(p.mrn) + '</span>' : '') + (p.birthDate ? '<span><small>DOB</small> ' + esc(fdate(p.birthDate)) + '</span>' : '') +
+    followChip(acc) + '</div>' +
+    '<div class="ident2"><span class="prio ' + esc(String(e.priority || '').toLowerCase()) + '">' + esc(e.priority) + '</span><b>' + esc(e.exam) + '</b><span class="num">' + esc(e.acc) + '</span></div>';
+  var why = (e.indication ? 'Ordered for <q>' + esc(e.indication) + '</q>.' : 'No indication on the order.') +
+    (e.question ? ' <span class="rq">Reading for: ' + esc(e.question) + '</span>' : '');
+  return '<section class="glance" aria-label="Patient and study">' + id + '<p class="why">' + why + '</p></section>' + pinsHtml(acc);
+}
+/* Whether the study on screen is the one open in the dictation system: a mismatch is a wrong-patient risk. */
+function followChip(acc) {
+  if (FC.state !== 'on') return '';
+  if (FC.open && FC.open !== acc) return '<span class="follow warn" role="status">' + IC.alert + 'Dictation system has ' + esc(FC.open) + ' open</span>';
+  return '<span class="follow on"><i aria-hidden="true"></i>' + (FC.open === acc ? 'Following the dictation system' : 'Following the reading session') + '</span>';
+}
+/* Flagged safety lines and conflicts. "None flagged" is said only once the safety lines were checked. */
+function pinsHtml(acc) {
+  var e = exam(acc), lr = live() ? LR[acc] : null;
+  var have = live() ? !!(lr && lr.briefing) || !!S.done[acc] : !!S.done[acc];
+  if (!have) {
+    var stopped = lr && lr.error;
+    return '<div class="pins none" role="status">' + (stopped ? IC.alert + 'Safety not checked: HxSnap stopped before it read the chart.' : '<span class="spin" aria-hidden="true"></span>Checking safety and conflicts…') + '</div>';
+  }
+  var pn = HxGlance.pinned(e);
+  if (!pn.flags.length && !pn.conflicts.length) return '<div class="pins clear" role="status">' + IC.check + 'No safety concerns or conflicts found' + (pn.checked ? ' · ' + plural(pn.checked, 'safety line') + ' in Safety' : '') + '</div>';
+  var used = usedLines(acc);
+  var rows = pn.flags.map(function (it) {
+    var i = safetyIndex(e, it);
+    return '<li class="pin' + (it.flag ? ' flag' : '') + (used['safety:' + i] ? ' used' : '') + '" data-line="safety:' + i + '"><span class="t">' + IC.alert + esc(it.text) + (it.quote ? '<span class="quote">“' + esc(it.quote) + '”</span>' : '') + '</span>' + srcChips(it.src, it.text) + '</li>';
+  }).concat(pn.conflicts.map(function (d, i) {
+    return '<li class="pin conflict' + (used['conflict:' + i] ? ' used' : '') + '" data-line="conflict:' + i + '"><span class="t"><b>Conflict</b> ' + esc(d.text) + '</span>' + srcChips(d.src, d.text) + '</li>';
+  }));
+  return '<ul class="pins" aria-label="Safety and conflicts">' + rows.join('') + '</ul>';
+}
+function safetyIndex(e, it) { var s = e.sections.filter(function (x) { return x.key === 'safety'; })[0]; return s ? s.items.indexOf(it) : -1; }
+/* The briefing lines the current history cites (glance.js maps the API's fact ids). */
+function usedLines(acc) { var r = (S.meta[acc] || {}).refs; return r ? HxGlance.used(r, exam(acc)) : {}; }
+function refreshGlance(acc) { var g = $('#glance'); if (g && S.cur === acc) g.innerHTML = glanceHtml(acc); }
 function hhmm(t) { var d = new Date(t); return (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes(); }
-/* Quick steering: each chip is a focus sent to /steer. */
-var CHIPS = [
-  ['Oncologic history', 'Lead with the oncologic history: diagnoses, stage, treatments and their dates'],
-  ['Surgical history', 'Lead with the surgical history: operations and their dates'],
+/* Quick rewrites: each is a focus sent to /steer and writes a new version. */
+var REWRITES = [
   ['Shorter', 'Make it shorter: one or two sentences'],
-  ['Why this exam?', 'Explain from the chart why this exam was ordered']
+  ['Lead with oncologic', 'Lead with the oncologic history: diagnoses, stage, treatments and their dates'],
+  ['Lead with surgical', 'Lead with the surgical history: operations and their dates']
 ];
-/* A question goes to the chart; anything else steers a rewrite. */
-var QUESTION = /\?\s*$|^(when|what|which|who|why|how|is|was|were|are|does|did|do|has|had|have|any)\b/i;
-function isQuestion(v) { return QUESTION.test(String(v || '').trim()); }
+/* Quick questions go to the chart and never change the report: the radiologist's own
+   (settings.html), or their subspecialty's, after "Why this exam?". */
+var WHY = 'Why was this exam ordered?';
+var QUESTIONS = ['Oncologic history?', 'Surgical history?', 'Any implanted device?'];
+api('GET', '/api/me/settings').then(function (j) { if (j && j.questions && j.questions.length) { QUESTIONS = j.questions; refreshChips(); } }).catch(function () { /* the defaults */ });
+function chips() {
+  var off = canSteer() ? '' : ' disabled';
+  return '<div class="qchips" role="group" aria-label="Quick questions"><span class="qlab">Ask</span>' + [WHY].concat(QUESTIONS).slice(0, 5).map(function (q, i) {
+      return '<button type="button" class="qchip ask" data-act="ask" data-q="' + esc(q) + '"' + off + ' title="Ask the chart' + (i < 4 ? ' (' + (i + 1) + ')' : '') + '">' + esc(q === WHY ? 'Why this exam?' : q) + '</button>';
+    }).join('') + '</div>' +
+    '<div class="qchips" role="group" aria-label="Quick rewrites"><span class="qlab">Rewrite</span>' + REWRITES.map(function (c) {
+      return '<button type="button" class="qchip rw" data-act="steer" data-focus="' + esc(c[1]) + '"' + off + ' title="Write a new version and send it to the report">' + esc(c[0]) + '</button>';
+    }).join('') + '</div>';
+}
+function refreshChips() { var c = $('#chips'); if (c) c.innerHTML = chips(); }
 function centerHtml(acc) {
-  var e = exam(acc), p = patient(e.patient), ok = canSteer(), off = ok ? '' : ' disabled';
+  var ok = canSteer(), off = ok ? '' : ' disabled';
   return '<section class="card report hxcard" aria-labelledby="hxTitle">' +
-      '<div class="report-head"><h2 class="label" id="hxTitle">Clinical History</h2><span>' + esc(p.name) + ' · ' + p.age + ' ' + sexShort(p) + ' · ' + esc(e.exam) + ' · ' + esc(e.acc) + '</span></div>' +
+      '<div class="report-head"><h2 class="label" id="hxTitle">Clinical History</h2></div>' +
       '<div class="field hx" id="hxBody">' + hxBody(acc) + '</div>' +
       '<form class="field steer" id="steerForm" autocomplete="off">' +
         '<div class="steerbox"><label class="sr-only" for="steerField">Steer the history or ask the chart</label>' +
-        '<textarea id="steerField" rows="1" maxlength="300" placeholder="' + (ok ? 'Steer it, or ask a question…' : 'Steering needs Live mode') + '"' + off + '></textarea>' +
-        (ok ? micBtn('steerField') : '') + '<button type="submit" class="btn primary small" id="steerGo"' + off + '>Rewrite</button></div>' + (ok ? dictP('steerField') : '') +
-        '<div class="qchips" role="group" aria-label="Quick focus">' + CHIPS.map(function (c) { return '<button type="button" class="qchip" data-act="steer" data-focus="' + esc(c[1]) + '"' + off + '>' + esc(c[0]) + '</button>'; }).join('') + '</div>' +
+        '<textarea id="steerField" rows="1" maxlength="300" placeholder="' + (ok ? 'Ask the chart, or say how to rewrite the history…' : 'Steering needs Live mode') + '"' + off + '></textarea>' +
+        (ok ? micBtn('steerField') : '') +
+        '<button type="button" class="btn small" data-act="ask" id="askGo"' + off + ' title="Answer from the verified facts; the report does not change">Ask</button>' +
+        '<button type="button" class="btn small" data-act="steer" id="steerGo"' + off + ' title="Write a new version and send it to the report">Rewrite</button></div>' + (ok ? dictP('steerField') : '') +
+        '<div id="chips">' + chips() + '</div>' +
         '<div id="askOut" aria-live="polite">' + askHtml(acc) + '</div>' +
       '</form>' +
       '<div class="field fb" id="fbBox">' + fbHtml(acc) + '</div>' +
@@ -645,25 +705,29 @@ function openExport() {
 /* Short section names for the panel (the briefing's own titles are longer). */
 var TITLE = { history: 'History', labs: 'Labs', pathology: 'Pathology', procedures: 'Procedures', medications: 'Medications', safety: 'Safety' };
 function ctxFacts(e) {
-  var callouts = (e.discrepancies.length ? '<div class="callout warn"><h3>' + IC.alert + ' Conflicting information</h3><ul>' + e.discrepancies.map(function (d) { return '<li>' + esc(d.text) + ' ' + srcChips(d.src, d.text) + '</li>'; }).join('') + '</ul></div>' : '') +
-    (e.missing.length ? '<details class="gaps"><summary>' + plural(e.missing.length, 'gap') + ' in the record</summary><ul>' + e.missing.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></details>' : '');
+  // Conflicts and flagged safety lines are pinned above the history (glanceHtml), not repeated here.
+  var callouts = (e.missing.length ? '<details class="gaps"><summary>' + plural(e.missing.length, 'gap') + ' in the record</summary><ul>' + e.missing.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></details>' : '');
   var empty = e.sections.filter(function (s) { return !s.items.length; }).map(function (s) { return TITLE[s.key] || s.title; });
-  var secs = e.sections.filter(function (s) { return s.items.length; }).map(function (s, i) {
+  var used = usedLines(S.cur);
+  var pinnedHere = function (s, it) { return s.key === 'safety' && !HxGlance.reassurance(it); };
+  var secs = e.sections.filter(function (s) { return s.items.some(function (it) { return !pinnedHere(s, it); }); }).map(function (s, i) {
     var body;
     if (s.key === 'labs') {
       body = s.items.map(function (it) {
-        return '<div class="lab"><span>' + esc(it.lab) + ' <small>' + esc(fdate(it.date)) + (it.note ? ' · ' + esc(it.note) : '') + '</small></span>' +
+        return '<div class="lab' + (used['labs:' + s.items.indexOf(it)] ? ' used' : '') + '" data-line="labs:' + s.items.indexOf(it) + '"><span>' + esc(it.lab) + ' <small>' + esc(fdate(it.date)) + (it.note ? ' · ' + esc(it.note) : '') + '</small></span>' +
           '<span class="v' + (it.flag ? ' flag' : '') + '">' + esc(it.last) + (it.flagCode ? ' ' + it.flagCode : '') + ' <small>' + esc(it.unit) + '</small></span>' +
           '<span class="lab-r">' + spark(it.trend, it.ref, 70, 22) + srcChips(it.src, it.lab + ' ' + it.unit + ' ' + it.trend.map(function (t) { return t[1] + ' on ' + fdate(t[0]); }).join(', ')) + '</span></div>';
       }).join('');
     } else {
-      body = s.items.map(function (it) {
+      body = s.items.map(function (it, n) {
+        if (pinnedHere(s, it)) return ''; // pinned above the history
         // A fact from a note shows the words it stands on.
         var q = it.quote ? '<span class="quote" title="The note’s words, checked by code">“' + esc(it.quote) + '”</span>' : '';
-        return '<div class="it' + (it.flag ? ' flag' : '') + '"><span class="t">' + esc(it.text) + q + '</span>' + srcChips(it.src, it.text) + '</div>';
+        return '<div class="it' + (it.flag ? ' flag' : '') + (used[s.key + ':' + n] ? ' used' : '') + '" data-line="' + s.key + ':' + n + '"><span class="t">' + esc(it.text) + q + '</span>' + srcChips(it.src, it.text) + '</div>';
       }).join('');
     }
-    return '<details class="sec"' + (i < 3 || s.key === 'safety' ? ' open' : '') + '><summary>' + esc(TITLE[s.key] || s.title) + ' <span class="cnt">' + s.items.length + '</span></summary><div class="items">' + body + '</div></details>';
+    var shown = s.items.filter(function (it) { return !pinnedHere(s, it); }).length;
+    return '<details class="sec"' + (i < 3 || s.key === 'safety' ? ' open' : '') + '><summary>' + esc(TITLE[s.key] || s.title) + ' <span class="cnt">' + shown + '</span></summary><div class="items">' + body + '</div></details>';
   }).join('') + (empty.length ? '<p class="none-in">Nothing relevant in ' + esc(empty.join(', ').toLowerCase()) + '.</p>' : '');
   return callouts + secs +
     '<details class="leftout"><summary>' + plural(e.leftOutCount, 'condition') + ' left out as not relevant' + '</summary><ul>' + e.leftOut.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>';
@@ -995,14 +1059,15 @@ function onDictError(d, code) {
 function render() {
   stopDictation(null, false, true);
   closeDrawer();
-  var h = (location.hash || '#home').slice(1), m;
+  var h = (location.hash || '#reading').slice(1), m;
   if (h !== 'login') S.back = h;
   S.fbKind = null; S.fbDone = null;
   if (h === 'login') { location.replace('login.html'); return; }
   if (h === 'reading') { app.innerHTML = viewReading(); if (live()) checkLive(); }
   else if ((m = h.match(/^reading-(ACC-\d+)$/)) && exam(m[1])) { S.cur = m[1]; save('cur', S.cur); app.innerHTML = viewReading(); startRun(m[1]); refreshHx(m[1]); if (live()) checkLive(); }
   else if (h === 'how') { app.innerHTML = viewHome(); var el = $('#how'); if (el) el.scrollIntoView(); return; }
-  else app.innerHTML = viewHome();
+  else if (h === 'about' || h === 'home') app.innerHTML = viewHome();
+  else { location.replace('#reading'); return; }
   if (!/^reading-/.test(h)) window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', render);
@@ -1114,7 +1179,7 @@ document.addEventListener('click', function (ev) {
   if (a === 'signout') { HxAuth.signOut(); return; }
   if (a === 'theme') { HxTheme.set(t.getAttribute('data-theme')); $$('[data-act="theme"]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === t)); }); return; }
   if (a === 'closeDrawer') { closeDrawer(); return; }
-  if (a === 'quotes') { S.quotes = !S.quotes; var cx = $('#ctx'); if (cx) cx.classList.toggle('showq', S.quotes); t.setAttribute('aria-pressed', String(S.quotes)); t.textContent = S.quotes ? 'Hide quotes' : 'Show quotes'; return; }
+  if (a === 'quotes') { S.quotes = !S.quotes; document.body.classList.toggle('showq', !!S.quotes); t.setAttribute('aria-pressed', String(S.quotes)); t.textContent = S.quotes ? 'Hide quotes' : 'Show quotes'; return; }
   if (a === 'fc') { fcToggle(); return; }
   if (a === 'demo-order') { placeDemo(); return; }
   if (a === 'chart') { S.notesAll = false; openChart(); return; }
@@ -1133,8 +1198,8 @@ document.addEventListener('click', function (ev) {
   if (!acc) return;
   if (a === 'dictate') { toggleDictation(t.getAttribute('data-field')); return; }
   if (a === 'rerun' && live()) { audit(acc, 'clinician', 'Ran HxSnap again', null); startLive(acc, false); return; }
-  if (a === 'steer') { if (t.hasAttribute('data-focus')) steerWith(t.getAttribute('data-focus')); else steerFromField(); return; }
-  if (a === 'ask') { askChart(); return; }
+  if (a === 'steer') { if (t.hasAttribute('data-focus')) steerWith(t.getAttribute('data-focus')); else steerFromField('rewrite'); return; }
+  if (a === 'ask') { if (t.hasAttribute('data-q')) askChart(t.getAttribute('data-q')); else steerFromField('ask'); return; }
   if (a === 'add-answer') { var q = S.answers[acc]; if (q && q.question) steerWith('Include the answer to: “' + q.question + '”'); return; }
   if (a === 'copy') { copyHistory(acc, t); return; }
   if (a === 'fb') { giveFeedback(acc, t.getAttribute('data-kind')); return; }
@@ -1148,21 +1213,29 @@ function steerWith(focus) {
   stopDictation();
   startLive(acc, false, focus.slice(0, 300));
 }
-function steerFromField() {
+/* Enter: a question (ends in "?") asks the chart; anything else rewrites (glance.js). */
+function steerFromField(how) {
   var f = $('#steerField'); if (!f || !f.value.trim()) { if (f) f.focus(); return; }
-  if (isQuestion(f.value)) { askChart(); return; }
+  if ((how || HxGlance.route(f.value)) === 'ask') { askChart(); return; }
   var v = f.value; f.value = ''; steerLabel(); steerWith(v);
 }
-/* The one button says what Enter will do: rewrite the history, or ask the chart. */
-function steerLabel() { var f = $('#steerField'), b = $('#steerGo'); if (f && b) b.textContent = isQuestion(f.value) ? 'Ask' : 'Rewrite'; }
-function askChart() {
-  var acc = S.cur, f = $('#steerField'), q = f ? f.value.trim() : '';
+/* Enter's button is the primary one: Ask for a question, Rewrite otherwise. */
+function steerLabel() {
+  var f = $('#steerField'), ask = f && HxGlance.route(f.value) === 'ask';
+  var a = $('#askGo'), b = $('#steerGo');
+  if (a) a.classList.toggle('primary', !!ask);
+  if (b) b.classList.toggle('primary', !ask && !!(f && f.value.trim()));
+}
+/* q: a quick question; otherwise the steering box's text. */
+function askChart(q) {
+  var acc = S.cur, f = $('#steerField'), fromBox = q == null;
+  if (fromBox) q = f ? f.value.trim() : '';
   if (!acc || !canSteer()) return;
   if (!q) { if (f) f.focus(); return; }
   stopDictation();
   S.answers[acc] = { pending: true }; refreshHx(acc);
   api('POST', '/api/studies/' + acc + '/ask', { question: q.slice(0, 300) }).then(function (a) {
-    S.answers[acc] = a; if (f) f.value = ''; steerLabel(); refreshHx(acc);
+    S.answers[acc] = a; if (f && fromBox) f.value = ''; steerLabel(); refreshHx(acc);
   }).catch(function (err) { S.answers[acc] = { error: 'No answer: ' + err.message }; refreshHx(acc); });
 }
 function copyHistory(acc, btn) {
@@ -1194,7 +1267,7 @@ document.addEventListener('keydown', function (ev) {
     ev.preventDefault();
     if (DICT) stopDictation(); else startDictation('steerField');
   }
-  // Enter rewrites the history; Shift+Enter is a new line.
+  // Enter asks a question (ends in "?") or rewrites; Shift+Enter is a new line.
   if (ev.key === 'Enter' && !ev.shiftKey && ev.target.id === 'steerField') { ev.preventDefault(); steerFromField(); }
 });
 document.addEventListener('focusout', function (ev) { if (fieldName(ev.target.id)) CARET[ev.target.id] = ev.target.selectionStart; });
