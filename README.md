@@ -145,6 +145,8 @@ FHIRcast authorization; the demo passwords are public, so anyone can be the admi
 only, with no MDM^T02 delivery or document-imaging connector
 ([prototype](docs/integration/scanned-documents.md)); review of the prompts and the judge by a
 panel of radiologists.
+Security review against OWASP ASVS 5.0, the OWASP Top 10 (web and LLM) and the HIPAA technical
+safeguards, with what real data would need first: [docs/security-review.md](docs/security-review.md).
 Integration research and open questions for vendors: [docs/integration/](docs/integration/README.md).
 
 ## Deploy
