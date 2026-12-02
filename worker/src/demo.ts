@@ -1,5 +1,5 @@
 /**
- * The public demo's cohort in R2, exported from the simulated EHR (ehr/scripts/export_public.mjs)
+ * The public demo's cohort in R2, exported from the simulated EHR (worker/scripts/export-demo.mjs)
  * so the deployed API, which has no FHIR server, shows the same patients, notes and scans:
  *   demo/orders.json                 the day's imaging orders; replaces the built-in ones
  *   fhir/<pid>/<Type>.ndjson         each patient's records, as split_bundles.py writes them
