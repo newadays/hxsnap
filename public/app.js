@@ -151,14 +151,20 @@ function viewHome() {
   var first = clinicianName().replace(/^Demo /, '');
   return bar(true) + '<main class="wrap home">' +
     '<div class="home-head"><h1>Hello, ' + esc(first) + '</h1><p class="muted" id="homeStat">' + homeStat(n, ready) + '</p></div>' +
-    '<a class="card door main" href="widget.html"><span class="door-ic">' + sized(IC.panel, 26) + '</span><span class="door-t"><b>HxSnap</b>' +
-      '<span>The study open in the dictation system or PACS: the patient, the history sent to the report and the notes it stands on. Ask the chart or rewrite the history. It also runs as a small window or a PACS panel.</span></span><span class="door-go" aria-hidden="true">\u2192</span></a>' +
+    // The reading room on one page (demo.html): the dictation system and HxSnap side by side.
+    '<a class="card try" href="demo.html"><span class="try-h">Try the reading room</span>' +
+      '<span class="try-steps"><span><i aria-hidden="true">1</i><span><b>Open a study in the dictation system.</b> Its Clinical History is already in the report.</span></span>' +
+      '<span><i aria-hidden="true">2</i><span><b>Read it in HxSnap, beside it.</b> Sources, conflicts, ask the chart, rewrite.</span></span></span>' +
+      '<span class="btn primary try-go">Open the reading room \u2192</span></a>' +
+    // The widget on its own, as a radiologist would keep it beside the dictation system: a small window.
+    '<a class="card door main" href="widget.html" target="hxsnap-widget" onclick="window.open(this.href,\'hxsnap-widget\',\'popup,width=420,height=820\');return false;"><span class="door-ic">' + sized(IC.panel, 26) + '</span><span class="door-t"><b>HxSnap widget <small>\u2197</small></b>' +
+      '<span>Opens in its own small window and follows the study open in the dictation system or PACS: the patient, the history sent to the report and the notes it stands on. Ask the chart or rewrite the history.</span></span><span class="door-go" aria-hidden="true">\u2197</span></a>' +
     '<div class="doors">' +
       '<a class="card door" href="#reading"><span class="door-ic">' + IC.doc + '</span><span class="door-t"><b>Chart detail</b><span>Today\u2019s worklist, and for each study every fact with its source, the versions and the activity log.</span></span></a>' +
       '<a class="card door" href="powerscribe.html" target="hxsnap-dictation"><span class="door-ic">' + IC.mic + '</span><span class="door-t"><b>Dictation <small>\u2197</small></b><span>The simulated PowerScribe report. HxSnap\u2019s history arrives in its Clinical History field. Opens in its own window.</span></span></a>' +
       '<a class="card door" href="settings.html"><span class="door-ic">' + IC.gear + '</span><span class="door-t"><b>Settings</b><span>Your style, your quick questions and your subspecialty\u2019s standards' + (S.user.role === 'admin' ? '; the admin console' : '') + '.</span></span></a>' +
     '</div>' +
-    '<p class="home-foot"><a href="help.html">How to use HxSnap</a> \u00b7 Research prototype \u00b7 synthetic patients only (Synthea) \u00b7 not for clinical use</p>' +
+    '<p class="home-foot"><a href="video.html">HxSnap in 90 seconds (video)</a> \u00b7 <a href="help.html">How to use HxSnap</a> \u00b7 Research prototype \u00b7 synthetic patients only (Synthea) \u00b7 not for clinical use</p>' +
     '</main>';
 }
 function homeStat(n, ready) { return n + (n === 1 ? ' study' : ' studies') + ' on today\u2019s worklist' + (live() && ready ? ' \u00b7 ' + ready + ' with a history ready' : ''); }

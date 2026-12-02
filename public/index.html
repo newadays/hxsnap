@@ -400,6 +400,15 @@ details.sec[open] > summary::after{transform:rotate(-135deg);margin-bottom:-2px}
 .door-t b small{font-size:13px;color:var(--muted);font-weight:500}
 .door-t span{color:var(--muted);font-size:14.5px;line-height:1.45}
 .door.main{padding:26px 26px;border-color:var(--blue-mid)}
+.try{display:flex;flex-direction:column;gap:16px;padding:26px 28px;margin-bottom:18px;border:2px solid var(--blue);background:var(--blue-soft);color:var(--text);text-decoration:none}
+.try-h{font-family:var(--serif);font-size:30px;font-weight:600;line-height:1.15}
+.try-steps{display:flex;flex-direction:column;gap:12px;font-size:19px;line-height:1.4}
+.try-steps>span{display:flex;gap:14px;align-items:flex-start}
+.try-steps i{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--blue);color:var(--accent-ink);font-style:normal;font-weight:700;font-size:18px}
+.try-steps b{font-weight:700}
+.try-go{align-self:flex-start;min-height:50px;padding:0 26px;font-size:17px;font-weight:600}
+.try:hover .try-go,.try:focus-visible .try-go{background:var(--blue-strong);border-color:var(--blue-strong)}
+@media (max-width:600px){.try{padding:20px}.try-h{font-size:25px}.try-steps{font-size:17px}}
 .door.main .door-ic{width:52px;height:52px;background:var(--blue);color:var(--accent-ink)}
 .door.main .door-t b{font-size:20px}
 .door.main .door-t span{font-size:15.5px}
