@@ -110,7 +110,7 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
   // verified for the study (POST /api/studies/:acc/ask), as in HxSnap's own workspace.
   var asks = {}, asking = false;
   // The radiologist's own quick questions (settings.html), or their subspecialty's.
-  var PROMPTS = ['Oncologic history?', 'Surgical history?', 'Any implanted device?', 'Kidney function?'];
+  var PROMPTS = ['Oncologic history?', 'Surgical history?', 'Any implanted device?'];
   fetch(API + '/api/me/settings').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && j.questions && j.questions.length) { PROMPTS = j.questions; if (data && data.briefing) render(); } }).catch(function () {});
   // One-tap rewrites (POST /steer), and feedback on the history.
   // Shorter and My style are written again from the verified facts (POST /rewrite, seconds); the

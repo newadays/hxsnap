@@ -145,7 +145,7 @@
 
   function defaultQuestions(key) {
     var sp = ME.specialties.filter(function (x) { return x.key === key; })[0];
-    return sp ? sp.questions : ['Oncologic history?', 'Surgical history?', 'Any implanted device?', 'Kidney function?'];
+    return sp ? sp.questions : ['Oncologic history?', 'Surgical history?', 'Any implanted device?'];
   }
   function viewQuestions() {
     loadMe().then(function () {
