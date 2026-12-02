@@ -98,7 +98,20 @@ export async function allMarks(db: D1Database): Promise<Map<string, Marks>> {
 	return new Map(results.map((r) => [r.acc, { safety: JSON.parse(r.safety) as Marks['safety'], conflicts: r.conflicts }]));
 }
 
-/** The latest run-lifecycle event per accession. */
+/** One study's latest run-lifecycle event: an indexed lookup, not a scan of the audit log. */
+export async function latestRunEvent(db: D1Database, acc: string): Promise<{ action: string; t: number } | null> {
+	return db
+		.prepare(`SELECT action, t FROM audit WHERE acc = ? AND actor = 'agent' AND action IN (?, ?, ?) ORDER BY id DESC LIMIT 1`)
+		.bind(acc, RUN_STARTED, RUN_DONE, RUN_FAILED)
+		.first<{ action: string; t: number }>();
+}
+
+/** Whether a study has its worklist marks yet. */
+export async function hasMarks(db: D1Database, acc: string): Promise<boolean> {
+	return (await db.prepare('SELECT 1 AS x FROM marks WHERE acc = ?').bind(acc).first()) !== null;
+}
+
+/** The latest run-lifecycle event per accession (the worklist; uses the audit_runs index). */
 export async function latestRunEvents(db: D1Database): Promise<Map<string, { action: string; t: number }>> {
 	const { results } = await db
 		.prepare(
