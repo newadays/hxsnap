@@ -8,7 +8,7 @@ Text that becomes merge-field data:
 
 | Target field | HL7 | Notes |
 |---|---|---|
-| History (merge 525) | `OBX|n|CE|<OBR-4 code>^<desc>||H^<text>||` | max 400 chars; several OBX lines allowed; `\.br\` for new lines |
+| History (merge 525) | `OBX|n|CE|<OBR-4 code>^<desc>||H^<text>||` | max 400 chars; several OBX lines allowed; `\.br\` for new lines. HxSnap also sets OBX-17 (Observation Method) to `AIDRAFT^Drafted by AI (HxSnap)^L`: metadata saying the text was drafted by AI, never added to the text itself |
 | Relevant Clinical Info (506) | OBR-13 (400 chars, repeating, `~` = newline), or OBX TX/FT, or OBX CE `I^` | all methods are appended with line feeds |
 | Reason For Study (507) | OBR-31, or OBX CE `R^` | |
 | Comments | NTE-3, or OBX CE `C^` | |
