@@ -42,6 +42,8 @@ main{padding:12px;display:flex;flex-direction:column;gap:10px;max-width:640px;wi
 header .nav{display:flex;gap:10px;margin-left:6px;font-size:12.5px}
 header .nav a{color:var(--muted);text-decoration:none}
 header .nav a:hover{color:var(--blue);text-decoration:underline}
+header .nav a{white-space:nowrap}
+@media (max-width:440px){header{flex-wrap:wrap;row-gap:4px}header .nav{order:3;width:100%;margin-left:30px}}
 .empty a{color:var(--blue)}
 .ident{display:flex;flex-direction:column;gap:2px}
 .who{font-weight:700;font-size:16px}
