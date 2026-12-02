@@ -143,8 +143,8 @@ function foot() {
 }
 
 /* ---------- views ---------- */
-/* Home: where to go, in plain words. Sign-in opens the widget (the radiologist's view); here it
-   comes first, then chart detail (the worklist, every fact with its source), the simulated
+/* Home after sign-in: where to go, in plain words. The widget (the radiologist's view) first,
+   then chart detail (the worklist, every fact with its source), the simulated
    dictation system and settings. What HxSnap is was said before sign-in (login.html). */
 function viewHome() {
   var n = D.exams.length, ready = D.exams.filter(function (e) { var s = S.liveStatus[e.acc]; return s === 'History ready' || s === 'Sent'; }).length;
