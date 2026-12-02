@@ -1,0 +1,63 @@
+# Loads the public demo's cohort into the API's R2 bucket: synthetic patients, orders and scanned
+# documents exported from the simulated EHR (worker/scripts/export-demo.mjs), attached to a GitHub
+# release as demo-cohort.tar.gz with its .sha256. The API reads them as soon as they land
+# (worker/src/demo.ts); nothing is redeployed. Run by hand; it waits for approval in "production".
+name: Load demo data
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Release tag that holds demo-cohort.tar.gz and demo-cohort.tar.gz.sha256
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: load-demo-data
+  cancel-in-progress: false
+
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: https://hxsnap-api.workhelio.workers.dev/data.js
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: 0b312b67eb14bcdac90e03582786664f
+      RELEASE: ${{ inputs.release }}
+      GH_TOKEN: ${{ github.token }}
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: worker/package-lock.json
+      - run: npm ci
+      - name: Download and check the export
+        run: |
+          [[ "$RELEASE" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "bad release tag"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/demo"
+          gh release download "$RELEASE" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP" \
+            --pattern demo-cohort.tar.gz --pattern demo-cohort.tar.gz.sha256
+          (cd "$RUNNER_TEMP" && sha256sum -c demo-cohort.tar.gz.sha256)
+          tar -xzf "$RUNNER_TEMP/demo-cohort.tar.gz" -C "$RUNNER_TEMP/demo" --no-same-owner
+          node scripts/r2-lists.mjs "$RUNNER_TEMP/demo" "$RUNNER_TEMP"
+      - name: Upload records and scans, then the orders
+        run: |
+          put() { npx wrangler r2 bulk put hxsnap-fhir --remote -y --filename "$RUNNER_TEMP/r2-$1.json" --ct "$2" < /dev/null; }
+          put png image/png
+          put ndjson application/x-ndjson
+          put json application/json
+          put orders application/json
+      - name: Check the API serves the cohort
+        run: |
+          sleep 70  # the API reads demo/orders.json again after a minute
+          curl -fsS --retry 5 --retry-delay 10 --retry-all-errors https://hxsnap-api.workhelio.workers.dev/data.js | head -c 300

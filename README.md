@@ -36,6 +36,13 @@ sends a short Clinical History to the dictation system:
 - **Steerable:** "lead with the surgical history" rewrites it; "when was the last PSA?" is
   answered from the verified facts; standing preferences apply per exam type. Steering changes
   emphasis, never the checks.
+- **Set up per radiologist:** everyone signs in (a password, or single sign-on with OpenID
+  Connect). A radiologist picks a subspecialty (body, neuro, MSK, chest, breast, cardiac,
+  nuclear medicine, pediatric, IR, emergency), a writing style, lines of their own guidance and
+  the quick questions the widget shows, and sees on a real study what the model is told.
+  Administrators edit the prompts rule by rule (safety rules are locked, every save is a version
+  to go back to), each subspecialty's standards, institution guidance and the model
+  (`settings.html`). Dark or light appearance (dark by default) is in the account menu.
 
 **The model decides relevance; code checks every fact.** How, and why:
 [docs/design.md](docs/design.md).
@@ -47,10 +54,13 @@ sends a short Clinical History to the dictation system:
   engine, a simulated PowerScribe One and a FHIRcast hub. Rebuild it with one command:
   [ehr/README.md](ehr/README.md). Open HxSnap and the dictation system side by side and use
   **New test order** in the sidebar: pick one of the 16 hard cases, and the order arrives, is
-  read and lands in the report in about 20 seconds. Steering, questions and preferences all
-  work there, within a daily model budget ($10 by default).
-- **Public prototype:** https://hxsnap.pages.dev (recorded runs on 20 patients and 30 orders;
-  steering is off there because it calls the model).
+  read and lands in the report in about 20 seconds. Sign in as on the public site;
+  steering, questions and settings work within a daily model budget ($10 by default).
+- **Public prototype:** https://hxsnap.pages.dev: a day of the simulated reading room (105
+  orders on 102 synthetic patients, with the hard test cases, their notes and scanned
+  documents), exported from the simulated EHR ([ehr/README.md](ehr/README.md#the-public-demo)). Sign in as
+  `rad` / `demo` (radiologist) or `admin` / `demo` (administrator), or through the simulated
+  single sign-on. Steering, questions and settings work there, within the daily model budget.
 - **Demo video:** `ehr/demo-video/` records it from the live system ([README](ehr/demo-video/README.md)).
 
 ## Repository layout
@@ -115,8 +125,9 @@ median of 30 words on the final prompt. All reports: [eval/](eval/).
 
 Working prototype on the simulated EHR, built for the RSNA 2026 hackathon. What is not done:
 real charts (mostly free text) instead of Synthea; a real PowerScribe, Dragon Copilot tenant
-or PACS (all simulated; the formats follow the published specifications); single sign-on and
-FHIRcast authorization; scanned documents (the Media tab) are read by OCR on the simulated EHR
+or PACS (all simulated; the formats follow the published specifications); a real identity
+provider (single sign-on is standard OpenID Connect, tried only against the simulated one) and
+FHIRcast authorization; the demo passwords are public, so anyone can be the administrator; scanned documents (the Media tab) are read by OCR on the simulated EHR
 only, with no MDM^T02 delivery or document-imaging connector
 ([prototype](docs/integration/scanned-documents.md)); review of the prompts and the judge by a
 panel of radiologists.
@@ -132,6 +143,11 @@ Integration research and open questions for vendors: [docs/integration/](docs/in
   hand instead: `cd worker && npx wrangler d1 migrations apply hxsnap --remote && npm run deploy`.
   The Claude API key is a Worker secret (`npx wrangler secret put ANTHROPIC_API_KEY`), never in
   the repository.
+- **Sign-in:** the demo accounts use the password `demo` until `RAD_PASSWORD` and
+  `ADMIN_PASSWORD` are set as Worker secrets. Single sign-on uses the simulated identity provider
+  until `OIDC_ISSUER`, `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` (a secret) are set; then
+  `OIDC_ADMIN_GROUP` or `OIDC_ADMIN_EMAILS` name the administrators and `OIDC_NAME` labels the
+  button. The redirect URI to register is `<API origin>/api/auth/sso/callback`.
 
 ## Pull requests
 

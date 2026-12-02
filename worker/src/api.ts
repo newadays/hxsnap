@@ -3,13 +3,17 @@
  * routing and CORS; these do the work. Everything is JSON except the run stream, which is
  * server-sent events.
  */
-import { AgentError, type AgentEvent, askChart, type Briefing, runAgent, type RunSummary } from './agent';
+import { AgentError, type AgentEvent, askChart, type Briefing, runAgent, type RunSummary, tryHistory } from './agent';
+import type { User } from './auth';
 import { ClaudeError } from './claude';
-import { getOrder, ORDERS, type Order, TODAY } from './config';
-import { EhrError, getDocument, getFhirResources, getPatientManifest, parseRef, scannedDocs, scanText } from './ehr';
+import { getOrder, ORDERS, type Order, PROFILES, TODAY } from './config';
+import { EhrError, getDocument, getFhirResources, getPatientManifest, parseRef, scannedDocs, scanSource, scanText } from './ehr';
+import { r2ScanPage } from './demo';
 import { json } from './http';
 import { getPatientRecord } from './patients';
+import { getPrompts, checkSegments, keyOf, withDraft } from './promptstore';
 import { usesLocal, withModel } from './settings';
+import { getMine, myGuidance, specialtyGuidance } from './specialties';
 import { ageOn } from './rules';
 import { addSpend, BudgetError, checkBudget } from './spend';
 import {
@@ -109,7 +113,7 @@ function orderFields(o: Order) {
 }
 
 export async function patient(env: Env, id: string): Promise<Response> {
-	const record = await getPatientRecord(env.FHIR, id, { url: env.SCANS_URL });
+	const record = await getPatientRecord(env.FHIR, id, scanSource(env));
 	return record ? json(record) : json({ error: 'not_found' }, 404);
 }
 
@@ -201,7 +205,7 @@ export async function source(env: Env, type: string, id: string, patientHint: st
 		}
 		// A scanned document has no text in the EHR: its OCR text and pages come from the index.
 		if (type === 'DocumentReference' && !doc.text) {
-			const scan = (await scannedDocs({ url: env.SCANS_URL }, pid)).find((d) => d.ref === ref);
+			const scan = (await scannedDocs(scanSource(env), pid)).find((d) => d.ref === ref);
 			if (scan) {
 				return json({ patientId: pid, ...doc, text: scanText(scan), scan: { filed: scan.filed, pages: scan.pages.map((p) => ({ n: p.n, conf: p.conf, engine: p.engine })) } });
 			}
@@ -211,9 +215,13 @@ export async function source(env: Env, type: string, id: string, patientHint: st
 	return json({ error: 'not_found' }, 404);
 }
 
-/** GET /api/scans/:id/:n.png: one page image of a scanned document, from the index. */
+/** GET /api/scans/:id/:n.png: one page image of a scanned document, from the index or R2. */
 export async function scanPage(env: Env, id: string, n: string): Promise<Response> {
-	if (!env.SCANS_URL) return json({ error: 'not_found', message: 'No scanned-document index is configured' }, 404);
+	if (!env.SCANS_URL) {
+		const obj = await r2ScanPage(env.FHIR, id, n);
+		if (!obj) return json({ error: 'not_found' }, 404);
+		return new Response(obj.body, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'private, max-age=3600' } });
+	}
 	const r = await fetch(`${env.SCANS_URL.replace(/\/$/, '')}/pages/${id}/${n}.png`).catch(() => null);
 	if (!r?.ok) return json({ error: 'not_found' }, 404);
 	return new Response(r.body, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'private, max-age=3600' } });
@@ -249,9 +257,25 @@ async function preferencesFor(env: Env, acc: string): Promise<string[]> {
 	return (await listPreferences(env.DB)).filter((p) => p.scope === 'all' || p.scope === profile).map((p) => p.text);
 }
 
+/**
+ * Every layer of guidance for a run, in order: this study's focus, the radiologist's own style
+ * and lines (when a signed-in radiologist started it), the subspecialty standards switched on for
+ * this exam, and the institution's standing preferences.
+ */
+export async function guidanceFor(env: Env, acc: string, focus: string | null, user: User | null): Promise<{ guidance: string[]; preferences: string[] }> {
+	const order = getOrder(acc);
+	const [preferences, specialty, mine] = await Promise.all([
+		preferencesFor(env, acc).catch(() => [] as string[]),
+		order ? specialtyGuidance(env, order).catch(() => [] as string[]) : Promise.resolve([] as string[]),
+		user && user.via !== 'local' ? getMine(env, user.user).then(myGuidance).catch(() => [] as string[]) : Promise.resolve([] as string[]),
+	]);
+	const guidance = [...(focus ? [`For this study: ${focus}`] : []), ...mine, ...specialty, ...preferences.map((p) => `Standing preference: ${p}`)];
+	return { guidance, preferences };
+}
+
 /** POST /api/studies/:acc/run: stream the run's events; persist them to the audit trail as they happen.
  * `focus` (from POST /steer) steers this run; standing preferences steer every run. */
-export function runStream(baseEnv: Env, ctx: ExecutionContext, acc: string, fresh: boolean, budgetMs?: number, focus: string | null = null, dry = false): Response {
+export function runStream(baseEnv: Env, ctx: ExecutionContext, acc: string, fresh: boolean, budgetMs?: number, focus: string | null = null, dry = false, user: User | null = null): Response {
 	let env = baseEnv;
 	const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
 	const writer = writable.getWriter();
@@ -268,8 +292,8 @@ export function runStream(baseEnv: Env, ctx: ExecutionContext, acc: string, fres
 			let summary: RunSummary | null = null;
 			// The model chosen in Settings: Claude, or the hospital's own server.
 			env = await withModel(baseEnv);
-			const preferences = await preferencesFor(env, acc).catch(() => []);
-			const guidance = [...(focus ? [`For this study: ${focus}`] : []), ...preferences.map((p) => `Standing preference: ${p}`)];
+			const { guidance, preferences } = await guidanceFor(env, acc, focus, user);
+			const prompts = await getPrompts(env).catch(() => undefined);
 			// Past the day's budget a run can still be served from the cache, but calls no model.
 			const cacheOnly = !dry && !usesLocal(env) && (await checkBudget(env).then(() => false, (e) => e instanceof BudgetError));
 			try {
@@ -287,7 +311,7 @@ export function runStream(baseEnv: Env, ctx: ExecutionContext, acc: string, fres
 							console.error('could not record a run event', err);
 						}
 					},
-					{ fresh, budgetMs, guidance, noCache: dry, cacheOnly },
+					{ fresh, budgetMs, guidance, noCache: dry, cacheOnly, prompts },
 				);
 				if (!summary.cached) await addSpend(env, summary.usage, summary.model).catch((err) => console.error('could not record spend', err));
 				// Evaluation runs get the run's summary (timings, token usage) as a last event.
@@ -315,12 +339,12 @@ export function runStream(baseEnv: Env, ctx: ExecutionContext, acc: string, fres
 const FOCUS_MAX = 300;
 
 /** POST /api/studies/:acc/steer {focus}: run again with the radiologist's focus; streams like /run. */
-export async function steer(env: Env, ctx: ExecutionContext, acc: string, request: Request): Promise<Response> {
+export async function steer(env: Env, ctx: ExecutionContext, acc: string, request: Request, user: User | null = null): Promise<Response> {
 	const body = await readJson(request);
 	const focus = str(body, 'focus', { max: FOCUS_MAX, required: true })!.trim();
 	if (!usesLocal(await withModel(env))) await checkBudget(env);
-	await addAudit(env.DB, acc, { actor: 'clinician', action: `Steered the Clinical History: “${focus}”`, stage: 4, detail: { focus } });
-	return runStream(env, ctx, acc, false, undefined, focus);
+	await addAudit(env.DB, acc, { actor: 'clinician', action: `Steered the Clinical History: “${focus}”`, stage: 4, detail: { focus, by: user?.name } });
+	return runStream(env, ctx, acc, false, undefined, focus, false, user);
 }
 
 /** POST /api/studies/:acc/ask {question}: an answer from the latest run's verified facts. */
@@ -333,7 +357,8 @@ export async function ask(env: Env, acc: string, request: Request, fetcher?: typ
 	const menv = await withModel(env);
 	if (!usesLocal(menv)) await checkBudget(env);
 	try {
-		const answer = await askChart(menv, acc, question, briefing, { fetcher, onUsage: (u) => addSpend(env, u, menv.MODEL).catch(() => {}) });
+		const prompts = await getPrompts(env).catch(() => undefined);
+		const answer = await askChart(menv, acc, question, briefing, { fetcher, prompts, onUsage: (u) => addSpend(env, u, menv.MODEL).catch(() => {}) });
 		await addAudit(env.DB, acc, { actor: 'clinician', action: `Asked the chart: “${question}”`, stage: 4, detail: answer });
 		return json(answer);
 	} catch (err) {
@@ -344,6 +369,46 @@ export async function ask(env: Env, acc: string, request: Request, fetcher?: typ
 		}
 		throw err;
 	}
+}
+
+// ------------------------------------------------------------------ prompt editor
+
+/** POST /api/prompts/try {acc, key?, segments?}: the history this study's verified facts give
+ * with a draft prompt (or the current one), the signed-in user's guidance included, beside the
+ * current history. One model call; nothing is recorded but the spend. */
+export async function tryPromptRoute(env: Env, request: Request, user: User, fetcher?: typeof fetch): Promise<Response> {
+	const body = await readJson(request);
+	const acc = str(body, 'acc', { max: 20, required: true })!;
+	if (!getOrder(acc)) throw new HttpError(404, 'not_found', 'Unknown accession');
+	const latest = await env.RUNS.get<LatestRun>(latestKey(acc), 'json');
+	const briefing = latest?.events.findLast((e) => e.event === 'briefing')?.data as Briefing | undefined;
+	if (!briefing) throw new HttpError(409, 'not_ready', 'HxSnap has not read this chart yet: open it in HxSnap first');
+	const current = (latest?.events.findLast((e) => e.event === 'history_draft')?.data as { text?: string } | undefined)?.text ?? null;
+	let prompts = await getPrompts(env);
+	if (body.segments !== undefined) {
+		if (user.role !== 'admin') throw new HttpError(403, 'forbidden', 'Only an administrator can try a draft prompt');
+		const key = keyOf(str(body, 'key', { max: 20, required: true })!);
+		prompts = withDraft(prompts, key, checkSegments(key, body.segments));
+	}
+	const { guidance } = await guidanceFor(env, acc, null, user);
+	const menv = await withModel(env);
+	if (!usesLocal(menv)) await checkBudget(env);
+	try {
+		const out = await tryHistory(menv, acc, briefing, prompts, guidance, { fetcher, onUsage: (u) => addSpend(env, u, menv.MODEL).catch(() => {}) });
+		return json({ acc, current, draft: out, guidance });
+	} catch (err) {
+		if (err instanceof AgentError || err instanceof ClaudeError) throw new HttpError(502, 'no_answer', err.message);
+		throw err;
+	}
+}
+
+/** GET /api/prompts/preview?acc=: what the model would be given for this study: the guidance
+ * layers for the signed-in user, and the system prompts. */
+export async function previewRoute(env: Env, acc: string, user: User): Promise<Response> {
+	if (!getOrder(acc)) throw new HttpError(404, 'not_found', 'Unknown accession');
+	const order = getOrder(acc)!;
+	const [{ guidance }, prompts] = await Promise.all([guidanceFor(env, acc, null, user), getPrompts(env)]);
+	return json({ acc, exam: order.exam, guidance, history: prompts.history, edited: !!prompts.tag });
 }
 
 // ------------------------------------------------------------------ delivery
@@ -367,7 +432,7 @@ export async function delivery(env: Env, acc: string, request: Request): Promise
 // ------------------------------------------------------------------ preferences and feedback
 
 export async function preferences(env: Env): Promise<Response> {
-	return json({ preferences: await listPreferences(env.DB) });
+	return json({ preferences: await listPreferences(env.DB), profiles: Object.fromEntries(Object.entries(PROFILES).map(([k, p]) => [k, p.name])) });
 }
 
 /** POST /api/preferences {scope, text, by?}: scope is "all" or an exam profile key. */
@@ -383,7 +448,7 @@ export async function addPreferenceRoute(env: Env, request: Request, profiles: s
 
 export async function deletePreferenceRoute(env: Env, id: string): Promise<Response> {
 	if (!(await deletePreference(env.DB, Number(id)))) return json({ error: 'not_found' }, 404);
-	return json({ preferences: await listPreferences(env.DB) });
+	return json({ preferences: await listPreferences(env.DB), profiles: Object.fromEntries(Object.entries(PROFILES).map(([k, p]) => [k, p.name])) });
 }
 
 const FEEDBACK_KINDS = ['wrong', 'missing', 'good'];

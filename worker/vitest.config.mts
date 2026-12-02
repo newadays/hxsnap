@@ -8,8 +8,9 @@ export default defineConfig(async () => {
 		plugins: [
 			cloudflareTest({
 				wrangler: { configPath: "./wrangler.jsonc" },
-				// A dummy key: tests replace the Claude API with a scripted fake and never call it.
-				miniflare: { bindings: { TEST_MIGRATIONS: migrations, ANTHROPIC_API_KEY: "test-key" } },
+				// A dummy key: tests replace the Claude API with a scripted fake and never call it. AUTH=off:
+				// no sign-in needed, except in auth.spec.ts, which passes its own env.
+				miniflare: { bindings: { TEST_MIGRATIONS: migrations, ANTHROPIC_API_KEY: "test-key", AUTH: "off" } },
 			}),
 		],
 		test: { setupFiles: ["./test/setup.ts"] },

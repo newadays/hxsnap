@@ -42,6 +42,10 @@ it, run `docker compose up -d` in `ehr/` (HAPI) and `scripts/firewall.sh` (rules
   its login in front. With `HXSNAP_ALLOW_FROM` (the proxy's IP) set it listens on every
   interface and the firewall admits only the proxy and localhost; left empty, it listens on
   localhost only, so a fresh setup never exposes the API (its runs spend the Claude key).
+  HxSnap asks everyone to sign in as well (`rad` / `demo`, `admin` / `demo`, or the simulated
+  single sign-on). Only callers on this machine itself, with no proxy headers, skip it: the
+  interface engine and the FHIRcast hub. `scripts/app.sh` sets `TRUST_PROXY=1`, so sign-in
+  redirects use the proxy's `X-Forwarded-Host`; the proxy should send it.
 - **HAPI, port 8080** (`HAPI_PORT`): LAN only. `HAPI_BIND=0.0.0.0` publishes it beyond
   localhost, `HAPI_ALLOW_FROM` (the LAN's CIDR) limits who gets in, and `HAPI_PUBLIC_URL` is the
   address HAPI writes into paging links. HAPI has no authentication of its own, so it is never
@@ -96,6 +100,23 @@ HxSnap's `read_notes` reads them as OCR text and searches them by meaning (`abou
 source drawer shows the page beside the text. Render the synthetic scans with
 `docker compose run --rm docindex python make_scans.py` before `scenarios.py load`. Design and
 findings: [docs/integration/scanned-documents.md](../docs/integration/scanned-documents.md).
+
+## The public demo
+
+hxsnap.pages.dev has no FHIR server or document index, so the deployed API reads a day of this
+EHR from R2 instead (`worker/src/demo.ts`): the day's orders (`demo/orders.json`), each
+patient's records as the API reads them here, and the scanned documents' OCR text and page
+images. Scanned documents are searched by their words there, not by meaning. To refresh it:
+
+```bash
+cd worker && node scripts/export-demo.mjs        # writes .cache/demo-cohort.tar.gz (synthetic only)
+cd .. && sha256sum .cache/demo-cohort.tar.gz | sed 's|.cache/||' > .cache/demo-cohort.tar.gz.sha256
+gh release create demo-cohort-<date> --prerelease .cache/demo-cohort.tar.gz .cache/demo-cohort.tar.gz.sha256
+```
+
+Then run **Load demo data** (`.github/workflows/load-demo-data.yml`) from the Actions tab with
+that tag; it waits for approval in `production`, uploads to R2, and the API uses the new orders
+within a minute. Without `demo/orders.json` in R2 the API keeps its 30 built-in orders.
 
 ## Hard test patients
 
