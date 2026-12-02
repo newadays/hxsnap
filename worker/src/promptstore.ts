@@ -135,7 +135,7 @@ export function checkSegments(key: PromptKey, v: unknown): Segment[] {
 	return segs;
 }
 
-const keyOf = (k: string): PromptKey => {
+export const keyOf = (k: string): PromptKey => {
 	if (!KEYS.includes(k as PromptKey)) throw new HttpError(404, 'not_found', 'Unknown prompt');
 	return k as PromptKey;
 };
