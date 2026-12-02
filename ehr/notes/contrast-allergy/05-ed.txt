@@ -10,8 +10,8 @@ CC: CP
 HPI:
 50F p/w L pleuritic CP x1 day, mild SOB. Flew back from Denver 5 days ago (4 hr flight). No leg swelling. No cough/fever. Not on hormones (stopped OCP 2021).
 
-PMH: migraine, seasonal allergies
-Meds: sumatriptan prn, cetirizine prn
+PMH: migraine, seasonal allergies, thyroid ca 2024 (thyroidectomy + RAI), hypothyroid
+Meds: levothyroxine 112 mcg, sumatriptan prn, cetirizine prn
 ALLERGIES: **IV CONTRAST - hives + lip swelling (2018), moderate rxn** ; no other allergies
 SH: never smoker
 

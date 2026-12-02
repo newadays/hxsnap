@@ -18,9 +18,9 @@ GI/GU: neg
 MSK: + R calf soreness
 All other ROS reviewed and neg
 
-PMH: PE 2020 (provoked, treated); pneumonia 2020; seasonal allergies
-PSH: none
-Meds: loratadine prn. No anticoagulants.
+PMH: PE 2020 (provoked, treated); pneumonia 2020; HTN; OSA on CPAP; melanoma R arm 2023 (excised); seasonal allergies
+PSH: L inguinal hernia repair 2022 (lap)
+Meds: amlodipine 5, loratadine prn. No anticoagulants.
 Allergies: NKDA
 Social: electrician. Never smoker. EtOH socially.
 FHx: father MI age 70

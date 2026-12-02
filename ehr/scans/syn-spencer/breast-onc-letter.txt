@@ -1,0 +1,27 @@
+style: letter
+title: Breast oncology follow-up letter
+stamp: RECEIVED SEP 20 2021
+pages: 1
+
+HARBORVIEW CANCER CENTER (fictional)
+Breast Oncology
+
+September 14, 2021
+
+Re: Doloris SPENCER     DOB 06/03/1969
+
+Dear Dr. Fortunato,
+
+Ms. Spencer is now 5 years from treatment of stage IA right
+breast cancer (IDC, grade 1, 1.2 cm, ER+/PR+/HER2-, 0/3 sentinel
+nodes): right partial mastectomy 05/2016, whole-breast radiation
+completed 08/2016, tamoxifen 2016-2019 then letrozole (she is
+postmenopausal after hysterectomy).
+
+Mammogram 08/2021: post-treatment changes right breast, BI-RADS 2.
+
+Plan: continue letrozole to 10 years total endocrine therapy
+(through 2026). DXA every 2 years. Yearly mammogram.
+
+Sincerely,
+Lucinda Whitford-Asante, MD

@@ -12,7 +12,8 @@ Last apixaban dose: last night ~21:00 per daughter (pill box AM dose not yet tak
 NIHSS 11: L facial droop, L arm drift/no effort against gravity, L leg drift, dysarthria, L sensory loss, mild neglect.
 Glucose 138. BP 182/96.
 
-PMH: AF; stroke 2024 L MCA; HTN; OA
+PMH: AF; stroke 2024 L MCA; HTN; OA; L breast ca 2010 (lumpectomy/XRT)
+PSH: L TKA 2019, L lumpectomy 2010
 Meds: apixaban 5 BID, metoprolol, atorvastatin
 Allergies: PCN
 

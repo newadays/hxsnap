@@ -1,0 +1,19 @@
+EXAM: CT ABDOMEN AND PELVIS WITH IV CONTRAST   DATE: 07/26/2017 04:40
+HISTORY: 40M sepsis, fever, hypotension, no localizing source.
+COMPARISON: None.
+
+FINDINGS:
+Appendix: normal. No periappendiceal fluid.
+Bowel: No wall thickening, obstruction or pneumatosis. Colon decompressed. No diverticulitis.
+Liver: mild diffuse hypoattenuation, likely steatosis. No abscess.
+Gallbladder, biliary tree, pancreas, spleen, adrenals: normal.
+Kidneys: symmetric enhancement. No hydronephrosis, no perinephric stranding.
+Pelvis: no fluid collection. Bladder normal.
+Lymph nodes: none enlarged.
+Lung bases: dependent atelectasis.
+
+IMPRESSION:
+1. No intra-abdominal or pelvic source of infection identified. No abscess.
+2. Hepatic steatosis.
+
+Electronically signed: Henrik Salvesen-Adeyemi, MD

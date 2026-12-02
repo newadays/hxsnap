@@ -9,8 +9,8 @@ CC: MVC, headache
 
 HPI: 57F restrained driver, rear-ended at a light by vehicle ~30 mph, airbags did not deploy. Head struck headrest. +HA 6/10, posterior neck pain. No LOC per pt and EMS. No vomiting. Ambulatory at scene w/ cane (baseline). Not on anticoagulants or antiplatelets.
 
-PMH: HTN, DM2, metabolic syndrome, R hip OA (uses cane/wheelchair for distance), concussion 2019, colon polyps (polypectomy 9/2025)
-Meds: lisinopril 10, amlodipine 2.5, acetaminophen-codeine prn (hip), naproxen prn
+PMH: HTN, DM2, metabolic syndrome, R hip OA (uses cane/wheelchair for distance), concussion 2019, colon polyps (polypectomy 9/2025), R breast ca 2016 on letrozole, cervical spondylosis (MRI 2022)
+Meds: lisinopril 10, amlodipine 2.5, letrozole, acetaminophen-codeine prn (hip), naproxen prn
 All: NKDA
 
 VS: HR 90 BP 168/94 GCS 15

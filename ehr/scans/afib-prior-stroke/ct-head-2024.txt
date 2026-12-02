@@ -1,0 +1,23 @@
+style: fax
+fax_header: FROM: CEDARBROOK REHAB HOSPITAL  FAX 555-0139   06/24/2024 11:02
+pages: 1
+
+CEDARBROOK REGIONAL HOSPITAL (fictional) - RADIOLOGY
+CT HEAD WITHOUT CONTRAST
+
+PATIENT: ACHEBE, DOROTHY          DOB: 10/10/1948
+DATE: 06/18/2024
+HISTORY: Fall at home, on apixaban. Prior L MCA stroke 3/2024.
+COMPARISON: None available at this facility.
+
+FINDINGS: Encephalomalacia in the left insula and left
+frontal operculum, consistent with chronic infarct. No acute
+hemorrhage. No extra-axial collection. Periventricular white
+matter hypodensity. No midline shift. Small left frontal scalp
+hematoma. Calvarium intact.
+
+IMPRESSION:
+1. No acute intracranial hemorrhage.
+2. Chronic left MCA territory infarct.
+
+Signed: Bartholomew Nwosu-Hale, MD

@@ -1,0 +1,20 @@
+style: fax
+fax_header: FROM: RIVERBEND IMAGING  FAX 555-0164   03/14/2022 16:20
+pages: 1
+
+RIVERBEND IMAGING CENTER (fictional)
+CT ABDOMEN AND PELVIS WITH CONTRAST
+
+PATIENT: DELACROIX, MARCUS        DOB: 07/19/1980
+DATE OF EXAM: 03/09/2022
+HISTORY: Seminoma s/p R orchiectomy 2018, surveillance.
+COMPARISON: 03/2021.
+
+FINDINGS: No retroperitoneal or pelvic lymphadenopathy.
+Left renal vein and IVC patent. Liver, spleen, pancreas,
+adrenals normal. Post-surgical change right inguinal canal.
+Lung bases clear.
+
+IMPRESSION: No evidence of recurrent or metastatic disease.
+
+Signed: Olusegun Pettersson, MD

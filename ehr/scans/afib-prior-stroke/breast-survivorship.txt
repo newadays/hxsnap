@@ -1,0 +1,31 @@
+style: letter
+title: Survivorship care summary
+stamp: RECEIVED JAN 20 2016
+pages: 2
+
+HARBORVIEW CANCER CENTER (fictional)
+Breast Oncology - Survivorship Care Plan
+
+Patient: Dorothy ACHEBE       DOB: 10/10/1948
+Date: January 12, 2016
+
+Diagnosis: Invasive ductal carcinoma, LEFT breast,
+upper outer quadrant, diagnosed 02/2010.
+Stage IA (pT1c pN0(sn), 1.6 cm), grade 2.
+ER positive, PR positive, HER2 negative.
+
+Treatment:
+- Left partial mastectomy with sentinel node biopsy 03/2010
+  (0 of 2 nodes).
+- Whole-breast radiation 50 Gy + boost, completed 06/2010.
+- Anastrozole 07/2010 to 01/2016 (completed today).
+---page---
+Follow-up plan:
+- Annual diagnostic mammogram (left breast post-treatment
+  changes, last 11/2015 BI-RADS 2).
+- Bone density every 2 years (osteopenia on DXA 2014).
+- Clinical breast exam yearly with primary care.
+
+Signs to report: new breast lump, bone pain, persistent cough.
+
+Lucinda Whitford-Asante, MD, Medical Oncology

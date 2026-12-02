@@ -182,7 +182,7 @@ function srcChips(refs, fact, quote) {
   var groups = {}, docs = curDocs(), notes = [];
   refs.forEach(function (r) {
     var t = r.split('/')[0];
-    if (t === 'DocumentReference' && docs[r]) { notes.push(r); return; }
+    if (docs[r]) { notes.push(r); return; } // a note, scan or report the agent read
     (groups[t] = groups[t] || []).push(r);
   });
   var label = { Condition: 'Condition', Observation: 'Lab', Procedure: 'Procedure', MedicationRequest: 'Medication', Encounter: 'Encounter', DocumentReference: 'Note', Device: 'Device' };

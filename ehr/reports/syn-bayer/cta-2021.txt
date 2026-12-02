@@ -1,0 +1,16 @@
+EXAM: CTA CHEST PE PROTOCOL   DATE: 02/15/2021 20:05
+HISTORY: 41M COVID pneumonia, worsening hypoxemia, tachycardia, D-dimer markedly elevated.
+COMPARISON: CXR 02/05/2021.
+
+FINDINGS:
+Pulmonary arteries: Occlusive filling defect in a right lower lobe segmental artery (posterior basal). No other emboli.
+Right heart: RV/LV 0.9.
+Lungs: Diffuse bilateral ground-glass opacities with consolidation in the dependent lower lobes. No pneumothorax.
+Pleura: No effusion.
+Mediastinum: Mildly enlarged reactive nodes.
+
+IMPRESSION:
+1. Acute right lower lobe segmental pulmonary embolus.
+2. Diffuse bilateral opacities consistent with severe COVID-19 pneumonia.
+
+Electronically signed: Anneliese Okafor-Brandt, MD

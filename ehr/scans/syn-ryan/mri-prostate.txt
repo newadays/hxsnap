@@ -1,0 +1,21 @@
+style: fax
+fax_header: FROM: RIVERBEND IMAGING  FAX 555-0164   03/18/2024 15:27
+pages: 1
+
+RIVERBEND IMAGING CENTER (fictional)
+MRI PROSTATE WITH AND WITHOUT CONTRAST
+
+PATIENT: RYAN, TEODORO            DOB: 10/25/1971
+DATE OF EXAM: 03/12/2024
+HISTORY: PSA 5.1, rising.
+
+FINDINGS: Prostate volume 42 mL (PSA density 0.12).
+Left posterolateral peripheral zone, mid gland: 9 mm lesion,
+restricted diffusion, focal early enhancement. PI-RADS 4.
+No extraprostatic extension. Seminal vesicles normal.
+No pelvic adenopathy. No suspicious bone lesion.
+
+IMPRESSION: PI-RADS 4 lesion, left mid peripheral zone.
+Targeted biopsy recommended.
+
+Signed: Olusegun Pettersson, MD

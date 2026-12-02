@@ -1,0 +1,22 @@
+style: fax
+fax_header: FROM: BRAMWELL UNIV HOSPITAL RADIOLOGY  FAX 555-0187   09/18/2023 08:55
+pages: 1
+
+BRAMWELL UNIVERSITY HOSPITAL (fictional)
+CT ABDOMEN AND PELVIS WITH CONTRAST
+
+PATIENT: MENDOZA-HART, RAFAEL      DOB: 11/30/1968
+DATE OF EXAM: 09/12/2023
+HISTORY: Pancreatic NET s/p Whipple 08/2022. Surveillance.
+COMPARISON: 09/2022.
+
+FINDINGS: Post pylorus-preserving pancreaticoduodenectomy.
+Pancreaticojejunostomy and hepaticojejunostomy patent.
+Mild pneumobilia, expected. No mass at the surgical bed.
+Pancreatic remnant atrophic, duct 3 mm. No liver lesion.
+No adenopathy. No ascites.
+
+IMPRESSION: Expected post-Whipple changes. No evidence
+of recurrent or metastatic neuroendocrine tumor.
+
+Signed: Magdalena Ferreira-Holt, MD

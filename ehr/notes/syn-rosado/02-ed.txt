@@ -9,7 +9,7 @@ CC: fever
 
 HPI: 66M w/ CAD s/p CABG 2017, DM2, HTN p/w fever 39.1 x3d, rigors, productive cough, fatigue. Daughter says "not himself." Uses wheelchair for long distances (deconditioning since 2021 hospital stay). No urinary sx, no diarrhea, no rash. No recent travel. Came to US as a refugee 1994; PPD status unknown.
 
-PMH: CAD s/p CABG x3 (2017), DM2, HTN, HLD, B12 deficiency, chronic sinusitis, burn R arm 2021, R rotator cuff injury 2023
+PMH: CAD s/p CABG x3 (2017), DM2, HTN, HLD, B12 deficiency, chronic sinusitis, burn R arm 2021, R rotator cuff injury 2023, colon ca 2015 (R hemicolectomy)
 Meds: clopidogrel 75, metoprolol succ 100, simvastatin, metformin ER, lisinopril 10, nitro SL prn, B12 inj monthly
 All: NKDA
 SH: former cook, never smoker, no EtOH

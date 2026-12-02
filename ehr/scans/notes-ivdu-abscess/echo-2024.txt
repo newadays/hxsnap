@@ -1,0 +1,17 @@
+style: form
+title: TRANSTHORACIC ECHOCARDIOGRAM REPORT
+facility: Brookmere Valley Medical Center - Cardiology (fictional)
+pages: 1
+
+Patient name :: Dorian Felsted
+Date of birth :: 07/19/1991
+Date :: 05/29/2024
+Indication :: MSSA bacteremia, r/o endocarditis
+LV size / function :: normal, EF 60-65%
+[x] Tricuspid valve vegetation :: 1.4 x 0.9 cm, mobile, anterior leaflet
+Tricuspid regurgitation :: moderate
+[ ] Mitral / aortic vegetation :: none seen
+[ ] Abscess :: none seen
+RVSP :: 34 mmHg
+Pericardial effusion :: trace
+Reader :: C. Adeyemi-Ross MD

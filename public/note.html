@@ -42,7 +42,7 @@ mark{background:#ffe08a;color:#1b1b1b;border-radius:2px;padding:0 1px}
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function fdate(iso) { var x = String(iso || '').slice(0, 10).split('-'); return x.length === 3 ? MON[+x[1] - 1] + ' ' + (+x[2]) + ', ' + x[0] : ''; }
-  if (!/^DocumentReference\/[0-9a-f-]{36}$/.test(ref)) { m.innerHTML = '<p class="err">No note named: open this page from a citation.</p>'; return; }
+  if (!/^(DocumentReference|DiagnosticReport)\/[0-9a-f-]{36}$/.test(ref)) { m.innerHTML = '<p class="err">No note named: open this page from a citation.</p>'; return; }
   fetch(API + '/api/sources/' + ref + (patient ? '?patient=' + encodeURIComponent(patient) : '')).then(function (r) {
     if (!r.ok) throw new Error(r.status === 404 ? 'This note is not in the chart.' : 'The note could not be loaded (' + r.status + ').');
     return r.json();

@@ -1,0 +1,20 @@
+EXAM: CT ANGIOGRAPHY CHEST (PE PROTOCOL)   DATE: 12/11/2020 21:47
+CLINICAL HISTORY: 49M cough, fever, pleuritic R chest pain, tachycardia. Eval PE.
+TECHNIQUE: CTA chest after IV contrast, PE protocol. Coronal/sagittal reformats.
+COMPARISON: Chest radiograph same day.
+
+FINDINGS:
+PULMONARY ARTERIES: Filling defects in the right lower lobe segmental arteries (posterior and lateral basal). No central or saddle embolus. Main PA 2.6 cm.
+RIGHT HEART: RV/LV ratio 0.8. No septal bowing. No reflux into the IVC.
+LUNGS: Consolidation right lower lobe with air bronchograms. Mild bronchial wall thickening. No cavitation. Left lung clear.
+PLEURA: Small right pleural effusion.
+MEDIASTINUM: Few subcentimeter mediastinal nodes, likely reactive.
+UPPER ABDOMEN: Unremarkable.
+BONES: No suspicious lesion.
+
+IMPRESSION:
+1. Acute pulmonary emboli in the right lower lobe segmental arteries. No CT evidence of right heart strain.
+2. Right lower lobe pneumonia with small right pleural effusion.
+
+Critical result called to Dr. Okonkwo-Marsh 21:55.
+Electronically signed: Henrik Salvesen-Adeyemi, MD

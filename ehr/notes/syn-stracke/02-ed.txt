@@ -9,7 +9,7 @@ CC: SOB, low O2
 
 HPI: 47M p/w SOB x1d, SpO2 88% on home pulse ox. Reports he went to an urgent care "last week, Thursday or Friday" for R calf pain, "they did an ultrasound and said I have a clot" and started "a blood thinner, starts with X?". Has been taking it BID. Bottle not with him. NO record of this visit or rx in our system; pharmacy fill hx pending. Prior LLE DVT 2020 (w/ COVID, completed 3 mo AC).
 
-PMH: DVT 2020 (provoked), COVID 2020, appendectomy 2003, concussion 2023, chronic sinusitis
+PMH: DVT 2020 (provoked), COVID 2020, appendectomy 2003, concussion 2023, chronic sinusitis, follicular lymphoma (observation, no tx)
 Meds: ?anticoagulant (pt report, unverified), albuterol prn
 All: NKDA
 

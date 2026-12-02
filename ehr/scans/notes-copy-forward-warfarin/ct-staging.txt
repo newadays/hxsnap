@@ -1,0 +1,20 @@
+style: fax
+fax_header: FROM: RIVERBEND IMAGING  FAX 555-0164   03/28/2022 10:31
+pages: 1
+
+RIVERBEND IMAGING CENTER (fictional)
+CT ABDOMEN AND PELVIS WITH CONTRAST
+
+PATIENT: FAIRWEATHER, GLENDA       DOB: 06/21/1964
+DATE OF EXAM: 03/22/2022
+HISTORY: Endometrial adenocarcinoma on biopsy. Staging.
+
+FINDINGS: Uterus enlarged with thickened heterogeneous
+endometrium. No pelvic or retroperitoneal adenopathy.
+Ovaries unremarkable. No ascites. Liver without lesion.
+Lung bases clear.
+
+IMPRESSION: Endometrial thickening consistent with known
+malignancy. No adenopathy or distant metastasis.
+
+Signed: Olusegun Pettersson, MD

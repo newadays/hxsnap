@@ -12,9 +12,9 @@ HPI:
 
 ROS: + SOB, + CP. Neg fever, hemoptysis, leg pain. All else neg.
 
-PMH: DVT LLE 2015 - completed tx; tobacco use
-PSH: tonsillectomy
-Meds: none
+PMH: DVT LLE 2015 - completed tx; tobacco use; asthma; R testicular seminoma 2018 (orchiectomy, surveillance done)
+PSH: tonsillectomy, R orchiectomy 2018
+Meds: albuterol prn
 Allergies: NKDA
 Social: smokes ~1/2 ppd (restarted 2019), EtOH weekends, warehouse manager
 FHx: aunt w/ "blood clots" (unclear)

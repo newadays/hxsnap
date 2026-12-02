@@ -1,0 +1,21 @@
+style: fax
+fax_header: FROM: RIVERBEND IMAGING  FAX 555-0164   01/22/2024 13:48
+pages: 1
+
+RIVERBEND IMAGING CENTER (fictional)
+ULTRASOUND THYROID
+
+PATIENT: PETROV, SANDRA           DOB: 12/12/1975
+DATE OF EXAM: 01/16/2024
+HISTORY: Palpable R neck nodule.
+
+FINDINGS: Right lobe 5.1 x 1.9 x 1.8 cm. Solid hypoechoic
+nodule, right mid lobe, 1.7 x 1.4 x 1.5 cm, irregular margin,
+punctate echogenic foci. ACR TI-RADS 5.
+Left lobe 4.6 cm, no nodules. Isthmus 3 mm.
+Cervical nodes: none abnormal.
+
+IMPRESSION: 1.7 cm TI-RADS 5 right thyroid nodule.
+FNA recommended.
+
+Signed: Olusegun Pettersson, MD

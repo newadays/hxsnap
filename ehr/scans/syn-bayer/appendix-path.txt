@@ -1,0 +1,21 @@
+style: fax
+fax_header: FROM: MERIDIAN REFERENCE LAB  FAX 555-0144   07/29/2016 10:44
+pages: 1
+
+MERIDIAN REFERENCE PATHOLOGY (fictional)
+SURGICAL PATHOLOGY REPORT
+
+PATIENT: BAYER, EFREN              DOB: 12/19/1979
+ACCESSION: MR16-33019              COLLECTED: 07/22/2016
+SPECIMEN: Appendix, laparoscopic appendectomy
+
+DIAGNOSIS:
+- ACUTE SUPPURATIVE APPENDICITIS.
+- WELL-DIFFERENTIATED NEUROENDOCRINE TUMOR (CARCINOID),
+  appendiceal tip, 0.8 cm, grade 1 (Ki-67 <2%).
+- Confined to the appendix; no mesoappendiceal invasion.
+- Margin (base) negative. pT1a.
+
+Comment: tumors <1 cm at the tip are cured by appendectomy.
+
+Electronically signed: Petra Lindqvist-Obuya, MD

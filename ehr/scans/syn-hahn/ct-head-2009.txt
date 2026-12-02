@@ -1,0 +1,20 @@
+style: fax
+fax_header: FROM: ST ALDRIC COMMUNITY HOSP  FAX 555-0108   06/19/2009 09:31
+pages: 1
+
+ST. ALDRIC COMMUNITY HOSPITAL (fictional) - RADIOLOGY
+CT HEAD WITHOUT CONTRAST
+
+PATIENT: HAHN, WARD               DOB: 08/08/1979
+DATE: 06/14/2009
+HISTORY: MVC, restrained passenger, brief LOC.
+
+FINDINGS: No intracranial hemorrhage, mass effect or
+midline shift. Gray-white differentiation preserved.
+Ventricles normal. Small left frontal scalp contusion.
+No calvarial fracture. Mild mucosal thickening in the
+maxillary sinuses.
+
+IMPRESSION: No acute intracranial abnormality.
+
+Signed: Emmerich Dahlberg-Osei, MD

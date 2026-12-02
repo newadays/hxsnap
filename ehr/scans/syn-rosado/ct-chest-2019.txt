@@ -1,0 +1,21 @@
+style: fax
+fax_header: FROM: RIVERBEND IMAGING  FAX 555-0164   04/08/2019 12:12
+pages: 1
+
+RIVERBEND IMAGING CENTER (fictional)
+CT CHEST WITHOUT CONTRAST
+
+PATIENT: ROSADO, JAVIER           DOB: 09/24/1960
+DATE OF EXAM: 04/02/2019
+HISTORY: Positive QuantiFERON. Refugee, born abroad.
+COMPARISON: None.
+
+FINDINGS: 7 mm calcified granuloma, right upper lobe apex.
+Calcified right hilar node. No cavitation, consolidation,
+tree-in-bud or effusion. Post-CABG sternotomy wires.
+Coronary calcification and grafts.
+
+IMPRESSION: Calcified granulomatous disease (healed),
+right upper lobe and hilum. No CT evidence of active TB.
+
+Signed: Olusegun Pettersson, MD

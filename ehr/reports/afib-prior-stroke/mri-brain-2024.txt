@@ -1,0 +1,18 @@
+EXAM: MRI BRAIN WITHOUT CONTRAST   DATE: 03/03/2024 07:15
+CLINICAL HISTORY: 75F AF, L MCA M1 occlusion s/p thrombectomy 3/2/2024. Infarct extent.
+TECHNIQUE: DWI, ADC, FLAIR, T1, T2, SWI, MRA head (TOF).
+COMPARISON: CT/CTA head 03/02/2024.
+
+FINDINGS:
+Restricted diffusion in the left insula and left frontal operculum, 2.4 cm in aggregate, with corresponding FLAIR hyperintensity. No restricted diffusion elsewhere.
+SWI: no hemorrhagic transformation. Few punctate chronic microhemorrhages in the right cerebellum.
+White matter: moderate periventricular and deep FLAIR hyperintensities (Fazekas 2).
+MRA: left M1 recanalized. No other large vessel occlusion.
+Ventricles and sulci: age-appropriate volume loss.
+
+IMPRESSION:
+1. Acute infarcts in the left insula and left frontal operculum (left MCA territory). No hemorrhagic transformation.
+2. Recanalized left M1 after thrombectomy.
+3. Moderate chronic small vessel ischemic disease.
+
+Electronically signed: Anneliese Okafor-Brandt, MD
