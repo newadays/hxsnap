@@ -54,6 +54,44 @@
     return out;
   }
 
+  /* Citations. The briefing's docs map (ref -> {title, date, cited, scan}) names each note a line
+     cites, so a citation reads "ED note · Nov 27, 2026" or "Scan p.2 · Outside operative report",
+     not "Note". Briefings from before the map have none: the citation stays "Note". */
+  var KINDS = [[/emergency/i, 'ED note'], [/discharge/i, 'Discharge summary'], [/progress/i, 'Progress note'], [/operati/i, 'Operative note'],
+    [/consult/i, 'Consult note'], [/patholog/i, 'Pathology report'], [/imaging|radiolog/i, 'Imaging report']];
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function shortDate(iso) { var x = String(iso || '').slice(0, 10).split('-'); return x.length === 3 ? MON[+x[1] - 1] + ' ' + (+x[2]) + ', ' + x[0] : ''; }
+  /* The scan page a line's quote is on (0 when not known). */
+  function page(d, quote) {
+    if (!d || !d.scan || !quote) return 0;
+    var qs = String(quote).split(' … ');
+    for (var i = 0; i < qs.length; i++) if (d.scan.quotePage && d.scan.quotePage[qs[i]]) return d.scan.quotePage[qs[i]];
+    return 0;
+  }
+  function docLabel(d, quote, withDate) {
+    if (!d) return 'Note';
+    var p = page(d, quote), when = withDate && d.date ? ' · ' + shortDate(d.date) : '';
+    if (d.scan) return 'Scan' + (p ? ' p.' + p : '') + ' · ' + d.title + when;
+    var kind = d.title || 'Note';
+    for (var i = 0; i < KINDS.length; i++) if (KINDS[i][0].test(kind)) { kind = KINDS[i][1]; break; }
+    return kind + (d.date ? ' · ' + shortDate(d.date) : '');
+  }
+  /* The notes and scans the history stands on: those cited by the lines its fact ids name, newest
+     first, each with the quote that cites it (for the scan page). */
+  function sources(b, factRefs) {
+    var u = used(factRefs, b), docs = (b && b.docs) || {}, seen = {}, out = [];
+    function add(it) { (it.src || []).forEach(function (r) { if (docs[r] && !seen[r]) { seen[r] = true; out.push({ ref: r, doc: docs[r], quote: it.quote || '' }); } }); }
+    ((b && b.sections) || []).forEach(function (s) { (s.items || []).forEach(function (it, i) { if (u[s.key + ':' + i]) add(it); }); });
+    ((b && b.discrepancies) || []).forEach(function (d, i) { if (u['conflict:' + i]) add(d); });
+    return out.sort(function (x, y) { return String(y.doc.date).localeCompare(String(x.doc.date)); });
+  }
+  /* Every note and scan HxSnap read for the study, newest first. */
+  function documents(b) {
+    var docs = (b && b.docs) || {};
+    return Object.keys(docs).map(function (r) { return { ref: r, doc: docs[r] }; })
+      .sort(function (x, y) { return String(y.doc.date).localeCompare(String(x.doc.date)); });
+  }
+
   /* One vocabulary for a study's state: Reading chart, Ready, Sent, Stopped (or nothing yet).
      srv: the API's status; local: {running, error, ready} from the page. */
   function status(srv, local) {
@@ -99,5 +137,5 @@
   /* A worklist row's marks from the API's {safety, conflicts}: the conflicts, which are pinned. */
   function marks(m) { return m ? { conflicts: m.conflicts || 0 } : null; }
 
-  root.HxGlance = { route: route, safety: safety, conflicts: conflicts, lineText: lineText, used: used, status: status, shortExam: shortExam, matches: matches, shortcut: shortcut, SHORTCUTS: SHORTCUTS, PREFIX: PREFIX, marks: marks };
+  root.HxGlance = { route: route, safety: safety, conflicts: conflicts, lineText: lineText, docLabel: docLabel, page: page, sources: sources, documents: documents, used: used, status: status, shortExam: shortExam, matches: matches, shortcut: shortcut, SHORTCUTS: SHORTCUTS, PREFIX: PREFIX, marks: marks };
 })(typeof window !== 'undefined' ? window : globalThis);

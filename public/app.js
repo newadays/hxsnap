@@ -33,6 +33,7 @@ var STORE = {
 var S = {
   user: HxAuth.user(),           // the signed-in user (auth.js): {user, name, role}
   done: null,                   // acc -> true once HxSnap has finished reading the chart
+  quotes: true,                 // the notes' words shown under each fact (Hide quotes turns them off)
   drafts: null,                 // acc -> {text, origin}: the current history
   sent: null,                   // acc -> {text, at}: sent by this page (no interface engine)
   audit: null,                  // acc -> [{t, actor, to, action, stage, detail}] (Replay; Live reads the API)
@@ -168,15 +169,27 @@ function hl(json) {
           .replace(/:\s(&quot;.*?&quot;)/g, ': <span class="s">$1</span>')
           .replace(/:\s(-?\d+\.?\d*)/g, ': <span class="n">$1</span>');
 }
-function srcChips(refs, fact) {
+function curDocs() { try { return (S.cur && exam(S.cur) || {}).docs || {}; } catch (e) { return {}; } }
+/* A note's citation: a link to the note itself, named by kind and date ("ED note · Nov 27, 2026")
+   or scan page, that opens it with the cited words marked. */
+function docChip(ref, fact, quote, withDate) {
+  var d = curDocs()[ref];
+  return '<button type="button" class="src doc' + (d && d.scan ? ' scan' : '') + '" data-src="' + esc(ref) + '" data-all="' + esc(ref) + '"' + (fact ? ' data-fact="' + esc(fact) + '"' : '') +
+    ' title="Open the ' + (d && d.scan ? 'scanned document' : 'note') + ', cited words marked">' + IC.doc + esc(HxGlance.docLabel(d, quote, withDate)) + '</button>';
+}
+function srcChips(refs, fact, quote) {
   if (!refs || !refs.length) return '';
-  var groups = {};
-  refs.forEach(function (r) { var t = r.split('/')[0]; (groups[t] = groups[t] || []).push(r); });
+  var groups = {}, docs = curDocs(), notes = [];
+  refs.forEach(function (r) {
+    var t = r.split('/')[0];
+    if (t === 'DocumentReference' && docs[r]) { notes.push(r); return; }
+    (groups[t] = groups[t] || []).push(r);
+  });
   var label = { Condition: 'Condition', Observation: 'Lab', Procedure: 'Procedure', MedicationRequest: 'Medication', Encounter: 'Encounter', DocumentReference: 'Note', Device: 'Device' };
   return '<span class="srcs">' + Object.keys(groups).map(function (t) {
     var g = groups[t];
     return '<button type="button" class="src" data-src="' + esc(g[g.length - 1]) + '" data-all="' + esc(g.join(' ')) + '"' + (fact ? ' data-fact="' + esc(fact) + '"' : '') + ' title="Open the source record">' + esc(label[t] || t) + (g.length > 1 ? ' ×' + g.length : '') + '</button>';
-  }).join('') + '</span>';
+  }).join('') + notes.map(function (r) { return docChip(r, fact, quote); }).join('') + '</span>';
 }
 function spark(points, ref, w, h) {
   w = w || 92; h = h || 26;
@@ -570,7 +583,7 @@ function pinsHtml(acc) {
   if (!cs.length) return '';
   var used = usedLines(acc);
   return '<div class="pins"><h3 class="label">Conflicts between records</h3><ul aria-label="Conflicts between records">' + cs.map(function (d, i) {
-    return '<li class="pin conflict' + (used['conflict:' + i] ? ' used' : '') + '" data-line="conflict:' + i + '"><span class="t">' + IC.alert + esc(d.text) + '</span>' + srcChips(d.src, d.text) + '</li>';
+    return '<li class="pin conflict' + (used['conflict:' + i] ? ' used' : '') + '" data-line="conflict:' + i + '"><span class="t">' + IC.alert + esc(d.text) + '</span>' + srcChips(d.src, d.text, d.quote) + '</li>';
   }).join('') + '</ul></div>';
 }
 /* The briefing lines the current history cites (glance.js maps the API's fact ids). */
@@ -641,6 +654,9 @@ function hxBody(acc) {
   // Sent after the report was opened: the report keeps its earlier text, so copying is the way in.
   var late = live() && D.ehr && dl && dl.current && FC.open === acc && FC.openedAt && dl.t > FC.openedAt;
   if (d.text) out += '<div class="row"><button type="button" class="btn small' + (late ? ' primary' : '') + '" data-act="copy">Copy</button>' + deliveryText(acc) + '</div>';
+  // The notes and scans this history stands on, each a link to the note itself.
+  var srcs = d.text ? HxGlance.sources(exam(acc), m.refs) : [];
+  if (srcs.length) out += '<div class="srcline"><span class="lab">Sources</span>' + srcs.map(function (x) { return docChip(x.ref, '', x.quote, true); }).join('') + '</div>';
   var vs = m.versions || [];
   if (vs.length > 1) {
     out += '<details class="vers"' + (S.versOpen ? ' open' : '') + '><summary>' + plural(vs.length, 'version') + '</summary><ol class="vlist">' + vs.map(function (v) {
@@ -673,7 +689,7 @@ function askHtml(acc) {
   if (a.pending) return '<p class="hint">Looking in the verified facts…</p>';
   if (a.error) return '<div class="answer err" role="alert">' + esc(a.error) + '</div>';
   return '<div class="answer"><p class="flabel">“' + esc(a.question) + '”</p><p>' + esc(a.answer) + '</p>' +
-    (a.facts.length ? '<div class="items">' + a.facts.map(function (f) { return '<div class="it"><span class="t">' + esc(f.text) + '</span>' + srcChips(f.src, f.text) + '</div>'; }).join('') + '</div>' : '') +
+    (a.facts.length ? '<div class="items">' + a.facts.map(function (f) { return '<div class="it"><span class="t">' + esc(f.text) + '</span>' + srcChips(f.src, f.text, f.quote) + '</div>'; }).join('') + '</div>' : '') +
     '<div class="row">' + (a.found ? '<button type="button" class="btn small" data-act="add-answer">Add to the history</button>' : '<span class="hint">Not in the verified facts.</span><button type="button" class="btn small" data-act="search-chart" title="Run HxSnap again with this as the focus: it searches the whole chart and writes a new version">Search the whole chart</button>') + '</div></div>';
 }
 function ctxHtml(acc) {
@@ -760,13 +776,17 @@ function ctxFacts(e) {
         if (pinnedHere(s, it)) return '';
         // A fact from a note shows the words it stands on.
         var q = it.quote ? '<span class="quote" title="The note’s words, checked by code">“' + esc(it.quote) + '”</span>' : '';
-        return '<div class="it' + (it.flag ? ' flag' : '') + (used[s.key + ':' + n] ? ' used' : '') + '" data-line="' + s.key + ':' + n + '"><span class="t">' + esc(s.key === 'safety' ? HxGlance.lineText(it, sf) : it.text) + q + '</span>' + srcChips(it.src, it.text) + '</div>';
+        return '<div class="it' + (it.flag ? ' flag' : '') + (used[s.key + ':' + n] ? ' used' : '') + '" data-line="' + s.key + ':' + n + '"><span class="t">' + esc(s.key === 'safety' ? HxGlance.lineText(it, sf) : it.text) + q + '</span>' + srcChips(it.src, it.text, it.quote) + '</div>';
       }).join('');
     }
     var shown = s.items.filter(function (it) { return !pinnedHere(s, it); }).length;
     return '<details class="sec"' + (i < 3 && s.key !== 'safety' ? ' open' : '') + '><summary>' + esc(TITLE[s.key] || s.title) + ' <span class="cnt">' + shown + '</span></summary><div class="items">' + body + '</div></details>';
   }).join('') + (empty.length ? '<p class="none-in">Nothing relevant in ' + esc(empty.join(', ').toLowerCase()) + '.</p>' : '');
-  return callouts + secs +
+  var docs = HxGlance.documents(e);
+  var docList = docs.length ? '<details class="sec docs"><summary>Documents read <span class="cnt">' + docs.length + '</span></summary><div class="items">' + docs.map(function (x) {
+    return '<div class="it"><span class="t">' + esc(x.doc.title) + (x.doc.cited ? '' : ' <span class="muted">· not cited</span>') + '</span><span class="srcs">' + docChip(x.ref, '', '', true) + '</span></div>';
+  }).join('') + '</div></details>' : '';
+  return callouts + secs + docList +
     '<details class="leftout"><summary>' + plural(e.leftOutCount, 'condition') + ' left out as not relevant' + '</summary><ul>' + e.leftOut.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>';
 }
 

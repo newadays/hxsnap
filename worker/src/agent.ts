@@ -87,6 +87,17 @@ export interface Briefing {
 	kept: number;
 	technique: string;
 	metrics: { resourceTypes: number; screened: number; kept: number };
+	/** The notes and scanned documents the agent read, by ref, for the citations' labels and the
+	    Documents list: cited when a line here relies on it; a scan's page for each quote. */
+	docs?: Record<string, BriefingDoc>;
+}
+
+export interface BriefingDoc {
+	title: string;
+	date: string;
+	cited: boolean;
+	/** Scanned (OCR text): its pages, and the page each quoted passage is on. */
+	scan?: { pages: number; quotePage: Record<string, number> };
 }
 
 export type AgentEvent =
@@ -756,7 +767,30 @@ class Run {
 			kept: keptCount,
 			technique: technique(this.order),
 			metrics: { resourceTypes: REL_TYPES.filter((t) => this.manifest.counts[t]).length, screened, kept: keptCount },
+			docs: this.docs([...sections.flatMap((s): { src: string[]; quote?: string }[] => s.items), ...this.conflicts]),
 		};
+	}
+
+	/** Every note read, with its title and date, whether a line cites it, and for a scan the page
+	    each quote is on (scanText labels pages "[page N of M · OCR …]"). */
+	private docs(items: { src: string[]; quote?: string }[]): Record<string, BriefingDoc> {
+		const out: Record<string, BriefingDoc> = {};
+		for (const [ref, text] of this.notes) {
+			const rec = this.seen.get(ref);
+			const doc: BriefingDoc = { title: rec?.display ?? 'Note', date: rec?.date ?? '', cited: false };
+			const pages = text.split(/^\[page (\d+) of \d+[^\]]*\]\n?/m);
+			if (pages.length > 1) doc.scan = { pages: (pages.length - 1) / 2, quotePage: {} };
+			for (const it of items) {
+				if (!it.src.includes(ref)) continue;
+				doc.cited = true;
+				if (!doc.scan || !it.quote) continue;
+				for (const q of it.quote.split(' … ')) {
+					for (let i = 1; i < pages.length; i += 2) if (quoteIn(q, pages[i + 1])) { doc.scan.quotePage[q] = Number(pages[i]); break; }
+				}
+			}
+			out[ref] = doc;
+		}
+		return out;
 	}
 
 	private async sendBriefing(b: Briefing) {

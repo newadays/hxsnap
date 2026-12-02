@@ -405,6 +405,11 @@ describe('facts from notes', () => {
 		expect((section(briefing!, 'imaging') as Item[]).map((i) => i.text)).toEqual(['Hypertension · date not documented (mentioned in a note; report not in chart)']);
 		expect(summary.dropped.map((d) => d.text)).toContain('CT head · date not documented');
 		expect(briefingFacts(briefing!, { birthDate: '1960-01-01', gender: 'male' }).map((f) => f.id)).toContain('I1');
+		// The note it cites is listed for the citations' labels, marked cited, with its date.
+		const doc = Object.entries(briefing!.docs!).find(([, d]) => d.cited)!;
+		expect(doc[0]).toMatch(/^DocumentReference\//);
+		expect(doc[1].date).toMatch(/^\d{4}-\d{2}-\d{2}/);
+		expect(doc[1].scan).toBeUndefined();
 	});
 
 	it('sends rejected facts back once with the reasons, and keeps a repair that passes the same checks', async () => {

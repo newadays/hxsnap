@@ -27,6 +27,10 @@
   --bg:#15181c;--card:#1d2126;--line:#2e343b;--text:#e7eaee;--muted:#9aa3ad;
   --blue:#8fc6f5;--blue-soft:#1b2a3a;--flag:#f0b46a;--flag-soft:#2e2418;--ok:#6fd39b;color-scheme:dark}
 *{box-sizing:border-box}
+.srcline{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin-top:10px;font-size:12.5px}
+.srcline .lab{color:var(--muted);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:11px}
+.nlink{color:var(--blue);text-decoration:underline;text-underline-offset:2px}
+.nlink.scan{text-decoration-style:dashed}
 body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
 header{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg)}
 .mark{width:20px;height:20px;border-radius:5px;background:var(--blue);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:12px}
@@ -136,6 +140,7 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
     html += '<section class="card"><h2>Clinical history <span class="status ' + st.cls + '">' + esc(st.text || 'Not written yet') + '</span></h2>' +
       (text ? '<div class="hx" id="hx">' + esc(text) + '</div><div class="row"><button type="button" class="primary" id="copy">Copy</button>' +
         '<a class="btn" href="index.html#reading-' + encodeURIComponent(o.acc) + '" target="hxsnap" rel="noopener">Open in HxSnap ↗</a></div>' +
+        (b ? sourcesHtml(b) : '') +
         (data.status === 'Agent running' ? '<p class="sub" style="margin:8px 0 0">Rewriting…</p>' : '<div class="steer" role="group" aria-label="Rewrite"><span class="lab">Rewrite</span>' + REWRITES.map(function (r) { return '<button type="button" data-steer="' + esc(r[1]) + '" data-how="' + (r[2] ? 'rewrite' : 'steer') + '">' + esc(r[0]) + '</button>'; }).join('') + '</div>')
         : '<p class="sub">Not written yet.' + (data.error ? ' ' + esc(data.error.message || '') : '') + '</p><div class="row"><button type="button" id="run">Read the chart</button>' +
           '<a class="btn" href="index.html#reading-' + encodeURIComponent(o.acc) + '" target="hxsnap" rel="noopener">Open in HxSnap ↗</a></div>') + '</section>';
@@ -145,6 +150,23 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
     var box = $('q'), typed = box ? box.value : '', focused = box && document.activeElement === box;
     m.innerHTML = html;
     if (typed && $('q')) { $('q').value = typed; if (focused) $('q').focus(); }
+  }
+
+  /* A citation: a link to the note itself (note.html), named by kind and date or scan page, opened
+     beside the panel with the cited words marked. */
+  function noteLink(ref, quote, withDate) {
+    var b = data && data.briefing, d = b && b.docs ? b.docs[ref] : null;
+    if (!d) return '';
+    var url = 'note.html?ref=' + encodeURIComponent(ref) + (data.patient && data.patient.id ? '&patient=' + encodeURIComponent(data.patient.id) : '') +
+      String(quote || '').split(' … ').filter(Boolean).map(function (x) { return '&q=' + encodeURIComponent(x); }).join('');
+    return '<a class="nlink' + (d.scan ? ' scan' : '') + '" href="' + esc(url) + '" target="hxnote" rel="noopener" title="Open the ' + (d.scan ? 'scanned document' : 'note') + ', cited words marked">' + esc(HxGlance.docLabel(d, quote, withDate)) + ' ↗</a>';
+  }
+  /* The notes and scans the history stands on (its fact ids, when they belong to the text shown). */
+  function sourcesHtml(b) {
+    var h = data.history || {}, d = data.draft || {};
+    var refs = h.text && (!d.text || d.text === h.text) ? h.fact_refs : d.fact_refs || null;
+    var srcs = HxGlance.sources(b, refs);
+    return srcs.length ? '<div class="srcline"><span class="lab">Sources</span>' + srcs.map(function (x) { return noteLink(x.ref, x.quote, true); }).join('') + '</div>' : '';
   }
 
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -168,7 +190,8 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
         out += '<div class="a' + (x.a.found ? '' : ' none') + '">' + esc(x.a.answer) + '</div>';
         if ((x.a.facts || []).length) out += '<ol>' + x.a.facts.map(function (f) {
           var n = (f.src || []).length;
-          return '<li>' + esc(f.text) + (n ? ' · ' + n + ' record' + (n === 1 ? '' : 's') : '') + '</li>'; }).join('') + '</ol>';
+          var links = (f.src || []).map(function (r) { return noteLink(r, f.quote); }).filter(Boolean);
+          return '<li>' + esc(f.text) + (links.length ? ' ' + links.join(' ') : n ? ' · ' + n + ' record' + (n === 1 ? '' : 's') : '') + '</li>'; }).join('') + '</ol>';
       }
       return out + '</div>';
     }).join('') +

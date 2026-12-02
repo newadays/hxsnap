@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import '../../public/glance.js';
 
+type Doc = { title: string; date: string; cited: boolean; scan?: { pages: number; quotePage: Record<string, number> } };
 type Briefing = { sections: { key: string; items: { text?: string; lab?: string; flag?: boolean }[] }[]; discrepancies: { text: string }[] };
 const G = (globalThis as unknown as {
 	HxGlance: {
@@ -18,6 +19,9 @@ const G = (globalThis as unknown as {
 		matches(q: string, fields: string[]): boolean;
 		shortcut(ev: { key: string; ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean; inField?: boolean }): string | null;
 		marks(m: { safety: { text: string; flag: boolean }[]; conflicts: number } | null): { conflicts: number } | null;
+		docLabel(d: Doc | undefined, quote?: string, withDate?: boolean): string;
+		sources(b: unknown, refs: string[] | null): { ref: string; quote: string }[];
+		documents(b: unknown): { ref: string }[];
 	};
 }).HxGlance;
 
@@ -139,5 +143,33 @@ describe('worklist marks', () => {
 		const safety = (B.sections.find((s) => s.key === 'safety')!.items as { text: string; flag?: boolean }[]).map((i) => ({ text: i.text, flag: !!i.flag }));
 		expect(G.marks({ safety, conflicts: 2 })).toEqual({ conflicts: 2 });
 		expect(G.marks(null)).toBeNull();
+	});
+});
+
+describe('citations', () => {
+	const ED: Doc = { title: 'Emergency department note', date: '2026-11-27T08:31:00Z', cited: true };
+	const SCAN: Doc = { title: 'Outside operative report', date: '2003-12-29', cited: true, scan: { pages: 2, quotePage: { 'laparoscopic appendectomy': 2 } } };
+	const OLD: Doc = { title: 'Progress note', date: '2021-06-08', cited: false };
+	const b = {
+		sections: [
+			{ key: 'history', items: [{ text: 'Prior PE', src: ['DocumentReference/ed'], quote: 'hx PE 2020' }] },
+			{ key: 'procedures', items: [{ text: 'Appendectomy', src: ['DocumentReference/scan', 'Procedure/x'], quote: 'Findings … laparoscopic appendectomy' }] },
+		],
+		discrepancies: [],
+		docs: { 'DocumentReference/ed': ED, 'DocumentReference/scan': SCAN, 'DocumentReference/old': OLD },
+	};
+
+	it('names a note by its kind and date, and a scan by the page its quote is on', () => {
+		expect(G.docLabel(ED)).toBe('ED note · Nov 27, 2026');
+		expect(G.docLabel(SCAN, 'Findings … laparoscopic appendectomy')).toBe('Scan p.2 · Outside operative report');
+		expect(G.docLabel(SCAN, 'not on any page', true)).toBe('Scan · Outside operative report · Dec 29, 2003');
+		expect(G.docLabel(undefined)).toBe('Note'); // a briefing from before the docs map
+	});
+
+	it('lists the documents the history stands on, newest first, and every document read', () => {
+		expect(G.sources(b, ['P', 'H1', 'R1', 'Q']).map((x) => x.ref)).toEqual(['DocumentReference/ed', 'DocumentReference/scan']);
+		expect(G.sources(b, ['P', 'R1']).map((x) => x.quote)).toEqual(['Findings … laparoscopic appendectomy']);
+		expect(G.sources(b, null)).toEqual([]);
+		expect(G.documents(b).map((x) => x.ref)).toEqual(['DocumentReference/ed', 'DocumentReference/old', 'DocumentReference/scan']);
 	});
 });

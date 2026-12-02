@@ -250,6 +250,12 @@ details.sec[open] > summary::after{transform:rotate(-135deg);margin-bottom:-2px}
 .srcs{display:flex;gap:4px;flex-wrap:wrap}
 .src{padding:1px 8px;border-radius:999px;border:1px solid var(--blue-mid);background:var(--blue-soft);color:var(--blue-strong);font-size:12.5px;font-weight:600;min-height:24px}
 .src:hover{border-color:var(--blue)}
+.src.doc{display:inline-flex;align-items:center;gap:4px;background:none;border-color:transparent;text-decoration:underline;text-underline-offset:2px;padding:1px 4px}
+.src.doc svg{width:14px;height:14px;flex:none}
+.src.doc:hover{border-color:var(--blue-mid);background:var(--blue-soft)}
+.src.doc.scan{border:1px dashed var(--blue-mid);text-decoration:none}
+.srcline{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;margin-top:10px;font-size:12.5px}
+.srcline .lab{color:var(--muted);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:11.5px;margin-right:2px}
 .lab{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;font-size:14px;padding:4px 0}
 .lab .v{font-family:var(--mono);font-size:13px;text-align:right;white-space:nowrap}
 .lab > span:first-child .muted{display:block}
