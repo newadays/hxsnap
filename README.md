@@ -42,7 +42,7 @@ sends a short Clinical History to the dictation system:
   the quick questions the widget shows, and sees on a real study what the model is told.
   Administrators edit the prompts rule by rule (safety rules are locked, every save is a version
   to go back to), each subspecialty's standards, institution guidance and the model
-  (`settings.html`).
+  (`settings.html`). Light or dark appearance (light by default) is in the account menu.
 
 **The model decides relevance; code checks every fact.** How, and why:
 [docs/design.md](docs/design.md).

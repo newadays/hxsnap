@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="HxSnap: an agent that reads the EHR when a radiology study opens and writes an exam-specific clinical history. Synthetic Synthea data.">
 <meta name="theme-color" content="#F7F6F3">
+<script src="theme.js"></script>
 <title>HxSnap Prototype</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,6 +29,36 @@
   --mono:'Newsreader','Iowan Old Style',Georgia,serif; --code:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
   --r:14px; --shadow:0 1px 2px rgba(20,35,58,.04),0 6px 20px rgba(20,35,58,.05);
 }
+/* Dark (theme.js): v4's reading-room palette, today's type. Colors set outside the tokens follow. */
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#101214; --surface:#181B1E; --sunk:#0F1113; --line:#272B30; --line-strong:#3A4046;
+  --text:#ECEDEE; --muted:#A3A9AE; --faint:#7C838A;
+  --blue:#9CC7FF; --blue-strong:#C4DDFF; --blue-soft:#16202C; --blue-mid:#2C4664; --accent-ink:#0B1622;
+  --steel:#8AA6C8; --powder:#22303F;
+  --orange:#F0A35A; --orange-soft:#2A1F14;
+  --flag:#F5B759; --flag-soft:#231C10; --flag-line:#5A4A2A;
+  --ok:#8FD6A8; --ok-soft:#14261B;
+  --red:#FF9A8F; --red-soft:#2A1513;
+  --shadow:0 1px 2px rgba(0,0,0,.3);
+}
+:root[data-theme="dark"] .bar{background:rgba(16,18,20,.88)}
+:root[data-theme="dark"] .avatar,:root[data-theme="dark"] .umenu .avatar{color:var(--accent-ink)}
+:root[data-theme="dark"] .stage{background:radial-gradient(circle at 50% 0%,var(--surface) 0%,var(--sunk) 70%)}
+:root[data-theme="dark"] .node.ehr.on .tile{box-shadow:0 0 0 4px var(--orange-soft),0 8px 24px rgba(0,0,0,.4)}
+:root[data-theme="dark"] .chip.now{border-color:var(--blue-mid);color:var(--blue-strong)}
+:root[data-theme="dark"] .chip.now.ehr{background:var(--orange-soft);border-color:#6A4A2A;color:var(--orange)}
+:root[data-theme="dark"] .payload .k,:root[data-theme="dark"] .raw .k{color:var(--blue)}
+:root[data-theme="dark"] .payload .s,:root[data-theme="dark"] .raw .s{color:var(--ok)}
+:root[data-theme="dark"] .payload .n,:root[data-theme="dark"] .raw .n{color:var(--flag)}
+:root[data-theme="dark"] .badge.ok{border-color:#2D5A3E}
+:root[data-theme="dark"] .drawer-bg{background:rgba(0,0,0,.5)}
+:root[data-theme="dark"] .skeleton span{background:linear-gradient(90deg,var(--line) 0%,var(--line-strong) 50%,var(--line) 100%);background-size:200% 100%}
+:root[data-theme="dark"] .callout.err{border-color:#5A2A25}
+:root[data-theme="dark"] mark.cite,:root[data-theme="dark"] .badge.cited{background:#4A3B12;border-color:#8A6A1F}
+:root[data-theme="dark"] mark.cite.cur{background:#6B531A;box-shadow:0 0 0 2px #8A6A1F}
+:root[data-theme="dark"] .mic.on,:root[data-theme="dark"] .report textarea.listening{border-color:#6A2E28}
+:root[data-theme="dark"] .scanpages img{background:#fff}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
 [hidden]{display:none!important}
@@ -452,6 +483,8 @@ details.sec[open] > summary::after{transform:rotate(-135deg);margin-bottom:-2px}
 .umenu-who span{font-size:12.5px;color:var(--muted)}
 .umenu-pop a,.umenu-pop button{display:block;text-align:left;padding:8px 10px;border-radius:8px;border:0;background:none;color:var(--text);text-decoration:none;font:inherit;font-size:14px}
 .umenu-pop a:hover,.umenu-pop button:hover{background:var(--blue-soft)}
+.umenu-theme{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;margin-top:4px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.umenu-pop .umenu-theme button{display:inline-block;padding:3px 9px;font-size:12px}
 .demo{margin-top:10px;padding:8px 11px;border:1px solid var(--line-strong);border-radius:10px;background:var(--sunk)}
 .demo summary{cursor:pointer;font-weight:600;font-size:13px}
 .demo .hint{display:block;margin:6px 0}

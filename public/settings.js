@@ -27,6 +27,10 @@
   document.getElementById('who').textContent = U.name + (ADMIN ? ' · Administrator' : ' · Radiologist');
   document.getElementById('av').textContent = U.name.split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase();
   document.getElementById('signout').addEventListener('click', HxAuth.signOut);
+  // Appearance: light (the default), dark or the system's (theme.js).
+  var themeSw = document.querySelector('.theme-sw');
+  themeSw.querySelector('input[value="' + HxTheme.get() + '"]').checked = true;
+  themeSw.addEventListener('change', function (e) { HxTheme.set(e.target.value); });
 
   /* ---------------------------------------------------------------- navigation */
   var SECTIONS = [

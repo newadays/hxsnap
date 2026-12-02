@@ -10,6 +10,21 @@
   --serif:'Newsreader','Iowan Old Style',Georgia,serif;
   --code:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
   --r:14px;--shadow:0 1px 2px rgba(20,35,58,.04),0 6px 20px rgba(20,35,58,.05);
+  --on-blue:#FFFFFF;--ink-bar:#14233A;
+}
+/* Dark (theme.js), as the workspace. */
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#101214;--surface:#181B1E;--sunk:#0F1113;--line:#272B30;--line-strong:#3A4046;
+  --text:#ECEDEE;--muted:#A3A9AE;--faint:#7C838A;
+  --blue:#9CC7FF;--blue-strong:#C4DDFF;--blue-soft:#16202C;--blue-mid:#2C4664;--accent-ink:#0B1622;
+  --steel:#8AA6C8;--powder:#22303F;
+  --orange:#F0A35A;--orange-soft:#2A1F14;
+  --flag:#F5B759;--flag-soft:#231C10;--flag-line:#5A4A2A;
+  --ok:#8FD6A8;--ok-soft:#14261B;
+  --red:#FF9A8F;--red-soft:#2A1513;
+  --shadow:0 1px 2px rgba(0,0,0,.3);
+  --on-blue:#0B1622;--ink-bar:#262B31;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -25,7 +40,7 @@ h1,h2,h3,p{margin:0}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 14px;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface);color:var(--text);font-weight:600;font-size:14px;text-decoration:none;line-height:1.2}
 .btn:hover{border-color:var(--blue-mid);background:var(--blue-soft)}
-.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}
 .btn.primary:hover{background:var(--blue-strong)}
 .btn.quiet{border-color:transparent;background:none;color:var(--blue)}
 .btn.quiet:hover{background:var(--blue-soft)}
