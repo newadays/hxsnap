@@ -17,7 +17,7 @@
  * ehr/scans/<key>/<name>.txt (outside reports, rendered as faxed scans by make_scans.py) and
  * ehr/priors.json, which scenarios.py loads with the rest. Review and commit them.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { REPO, loadWorkerModules } from './node-worker.mjs';
 
@@ -26,6 +26,7 @@ const opt = (name, dflt) => (args.includes(name) ? args[args.indexOf(name) + 1] 
 const FHIR = opt('--fhir', 'http://127.0.0.1:8080/fhir');
 const ONLY = new Set((opt('--only', '') || '').split(',').filter(Boolean));
 const FORCE = args.includes('--force');
+const claimed = new Set(); // patients whose priors a run is writing (see one())
 const MODEL = opt('--model', 'claude-opus-5-5');
 const BUDGET = Number(opt('--budget', '15'));
 
@@ -84,8 +85,11 @@ async function one(o) {
 	const pid = o.subject.reference.split('/')[1];
 	if (!acc || curated.has(pid) || (ONLY.size && !ONLY.has(acc))) return;
 	const key = `pri-${pid.slice(0, 8)}`;
-	if (manifest.some((m) => m.key === key) && !FORCE) return;
+	// One run per patient: a second order for the same patient, in flight at the same time, would
+	// write files the manifest never lists (and could overwrite the first run's).
+	if (claimed.has(key) || (manifest.some((m) => m.key === key) && !FORCE)) return;
 	if (spent >= BUDGET) return;
+	claimed.add(key);
 	const today = day(o.authoredOn);
 	const [pt, conds, encs, studies, procs] = await Promise.all([
 		(await fetch(`${FHIR}/Patient/${pid}`)).json(),
@@ -142,6 +146,9 @@ Write the prior imaging.`;
 		return;
 	}
 	const items = [], dropped = [];
+	// --force writes the patient's priors afresh, once the new ones are in hand: no file from an
+	// earlier run is left behind.
+	if (FORCE) for (const dir of ['reports', 'scans']) rmSync(join(REPO, 'ehr', dir, key), { recursive: true, force: true });
 	for (const [n, s] of (out.studies ?? []).entries()) {
 		const why = !cands.has(s.date) ? 'date not a candidate' : !/IMPRESSION/.test(s.text ?? '') ? 'no IMPRESSION' : !['report', 'scan'].includes(s.form) ? 'bad form' : !s.title ? 'no title' : '';
 		if (why) { dropped.push(`${s.title} ${s.date}: ${why}`); continue; }
@@ -159,7 +166,6 @@ Write the prior imaging.`;
 			items.push({ form: 'scan', title: `Outside ${s.title} report (faxed)`, date: s.date, filed, name: base });
 		}
 	}
-	if (manifest.some((m) => m.key === key) && !FORCE) return; // a second order for the same patient
 	const i = manifest.findIndex((m) => m.key === key);
 	const entry = { key, patient: pid, acc, name: [first, last], sex: pt.gender, born: pt.birthDate, items };
 	if (i >= 0) manifest[i] = entry; else manifest.push(entry);
