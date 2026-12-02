@@ -39,9 +39,11 @@ The model decides what is relevant; code checks every fact. Details: [docs/desig
 
 ## Try it
 
+- **Video:** [HxSnap in 90 seconds](https://hxsnap.pages.dev/video) (no sign-in).
 - **Public prototype:** https://hxsnap.pages.dev, a day in a simulated reading room. Sign in as
   `rad` / `demo` (radiologist) or `admin` / `demo` (administrator), or with the simulated single
-  sign-on.
+  sign-on, then **Try the reading room**: the dictation system and HxSnap side by side on one
+  page. Open a study in the dictation system and HxSnap follows it.
 - **Full simulated reading room:** a FHIR server with a Synthea cohort, HxSnap live on Claude,
   an HL7 interface engine, a simulated PowerScribe and a FHIRcast hub, on one machine. One
   command rebuilds it: [ehr/README.md](ehr/README.md). Place a **New test order** for one of the

@@ -255,11 +255,42 @@
       if (r.status === 404 || (r.ok && !/json/.test(r.headers.get('Content-Type') || ''))) return null;
       return r.ok ? r.json() : Promise.reject(new Error('the interface engine is not running'));
     }).then(function (box) {
-      if (!box) return;
+      if (!box) { fromHxSnap(); return; }
       $('conn').innerHTML = '<span class="dot" aria-hidden="true"></span>HL7 interface listening (MLLP)';
       (box.hl7 || []).forEach(function (m) { try { receive(m.msg, m.at); } catch (e) { /* skip */ } });
       setTimeout(poll, 5000);
     }).catch(function (e) { $('conn').textContent = 'HL7 interface: ' + e.message; setTimeout(poll, 15000); });
+  }
+  // With no interface engine (the public demo), ask HxSnap for today's studies that have a history
+  // and file each as the HL7 order an interface engine would have sent, STAT first, so a visitor
+  // can open a report straight away. The history is HxSnap's current version (steered or not).
+  var seeded = false;
+  function fromHxSnap() {
+    if (seeded || !X) return; seeded = true;
+    $('conn').textContent = 'No interface engine on this site: orders come from HxSnap\u2019s worklist';
+    var rank = { STAT: 0, Urgent: 1, Routine: 2 };
+    fetch(HxRoom.api + '/api/worklist', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (w) {
+      var list = (w.orders || []).filter(function (o) { return o.status === 'History ready' || o.status === 'Sent'; }).sort(function (a, b) {
+        return ((rank[a.priority] == null ? 3 : rank[a.priority]) - (rank[b.priority] == null ? 3 : rank[b.priority])) || String(a.time || '').localeCompare(String(b.time || ''));
+      });
+      // The worklist shows the newest arrival first, so the first study gets the latest time.
+      var base = Date.now(), i = 0;
+      function next() {
+        if (i >= list.length) return null;
+        var o = list[i], at = base - i * 60000; i++;
+        if (orders[o.acc]) return next();
+        return fetch(HxRoom.api + '/api/studies/' + encodeURIComponent(o.acc), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (st) {
+          var text = st && ((st.draft && st.draft.text) || (st.history && st.history.text));
+          if (!text) return;
+          var p = st.patient || o.patient || {}, name = String(p.name || '').trim(), cut = name.lastIndexOf(' ');
+          try {
+            receive(X.toOrm({ order: { acc: o.acc, exam: o.exam, indication: o.indication },
+              patient: { mrn: p.mrn, given: cut > 0 ? name.slice(0, cut) : name, family: cut > 0 ? name.slice(cut + 1) : '', birthDate: p.birthDate, sex: p.sex }, history: text }), at);
+          } catch (e) { /* skip a study that cannot be made into an order */ }
+        }, function () { /* skip it */ }).then(next);
+      }
+      for (var k = 0; k < 4; k++) next();
+    }).catch(function () { $('conn').textContent = 'No interface engine on this site, and HxSnap\u2019s worklist did not load: reload to try again'; });
   }
   poll();
   renderList();
