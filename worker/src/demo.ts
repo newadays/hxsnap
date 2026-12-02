@@ -26,8 +26,17 @@ export async function syncDemoOrders(bucket: R2Bucket): Promise<void> {
 		return;
 	}
 	if ('body' in obj && obj.body) {
-		const orders = (await (obj as R2ObjectBody).json()) as Order[];
-		ORDERS.splice(0, ORDERS.length, ...orders.filter((o) => o.acc && o.patientId && PROFILES[o.profile]));
+		let orders: Order[];
+		try {
+			orders = (await (obj as R2ObjectBody).json()) as Order[];
+			if (!Array.isArray(orders)) throw new Error('not a list');
+		} catch (e) {
+			// A broken upload must not take the API down: keep the orders in use and look again later.
+			console.error(`demo/orders.json is not a list of orders: ${(e as Error).message}`);
+			synced = { ...synced, at: Date.now() };
+			return;
+		}
+		ORDERS.splice(0, ORDERS.length, ...orders.filter((o) => o && o.acc && o.patientId && PROFILES[o.profile]));
 		synced = { at: Date.now(), etag: obj.etag, cohort: true };
 		return;
 	}

@@ -101,10 +101,12 @@ async function current(env: Env): Promise<Partial<Record<PromptKey, Saved>>> {
 	return out;
 }
 
-/** The prompts every run, rewrite and question uses now. */
+/** The prompts every run, rewrite and question uses now. An edit saved against an earlier
+ * PROMPT_VERSION is set aside (the settings page shows it as stale) until an administrator saves
+ * it again, so a prompt fix made in code is never silently overridden by an old edit. */
 export async function getPrompts(env: Env): Promise<SystemPrompts> {
 	const saved = await current(env);
-	const edited = KEYS.filter((k) => saved[k]?.segments);
+	const edited = KEYS.filter((k) => saved[k]?.segments && saved[k]!.segments!.base === PROMPT_VERSION);
 	if (!edited.length) return BUILTIN;
 	const p = { ...BUILTIN };
 	for (const k of edited) p[k] = compose(saved[k]!.segments!.segments);

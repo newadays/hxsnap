@@ -325,18 +325,18 @@ async function ssoCallback(request: Request, env: Env, url: URL): Promise<Respon
 	}
 	const user = String(c.preferred_username && !env.OIDC_ISSUER ? c.preferred_username : (c.email ?? c.sub ?? '')).slice(0, 120);
 	if (!user) return back('sso_error=' + encodeURIComponent('The identity provider sent no user'));
-	const s = await newSession(env, { user, name: String(c.name ?? c.email ?? user).slice(0, 80), role: roleFromClaims(env, c) }, 'sso');
-	// The page redeems a one-time code, so the session token never appears in a URL.
+	// The page redeems a one-time code for the session, so the token never appears in a URL; the
+	// session itself is made only then, so no raw token is ever stored.
 	const handoff = random(24);
-	await putPending(env, `handoff:${handoff}`, s);
+	await putPending(env, `handoff:${handoff}`, { user, name: String(c.name ?? c.email ?? user).slice(0, 80), role: roleFromClaims(env, c) });
 	return back(`sso=${handoff}`);
 }
 
 async function ssoRedeem(request: Request, env: Env): Promise<Response> {
 	const code = str(await readJson(request), 'code', { max: 100, required: true })!;
-	const s = await takePending(env, `handoff:${code}`);
-	if (!s) throw new HttpError(400, 'sso_failed', 'This sign-in expired or was already used. Start again.');
-	return json(s);
+	const u = await takePending<Omit<User, 'via'>>(env, `handoff:${code}`);
+	if (!u) throw new HttpError(400, 'sso_failed', 'This sign-in expired or was already used. Start again.');
+	return json(await newSession(env, u, 'sso'));
 }
 
 // ------------------------------------------------------------------ the simulated identity provider

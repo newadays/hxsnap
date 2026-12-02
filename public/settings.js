@@ -233,7 +233,7 @@
         '<div class="tabs" role="tablist">' + P.prompts.map(function (x) { return '<button type="button" role="tab" data-act="p-tab" data-k="' + x.key + '" aria-selected="' + (x.key === PK) + '">' + esc(x.name) + (x.edited ? ' ·  edited' : '') + '</button>'; }).join('') + '</div>' +
         '<section class="card"><div class="status">' + esc(p.about) + '</div><div class="status">' +
           (p.edited ? '<span class="tag">Edited</span> by ' + esc(p.version.by || 'someone') + ', ' + esc(when(p.version.t)) + (p.version.note ? ' · “' + esc(p.version.note) + '”' : '') : '<span class="tag green">Built-in</span> prompt version ' + esc(P.promptVersion)) +
-          (p.stale ? ' <span class="tag orange" title="HxSnap’s own prompt changed after this edit was made">Built-in changed since this edit</span>' : '') +
+          (p.stale ? ' <span class="tag orange" title="HxSnap’s own prompt changed after this edit was made. Runs use the built-in prompt until this edit is saved again.">Built-in changed: save again to use this edit</span>' : '') +
           ' · ' + on + ' rules on</div>' + body + '</section>' +
         '<section class="card"><h2>Try on a study</h2><p class="sub">' + (PK === 'history' ? 'Writes one history from a study’s verified facts with this draft, beside the current one. One model call.' : 'Trying shows History prompt edits; this prompt takes effect on the next run.') + '</p>' +
           (PK === 'history' ? '<div class="row">' + studySelect('ptAcc', PT.acc) + '<button type="button" class="btn primary" data-act="p-try"' + (PT.busy ? ' disabled' : '') + '>' + (PT.busy ? 'Writing…' : 'Try this draft') + '</button></div>' + (PT.err ? '<p class="err" style="margin-top:8px">' + esc(PT.err) + '</p>' : '') + resultHtml(PT.result) : '') +

@@ -61,6 +61,14 @@ describe('the demo cohort in R2', () => {
 		expect((await api(`/api/scans/${DOC}/2.png`)).status).toBe(404);
 	});
 
+	it('keeps the orders in use when demo/orders.json is broken', async () => {
+		await env.FHIR.put('demo/orders.json', '{ not json');
+		resetDemoOrders();
+		const r = await api('/api/worklist');
+		expect(r.status).toBe(200);
+		expect(((await r.json()) as { orders: { acc: string }[] }).orders.map((o) => o.acc)).toEqual(DEMO_ORDERS.map((o) => o.acc));
+	});
+
 	it('finds scanned pages by the words they share with a question', () => {
 		expect(searchScanPages([scan], 'Any aneurysm clips or implanted devices?')).toEqual([{ ref: scan.ref, page: 1, text: scan.pages[0].text }]);
 		expect(searchScanPages([scan], 'renal transplant')).toEqual([]);

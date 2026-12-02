@@ -126,6 +126,9 @@ describe('single sign-on (simulated identity provider)', () => {
 		expect(to.origin + to.pathname).toBe('https://hxsnap.pages.dev/login.html');
 		const code = new URLSearchParams(to.hash.slice(1)).get('sso')!;
 		expect(code).toBeTruthy();
+		// Until it is redeemed, no session (and no raw token) exists.
+		const pending = await env.DB.prepare("SELECT value FROM sso_pending WHERE key LIKE 'handoff:%'").all<{ value: string }>();
+		expect(pending.results.map((r) => r.value).join()).not.toContain('token');
 		const redeem = await call('/api/auth/sso/redeem', { method: 'POST', body: JSON.stringify({ code }) });
 		const s = (await redeem.json()) as { token: string; user: { user: string; role: string; via: string } };
 		expect(s.user).toMatchObject({ user: 'admin', role: 'admin', via: 'sso' });
@@ -179,6 +182,57 @@ describe('the prompt editor', () => {
 		expect(list.prompts.find((p) => p.key === 'history')!.edited).toBe(false);
 		const reverted = (await (await call('/api/prompts/history/revert', { method: 'POST', body: JSON.stringify({ id: versions.versions[0].id }) }, admin)).json()) as { prompts: { key: string; edited: boolean }[] };
 		expect(reverted.prompts.find((p) => p.key === 'history')!.edited).toBe(true);
+	});
+});
+
+describe('trying prompts and settings on a study', () => {
+	it('sets aside an edit saved against an earlier built-in prompt', async () => {
+		const segs = parse(PROMPTS.find((p) => p.key === 'history')!.text);
+		segs.push({ kind: 'rule', text: 'An old edit.', on: true });
+		await env.DB.prepare('INSERT INTO prompt_versions (key, segments, note, by_name, t) VALUES (?, ?, ?, ?, ?)')
+			.bind('history', JSON.stringify({ base: 'an-earlier-version', segments: segs }), 'old', 'Admin', Date.now())
+			.run();
+		const systems: string[] = [];
+		vi.stubGlobal('fetch', fakeClaude({ ...SCRIPT, history: (_n, init) => (systems.push(JSON.stringify(JSON.parse(String(init.body)).system)), SCRIPT.history()) }).fetcher);
+		await readSse(await call(`/api/studies/${ACC}/run`, { method: 'POST' }, await signIn('admin')));
+		expect(systems[0]).not.toContain('An old edit.');
+		const list = (await (await call('/api/prompts', {}, await signIn('admin'))).json()) as { prompts: { key: string; stale: boolean }[] };
+		expect(list.prompts.find((p) => p.key === 'history')!.stale).toBe(true);
+	});
+
+	it('writes a history from a draft or the saved settings, for whom it is allowed', async () => {
+		const rad = await signIn('rad');
+		const admin = await signIn('admin');
+		const tryIt = (body: unknown, t: string) => call('/api/prompts/try', { method: 'POST', body: JSON.stringify(body) }, t);
+		expect((await tryIt({ acc: ACC }, rad)).status).toBe(409); // nothing read yet
+		vi.stubGlobal('fetch', fakeClaude(SCRIPT).fetcher);
+		await readSse(await call(`/api/studies/${ACC}/run`, { method: 'POST' }, admin));
+		const segs = parse(PROMPTS.find((p) => p.key === 'history')!.text);
+		expect((await tryIt({ acc: ACC, key: 'history', segments: segs }, rad)).status).toBe(403);
+		expect((await tryIt({ acc: ACC, key: 'nope', segments: segs }, admin)).status).toBe(404);
+		const unlocked = segs.filter((s) => !(s.kind === 'rule' && /Do not calculate/.test(s.text)));
+		expect((await tryIt({ acc: ACC, key: 'history', segments: unlocked }, admin)).status).toBe(400);
+		const drafts: string[] = [];
+		vi.stubGlobal('fetch', fakeClaude({ history: (_n, init) => (drafts.push(JSON.stringify(JSON.parse(String(init.body)).system)), SCRIPT.history()) }).fetcher);
+		segs.push({ kind: 'rule', text: 'A drafted rule.', on: true });
+		const r = await tryIt({ acc: ACC, key: 'history', segments: segs }, admin);
+		expect(r.status).toBe(200);
+		const out = (await r.json()) as { current: string; draft: { text: string; words: number; problem: string | null } };
+		expect(out.current).toBe('65-year-old man presenting with weakness. Prior cerebrovascular accident May 2022. Evaluate for acute infarct.');
+		expect(out.draft).toMatchObject({ text: expect.stringContaining('Prior cerebrovascular accident'), problem: null });
+		expect(drafts[0]).toContain('A drafted rule.');
+		// The draft was only tried: runs still use the saved prompt.
+		expect(((await (await call('/api/prompts', {}, admin)).json()) as { prompts: { key: string; edited: boolean }[] }).prompts.find((p) => p.key === 'history')!.edited).toBe(false);
+	});
+
+	it('shows every guidance layer the model gets for a study', async () => {
+		const rad = await signIn('rad');
+		await call('/api/me/settings', { method: 'PUT', body: JSON.stringify({ specialty: 'neuro', style: { ...DEFAULT_STYLE, length: 'terse' }, lines: [{ text: 'Give the date of any craniotomy.', on: true }], questions: null }) }, rad);
+		const p = (await (await call(`/api/prompts/preview?acc=${ACC}`, {}, rad)).json()) as { exam: string; guidance: string[]; history: string };
+		expect(p.exam).toBe(getOrder(ACC)!.exam);
+		expect(p.guidance.join('\n')).toContain("Radiologist's preference: Give the date of any craniotomy.");
+		expect(p.history).toContain('Clinical History');
+		expect((await call(`/api/prompts/preview?acc=${ACC}`)).status).toBe(401);
 	});
 });
 
