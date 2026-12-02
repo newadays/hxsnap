@@ -64,7 +64,7 @@ mark{background:#ffe08a;color:#1b1b1b;border-radius:2px;padding:0 1px}
       (quotes.length ? '<div class="cited"><b>Cited by HxSnap</b>' + quotes.map(function (x, i) { return '<p>“' + esc(x) + '”' + (found[i] === false ? ' <span class="sub">(not found in this text)</span>' : '') + '</p>'; }).join('') + '</div>' : '') +
       '<div class="wrap' + (pages.length ? ' scan' : '') + '"><pre>' + (html || 'This note has no text.') + '</pre>' +
       (pages.length ? '<div class="pages">' + pages.map(function (p) {
-        return '<figure style="margin:0"><img alt="Page ' + p.n + ' of the scanned document" loading="lazy" src="' + esc(HxAuth.img(API + '/api/scans/' + ref.split('/')[1] + '/' + p.n + '.png')) + '"><figcaption>Page ' + p.n + ' · OCR ' + Math.round(p.conf) + '%</figcaption></figure>';
+        return '<figure style="margin:0"><img alt="Page ' + esc(p.n) + ' of the scanned document" loading="lazy" src="' + esc(HxAuth.img(API + '/api/scans/' + ref.split('/')[1] + '/' + encodeURIComponent(p.n) + '.png')) + '"><figcaption>Page ' + esc(p.n) + ' · OCR ' + esc(Math.round(p.conf)) + '%</figcaption></figure>';
       }).join('') + '</div>' : '') + '</div>';
     var first = m.querySelector('mark'); if (first) first.scrollIntoView({ block: 'center' });
   }).catch(function (e) { m.innerHTML = '<p class="err">' + esc(e.message) + '</p>'; });
