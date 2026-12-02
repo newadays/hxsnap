@@ -40,8 +40,9 @@ sends a short Clinical History to the dictation system:
   Connect). A radiologist picks a subspecialty (body, neuro, MSK, chest, breast, cardiac,
   nuclear medicine, pediatric, IR, emergency), a writing style, lines of their own guidance and
   the quick questions the widget shows, and sees on a real study what the model is told.
-  Administrators edit the prompts rule by rule (safety rules are locked, every save is a version
-  to go back to), each subspecialty's standards, institution guidance and the model
+  Radiologists also edit their subspecialty's shared standards. Administrators edit the prompts
+  rule by rule (safety rules are locked, every save is a version to go back to), institution
+  guidance and the model
   (`settings.html`). Dark or light appearance (dark by default) is in the account menu.
 
 **The model decides relevance; code checks every fact.** How, and why:

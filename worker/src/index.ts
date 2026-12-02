@@ -36,7 +36,7 @@
  * Administrators only: PUT /api/settings, POST /api/settings/test, preferences, prompt edits and
  * subspecialty edits.
  *   GET  /api/me/settings               the signed-in radiologist's settings; PUT to save
- *   GET  /api/specialties               subspecialty guidance and questions; PUT /:key (admin)
+ *   GET  /api/specialties               subspecialty guidance and questions; PUT /:key (any radiologist)
  *   GET  /api/prompts                   the system prompts as rule cards; PUT /:key, POST
  *                                       /:key/reset, /:key/revert {id} (admin); GET /:key/versions
  *   POST /api/prompts/try               {acc, key?, segments?} a history from a draft prompt
@@ -147,7 +147,7 @@ const ROUTES: [RegExp, Record<string, Handler>][] = [
 	[/^\/api\/settings\/test$/, { POST: (r, env, _c, _m, _u, user) => (requireAdmin(user), testSettingsRoute(env, r)) }],
 	[/^\/api\/me\/settings$/, { GET: (_r, env, _c, _m, _u, user) => mineRoute(env, user), PUT: (r, env, _c, _m, _u, user) => saveMineRoute(env, r, user) }],
 	[/^\/api\/specialties$/, { GET: async (_r, env) => json({ specialties: await getSpecialties(env) }) }],
-	[/^\/api\/specialties\/([a-z]+)$/, { PUT: (r, env, _c, [key], _u, user) => saveSpecialty(env, key, r, requireAdmin(user)) }],
+	[/^\/api\/specialties\/([a-z]+)$/, { PUT: (r, env, _c, [key], _u, user) => saveSpecialty(env, key, r, user) }],
 	[/^\/api\/prompts$/, { GET: (_r, env) => promptsRoute(env) }],
 	[/^\/api\/prompts\/try$/, { POST: (r, env, _c, _m, _u, user) => tryPromptRoute(env, r, user) }],
 	[/^\/api\/prompts\/preview$/, { GET: (_r, env, _c, _m, url, user) => previewRoute(env, url.searchParams.get('acc') ?? '', user) }],

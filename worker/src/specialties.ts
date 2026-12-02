@@ -3,10 +3,10 @@
  * institution's prompts (src/promptstore.ts) and standing preferences.
  *
  * - A subspecialty (Body, Neuro, MSK, Chest, Breast, Cardiac, Nuclear, Peds, IR, ER) has guidance
- *   lines an administrator switches on and edits, and the quick questions its radiologists see.
+ *   lines its radiologists switch on and edit, and the quick questions they start with.
  *   Its lines steer every run of an exam it covers (exam anatomy, or an order from the emergency
  *   department for ER). The suggested lines ship switched off, so histories do not change until
- *   an administrator turns one on.
+ *   a radiologist turns one on.
  * - A radiologist picks a subspecialty, a style (length, what to lead with, kidney function,
  *   social history), lines of their own and their own quick questions. Their style and lines
  *   steer the runs they start, rewrites they ask for, but not the automatic run when an order
@@ -96,7 +96,7 @@ export function specialtiesFor(order: Pick<Order, 'exam' | 'anatomy' | 'modality
 	return out;
 }
 
-// ------------------------------------------------------------------ subspecialty settings (admin)
+// ------------------------------------------------------------------ subspecialty settings (any radiologist)
 
 async function getSetting<T>(env: Env, key: string): Promise<T | null> {
 	const row = await env.DB.prepare('SELECT value FROM settings WHERE key = ?').bind(key).first<{ value: string }>().catch(() => null);
@@ -115,7 +115,7 @@ async function putSetting(env: Env, key: string, value: unknown, by: string): Pr
 		.run();
 }
 
-/** Every subspecialty with the administrator's edits applied. */
+/** Every subspecialty with its radiologists' edits applied. */
 export async function getSpecialties(env: Env): Promise<(Specialty & { edited: boolean })[]> {
 	const saved = await getSetting<Record<string, Pick<Specialty, 'lines' | 'questions'>>>(env, 'specialties');
 	return SPECIALTIES.map((s) => (saved?.[s.key] ? { ...s, ...saved[s.key], edited: true } : { ...s, edited: false }));
@@ -139,7 +139,7 @@ function cleanQuestions(v: unknown): string[] {
 	});
 }
 
-/** PUT /api/specialties/:key {lines, questions} or {reset: true}: an administrator's edit. */
+/** PUT /api/specialties/:key {lines, questions} or {reset: true}: a radiologist's edit, shared by everyone in that subspecialty. */
 export async function saveSpecialty(env: Env, key: string, request: Request, by: User): Promise<Response> {
 	if (!KEYS.includes(key)) throw new HttpError(404, 'not_found', 'Unknown subspecialty');
 	const body = await readJson(request);
