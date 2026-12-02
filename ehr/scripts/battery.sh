@@ -38,9 +38,10 @@ ln -sfn "$W/node_modules" "$SNAP/node_modules"
 
 cd "$SNAP"
 npx wrangler d1 migrations apply hxsnap --local -c wrangler.json --persist-to state < /dev/null > /dev/null
-npx wrangler dev -c wrangler.json --port "$PORT" --persist-to state --show-interactive-dev-session=false < /dev/null > "$SNAP/wrangler.log" 2>&1 &
+# In its own process group: stopping npx alone left wrangler's server running after the battery.
+setsid npx wrangler dev -c wrangler.json --port "$PORT" --persist-to state --show-interactive-dev-session=false < /dev/null > "$SNAP/wrangler.log" 2>&1 &
 API=$!
-trap 'kill $API 2>/dev/null || true' EXIT
+trap 'kill -- -$API 2>/dev/null || kill $API 2>/dev/null || true' EXIT
 for _ in $(seq 60); do curl -sf "http://localhost:$PORT/health" > /dev/null && break; sleep 1; done
 curl -sf "http://localhost:$PORT/health" > /dev/null || { echo "the frozen API did not start; see $SNAP/wrangler.log" >&2; exit 1; }
 
