@@ -17,6 +17,11 @@ SNAP="$REPO/ehr/.cache/battery-api"
 PORT="${BATTERY_PORT:-8797}"
 FHIR="http://127.0.0.1:${HAPI_PORT:-8080}/fhir"
 
+# A server left on the port would answer the health check below, and the battery would test
+# that old copy instead of this one.
+if curl -sf "http://localhost:$PORT/health" > /dev/null; then
+  echo "port $PORT is already in use (an earlier battery API?); stop it or set BATTERY_PORT" >&2; exit 1
+fi
 rm -rf "$SNAP/src" && mkdir -p "$SNAP"
 cp -r "$W/src" "$SNAP/src"
 cp "$W/package.json" "$W/tsconfig.json" "$W/.dev.vars" "$SNAP/"
