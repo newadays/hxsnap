@@ -1134,7 +1134,7 @@ window.addEventListener('hashchange', render);
 var FC = { topic: HxRoom.topicOf(API_BASE),
   want: load('fc', true), state: 'off', last: null, ws: null, retry: 0, timer: null,
   // The study this page was opened on by a link (a citation, the PACS plugin), if any.
-  linked: (/^#reading-(.+)$/.exec(location.hash) || [])[1] || null, loadedAt: Date.now() };
+  linked: (/^#reading-(.+)$/.exec(location.hash) || [])[1] || null, ackAt: 0 };
 var FC_EVENTS = 'DiagnosticReport-open,DiagnosticReport-close,ImagingStudy-open,ImagingStudy-close';
 /* The reading-session state as a chip in the header; click to turn following on or off. */
 function fcChip() {
@@ -1181,7 +1181,7 @@ function fcStart() {
 }
 function fcMessage(ws, raw) {
   var d; try { d = JSON.parse(raw); } catch (e) { return; }
-  if (d['hub.mode'] === 'subscribe') { FC.state = 'on'; FC.retry = 0; fcPaint(); return; }
+  if (d['hub.mode'] === 'subscribe') { FC.state = 'on'; FC.retry = 0; FC.ackAt = Date.now(); fcPaint(); return; }
   if (d['hub.mode'] === 'denied' || d['hub.mode'] === 'unsubscribe') { try { ws.close(); } catch (e) { /* closing */ } return; }
   if (!d.event) return;
   ws.send(JSON.stringify({ id: d.id, status: '200' }));
@@ -1192,6 +1192,7 @@ function fcMessage(ws, raw) {
     ids.forEach(function (i) { if (!acc && i && i.type && (i.type.coding || []).some(function (x) { return x.code === 'ACSN'; })) acc = i.value; });
   });
   if (/-close$/i.test(name)) {
+    FC.ackAt = 0;
     if (!acc || FC.open === acc) FC.open = null;
     FC.last = (acc ? acc + ' closed' : 'Report closed') + ' in the dictation system'; fcPaint();
     if (acc) refreshHx(acc);
@@ -1200,7 +1201,18 @@ function fcMessage(ws, raw) {
     if (acc && location.hash === '#reading-' + acc) { S.cur = null; save('cur', null); location.hash = '#reading'; }
     return;
   }
-  if (acc) { FC.open = acc; FC.openedAt = Date.now(); fcOpen(acc, 0); }
+  if (!acc) return;
+  FC.open = acc; FC.openedAt = Date.now();
+  // On subscribing, the hub resends the study already open in the dictation system: the first
+  // event, within seconds of the subscription. A page opened on a link to another study keeps
+  // that study and names the one open in dictation; every later open is followed.
+  var resent = FC.ackAt && Date.now() - FC.ackAt < 3000, linked = FC.linked;
+  FC.ackAt = 0; FC.linked = null;
+  if (resent && linked && linked !== acc && location.hash === '#reading-' + linked) {
+    FC.last = acc + ' is open in the dictation system; showing ' + linked + ', the study you opened'; fcPaint();
+    return;
+  }
+  fcOpen(acc, 0);
 }
 function fcOpen(acc, tries) {
   // Only the study open now: a later open (or a close) supersedes a pending one.
@@ -1218,13 +1230,6 @@ function fcOpen(acc, tries) {
   var h = location.hash.slice(1);
   // Follow only in the workspace: the landing and sign-in pages stay where they are.
   if (!/^reading/.test(h) || h === 'reading-' + acc) return;
-  // On subscribing, the hub resends the study already open in the dictation system. A page
-  // opened on a link to another study keeps that study; the next study opened is followed.
-  var linked = FC.linked; FC.linked = null;
-  if (linked && h === 'reading-' + linked && Date.now() - FC.loadedAt < 15000) {
-    FC.last = acc + ' is open in the dictation system; showing ' + linked + ', the study you opened'; fcPaint();
-    return;
-  }
   audit(acc, 'clinician', 'Opened by the reading session (FHIRcast)', null);
   location.hash = '#reading-' + acc;
 }
