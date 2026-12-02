@@ -419,7 +419,7 @@
       return;
     }
     if (act === 'sso-try') {
-      var back = location.origin + location.pathname.replace(/settings\.html$/, 'login.html') + '?next=' + encodeURIComponent('settings.html#sso');
+      var back = location.origin + location.pathname.replace(/settings(\.html)?$/, 'login.html') + '?next=' + encodeURIComponent('settings.html#sso');
       location.href = API + '/api/auth/sso/start?next=' + encodeURIComponent(back);
     }
   });

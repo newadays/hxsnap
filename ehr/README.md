@@ -42,6 +42,10 @@ it, run `docker compose up -d` in `ehr/` (HAPI) and `scripts/firewall.sh` (rules
   its login in front. With `HXSNAP_ALLOW_FROM` (the proxy's IP) set it listens on every
   interface and the firewall admits only the proxy and localhost; left empty, it listens on
   localhost only, so a fresh setup never exposes the API (its runs spend the Claude key).
+  HxSnap asks everyone to sign in as well (`rad` / `demo`, `admin` / `demo`, or the simulated
+  single sign-on). Only callers on this machine itself, with no proxy headers, skip it: the
+  interface engine and the FHIRcast hub. `scripts/app.sh` sets `TRUST_PROXY=1`, so sign-in
+  redirects use the proxy's `X-Forwarded-Host`; the proxy should send it.
 - **HAPI, port 8080** (`HAPI_PORT`): LAN only. `HAPI_BIND=0.0.0.0` publishes it beyond
   localhost, `HAPI_ALLOW_FROM` (the LAN's CIDR) limits who gets in, and `HAPI_PUBLIC_URL` is the
   address HAPI writes into paging links. HAPI has no authentication of its own, so it is never

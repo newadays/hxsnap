@@ -36,6 +36,8 @@ declare global {
 		OIDC_ADMIN_EMAILS?: string;
 		/** The SSO button's label, e.g. "Mercy Health" (defaults to "your organization"). */
 		OIDC_NAME?: string;
+		/** "1" only behind HxSnap's own reverse proxy (the simulated EHR): trust X-Forwarded-Host. */
+		TRUST_PROXY?: string;
 	}
 }
 
@@ -80,11 +82,16 @@ async function same(a: string, b: string): Promise<boolean> {
 	return d === 0;
 }
 
-const isLocalHost = (url: URL) => url.hostname === 'localhost' || url.hostname === '127.0.0.1';
+/** A caller on this machine itself (the interface engine), not a browser through a proxy. */
+const isLocalHost = (request: Request, url: URL) =>
+	(url.hostname === 'localhost' || url.hostname === '127.0.0.1') &&
+	!request.headers.has('X-Forwarded-For') && !request.headers.has('X-Forwarded-Host') && !request.headers.has('Forwarded');
 
-/** The origin the browser sees: the reverse proxy's, when there is one. */
-export function publicOrigin(request: Request, url: URL): string {
-	const host = request.headers.get('X-Forwarded-Host');
+/** The origin the browser sees. Anyone can send X-Forwarded-Host, so it counts only behind
+ * HxSnap's own reverse proxy (TRUST_PROXY=1); otherwise a forged one could send an SSO sign-in
+ * back to another site. */
+export function publicOrigin(request: Request, url: URL, env: Env): string {
+	const host = env.TRUST_PROXY === '1' ? request.headers.get('X-Forwarded-Host') : null;
 	const proto = request.headers.get('X-Forwarded-Proto');
 	return host ? `${proto || url.protocol.replace(':', '')}://${host}` : url.origin;
 }
@@ -141,7 +148,7 @@ function isOpen(request: Request, url: URL): boolean {
 export async function authenticate(request: Request, env: Env, url: URL): Promise<User | null> {
 	const u = await sessionUser(env, tokenOf(request, url));
 	if (u) return u;
-	if (env.AUTH === 'off' || isLocalHost(url)) return SERVICE;
+	if (env.AUTH === 'off' || isLocalHost(request, url)) return SERVICE;
 	if (isOpen(request, url)) return null;
 	throw new HttpError(401, 'unauthenticated', 'Sign in to use HxSnap');
 }
@@ -172,11 +179,11 @@ export async function authRoute(request: Request, env: Env, url: URL): Promise<R
 	if (p === '/api/auth/sso/start' && m === 'GET') return ssoStart(request, env, url);
 	if (p === '/api/auth/sso/callback' && m === 'GET') return ssoCallback(request, env, url);
 	if (p === '/api/auth/sso/redeem' && m === 'POST') return ssoRedeem(request, env);
-	if (p === '/api/auth/idp/.well-known/openid-configuration' && m === 'GET') return json(demoDiscovery(publicOrigin(request, url)));
+	if (p === '/api/auth/idp/.well-known/openid-configuration' && m === 'GET') return json(demoDiscovery(publicOrigin(request, url, env)));
 	if (p === '/api/auth/idp/authorize') return demoAuthorize(request, env, url);
 	if (p === '/api/auth/idp/token' && m === 'POST') {
 		const form = new URLSearchParams(await request.text());
-		return json(await demoToken(env, form, publicOrigin(request, url)));
+		return json(await demoToken(env, form, publicOrigin(request, url, env)));
 	}
 	if (p.startsWith('/api/auth/')) return json({ error: 'not_found' }, 404);
 	return null;
@@ -245,7 +252,7 @@ async function takePending<T>(env: Env, key: string): Promise<T | null> {
 }
 
 async function ssoStart(request: Request, env: Env, url: URL): Promise<Response> {
-	const origin = publicOrigin(request, url);
+	const origin = publicOrigin(request, url, env);
 	const next = checkNext(url.searchParams.get('next'), origin);
 	const d = await discover(env, origin);
 	const state = random(24);
@@ -290,7 +297,7 @@ export function roleFromClaims(env: Env, c: Record<string, unknown>): Role {
 }
 
 async function ssoCallback(request: Request, env: Env, url: URL): Promise<Response> {
-	const origin = publicOrigin(request, url);
+	const origin = publicOrigin(request, url, env);
 	const state = url.searchParams.get('state') ?? '';
 	const pending = await takePending<{ verifier: string; nonce: string; next: string }>(env, `state:${state}`);
 	if (!pending) throw new HttpError(400, 'sso_failed', 'This sign-in expired or was already used. Start again.');
@@ -373,7 +380,7 @@ ${error ? `<p class="err" role="alert">${esc(error)}</p>` : ''}<button type="sub
 }
 
 async function demoAuthorize(request: Request, env: Env, url: URL): Promise<Response> {
-	const origin = publicOrigin(request, url);
+	const origin = publicOrigin(request, url, env);
 	const params = request.method === 'POST' ? new URLSearchParams(await request.text()) : url.searchParams;
 	if (params.get('client_id') !== DEMO_CLIENT || params.get('redirect_uri') !== `${origin}/api/auth/sso/callback` || params.get('code_challenge_method') !== 'S256' || !params.get('code_challenge')) {
 		return json({ error: 'invalid_request', message: 'Unknown client or redirect URI' }, 400);

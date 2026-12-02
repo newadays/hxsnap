@@ -57,6 +57,8 @@ describe('sign-in', () => {
 		expect((await call('/health')).status).toBe(200);
 		expect((await call('/api/auth/config')).status).toBe(200);
 		expect((await call('/api/worklist', {}, undefined, 'http://localhost:8787')).status).toBe(200);
+		// Through a reverse proxy, a browser is not the machine.
+		expect((await call('/api/worklist', { headers: { 'X-Forwarded-For': '192.0.2.7' } }, undefined, 'http://localhost:8787')).status).toBe(401);
 		expect((await call('/api/auth/login', { method: 'POST', body: JSON.stringify({ user: 'rad', password: 'wrong' }) })).status).toBe(401);
 		expect((await call('/api/auth/login', { method: 'POST', body: JSON.stringify({ user: 'nobody', password: 'demo' }) })).status).toBe(401);
 		const t = await signIn('rad');
@@ -133,6 +135,9 @@ describe('single sign-on (simulated identity provider)', () => {
 	it('sends the session back only to an HxSnap page', async () => {
 		expect((await call(`/api/auth/sso/start?next=${encodeURIComponent('https://evil.example/x')}`)).status).toBe(400);
 		expect((await call(`/api/auth/idp/authorize?client_id=hxsnap-demo&redirect_uri=${encodeURIComponent('https://evil.example/cb')}&code_challenge=x&code_challenge_method=S256`)).status).toBe(400);
+		// A forged X-Forwarded-Host does not make another site HxSnap's own.
+		const forged = { headers: { 'X-Forwarded-Host': 'evil.example', 'X-Forwarded-Proto': 'https' } };
+		expect((await call(`/api/auth/sso/start?next=${encodeURIComponent('https://evil.example/x')}`, forged)).status).toBe(400);
 	});
 });
 

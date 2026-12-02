@@ -22,7 +22,7 @@
     if (!next) return 'index.html';
     var u;
     try { u = new URL(next, loc.href); } catch (e) { return 'index.html'; }
-    if (u.origin !== loc.origin || /login\.html$/.test(u.pathname)) return 'index.html';
+    if (u.origin !== loc.origin || /\/login(\.html)?$/.test(u.pathname)) return 'index.html';
     return u.pathname + u.search + u.hash;
   }
   function valid(s, now) { return !!(s && s.token && s.user && s.expires > now); }
