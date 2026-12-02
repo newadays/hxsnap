@@ -1,0 +1,33 @@
+EXAM: CT ANGIOGRAPHY HEAD AND NECK W/ AND W/O CONTRAST
+DATE: 08/06/2024
+PATIENT: MOREAU-ADEYEMI, PHILIPPA    DOB: 12/05/1953    SEX: F
+ACC#: CT24-0806-3317    ORDERING: Halvorsen, Dag MD
+
+CLINICAL HISTORY: 70 y/o F w/ dizziness. h/o R carotid endarterectomy. Eval vasculature.
+
+TECHNIQUE: Noncontrast CT head followed by CTA head and neck after IV administration of 75 mL Omnipaque 350. Axial images w/ coronal/sagittal MPR, MIP and 3D reformats on independent workstation. Stenosis measured per NASCET criteria. Dose reduction techniques utilized.
+
+COMPARISON: Outside vascular surgery records 2019 (L ICA 40-50%). No prior CT available on PACS.
+
+FINDINGS:
+BRAIN: Small old L cerebellar infarct w/ encephalomalacia. No acute hemorrhage, mass effect or extra-axial collection. Ventricles normal for age.
+
+NECK ARTERIES:
+Aortic arch: Standard 3-vessel branching. Mild calcified plaque.
+R carotid: Postsurgical changes of R carotid endarterectomy. R ICA patent, no restenosis.
+L carotid: Mixed plaque at L ICA origin, 50-60% stenosis by NASCET, progressed from 40-50% in 2019. Distal cervical ICA normal caliber.
+Vertebrals: Patent bilat, no significant stenosis or dissection.
+
+HEAD ARTERIES: Intracranial ICAs, ACAs, MCAs, PCAs and basilar patent. No aneurysm. No LVO.
+
+OTHER: Lung apices clear. Multilevel degenerative changes cervical spine. Thyroid unremarkable.
+
+IMPRESSION:
+1. L ICA origin stenosis 50-60% (NASCET), progressed from 40-50% in 2019.
+2. s/p R carotid endarterectomy; R ICA patent w/o restenosis.
+3. Intracranial arteries patent. No aneurysm.
+4. Old small L cerebellar infarct. No acute intracranial abnormality.
+
+Electronically signed by: Ingrid Vasquez-Thorne, MD
+Diagnostic Radiology
+Signed 08/06/2024 14:52

@@ -1,0 +1,68 @@
+FROM: RIVERBEND GASTROENTEROLOGY  FAX 555-0147   02/21/2023 14:32
+pages: 2
+
+RIVERBEND GASTROENTEROLOGY (fictional)
+Endoscopy Suite - 2200 Millrace Rd, Ste 310
+Ph 555-0146   Fax 555-0147
+------------------------------------------------------------
+COLONOSCOPY PROCEDURE REPORT
+Patient: Rosalind Achterberg-Nkemelu    DOB: 05/19/1964
+Date of procedure: 02/08/2023
+Endoscopist: Tobias Wenderoth, MD
+Referring: PCP on file
+Indication: change in bowel habits, hematochezia
+Sedation: MAC per anesthesia. ASA II.
+Prep: Fair to good, BBPS 7 (2/2/3).
+Extent: Cecum, landmarks (AO, ICV) photodocumented.
+Withdrawal time: 11 min.
+
+FINDINGS:
+1. Fungating, near-circumferential mass 7 cm from the anal
+   verge. Friable, oozes w/ contact. Scope traversed. Multiple
+   cold forcep bx taken (jar A). Area tattooed w/ SPOT.
+2. Two small sessile polyps in sigmoid, 4 mm and 5 mm,
+   removed w/ cold snare, retrieved (jar B).
+3. Small int hemorrhoids on retroflexion.
+4. Otherwise normal mucosa to cecum.
+
+IMPRESSION:
+- Rectal mass 7 cm from AV, bx'd and tattooed, susp for
+  malignancy.
+- Sigmoid polyps x2, removed.
+
+PLAN: f/u path. CEA, CT C/A/P, MRI pelvis. Refer to
+oncology/colorectal surgery. Discussed w/ pt and husband.
+
+Electronically signed: T. Wenderoth, MD   02/08/2023
+---page---
+RIVERBEND GASTROENTEROLOGY (fictional)
+Pathology - Ph 555-0146   Fax 555-0147
+------------------------------------------------------------
+SURGICAL PATHOLOGY REPORT
+Patient: Rosalind Achterberg-Nkemelu    DOB: 05/19/1964
+Collected: 02/08/2023    Physician: T. Wenderoth, MD
+
+SPECIMENS:
+A. Rectum, mass 7 cm from anal verge, biopsy
+B. Colon, sigmoid, polypectomy x2
+
+FINAL DIAGNOSIS:
+A. Rectum, mass, biopsy:
+   - INVASIVE ADENOCARCINOMA, MODERATELY DIFFERENTIATED.
+B. Colon, sigmoid, polyps x2:
+   - Tubular adenomas (2 fragments).
+   - Negative for high-grade dysplasia.
+
+IMMUNOHISTOCHEMISTRY (block A1):
+   MLH1   - retained (intact nuclear expression)
+   PMS2   - retained
+   MSH2   - retained
+   MSH6   - retained
+   Interpretation: Mismatch repair proficient (pMMR).
+
+Controls stain appropriately.
+
+Electronically signed:
+Marisol Quintanar-Behr, MD, Pathologist
+------------------------------------------------------------
+CONFIDENTIAL - intended for addressee only

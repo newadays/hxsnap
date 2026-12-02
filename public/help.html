@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HxSnap help</title>
+<meta name="description" content="How to use HxSnap: the widget, following the reading session (FHIRcast) and steering the history.">
+<link rel="stylesheet" href="ui.css">
+<script src="theme.js"></script>
+<style>
+/* How to use HxSnap, in one page. No sign-in and no patient data: open to anyone. */
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 var(--sans)}
+header{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--surface)}
+header .mark{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--blue);color:var(--on-blue);font-weight:700;font-size:13px}
+header nav{margin-left:auto;display:flex;gap:14px;flex-wrap:wrap}
+header nav a{color:var(--blue);text-decoration:none;font-size:14px;white-space:nowrap}
+header b{white-space:nowrap}
+@media (max-width:420px){header{flex-wrap:wrap;row-gap:4px}header nav{margin-left:32px;width:100%;gap:12px}}
+header nav a:hover{text-decoration:underline}
+main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+h1{font-family:var(--serif);font-weight:500;font-size:30px;margin:6px 0 4px}
+.lead{color:var(--muted);margin:0 0 22px;font-size:16px}
+h2{font-size:18px;margin:34px 0 8px}
+h2 .n{display:inline-grid;place-items:center;width:24px;height:24px;margin-right:8px;border-radius:50%;background:var(--blue-soft);color:var(--blue);font-size:13px;vertical-align:2px}
+p{margin:6px 0}
+ul{margin:6px 0;padding-left:20px}
+li{margin:4px 0}
+kbd{font:12px var(--code);padding:1px 5px;border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:4px;background:var(--surface)}
+code{font:13px var(--code);background:var(--sunk);padding:1px 4px;border-radius:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow)}
+.note{border-left:3px solid var(--blue);background:var(--blue-soft);padding:8px 12px;border-radius:6px;margin:10px 0;font-size:14px}
+
+/* The diagram: two lanes of steps; arrows turn downward on a phone. */
+.flow{display:grid;gap:14px;margin:8px 0 4px}
+.lane{padding:12px 14px 14px}
+.lane-t{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.steps{display:flex;align-items:stretch;gap:0}
+.step{flex:1 1 0;min-width:0;border:1px solid var(--line-strong);border-radius:10px;padding:8px 10px;background:var(--bg);font-size:13px;line-height:1.35}
+.step b{display:block;font-size:14px;margin-bottom:2px}
+.step span{color:var(--muted)}
+.step.hx{border-color:var(--blue);background:var(--blue-soft)}
+.step.hx b{color:var(--blue)}
+.arrow{flex:0 0 26px;display:grid;place-items:center;color:var(--blue);font-size:18px}
+.arrow::before{content:"\2192"}
+.join{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;padding:0 4px}
+.join::before,.join::after{content:"";flex:1;border-top:1px dashed var(--line-strong)}
+@media (max-width:640px){
+  .steps{flex-direction:column}
+  .arrow{flex-basis:22px}
+  .arrow::before{content:"\2193"}
+}
+
+/* The widget, labelled. */
+.anat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:start}
+.mock{border:1px solid var(--line-strong);border-radius:12px;background:var(--bg);padding:10px;font-size:12.5px;line-height:1.4}
+.mock .row{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:6px 8px;margin-bottom:6px;position:relative;padding-left:34px}
+.mock .row:last-child{margin-bottom:0}
+.mock .tag{position:absolute;left:7px;top:6px;width:17px;height:17px;border-radius:50%;background:var(--blue);color:var(--on-blue);font-size:11px;font-weight:700;display:grid;place-items:center}
+.mock .k{display:block;font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.mock .src{color:var(--blue);text-decoration:underline;text-underline-offset:2px}
+.mock .flag{color:var(--flag)}
+ol.legend{margin:0;padding-left:22px}
+ol.legend li{margin:0 0 8px}
+@media (max-width:700px){.anat{grid-template-columns:1fr}}
+
+table.steer{width:100%;border-collapse:collapse;font-size:14px}
+table.steer th,table.steer td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.steer th{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+table.steer td:first-child{white-space:nowrap}
+@media (max-width:520px){table.steer td:first-child{white-space:normal}}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14px;margin:6px 0}
+footer{margin-top:40px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <span class="mark" aria-hidden="true">H</span><b>HxSnap help</b>
+  <nav aria-label="HxSnap">
+    <a href="widget.html">HxSnap</a><a href="index.html#reading">Chart detail</a><a href="index.html">Home</a>
+  </nav>
+</header>
+<main>
+  <h1>How to use HxSnap</h1>
+  <p class="lead">HxSnap writes the Clinical History for the report before you open the study. It reads the whole chart (notes, reports, outside faxes and labs) and checks every fact against its source.</p>
+
+  <div class="flow" role="img" aria-label="How HxSnap works. When a study is ordered: the order arrives from the EHR, HxSnap reads the chart, code checks every fact against its source, and the history lands in the report's History field. When you open the study in the PACS or dictation system, the FHIRcast hub tells HxSnap, and the widget shows that patient's history with its sources, where you can ask or rewrite.">
+    <div class="card lane">
+      <div class="lane-t">1 · When a study is ordered (no clicks)</div>
+      <div class="steps">
+        <div class="step"><b>Order arrives</b><span>from the EHR (HL7, FHIR)</span></div>
+        <div class="arrow" aria-hidden="true"></div>
+        <div class="step hx"><b>HxSnap reads the chart</b><span>notes, reports, faxes, labs; keeps what matters for this exam</span></div>
+        <div class="arrow" aria-hidden="true"></div>
+        <div class="step hx"><b>Every fact checked</b><span>against the record it came from</span></div>
+        <div class="arrow" aria-hidden="true"></div>
+        <div class="step"><b>History in the report</b><span>PowerScribe <code>{History}</code>, Dragon Copilot</span></div>
+      </div>
+    </div>
+    <div class="join">then, when you read it</div>
+    <div class="card lane">
+      <div class="lane-t">2 · When you open the study</div>
+      <div class="steps">
+        <div class="step"><b>You open it</b><span>in the PACS or dictation system</span></div>
+        <div class="arrow" aria-hidden="true"></div>
+        <div class="step"><b>FHIRcast hub</b><span>tells every app in the reading room which study is open</span></div>
+        <div class="arrow" aria-hidden="true"></div>
+        <div class="step hx"><b>Widget follows</b><span>shows that patient's history and its sources</span></div>
+        <div class="arrow" aria-hidden="true"></div>
+        <div class="step hx"><b>You steer</b><span>ask the chart, or rewrite; you sign in the report</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h2><span class="n">1</span>The widget</h2>
+  <p>The HxSnap widget is a small panel for the study you have open. Keep it beside your dictation window, or inside the PACS.</p>
+  <div class="anat">
+    <div class="mock" aria-hidden="true">
+      <div class="row"><span class="tag">1</span><b>Dennis K.</b> 55 M · STAT · CTA chest (PE)</div>
+      <div class="row"><span class="tag">2</span><span class="k">Clinical history · sent to the report</span>55M w/ prior provoked RLL PE Dec 2020, apixaban completed Mar 2021; melanoma R forearm s/p excision 2023. Evaluate for recurrent PE.</div>
+      <div class="row"><span class="tag">3</span><span class="k">Sources</span><span class="src">ED note · Nov 27</span> · <span class="src">Scan p.1 · Anticoag letter</span></div>
+      <div class="row"><span class="tag">4</span><span class="k">Conflicts and gaps</span><span class="flag">eGFR is 5 years old</span></div>
+      <div class="row"><span class="tag">5</span><span class="k">Steer or ask</span>“When was the last PE?” · Shorter · My style</div>
+    </div>
+    <ol class="legend">
+      <li><b>The study</b> open in your PACS or dictation system.</li>
+      <li><b>The Clinical History</b>, already in the report. Edit and sign it there. HxSnap never changes a report you have open.</li>
+      <li><b>Sources.</b> Click one to open the note, report or scanned page, with the cited words highlighted.</li>
+      <li><b>Conflicts and gaps</b>: records that disagree, and missing or outdated results. <b>Protocol safety</b> (contrast, kidney function, MRI implants) is shown for the technologist.</li>
+      <li><b>Steer or ask</b> (section 3).</li>
+    </ol>
+  </div>
+  <p style="margin-top:12px"><b>Three ways to open it:</b></p>
+  <ul>
+    <li><b>Home → HxSnap</b> in a browser tab.</li>
+    <li><b>Widget ↗</b> in Chart detail or the dictation system. It opens a small window that follows your study.</li>
+    <li><b>Inside a web PACS</b>, as a plugin the PACS points at the open study. <a href="pacs.html">The simulated PACS</a> shows how.</li>
+  </ul>
+  <p>Need more than the widget shows? <b>Chart detail</b> has the worklist and every fact with its quote, prior imaging, the documents read, versions and the activity log.</p>
+
+  <h2><span class="n">2</span>Following your study (FHIRcast)</h2>
+  <p>FHIRcast is the standard that lets reading-room apps share which study is open. When you open a study in the PACS or dictation system, HxSnap opens the same one. You don't search or click.</p>
+  <ul>
+    <li>The chip in the header shows the state: <b>Following</b>, <b>Not following</b> or <b>Session unavailable</b>. Click it to turn following on or off.</li>
+    <li>When you close the study, HxSnap goes back to the worklist, so you never steer the wrong patient.</li>
+    <li>If you open a study from a link, HxSnap keeps it. It names the study the dictation system has open and follows the next one you open.</li>
+  </ul>
+  <div class="note"><b>Try it:</b> open <a href="powerscribe.html" target="hxsnap-dictation">Dictation</a> and the <a href="widget.html" target="hxsnap-widget">widget</a> side by side, then open any study in Dictation. The widget switches to it.</div>
+
+  <h2><span class="n">3</span>Steering the history</h2>
+  <p>Type in the box under the history, or press the microphone and say it.</p>
+  <table class="steer">
+    <thead><tr><th>You type</th><th>What happens</th></tr></thead>
+    <tbody>
+      <tr><td>A question ending in <b>?</b><br><i>“When was the last PSA?”</i></td><td>An answer from the checked facts, with its sources. The history doesn't change.</td></tr>
+      <tr><td>Anything else<br><i>“Lead with the surgical history”</i></td><td>HxSnap rewrites the history, re-reads the chart if needed, and sends the new version to the report.</td></tr>
+      <tr><td><b>Shorter</b>, <b>My style</b></td><td>A quick rewrite from facts already checked, in a few seconds.</td></tr>
+      <tr><td><b>Lead with…</b>, quick questions</td><td>One-click versions of the above. Choose your own in Settings.</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li><b>Steering changes emphasis, never the checks.</b> Every fact still needs a source, so a rewrite can't add something the chart doesn't say.</li>
+    <li>Every rewrite is saved as a <b>version</b>. To go back, open the versions list and make an earlier one current.</li>
+    <li>For standing preferences, such as "always give kidney function for contrast CT", use <a href="settings.html">Settings</a>: your style, your own guidance and your subspecialty.</li>
+  </ul>
+
+  <h2><span class="n">4</span>Keyboard (Chart detail)</h2>
+  <div class="keys">
+    <kbd>/</kbd><span>Steer or ask</span>
+    <kbd>c</kbd><span>Copy the history</span>
+    <kbd>j</kbd><span>Next study (<kbd>k</kbd> previous)</span>
+    <kbd>q</kbd><span>Show or hide the quotes</span>
+    <kbd>?</kbd><span>All shortcuts</span>
+  </div>
+
+  <footer>Research prototype · synthetic patients only (Synthea and hand-built test patients) · not for clinical use.</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,33 @@
+EXAM: MRI PELVIS (PROSTATE) WITHOUT AND WITH IV CONTRAST
+DATE: 05/06/2024
+
+PATIENT: DELACROIX-MENSAH, AUGUSTIN   DOB: 02/17/1962   SEX: M
+
+CLINICAL HISTORY: 62 yo M w/ elevated PSA, 5.6. Eval for clinically significant prostate ca.
+
+TECHNIQUE: Multiparametric MRI of the prostate on 3T magnet w/o endorectal coil. Multiplanar T2W, DWI (b-values 50/800/1400 w/ calculated ADC map), and DCE imaging performed before and after IV gadolinium. Postcontrast subtraction images reviewed.
+
+COMPARISON: None available.
+
+FINDINGS:
+Prostate: Gland measures 5.4 x 4.6 x 4.8 cm. Volume 62 mL. PSA density 0.09 ng/mL/mL.
+
+Peripheral zone: 9 mm lesion, left posterolateral PZ, mid gland. Mildly hypointense on T2, w/ mild/moderate restricted diffusion on ADC. Focal early enhancement on DCE. PI-RADS 3. Remainder of PZ w/ diffuse mild heterogeneous T2 signal, no other focal lesion.
+
+Transition zone: Enlarged w/ multiple circumscribed encapsulated nodules c/w BPH. No suspicious TZ lesion.
+
+Extraprostatic extension: None. Neurovascular bundles intact.
+Seminal vesicles: Unremarkable.
+Lymph nodes: No pelvic adenopathy.
+Bladder: Mild wall trabeculation, otherwise wnl.
+Bones: No suspicious marrow lesion.
+Other: Left hip prosthesis causes mild susceptibility artifact in the left pelvis. The prostate remains diagnostically evaluable.
+
+IMPRESSION:
+1. 9 mm PI-RADS 3 lesion in the left posterolateral peripheral zone, mid gland. Equivocal for clinically significant cancer. Correlate w/ PSA density, 0.09. Consider targeted bx per urology.
+2. Prostatomegaly (62 mL) w/ transition zone BPH nodules.
+3. No extraprostatic extension or pelvic adenopathy.
+4. Mild susceptibility artifact from left hip prosthesis.
+
+Electronically signed by: Renata Okonkwo-Varga, MD, Radiology
+Signed: 05/06/2024 16:42

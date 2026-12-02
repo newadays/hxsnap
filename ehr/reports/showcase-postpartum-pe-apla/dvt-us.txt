@@ -1,0 +1,34 @@
+EXAM: US VENOUS DUPLEX LOWER EXTREMITY LEFT
+DATE: 08/10/2021
+
+PATIENT: CASTELLANOS-WHITFIELD, NOEMI
+DOB: 06/30/1992   SEX: F
+ACC#: US-21-0884217
+ORDERING: ED provider
+
+CLINICAL HISTORY: L leg pain and swelling. r/o DVT.
+
+TECHNIQUE: Grayscale, color and spectral Doppler US of the left lower extremity deep veins, with compression where possible. Unilateral exam per order. Right lower extremity not imaged.
+
+COMPARISON: None available.
+
+FINDINGS:
+Left common femoral vein: Echogenic intraluminal thrombus distends the vein. Noncompressible. No color flow. No spectral Doppler signal. No respiratory phasicity.
+Left saphenofemoral junction: Visualized portion patent.
+Left femoral vein (proximal, mid, distal): Occlusive thrombus throughout. Noncompressible. Absent flow.
+Left popliteal vein: Occlusive thrombus. Noncompressible. No flow on color or spectral Doppler.
+Left calf veins (posterior tibial, peroneal): Not well seen. Limited by pt discomfort and soft tissue edema. Cannot assess.
+Left superficial veins: Great saphenous vein compressible where seen.
+Soft tissues: Subcutaneous edema of the L calf. No popliteal (Baker) cyst seen.
+Right lower extremity: Not imaged. The right common femoral vein was not assessed.
+
+IMPRESSION:
+1. Acute-appearing occlusive deep venous thrombosis of the LEFT common femoral, femoral and popliteal veins.
+2. Left calf veins not well seen and not assessed.
+3. Right lower extremity not imaged.
+
+Critical result called to the ordering ED provider by Dr. Ferrante at the time of interpretation. Read back confirmed.
+
+Electronically signed by: Lucian M. Ferrante, MD
+Diagnostic Radiology
+Signed 08/10/2021

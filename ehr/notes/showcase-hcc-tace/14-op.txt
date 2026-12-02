@@ -1,0 +1,43 @@
+INTERVENTIONAL RADIOLOGY - PROCEDURE NOTE
+Date of service: 2026-02-10
+Pt: Okafor-Lindgren, Desmond   DOB: 1959-01-27   Sex: M
+
+Attending: Priya Venkataraman, MD (IR)
+Fellow: Tomas Achterberg, MD
+Anesthesia: none, moderate sedation by IR RN (midazolam/fentanyl), continuous monitoring
+
+PROCEDURE: Conventional TACE (cTACE), doxorubicin-lipiodol emulsion, segment 8 HCC, via R hepatic artery branch
+
+INDICATION: 67M w/ cirrhosis 2/2 chronic HCV gt1a s/p ledipasvir-sofosbuvir w/ SVR12 (2018), on q6mo surveillance. MRI 12/15/2025 showed a 2.1 cm seg 8 LR-5 lesion c/w HCC and an 8 mm seg 6 LR-3 observation (not treated today). AFP 14.2 at dx. Child-Pugh A. Discussed at tumor board, rec TACE.
+
+PMH: cirrhosis (HCV, SVR), DM2 on metformin, GERD, seasonal allergies
+Allergies: NKDA
+
+CONSENT: Risks/benefits/alts incl post-embolization syndrome, liver injury, nontarget embo, bleeding/infx reviewed. Pt verbalized understanding, signed. Time-out done.
+
+Pre-procedure vitals: BP 138/82, HR 74, SpO2 97% RA, T 36.7
+
+DESCRIPTION:
+R CFA accessed under US guidance w/ micropuncture, 5 Fr sheath placed. Celiac and SMA angiography: conventional hepatic arterial anatomy, patent portal vein on delayed phase, no arterioportal shunt. Microcatheter advanced into a R hepatic artery branch supplying the seg 8 tumor. Tumor blush confirmed. cTACE performed w/ doxorubicin-lipiodol emulsion delivered slowly under fluoro to near stasis. Post-embo angio and spot film showed good lipiodol deposition within the tumor and no residual tumor blush. No reflux or nontarget embolization seen. Catheters removed, hemostasis w/ manual compression x 15 min.
+
+EBL: minimal
+Contrast: per log
+Fluoro time: per dose report
+Specimens: none
+COMPLICATIONS: None, no immediate complications
+
+POST-PROCEDURE: Pt tolerated well. R groin soft, no hematoma, distal pulses 2+. Mild RUQ discomfort, managed w/ prn analgesia/antiemetics. Bedrest per IR protocol, then ambulate.
+
+PLAN:
+- Overnight obs for post-embolization syndrome, monitor LFTs/CBC in AM
+- Hold metformin 48 hr post contrast, recheck BMP before restart
+- Resume other home meds
+- F/u imaging in 3 months (multiphase CT/MRI liver) to assess response
+- Seg 6 LR-3 to be reassessed on same imaging
+- F/u hepatology clinic, IR clinic after imaging
+
+Attending attestation: I was present for and performed the key portions of the procedure. Reviewed fellow's note and agree.
+
+Priya Venkataraman, MD
+Interventional Radiology, Harborview Ridge Medical Center
+Electronically signed 2026-02-10 16:42

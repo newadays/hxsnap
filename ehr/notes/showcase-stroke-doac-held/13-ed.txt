@@ -1,0 +1,56 @@
+EMERGENCY DEPARTMENT NOTE - STROKE ALERT
+Date: 11/27/2026   Time: 09:05
+Pt: Moreau-Adeyemi, Philippa   DOB: 12/05/1953   72 y/o F
+Location: ED Resus 2
+
+CC: L sided weakness, slurred speech
+
+HPI:
+72 y/o F BIBA, brought in w/ husband, for acute onset L face + L arm weakness and dysarthria. Last known well 07:40 at breakfast; husband noted her speech was off and she was dropping her cup w/ L hand. Stroke alert called on arrival at 09:05. No reported trauma, no reported sz activity.
+Med list shows apixaban 5 mg BID as ACTIVE. Per husband, pt stopped apixaban 3 days ago for a colonoscopy, so last dose was >72 hrs ago. Pharmacy to update med rec.
+
+PMH: HLD, GERD, OA knees
+PSH: denies other per husband, records pending
+Allergies: seasonal allergies, NKDA
+Meds (per EHR list, not yet reconciled):
+- apixaban 5 mg PO BID (ACTIVE on list, see HPI, held x3 days per husband)
+- atorvastatin 20 mg PO daily
+- omeprazole 20 mg PO daily
+- loratadine 10 mg PO daily prn
+- acetaminophen 500 mg PO q6h prn
+
+Social: lives w/ husband, no tob, occ EtOH
+
+ROS: limited d/t acuity, otherwise neg per husband
+
+Vitals: BP 168/92  HR 88  RR 16  SpO2 97% RA  T 36.8
+POC glucose: 132
+
+EXAM:
+Gen: awake, NAD, cooperative
+HEENT: atraumatic
+CV: RRR, no m/r/g
+Resp: CTAB
+Neuro: L facial droop, L arm drift/weakness, dysarthria. Pt follows commands. Detailed NIHSS on flowsheet.
+NIHSS: 9
+
+IMAGING:
+CT head non-con: no hemorrhage (prelim read reviewed w/ radiology)
+CTA head and neck: ordered now, eval for LVO
+
+A/P:
+72F w/ acute L face/arm weakness + dysarthria, LKW 07:40, NIHSS 9, c/f acute ischemic stroke.
+- CT head w/o hemorrhage
+- CTA head/neck now for LVO, if positive will page neuro IR
+- Thrombolysis being considered since last apixaban dose was >72 hrs ago; confirming timing w/ husband and pharmacy
+- BP mgmt per stroke protocol, glucose 132, recheck
+- NPO pending swallow screen
+- neuro checks q15 min
+- Stroke neurology at bedside
+
+Discussed w/ stroke neuro, reviewed and agree w/ plan.
+
+Electronically signed:
+Dariusz Okonkwo-Hale, MD
+Emergency Medicine, Fairhaven Regional Medical Center
+11/27/2026 09:22

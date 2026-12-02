@@ -1,0 +1,58 @@
+EMERGENCY DEPARTMENT NOTE
+Pt: Valcourt-Mbeki, Ingrid    DOB: 03/11/1985    Sex: F
+Date of service: 11/25/2026
+Arrival: private vehicle, accompanied by husband
+
+CHIEF COMPLAINT: "trouble getting words out," confusion
+
+HPI:
+41 y/o F w/ h/o relapsing-remitting MS on natalizumab presents w/ 2 wks of progressive word-finding difficulty and confusion, first noticed by her husband. She also c/o clumsiness of the R hand, dropping things and trouble buttoning. Pt states "I know what I want to say." Denies fever, denies headache. No trauma. Last natalizumab infusion 11/04/2026. Pt is a little vague on timeline, so husband provides most of hx.
+
+PMH: RRMS, migraine, seasonal allergies
+PSH: none
+Social: married, lives w/ husband. Never smoker, occ EtOH
+Allergies: NKDA
+
+MEDS:
+- natalizumab 300 mg IV q4wk
+- sumatriptan prn migraine
+
+ROS:
+Const: neg fever, chills
+Neuro: + word-finding difficulty, + confusion, + R hand clumsiness. Neg HA
+Eyes: neg vision change
+CV/Resp: neg CP, SOB
+GI/GU: neg
+All other systems reviewed and neg except as per HPI
+
+VITALS: T 36.8  HR 78  BP 128/76  RR 16  SpO2 99% RA  Glu (POC) 96
+
+EXAM:
+Gen: NAD, pleasant, cooperative
+HEENT: NCAT, PERRL, EOMI
+Neck: supple, no meningismus
+CV: RRR, no m/r/g
+Lungs: CTAB
+Abd: soft, NT/ND
+Neuro: A&O x3 but slow to respond. Mild expressive aphasia, comprehension grossly intact, follows 2-step cmds. CN II-XII grossly intact. R pronator drift. Strength otherwise 5/5 x4. Sensation intact to LT. FTN w/o dysmetria. Gait not formally tested.
+Skin: no rash
+
+DATA:
+CT head w/o contrast: negative, no acute intracranial abnormality
+CBC, BMP: pending at time of note
+
+ASSESSMENT/PLAN:
+41F w/ RRMS on natalizumab, subacute progressive expressive aphasia, confusion and R hand clumsiness x2 wks, exam w/ mild expressive aphasia and R pronator drift. CT head neg.
+Ddx: MS relapse vs stroke.
+- Neurology consulted, will see in ED
+- MRI brain w/ and w/o contrast ordered
+- f/u labs
+- neuro checks q4h
+- hold further dispo pending MRI and neuro recs
+
+Discussed w/ pt and husband, they agree w/ plan.
+
+Dispo: pending
+
+Signed: T. Okonkwo-Hale, MD, Emergency Medicine
+11/25/2026

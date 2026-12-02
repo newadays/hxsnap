@@ -33,7 +33,7 @@ was tested, and what a deployment on real patient data would need first. All dat
 
 | Area | Status | Evidence |
 |---|---|---|
-| Sign-in | In place | Every API route but sign-in, liveness, the PACS launch redirect and the page data needs a session (`isOpen`) |
+| Sign-in | In place | Every API route but sign-in, liveness, the PACS launch redirect and the page data needs a session (`isOpen`). Two more exceptions: the FHIRcast WebSocket, reached only by its unguessable per-subscription address, and callers on localhost (finding 1) |
 | Sessions | In place | 32 random bytes; only the SHA-256 is stored; 12-hour expiry; sign-out deletes it |
 | Passwords | Demo only | Constant-time comparison, also for unknown users; demo passwords are public by design (README) |
 | Single sign-on | In place | OpenID Connect authorization code flow with PKCE and state; X-Forwarded-Host trusted only behind HxSnap's own proxy (TRUST_PROXY) |

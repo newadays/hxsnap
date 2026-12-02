@@ -1,0 +1,31 @@
+EXAM: CT CHEST, ABDOMEN AND PELVIS WITH IV CONTRAST
+DATE: 05/22/2026
+PATIENT: ACHTERBERG-NKEMELU, ROSALIND   DOB: 05/19/1964   SEX: F
+
+CLINICAL HISTORY: Rectal cancer s/p LAR. Surveillance. CEA 4.8.
+
+TECHNIQUE: Axial CT images of the chest, abdomen and pelvis were obtained following administration of IV contrast. Coronal and sagittal reformats were reviewed. Dose reduction technique was used per departmental protocol.
+
+COMPARISON: CT 06/2025.
+
+FINDINGS:
+CHEST: 3 mm right lower lobe nodule, unchanged since 2024. No new pulmonary nodules. No consolidation or pleural effusion. Heart size normal. No pericardial effusion. No mediastinal, hilar or axillary lymphadenopathy.
+
+LIVER: New 6 mm hypoattenuating lesion in hepatic segment 7, too small to characterize. Otherwise unremarkable. No biliary dilatation.
+GALLBLADDER: Unremarkable.
+SPLEEN, PANCREAS, ADRENALS: Unremarkable.
+KIDNEYS: No hydronephrosis. Enhance symmetrically.
+BOWEL: Postsurgical changes at the colorectal anastomosis without a mass. No bowel obstruction.
+PERITONEUM: No ascites or nodularity.
+LYMPH NODES: No abdominal or pelvic lymphadenopathy.
+PELVIS: Bladder underdistended. No pelvic mass.
+VESSELS: Patent.
+BONES/SOFT TISSUES: Mild degenerative changes of the lumbar spine. No suspicious osseous lesion.
+
+IMPRESSION:
+1. New 6 mm indeterminate segment 7 liver lesion. MRI liver recommended.
+2. No other evidence of recurrence. Postsurgical changes at the colorectal anastomosis without a mass. Stable 3 mm RLL nodule, unchanged since 2024. No lymphadenopathy.
+
+Electronically signed by: Tobias M. Wrenfield-Osei, MD
+Department of Radiology
+Signed: 05/22/2026

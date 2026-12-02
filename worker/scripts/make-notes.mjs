@@ -1,6 +1,6 @@
 /**
  * Writes the free-text clinical notes of the hand-built test patients (ehr/scenarios.py), once,
- * from each note's brief. Synthetic data only: every patient, clinician and hospital is invented.
+ * from each note's brief; also the scanned documents (faxes) and reports that carry a brief. Synthetic data only: every patient, clinician and hospital is invented.
  *
  *   node scripts/make-notes.mjs [--only key,key] [--force] [--model claude-opus-5-5]
  *
@@ -40,26 +40,60 @@ The brief says what the note must contain. Put every fact in the brief in the no
 
 Answer with the note text only: plain text, no Markdown, no preamble.`;
 
+// Reports and faxes look as they do when filed: a radiology report's sections, a fax's header.
+const FORMAT = {
+	radiology: `Format: a radiology report as the RIS files it, plain text: EXAM and DATE, CLINICAL HISTORY, TECHNIQUE, COMPARISON, FINDINGS (by organ or region), IMPRESSION (numbered), then the radiologist's electronic signature. An invented radiologist.`,
+	pathology: `Format: a surgical pathology report, plain text: SPECIMEN, CLINICAL HISTORY, GROSS DESCRIPTION, MICROSCOPIC DESCRIPTION, DIAGNOSIS (with the synoptic items the brief gives), then the pathologist's electronic signature. An invented pathologist.`,
+	scan: `Format: the text of a faxed document, to be printed as an image. Start with exactly these header lines, then a blank line, then the document:
+style: fax
+fax_header: FROM: <SENDING OFFICE IN CAPITALS>  FAX 555-01<two digits>   <filed date as MM/DD/YYYY> <HH:MM>
+pages: <number of pages>
+The document: the sender's letterhead with "(fictional)" after the name, the patient's name and date of birth on every page, and a signature. Put a line holding only ---page--- between pages. Lines of at most 64 characters, about 34 lines a page.`,
+};
+
+/** A fax's text, wrapped to the 66 characters and 38 lines a printed page holds. */
+function paginate(text) {
+	const [head, ...rest] = text.split('\n\n');
+	const wrap = (line) => {
+		const out = [];
+		let l = line;
+		while (l.length > 66) {
+			const cut = l.lastIndexOf(' ', 66) > 20 ? l.lastIndexOf(' ', 66) : 66;
+			out.push(l.slice(0, cut));
+			l = '  ' + l.slice(cut).trimStart();
+		}
+		return [...out, l];
+	};
+	const pages = [];
+	for (const page of rest.join('\n\n').split(/^---page---$/m)) {
+		const lines = page.replace(/^\n+|\n+$/g, '').split('\n').flatMap(wrap);
+		for (let i = 0; i < lines.length; i += 38) pages.push(lines.slice(i, i + 38).join('\n'));
+	}
+	const meta = head.split('\n').filter((l) => !/^pages:/.test(l));
+	return `${meta.join('\n')}\npages: ${pages.length}\n\n${pages.join('\n---page---\n')}`;
+}
+
 const briefs = JSON.parse(execFileSync('python3', [join(REPO, 'ehr', 'scenarios.py'), 'briefs'], { encoding: 'utf8' }));
 let spent = 0;
 for (const b of briefs) {
 	if (ONLY.size && !ONLY.has(b.key)) continue;
 	const out = join(REPO, 'ehr', b.file);
 	if (existsSync(out) && !FORCE) continue;
+	const kind = b.kind || 'note';
 	const prompt = `Patient: ${b.patient}
-Note: ${b.title}, dated ${b.date}
+${kind === 'note' ? 'Note' : kind === 'scan' ? 'Scanned document' : kind === 'pathology' ? 'Pathology report' : 'Radiology report'}: ${b.title}, dated ${b.date}${b.filed ? `, faxed and filed ${b.filed}` : ''}
 Length: about ${b.words} words
-
+${FORMAT[kind] || ''}
 <brief>
 ${b.brief}
 </brief>
 ${b.others.length ? `\nThe patient's other notes, for consistency (do not repeat them unless the brief says this note copies them forward):\n${b.others.map((o) => `- ${o}`).join('\n')}\n` : ''}
-Write the note.`;
+Write the ${kind === 'note' ? 'note' : kind === 'scan' ? 'document' : 'report'}.`;
 	const res = await callClaude({ apiKey: API_KEY, model: MODEL, effort: 'medium', timeoutMs: 180_000 }, { system: SYSTEM, messages: [{ role: 'user', content: prompt }], maxTokens: 4000 });
 	const u = res.usage;
 	spent += (u.input_tokens * 4 + u.output_tokens * 20) / 1e6;
 	mkdirSync(dirname(out), { recursive: true });
-	writeFileSync(out, `${textOf(res).trim()}\n`);
+	writeFileSync(out, `${kind === 'scan' ? paginate(textOf(res).trim()) : textOf(res).trim()}\n`);
 	console.log(`${b.file}  ${textOf(res).split(/\s+/).length} words`);
 }
 console.log(`done, about $${spent.toFixed(2)}`);

@@ -1,0 +1,58 @@
+EMERGENCY DEPARTMENT NOTE
+Date: 11/27/2026  Time: 09:10
+Pt: Ferreira-Ashdown, Bartholomew   DOB: 08/02/1945   Sex: M   Age: 81
+Arrival: EMS transfer from OSH (Millbrook Community Hospital ED)
+
+CHIEF COMPLAINT: transfer for SDH
+
+HPI:
+81 y/o M w/ baseline dementia sent from OSH for SDH. Outside CT head read as "small SDH" per transfer paperwork. Transferred because no neurosurg at OSH. Pt is a poor historian due to dementia; unable to give hx of event. Will get more hx from facility/family when able. Full OSH packet not yet reviewed in detail at time of this note.
+
+ROS: unable to obtain, 2/2 dementia
+
+PMH:
+- dementia
+- HLD
+- seasonal allergies
+
+PSH: see chart
+
+MEDICATIONS (copied from clinic note 2016):
+- aspirin 81 mg PO daily
+- atorvastatin 20 mg PO daily
+- loratadine 10 mg PO daily prn
+- no anticoagulants
+
+ALLERGIES: NKDA
+
+SOCIAL: lives in facility. Nonsmoker per prior notes.
+
+PHYSICAL EXAM:
+VS: T 36.7  HR 78  BP 152/84  RR 16  SpO2 97% RA
+Gen: elderly male lying on stretcher, NAD
+HEENT: atraumatic on initial look, no hemotympanum, PERRL 3mm
+Neck: c-collar not in place on arrival, no midline ttp
+CV: RRR
+Resp: CTAB, no resp distress
+Abd: soft, NT/ND
+Ext: no obvious deformity
+Neuro: GCS 14 (E4 V4 M6). Oriented to self only, not to place/time, c/w baseline dementia per OSH. Moves all 4 ext spont, follows simple commands. No obvious facial droop.
+Skin: no lacs noted
+
+ASSESSMENT/PLAN:
+81M w/ dementia transferred for SDH, "small SDH" on outside CT. GCS 14, oriented to self only, which is likely baseline given dementia.
+- repeat CT head non-con to eval for expansion
+- neurosurgery consult, paged
+- neuro checks q1h
+- HOB 30
+- BP control prn
+- labs: CBC, BMP, coags, type & screen
+- f/u repeat CT and NSGY recs
+- dispo pending above, likely admit
+
+Discussed w/ attending, reviewed and agree.
+
+Electronically signed:
+Dr. Priyanka Vasquez-Holloway, MD, Emergency Medicine Resident
+Dr. Desmond Okonkwo-Reyes, MD, ED Attending
+Harborview Ridge Medical Center Emergency Department

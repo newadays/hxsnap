@@ -1,0 +1,38 @@
+EXAM: MRI ABDOMEN WITH AND WITHOUT CONTRAST (LIVER PROTOCOL)
+DATE: 12/15/2025
+PATIENT: OKAFOR-LINDGREN, DESMOND   DOB: 01/27/1959   SEX: M
+ORDERING: Hepatology Clinic
+
+CLINICAL HISTORY: 66 y/o M w/ cirrhosis, h/o chronic hep C s/p tx w/ SVR. HCC surveillance, eval liver lesion.
+
+TECHNIQUE: Multiplanar multisequence MRI of the abdomen incl T1 in/opposed phase, T2 w/ and w/o fat sat, DWI, and dynamic pre and post contrast T1 (late arterial, portal venous, transitional, delayed) after IV gadolinium-based contrast. No immediate complication.
+
+COMPARISON: None available.
+
+FINDINGS:
+LIVER: Cirrhotic morphology w/ nodular contour and caudate hypertrophy. No significant steatosis.
+- Segment 8: 2.1 cm observation w/ nonrim arterial phase hyperenhancement, nonperipheral washout and an enhancing capsule. LI-RADS 5.
+- Segment 6: 8 mm observation w/ arterial phase enhancement, no washout. LI-RADS 3.
+No other suspicious observations.
+VASCULATURE: No tumor in vein. Portal and hepatic veins patent.
+BILIARY: No intra or extrahepatic biliary dilatation. Gallbladder unremarkable.
+SPLEEN: Splenomegaly, 15 cm.
+PANCREAS: Unremarkable.
+ADRENALS: Unremarkable.
+KIDNEYS: No hydronephrosis. Few subcentimeter simple appearing cortical cysts, no f/u needed.
+LYMPH NODES: No pathologically enlarged abd lymph nodes.
+PERITONEUM: No ascites.
+BONES/SOFT TISSUES: No suspicious marrow lesion. Mild degen changes lower thoracic spine.
+LUNG BASES: Clear.
+
+IMPRESSION:
+1. Cirrhotic liver. 2.1 cm segment 8 observation, LR-5, consistent w/ HCC.
+2. 8 mm segment 6 observation, LR-3 (intermediate probability).
+3. No tumor in vein.
+4. Splenomegaly, 15 cm.
+
+Recommend multidisciplinary liver tumor board discussion.
+
+Electronically signed by: Priya Vandersloot-Ramos, MD
+Radiology, Harborview Ridge Medical Center
+12/15/2025 16:42

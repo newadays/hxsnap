@@ -1,0 +1,37 @@
+OPERATIVE NOTE
+
+Patient: Achterberg-Nkemelu, Rosalind   DOB: 05/19/1964   Sex: F
+Date of Service: 07/18/2023
+Facility: Lakeshore Meridian Hospital, Main OR 6
+Surgeon: Tobias Wendricks, MD (Colorectal Surgery)
+Assistant: Priya Okonkwo-Hale, MD (PGY-4)
+Anesthesia: GETA, Dr. M. Sandoval
+
+Preop Dx: Rectal adenocarcinoma s/p total neoadjuvant therapy
+Postop Dx: Same; near-complete response
+Procedure:
+1. Laparoscopic low anterior resection
+2. Stapled colorectal anastomosis
+3. Diverting loop ileostomy
+4. Flexible sigmoidoscopy / air leak test
+
+Indications: 59 yo F with rectal adenocarcinoma, tumor 7 cm from the anal verge, completed TNT (long-course chemoRT + FOLFOX). Restaging showed near-complete response. Pt elected to proceed with resection rather than watch-and-wait. Risks/benefits/alternatives discussed incl. leak, bleeding, infection, temp ostomy, LARS, sexual/urinary dysfxn. Consent signed, in chart.
+
+PMH: HTN, hypothyroidism, knee OA, seasonal allergies
+Meds: levothyroxine, lisinopril (held AM of surgery)
+Allergies: NKDA
+
+Findings: No peritoneal or liver lesions on laparoscopic survey. Tattoo visualized. Tumor bed 7 cm from anal verge w/ scarring c/w treatment effect, no palpable bulky residual. Mesorectum intact. Good perfusion of descending colon.
+
+Description: Pt placed supine then modified lithotomy, arms tucked. Foley placed. Abd prepped/draped std fashion. Time-out performed. Periumbilical Hasson port, pneumoperitoneum to 15 mmHg, additional 5 mm and 12 mm ports placed under direct vision. Medial-to-lateral mobilization, IMA identified and divided at origin w/ vessel sealer after L ureter identified and protected. IMV divided. Splenic flexure partially mobilized for reach. TME carried down posteriorly, laterally and anteriorly in avascular plane, hypogastric nerves preserved. Rectum divided distal to tumor bed w/ 60 mm articulating stapler x2 fires. Specimen exteriorized via small Pfannenstiel w/ wound protector, proximal transection, anvil placed. Specimen to path, orientation stitch given.
+End-to-end stapled colorectal anastomosis created, 5 cm from the anal verge on rigid scope measurement. Donuts complete x2. Flex sig: anastomosis hemostatic, pink, leak test NEGATIVE (no bubbles under saline). Diverting loop ileostomy matured in RLQ ~25 cm from ICV, Brooke fashion. Fascia closed, skin closed w/ subcuticular. Pt tolerated well, extubated, to PACU stable.
+
+EBL: 100 mL   Fluids: 2 L LR   UOP: 250 mL
+Specimens: rectosigmoid, anastomotic donuts
+Complications: none apparent
+Counts: correct x2
+
+Plan: ERAS pathway, clears POD0, ostomy teaching, f/u final path, VTE ppx per protocol.
+
+I was present and scrubbed for entire case.
+Tobias Wendricks, MD   07/18/2023 14:52 (e-signed)
