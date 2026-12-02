@@ -836,11 +836,14 @@ class Run {
 			const res = await this.claude(this.sys.history, messages, { schema: HISTORY_SCHEMA, maxTokens: 1500 });
 			messages.push({ role: 'assistant', content: res.content });
 			const candidate = parseHistory(textOf(res));
-			let reason = typeof candidate === 'string' ? candidate : historyProblem(candidate, facts);
+			let reason = typeof candidate === 'string' ? candidate : historyProblem(candidate, facts, { sentences: false });
 			let style: string | null = null;
 			if (!reason && typeof candidate !== 'string') {
 				const words = candidate.text.split(/\s+/).filter(Boolean).length;
+				const n = sentences(candidate.text).length;
 				if (words > MAX_WORDS) style = `it has ${words} words; keep it under ${MAX_WORDS} by dropping what does not bear on the clinical question.`;
+				// Like length, a fourth sentence is asked about again, never a reason to withhold the history.
+				else if (n > 3) style = `it has ${n} sentences; write 1 to 3.`;
 				// A draft that will be rewritten for length anyway is not reviewed yet.
 				if (!style || last) {
 					const first = await this.review('history', candidate.text, facts);
@@ -889,13 +892,14 @@ class Run {
 	}
 }
 
-/** Why a history fails the code checks (shape and provenance), or null. */
-function historyProblem(draft: { text: string; fact_refs: string[] }, facts: Fact[]): string | null {
+/** Why a history fails the code checks (shape and provenance), or null. With sentences: false
+ * the sentence count is left to the caller, which treats it as style (asks again, then accepts). */
+function historyProblem(draft: { text: string; fact_refs: string[] }, facts: Fact[], opts: { sentences?: boolean } = {}): string | null {
 	const text = draft.text.trim();
 	if (!text) return 'the history is empty.';
 	if (text.length > 700) return 'the history is longer than three sentences should be.';
 	const n = sentences(text).length;
-	if (n > 3) return `it has ${n} sentences; write 1 to 3.`;
+	if (n > 3 && opts.sentences !== false) return `it has ${n} sentences; write 1 to 3.`;
 	const byId = new Map(facts.map((f) => [f.id, f]));
 	const cited = draft.fact_refs.map((r) => byId.get(r.trim())).filter((f): f is Fact => f !== undefined);
 	if (!cited.length) return 'fact_refs lists no known fact ids.';

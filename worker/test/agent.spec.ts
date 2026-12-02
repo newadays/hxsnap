@@ -581,6 +581,14 @@ describe('the review pass', () => {
 		expect(second.events.some((e) => e.event === 'history_draft')).toBe(false);
 	});
 
+	it('asks again for a fourth sentence, and never withholds a history for it', async () => {
+		const four = { ...GOOD_HISTORY, text: GOOD_HISTORY.text.replace('; essential hypertension', '. Essential hypertension') };
+		const { events, summary, calls } = await run({ ...happy, history: () => text(four) });
+		expect(summary.ok).toBe(true);
+		expect(calls.filter((c) => c.kind === 'history')).toHaveLength(4); // asked three times, then accepted
+		expect(events.find((e) => e.event === 'history_draft')!.data).toEqual(four);
+	});
+
 	it('accepts the last draft when a second review does not confirm the error', async () => {
 		// Reviews 1 to 4 object; the second review of the last draft (call 5) finds nothing.
 		const objection = { kind: 'misstatement', words: 'a known seizure disorder', fact: '', fact_says: '', fix: 'Write the date exactly.' };
