@@ -92,7 +92,7 @@ After sign-in, the home page leads to:
 - **Dictation**: the simulated PowerScribe, where the history arrives.
 - **Settings**: your style, quick questions and subspecialty; the admin console.
 
-In Chart detail, a line ending in "?" asks the chart; anything else rewrites the history. New here?
+In the widget and Chart detail, a line ending in "?" asks the chart; anything else rewrites the history. New here?
 **[How to use HxSnap](public/help.html)** (Help in the widget, or the account menu) explains the
 widget, following the reading session (FHIRcast) and steering, with a diagram.
 
