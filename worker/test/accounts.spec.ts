@@ -147,7 +147,16 @@ describe('signing up', () => {
 		expect(viaProxy.status).toBe(503);
 	});
 
-	it('asks Turnstile once its secret is set', async () => {
+	it('skips Turnstile while only its secret is set, so a half-set pair locks nobody out', async () => {
+		const half = { ...MAIL, TURNSTILE_SECRET: 'test-secret' } as Env;
+		const config = (await (await call('/api/auth/config', {}, { e: half })).json()) as { turnstileSiteKey: string | null };
+		expect(config.turnstileSiteKey).toBeNull();
+		turnstileOk = false; // would refuse, were it asked
+		expect((await signUp('drlee', 'dr.lee@example.test', half)).status).toBe(200);
+		expect(outbox).toHaveLength(1);
+	});
+
+	it('asks Turnstile once its site key and secret are set', async () => {
 		const guarded = { ...MAIL, TURNSTILE_SECRET: 'test-secret', TURNSTILE_SITE_KEY: 'test-site' } as Env;
 		const config = (await (await call('/api/auth/config', {}, { e: guarded })).json()) as { turnstileSiteKey: string; demoAccounts: boolean; signup: boolean };
 		expect(config).toMatchObject({ turnstileSiteKey: 'test-site', signup: true });

@@ -72,10 +72,9 @@
 		// the platform key is only for the machine itself.
 		"DAILY_BUDGET_USD": "5",
 		// The site the emailed sign-up and password links open (src/auth.ts).
-		"APP_URL": "https://hxsnap.pages.dev",
-		// Cloudflare Turnstile's site key for the sign-up page (public by design). The check runs
-		// only once the TURNSTILE_SECRET Worker secret is set too.
-		"TURNSTILE_SITE_KEY": ""
+		"APP_URL": "https://hxsnap.pages.dev"
+		// Turnstile's TURNSTILE_SITE_KEY and TURNSTILE_SECRET are Worker secrets, not vars here: a
+		// var and a secret of the same name clash at deploy.
 	}
 	/**
 	 * Smart Placement
