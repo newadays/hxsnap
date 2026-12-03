@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="t">
+  <title id="t">HxSnap</title>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2F6FD1"/>
+      <stop offset="1" stop-color="#1E4E9E"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="30" fill="url(#g)"/>
+  <path d="M42 36v56M42 66h42M84 66v26" stroke="#fff" stroke-width="14" stroke-linecap="round" fill="none"/>
+  <circle cx="84" cy="40" r="9" fill="#fff"/>
+</svg>

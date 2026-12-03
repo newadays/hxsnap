@@ -1,7 +1,26 @@
-# HxSnap
-Designed and developed by: @Gbenga Awodokun, @Shritik Devkota, @Nickolas Goranov, @Mahnoor Baig
+<p align="center">
+  <img src="docs/media/hxsnap-logo.svg" alt="HxSnap logo" width="120">
+</p>
 
-**The right history for the right exam, in the report before the radiologist opens the study.**
+<h1 align="center">HxSnap</h1>
+
+<p align="center">
+  <b>The right history for the right exam, in the report before the radiologist opens the study.</b><br>
+  HxSnap reads the patient's chart when a radiology study is ordered and writes a short Clinical
+  History for the report, every fact cited to the record it came from.
+</p>
+
+<p align="center">
+  <a href="https://hackathon.rsna.org"><img src="https://img.shields.io/badge/RSNA_Hackathon-2026-1F4E8C?style=for-the-badge" alt="RSNA Hackathon 2026"></a>
+  <a href="mailto:hello@heliodx.com"><img src="https://img.shields.io/badge/Contact_Us-hello%40heliodx.com-5B3FA0?style=for-the-badge" alt="Contact us: hello@heliodx.com"></a>
+  <a href="https://hxsnap.pages.dev"><img src="https://img.shields.io/badge/Demo_App-hxsnap.pages.dev-2E7D32?style=for-the-badge" alt="Demo app: hxsnap.pages.dev"></a>
+</p>
+
+<p align="center">
+  <img src="docs/media/rsna-hackathon-2026-finalist.svg" alt="RSNA Hackathon 2026 Finalist" width="300">
+</p>
+
+<p align="center">Designed and developed by: @Gbenga Awodokun, @Shritik Devkota, @Nickolas Goranov, @Mahnoor Baig</p>
 
 > [!WARNING]
 > **Synthetic data only. Not for clinical use.**
