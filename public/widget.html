@@ -126,6 +126,9 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
   var plugin = q.has('acc');             // acc= with no study yet is still plugin mode (no FHIRcast)
   var topic = HxRoom.topic;
   var cur = fixed, data = null, ws = null, retry = 0, poller = null, polls = 0;
+  // The last run was refused: the signed-in user has no Claude API key of their own yet. note: why
+  // the last rewrite was refused, kept until the next action (a poll replaces data).
+  var noKey = false, note = null;
   // With no study open (no PACS or dictation system in this browser, as on the public demo), the
   // widget lists today's worklist; a study picked from it shows a way back to the list.
   var wl = null, wlBusy = false, wlFailed = false, picked = false;
@@ -188,7 +191,10 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
       (text ? '<div class="hx" id="hx">' + esc(text) + '</div><div class="row"><button type="button" class="primary" id="copy">Copy</button>' +
         '<a class="btn" href="index.html#reading-' + encodeURIComponent(o.acc) + '" target="hxsnap" rel="noopener" title="Every fact with its source, the versions and the activity log">Chart detail ↗</a></div>' +
         (b ? sourcesHtml(b) : '') +
-        (data.status === 'Agent running' ? '<p class="sub" style="margin:8px 0 0">Rewriting…</p>' : '<div class="steer" role="group" aria-label="Rewrite"><span class="lab">Rewrite</span>' + REWRITES.map(function (r) { return '<button type="button" data-steer="' + esc(r[1]) + '" data-how="' + (r[2] ? 'rewrite' : 'steer') + '">' + esc(r[0]) + '</button>'; }).join('') + '</div>')
+        (data.status === 'Agent running' ? '<p class="sub" style="margin:8px 0 0">Rewriting…</p>' : '<div class="steer" role="group" aria-label="Rewrite"><span class="lab">Rewrite</span>' + REWRITES.map(function (r) { return '<button type="button" data-steer="' + esc(r[1]) + '" data-how="' + (r[2] ? 'rewrite' : 'steer') + '">' + esc(r[0]) + '</button>'; }).join('') + '</div>') +
+        (note ? '<p class="sub" role="alert" style="margin:8px 0 0">' + esc(note) + (noKey ? ' <a href="settings.html#key" target="hxsnap" rel="noopener">Add your key ↗</a>' : '') + '</p>' : '')
+        : noKey ? '<p class="sub">Not written yet. HxSnap writes new histories with your own Claude API key: add it in Settings, then read the chart.</p><div class="row"><a class="btn primary" href="settings.html#key" target="hxsnap" rel="noopener">Add your key ↗</a><button type="button" id="run">Read the chart</button>' +
+        '<a class="btn" href="index.html#reading-' + encodeURIComponent(o.acc) + '" target="hxsnap" rel="noopener" title="Every fact with its source, the versions and the activity log">Chart detail ↗</a></div>'
         : '<p class="sub">Not written yet.' + (data.error ? ' ' + esc(data.error.message || '') : '') + '</p><div class="row"><button type="button" id="run">Read the chart</button>' +
           '<a class="btn" href="index.html#reading-' + encodeURIComponent(o.acc) + '" target="hxsnap" rel="noopener" title="Every fact with its source, the versions and the activity log">Chart detail ↗</a></div>') + '</section>';
     if (b) html += askHtml(o.acc);
@@ -289,7 +295,7 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
   window.addEventListener('focus', function () { if (cur && !asking) load(); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && cur && !asking) load(); });
 
-  function show(acc) { if (acc === cur) return; cur = acc; data = null; polls = 0; render(); load(); }
+  function show(acc) { if (acc === cur) return; cur = acc; data = null; polls = 0; note = null; render(); load(); }
 
   document.addEventListener('click', function (ev) {
     if (ev.target.id === 'copy') {
@@ -306,15 +312,20 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
     if (st && cur) {
       // The rewrite streams its run; the widget does not read it, it checks the study again.
       var focus = st.getAttribute('data-steer'), how = st.getAttribute('data-how') === 'rewrite' ? 'rewrite' : 'steer';
+      note = null;
       fetch(API + '/api/studies/' + encodeURIComponent(cur) + '/' + how, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(focus ? { focus: focus } : {}) })
-        .then(function (r) { if (!r.ok) return r.json().then(function (j) { throw new Error(j.message || 'HTTP ' + r.status); }); })
-        .catch(function (e) { data = Object.assign({}, data, { error: { message: 'Not rewritten: ' + e.message } }); render(); });
+        .then(function (r) { if (!r.ok) return r.json().then(function (j) { if (j.error === 'no_api_key') noKey = true; throw new Error(j.message || 'HTTP ' + r.status); }); })
+        .catch(function (e) { note = 'Not rewritten: ' + e.message; if (data) data = Object.assign({}, data, { status: '' }); render(); });
       if (data) data.status = 'Agent running';
       polls = 0; render(); setTimeout(load, 3000);
     }
     if (ev.target.id === 'run') {
       ev.target.disabled = true; ev.target.textContent = 'Reading the chart…';
-      fetch(API + '/api/studies/' + encodeURIComponent(cur) + '/run', { method: 'POST' }).catch(function () {});
+      noKey = false;
+      // A run refused for want of the user's own key ends at once, with that reason in its stream.
+      fetch(API + '/api/studies/' + encodeURIComponent(cur) + '/run', { method: 'POST' }).then(function (r) { return r.text(); }).then(function (t) {
+        if (/"code":"no_api_key"/.test(t)) { noKey = true; render(); }
+      }).catch(function () {});
       polls = 0; setTimeout(load, 3000);
     }
   });

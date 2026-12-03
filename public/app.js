@@ -99,7 +99,18 @@ function fallBack(why) {
 function checkLive() {
   return api('GET', '/api/worklist').then(function (w) {
     takeWorklist(w);
+    checkKey();
   }).catch(function () { fallBack(LIVE_DOWN); });
+}
+/* New histories are written with the signed-in user's own Claude API key: without one, the
+   worklist says so (once a page load; the machine itself and older APIs answer an error: no banner). */
+var KEY = { checked: false, missing: false };
+function checkKey() {
+  if (KEY.checked) return; KEY.checked = true;
+  api('GET', '/api/me/key').then(function (k) {
+    KEY.missing = !k.key;
+    var box = $('#noticeBox'); if (box && KEY.missing) box.innerHTML = notice();
+  }).catch(function () {});
 }
 function takeWorklist(w) {
   w.orders.forEach(function (o) { S.liveStatus[o.acc] = o.status; S.marks[o.acc] = o.marks || null; S.stopped[o.acc] = !!o.stopped; });
@@ -109,6 +120,7 @@ function takeWorklist(w) {
 var LAUNCH_MISS = (function () { try { return new URLSearchParams(location.search).get('notfound'); } catch (e) { return null; } })();
 function notice() {
   if (LAUNCH_MISS) return '<div class="notice" role="status">' + IC.alert + '<span>The PACS asked for ' + esc(LAUNCH_MISS) + ', which is not on today\u2019s worklist.</span></div>';
+  if (live() && KEY.missing) return '<div class="notice" role="status">' + IC.alert + '<span>New histories are written with your own Claude API key. Histories already written are shown without one.</span><a class="btn small" href="settings.html#key">Add your key</a></div>';
   if (!S.fallback || (live() && !LIVE_ONLY)) return '';
   return '<div class="notice" role="status">' + IC.alert + '<span>' + esc(S.fallback) + '</span><button type="button" class="btn small" data-act="mode-live">' + (LIVE_ONLY ? 'Try again' : 'Try Live again') + '</button></div>';
 }
@@ -526,7 +538,7 @@ function viewReading() {
   var acc = S.cur && exam(S.cur) ? S.cur : null;
   return bar() + '<main class="ws' + (following() ? ' follow' : '') + (S.listOpen ? ' listopen' : '') + '">' +
     '<nav class="acc-col" aria-label="Worklist"><button type="button" class="rail" data-act="list-toggle" aria-expanded="' + !!S.listOpen + '" title="The worklist (the dictation system chooses the study)">' + IC.doc + '<span>Worklist</span></button>' +
-    '<div class="acc-top"><h2 class="label">Worklist <span class="cnt" id="accCount"></span></h2></div>' + notice() +
+    '<div class="acc-top"><h2 class="label">Worklist <span class="cnt" id="accCount"></span></h2></div><div id="noticeBox">' + notice() + '</div>' +
     '<label class="sr-only" for="accSearch">Search the worklist</label><input type="search" id="accSearch" class="acc-search" placeholder="Search name, exam, accession, indication" value="' + esc(S.q) + '" autocomplete="off">' +
     '<div class="acc-list" id="accList">' + accList() + '</div></nav>' +
     '<div class="center">' + (acc ? '<div id="glance">' + glanceHtml(acc) + '</div>' + centerHtml(acc) : emptyCenter()) + '</div>' +
@@ -654,6 +666,7 @@ function hxBody(acc) {
   var out = '<div class="hx-head">' + (d.origin === 'steered' ? '<span class="muted">Steered</span>' : d.origin === 'restored' ? '<span class="muted">Restored</span>' : '<span></span>') + (badge[0] ? '<span class="badge ' + badge[1] + '">' + esc(badge[0]) + '</span>' : '') + '</div>';
   var linked = Object.keys(usedLines(acc)).length > 0;
   if (d.text) out += '<p class="hxtext' + (linked ? ' linked' : '') + '" id="hxText"' + (linked ? ' role="button" tabindex="0" data-act="show-used" aria-pressed="' + !!S.hlUsed + '" title="Highlight the briefing lines this history stands on"' : '') + '>' + esc(d.text) + '</p>';
+  else if (r && r.error && r.error.code === 'no_api_key') out += '<p class="hxtext none">Not written yet: HxSnap needs your Claude API key to read this chart. <a href="settings.html#key">Add your key</a></p>';
   else if (r && r.error) out += '<p class="hxtext none">HxSnap stopped: ' + esc(r.error.message) + ' Nothing was sent; the report shows the order’s indication.</p>';
   else out += '<p class="hxtext none">' + (busy ? 'The history appears here and in the report when HxSnap finishes.' : 'Nothing yet.') + '</p>';
   if (HX_ERR[acc]) out += '<p class="err" role="alert">' + esc(HX_ERR[acc]) + '</p>';
@@ -701,6 +714,12 @@ function askHtml(acc) {
 function ctxHtml(acc) {
   var e = exam(acc), ident = '';
   var lr = live() ? LR[acc] : null;
+  if (lr && lr.error && lr.error.code === 'no_api_key') {
+    // Not a failure: nothing was read or recorded. The user's own key pays for new histories.
+    return '<div class="ctx-head"><h2>Clinical context</h2></div>' + ctxLinks() +
+      '<div class="callout" role="status"><h3>' + IC.alert + ' Add your Claude API key to read this chart</h3><p>HxSnap has not read this chart yet, and new histories are written with your own key: about $0.17 for a new history, nothing for one already written. It is kept encrypted, and you can remove it or cap its daily spend at any time.</p>' +
+      '<div class="row"><a class="btn small primary" href="settings.html#key">Add your key</a><button type="button" class="btn small" data-act="rerun">Read the chart</button></div></div>';
+  }
   if (lr && lr.error) {
     return '<div class="ctx-head"><h2>Clinical context</h2><span class="ctxstat err">' + IC.alert + 'HxSnap stopped</span></div>' + ctxLinks() +
       '<div class="callout err" role="alert"><h3>' + IC.alert + ' HxSnap could not finish reading the chart</h3><p>' + esc(lr.error.message) + '</p><p>' +

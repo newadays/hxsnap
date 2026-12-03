@@ -35,6 +35,7 @@
   /* ---------------------------------------------------------------- navigation */
   var SECTIONS = [
     { h: 'Your settings' },
+    { id: 'key', label: 'Your Claude API key' },
     { id: 'mine', label: 'Subspecialty and style' },
     { id: 'questions', label: 'Quick questions' },
     { id: 'specialties', label: 'Subspecialty standards' },
@@ -54,7 +55,7 @@
   }
   function render() {
     paintNav();
-    var v = { mine: viewMine, questions: viewQuestions, try: viewTry, prompts: viewPrompts, specialties: viewSpecialties, institution: viewInstitution, model: viewModel, sso: viewSso }[current()];
+    var v = { key: viewKey, mine: viewMine, questions: viewQuestions, try: viewTry, prompts: viewPrompts, specialties: viewSpecialties, institution: viewInstitution, model: viewModel, sso: viewSso }[current()];
     v();
   }
   window.addEventListener('hashchange', function () { render(); window.scrollTo(0, 0); });
@@ -83,6 +84,14 @@
     function finish() { el.removeEventListener('blur', finish); el.contentEditable = 'false'; commit(el.textContent.replace(/\s+/g, ' ').trim()); }
     el.addEventListener('blur', finish);
     el.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !el.classList.contains('prose')) { e.preventDefault(); el.blur(); } if (e.key === 'Escape') { el.textContent = el.getAttribute('data-was') || el.textContent; el.blur(); } });
+  }
+
+  /* ---------------------------------------------------------------- your Claude API key (keycard.js) */
+  function viewKey() {
+    main.innerHTML = head('Your Claude API key', 'HxSnap reads charts and writes histories with your own key, so what you run is billed to your Anthropic account.') +
+      '<section class="card"><h2>Your key</h2><p class="sub">Create one in the Anthropic Console: Settings, then API keys, then Create key. Your Anthropic account needs billing set up or credits. HxSnap checks the key with Anthropic, keeps it encrypted and never shows it again: only its last 4 characters.</p><div id="keyCard"></div></section>' +
+      '<section class="card"><h2>What it costs</h2><p class="sub">About $0.17 for a new history (measured on this demo with Claude Sonnet 5.5). A rewrite or a question costs less, and opening a history that is already written costs nothing. The figures here are estimates from the tokens each call used.</p></section>';
+    HxKey.mount(document.getElementById('keyCard'), { api: api });
   }
 
   /* ---------------------------------------------------------------- your settings */
@@ -292,7 +301,7 @@
       var s = r[0], b = r[1];
       if (!MD) MD = clone(s.model);
       var pct = b.cap ? Math.min(100, Math.round(b.spent / b.cap * 100)) : 0;
-      main.innerHTML = head('Model and budget', 'Which model reads the chart and writes the history, and what it may spend in a day.') +
+      main.innerHTML = head('Model and budget', 'Which model reads the chart and writes the history, and what the platform’s own key may spend in a day. Signed-in users pay with their own keys; the platform key is only for the simulated EHR’s own runs.') +
         '<section class="card"><h2>Today</h2><p class="sub">' + (b.cap ? '$' + b.spent.toFixed(2) + ' of the $' + b.cap.toFixed(2) + ' daily budget (' + esc(b.day) + ' UTC)' : 'No daily budget set (DAILY_BUDGET_USD).') + '</p>' +
           (b.cap ? '<div class="meter" role="img" aria-label="' + pct + '% of the daily budget used"><i style="width:' + pct + '%"></i></div><p class="muted small">Past the budget, runs are served from the cache and new ones wait for tomorrow. A local model costs nothing here.</p>' : '') + '</section>' +
         '<section class="card"><h2>Model</h2><p class="sub">Whichever runs, code checks every fact against the record and a second pass reviews the history.</p><div class="grid" style="grid-template-columns:1fr 1fr">' +

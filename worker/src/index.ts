@@ -38,6 +38,9 @@
  * /api/auth/sso/start, /callback, /redeem; the simulated identity provider /api/auth/idp/*.
  * Administrators only: PUT /api/settings, POST /api/settings/test, preferences and prompt edits.
  *   GET  /api/me/settings               the signed-in radiologist's settings; PUT to save
+ *   GET  /api/me/key                    their own Claude API key (last 4 only) and spend on it;
+ *                                       PUT {key} to check and save it, DELETE to remove it;
+ *                                       PUT /api/me/key/cap {usd} their daily cap (src/keys.ts)
  *   GET  /api/specialties               subspecialty guidance and questions; PUT /:key (any radiologist)
  *   GET  /api/prompts                   the system prompts as rule cards; PUT /:key, POST
  *                                       /:key/reset, /:key/revert {id} (admin); GET /:key/versions
@@ -86,9 +89,10 @@ import { fhirServer, pageData, syncOrders } from './fhirserver';
 import { demoCohort, demoPageData, syncDemoOrders } from './demo';
 import { json, preflight, withCors } from './http';
 import { promptsRoute, resetPromptRoute, revertPromptRoute, savePromptRoute, versionsRoute } from './promptstore';
+import { capRoute, deleteKeyRoute, keyRoute, saveKeyRoute } from './keys';
 import { saveSettingsRoute, settingsRoute, testSettingsRoute } from './settings';
 import { getSpecialties, mineRoute, saveMineRoute, saveSpecialty } from './specialties';
-import { budget, BudgetError, checkBudget } from './spend';
+import { budget, BudgetError, checkBudget, NoKeyError } from './spend';
 
 export default {
 	async fetch(request, env, ctx): Promise<Response> {
@@ -101,6 +105,7 @@ export default {
 			if (err instanceof HttpError) res = json({ error: err.code, message: err.message }, err.status);
 			else if (err instanceof EhrError) res = json({ error: err.code, message: err.message }, err.code === 'not_found' ? 404 : 400);
 			else if (err instanceof BudgetError) res = json({ error: 'budget', message: err.message }, 429);
+			else if (err instanceof NoKeyError) res = json({ error: err.code, message: err.message }, 403);
 			else {
 				console.error('unhandled error', err);
 				res = json({ error: 'internal_error' }, 500);
@@ -136,7 +141,7 @@ const ROUTES: [RegExp, Record<string, Handler>][] = [
 	[new RegExp(`^/api/studies/(${ACC})/steer$`), { POST: (r, env, ctx, [acc], _u, user) => steer(env, ctx, acc, r, user) }],
 	[new RegExp(`^/api/studies/(${ACC})/rewrite$`), { POST: (r, env, ctx, [acc], _u, user) => rewrite(env, ctx, acc, r, user) }],
 	[new RegExp(`^/api/studies/(${ACC})/restore$`), { POST: (r, env, _c, [acc], _u, user) => restore(env, acc, r, user) }],
-	[new RegExp(`^/api/studies/(${ACC})/ask$`), { POST: (r, env, _c, [acc]) => ask(env, acc, r) }],
+	[new RegExp(`^/api/studies/(${ACC})/ask$`), { POST: (r, env, _c, [acc], _u, user) => ask(env, acc, r, user) }],
 	[new RegExp(`^/api/studies/(${ACC})/delivery$`), { POST: (r, env, _c, [acc], url) => (localOnly(url), delivery(env, acc, r)) }],
 	[new RegExp(`^/api/studies/(${ACC})/feedback$`), { POST: (r, env, _c, [acc]) => feedback(env, acc, r) }],
 	[/^\/api\/feedback$/, { GET: (_r, env) => feedbackList(env) }],
@@ -152,6 +157,9 @@ const ROUTES: [RegExp, Record<string, Handler>][] = [
 	[/^\/api\/settings$/, { GET: (_r, env) => settingsRoute(env), PUT: (r, env, _c, _m, _u, user) => (requireAdmin(user), saveSettingsRoute(env, r)) }],
 	[/^\/api\/settings\/test$/, { POST: (r, env, _c, _m, _u, user) => (requireAdmin(user), testSettingsRoute(env, r)) }],
 	[/^\/api\/me\/settings$/, { GET: (_r, env, _c, _m, _u, user) => mineRoute(env, user), PUT: (r, env, _c, _m, _u, user) => saveMineRoute(env, r, user) }],
+	// The signed-in user's own Claude API key (src/keys.ts): it pays for their model calls.
+	[/^\/api\/me\/key$/, { GET: (_r, env, _c, _m, _u, user) => keyRoute(env, user), PUT: (r, env, _c, _m, _u, user) => saveKeyRoute(env, r, user), DELETE: (_r, env, _c, _m, _u, user) => deleteKeyRoute(env, user) }],
+	[/^\/api\/me\/key\/cap$/, { PUT: (r, env, _c, _m, _u, user) => capRoute(env, r, user) }],
 	[/^\/api\/specialties$/, { GET: async (_r, env) => json({ specialties: await getSpecialties(env) }) }],
 	[/^\/api\/specialties\/([a-z]+)$/, { PUT: (r, env, _c, [key], _u, user) => saveSpecialty(env, key, r, user) }],
 	[/^\/api\/prompts$/, { GET: (_r, env) => promptsRoute(env) }],

@@ -5,6 +5,7 @@ import type { AgentEvent } from '../src/agent';
 import type { ContentBlock } from '../src/claude';
 import { SOCIAL } from '../src/config';
 import { MINOR_CONDITION } from '../src/ehr';
+import { sealKey } from '../src/keys';
 
 const fixtures = import.meta.glob('./fixtures/fhir/*/*', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 
@@ -15,6 +16,18 @@ export async function seedFhir(): Promise<void> {
 
 export const replay = JSON.parse(replayJs.slice(replayJs.indexOf('{'), replayJs.lastIndexOf('}') + 1));
 export const replayExam = (acc: string) => replay.exams.find((e: { acc: string }) => e.acc === acc);
+
+/** Save a Claude API key for a signed-in test user, as PUT /api/me/key would (without asking
+ * Anthropic): a signed-in user's model calls are paid with their own key. Returns the key. */
+export async function giveKey(user: string, key = `sk-ant-test-${user}-0000000000000000000000`): Promise<string> {
+	const { cipher, iv } = await sealKey(env, user, key);
+	await env.DB.prepare(
+		'INSERT INTO user_keys (user, cipher, iv, hint, cap_usd, created_at) VALUES (?, ?, ?, ?, NULL, ?) ON CONFLICT (user) DO UPDATE SET cipher = excluded.cipher, iv = excluded.iv, hint = excluded.hint',
+	)
+		.bind(user, cipher, iv, key.slice(-4), Date.now())
+		.run();
+	return key;
+}
 
 export type Kind = 'retrieve' | 'facts' | 'history' | 'ask' | 'review';
 export type Reply = { content: ContentBlock[]; stop_reason?: string } | Response | Promise<Response>;
