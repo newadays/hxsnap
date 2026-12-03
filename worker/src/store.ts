@@ -1,9 +1,17 @@
 /**
  * D1 storage (binding DB): the audit trail, the Clinical History per study and its versions,
  * deliveries, preferences and feedback. Schema in migrations/.
+ *
+ * Per-study rows belong to a workspace (`ws`): '' is the shared base, written by the platform
+ * (and by everyone where SHARED_WORKSPACE=1); a signed-in user's own workspace is their user name.
+ * A study is copied into a user's workspace the first time they change it (forkStudy), and they
+ * read the base until then (src/api.ts decides which).
  */
 
 export type Actor = 'agent' | 'model' | 'ehr' | 'clinician';
+
+/** The shared base workspace. */
+export const BASE = '';
 
 export interface AuditEvent {
 	id: number;
@@ -31,6 +39,7 @@ const MAX_DETAIL = 32_000;
 
 export async function addAudit(
 	db: D1Database,
+	ws: string,
 	acc: string,
 	e: { actor: Actor; to?: Actor | null; action: string; stage?: number | null; detail?: unknown },
 	t = Date.now(),
@@ -38,16 +47,16 @@ export async function addAudit(
 	let detail = e.detail === undefined || e.detail === null ? null : JSON.stringify(e.detail);
 	if (detail && detail.length > MAX_DETAIL) detail = JSON.stringify({ truncated: true, preview: detail.slice(0, 2000) });
 	await db
-		.prepare('INSERT INTO audit (acc, t, actor, to_actor, action, stage, detail_json) VALUES (?, ?, ?, ?, ?, ?, ?)')
-		.bind(acc, t, e.actor, e.to ?? null, e.action.slice(0, 500), e.stage ?? null, detail)
+		.prepare('INSERT INTO audit (ws, acc, t, actor, to_actor, action, stage, detail_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+		.bind(ws, acc, t, e.actor, e.to ?? null, e.action.slice(0, 500), e.stage ?? null, detail)
 		.run();
 }
 
-/** Newest first. */
-export async function listAudit(db: D1Database, acc: string, limit = 500): Promise<AuditEvent[]> {
+/** Newest first: the shared base's events and, for a user's workspace, theirs. */
+export async function listAudit(db: D1Database, ws: string, acc: string, limit = 500): Promise<AuditEvent[]> {
 	const { results } = await db
-		.prepare('SELECT id, t, actor, to_actor, action, stage, detail_json FROM audit WHERE acc = ? ORDER BY id DESC LIMIT ?')
-		.bind(acc, limit)
+		.prepare('SELECT id, t, actor, to_actor, action, stage, detail_json FROM audit WHERE ws IN (?, ?) AND acc = ? ORDER BY id DESC LIMIT ?')
+		.bind(BASE, ws, acc, limit)
 		.all<{ id: number; t: number; actor: string; to_actor: string | null; action: string; stage: number | null; detail_json: string | null }>();
 	return results.map((r) => ({
 		id: r.id,
@@ -60,16 +69,58 @@ export async function listAudit(db: D1Database, acc: string, limit = 500): Promi
 	}));
 }
 
-export async function getDraft(db: D1Database, acc: string): Promise<Draft | null> {
-	const r = await db.prepare('SELECT text, origin, updated_at FROM drafts WHERE acc = ?').bind(acc).first<{ text: string; origin: Draft['origin']; updated_at: number }>();
+export async function getDraft(db: D1Database, ws: string, acc: string): Promise<Draft | null> {
+	const r = await db
+		.prepare('SELECT text, origin, updated_at FROM drafts WHERE ws = ? AND acc = ?')
+		.bind(ws, acc)
+		.first<{ text: string; origin: Draft['origin']; updated_at: number }>();
 	return r ? { text: r.text, origin: r.origin, updatedAt: r.updated_at } : null;
 }
 
-export async function putDraft(db: D1Database, acc: string, text: string, origin: Draft['origin'], t = Date.now()): Promise<void> {
+export async function putDraft(db: D1Database, ws: string, acc: string, text: string, origin: Draft['origin'], t = Date.now()): Promise<void> {
 	await db
-		.prepare('INSERT INTO drafts (acc, text, origin, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT (acc) DO UPDATE SET text = excluded.text, origin = excluded.origin, updated_at = excluded.updated_at')
-		.bind(acc, text, origin, t)
+		.prepare(
+			'INSERT INTO drafts (ws, acc, text, origin, updated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (ws, acc) DO UPDATE SET text = excluded.text, origin = excluded.origin, updated_at = excluded.updated_at',
+		)
+		.bind(ws, acc, text, origin, t)
 		.run();
+}
+
+// ------------------------------------------------------------------ workspaces
+
+/** Whether a user has changed this study, and so reads it from their own workspace. */
+export async function isForked(db: D1Database, ws: string, acc: string): Promise<boolean> {
+	if (ws === BASE) return false;
+	return (await db.prepare('SELECT 1 AS x FROM ws_studies WHERE ws = ? AND acc = ?').bind(ws, acc).first()) !== null;
+}
+
+/** The studies a user has changed. */
+export async function forkedStudies(db: D1Database, ws: string): Promise<Set<string>> {
+	if (ws === BASE) return new Set();
+	const { results } = await db.prepare('SELECT acc FROM ws_studies WHERE ws = ?').bind(ws).all<{ acc: string }>();
+	return new Set(results.map((r) => r.acc));
+}
+
+/**
+ * Copies a study's history, versions and worklist marks from the base into a user's workspace,
+ * once, before their first change to it. Safe to call again, and from two requests at once.
+ * The run itself (KV) is copied by the caller.
+ */
+export async function forkStudy(db: D1Database, ws: string, acc: string, t = Date.now()): Promise<boolean> {
+	if (ws === BASE || (await isForked(db, ws, acc))) return false;
+	await db.batch([
+		db.prepare('INSERT OR IGNORE INTO versions (ws, acc, n, text, origin, focus, t) SELECT ?, acc, n, text, origin, focus, t FROM versions WHERE ws = ? AND acc = ?').bind(ws, BASE, acc),
+		db.prepare('INSERT OR IGNORE INTO drafts (ws, acc, text, origin, updated_at) SELECT ?, acc, text, origin, updated_at FROM drafts WHERE ws = ? AND acc = ?').bind(ws, BASE, acc),
+		db.prepare('INSERT OR IGNORE INTO marks (ws, acc, safety, conflicts, updated_at) SELECT ?, acc, safety, conflicts, updated_at FROM marks WHERE ws = ? AND acc = ?').bind(ws, BASE, acc),
+		db.prepare('INSERT OR IGNORE INTO ws_studies (ws, acc, forked_at) VALUES (?, ?, ?)').bind(ws, acc, t),
+	]);
+	return true;
+}
+
+/** Deletes a user's whole workspace (their account is going). Never the base. */
+export async function deleteWorkspace(db: D1Database, ws: string): Promise<void> {
+	if (ws === BASE) throw new Error('the base workspace is not a user’s');
+	await db.batch(['audit', 'drafts', 'versions', 'marks', 'deliveries', 'ws_studies'].map((table) => db.prepare(`DELETE FROM ${table} WHERE ws = ?`).bind(ws)));
 }
 
 // ------------------------------------------------------------------ worklist marks
@@ -86,45 +137,52 @@ export function marksOf(b: { sections: { key: string; items: { text?: string; fl
 	return { safety: safety.map((i) => ({ text: String(i.text ?? ''), flag: !!i.flag })), conflicts: b.discrepancies.length };
 }
 
-export async function putMarks(db: D1Database, acc: string, m: Marks, t = Date.now()): Promise<void> {
+export async function putMarks(db: D1Database, ws: string, acc: string, m: Marks, t = Date.now()): Promise<void> {
 	await db
-		.prepare('INSERT INTO marks (acc, safety, conflicts, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT (acc) DO UPDATE SET safety = excluded.safety, conflicts = excluded.conflicts, updated_at = excluded.updated_at')
-		.bind(acc, JSON.stringify(m.safety), m.conflicts, t)
+		.prepare(
+			'INSERT INTO marks (ws, acc, safety, conflicts, updated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (ws, acc) DO UPDATE SET safety = excluded.safety, conflicts = excluded.conflicts, updated_at = excluded.updated_at',
+		)
+		.bind(ws, acc, JSON.stringify(m.safety), m.conflicts, t)
 		.run();
 }
 
-export async function allMarks(db: D1Database): Promise<Map<string, Marks>> {
-	const { results } = await db.prepare('SELECT acc, safety, conflicts FROM marks').all<{ acc: string; safety: string; conflicts: number }>();
+export async function allMarks(db: D1Database, ws: string): Promise<Map<string, Marks>> {
+	const { results } = await db.prepare('SELECT acc, safety, conflicts FROM marks WHERE ws = ?').bind(ws).all<{ acc: string; safety: string; conflicts: number }>();
 	return new Map(results.map((r) => [r.acc, { safety: JSON.parse(r.safety) as Marks['safety'], conflicts: r.conflicts }]));
 }
 
 /** One study's latest run-lifecycle event: an indexed lookup, not a scan of the audit log. */
-export async function latestRunEvent(db: D1Database, acc: string): Promise<{ action: string; t: number } | null> {
+export async function latestRunEvent(db: D1Database, ws: string, acc: string): Promise<{ action: string; t: number } | null> {
 	return db
-		.prepare(`SELECT action, t FROM audit WHERE acc = ? AND actor = 'agent' AND action IN (?, ?, ?) ORDER BY id DESC LIMIT 1`)
-		.bind(acc, RUN_STARTED, RUN_DONE, RUN_FAILED)
+		.prepare(`SELECT action, t FROM audit WHERE ws = ? AND acc = ? AND actor = 'agent' AND action IN (?, ?, ?) ORDER BY id DESC LIMIT 1`)
+		.bind(ws, acc, RUN_STARTED, RUN_DONE, RUN_FAILED)
 		.first<{ action: string; t: number }>();
 }
 
 /** Whether a study has its worklist marks yet. */
-export async function hasMarks(db: D1Database, acc: string): Promise<boolean> {
-	return (await db.prepare('SELECT 1 AS x FROM marks WHERE acc = ?').bind(acc).first()) !== null;
+export async function hasMarks(db: D1Database, ws: string, acc: string): Promise<boolean> {
+	return (await db.prepare('SELECT 1 AS x FROM marks WHERE ws = ? AND acc = ?').bind(ws, acc).first()) !== null;
 }
 
-/** The latest run-lifecycle event per accession (the worklist; uses the audit_runs index). */
-export async function latestRunEvents(db: D1Database): Promise<Map<string, { action: string; t: number }>> {
+/** The latest run-lifecycle event per accession (the worklist). INDEXED BY: left to itself, SQLite
+ * picks audit_ws_acc to save a sort and reads the workspace's whole log; audit_runs reads only
+ * its run events (D1 counts every row read against the daily allowance). */
+export async function latestRunEvents(db: D1Database, ws: string): Promise<Map<string, { action: string; t: number }>> {
 	const { results } = await db
 		.prepare(
 			`SELECT a.acc, a.action, a.t FROM audit a
-			 JOIN (SELECT acc, MAX(id) AS id FROM audit WHERE actor = 'agent' AND action IN (?, ?, ?) GROUP BY acc) last ON last.id = a.id`,
+			 JOIN (SELECT acc, MAX(id) AS id FROM audit INDEXED BY audit_runs WHERE ws = ? AND actor = 'agent' AND action IN (?, ?, ?) GROUP BY acc) last ON last.id = a.id`,
 		)
-		.bind(RUN_STARTED, RUN_DONE, RUN_FAILED)
+		.bind(ws, RUN_STARTED, RUN_DONE, RUN_FAILED)
 		.all<{ acc: string; action: string; t: number }>();
 	return new Map(results.map((r) => [r.acc, { action: r.action, t: r.t }]));
 }
 
-export async function allDrafts(db: D1Database): Promise<Map<string, Draft>> {
-	const { results } = await db.prepare('SELECT acc, text, origin, updated_at FROM drafts').all<{ acc: string; text: string; origin: Draft['origin']; updated_at: number }>();
+export async function allDrafts(db: D1Database, ws: string): Promise<Map<string, Draft>> {
+	const { results } = await db
+		.prepare('SELECT acc, text, origin, updated_at FROM drafts WHERE ws = ?')
+		.bind(ws)
+		.all<{ acc: string; text: string; origin: Draft['origin']; updated_at: number }>();
 	return new Map(results.map((r) => [r.acc, { text: r.text, origin: r.origin, updatedAt: r.updated_at }]));
 }
 
@@ -153,17 +211,17 @@ export interface Version {
 	t: number;
 }
 
-export async function listVersions(db: D1Database, acc: string): Promise<Version[]> {
-	const { results } = await db.prepare('SELECT n, text, origin, focus, t FROM versions WHERE acc = ? ORDER BY n DESC').bind(acc).all<Version>();
+export async function listVersions(db: D1Database, ws: string, acc: string): Promise<Version[]> {
+	const { results } = await db.prepare('SELECT n, text, origin, focus, t FROM versions WHERE ws = ? AND acc = ? ORDER BY n DESC').bind(ws, acc).all<Version>();
 	return results;
 }
 
 /** Adds a version unless the text is the latest one; returns the latest version. */
-export async function addVersion(db: D1Database, acc: string, text: string, origin: Version['origin'], focus: string | null, t = Date.now()): Promise<Version> {
-	const last = await db.prepare('SELECT n, text, origin, focus, t FROM versions WHERE acc = ? ORDER BY n DESC LIMIT 1').bind(acc).first<Version>();
+export async function addVersion(db: D1Database, ws: string, acc: string, text: string, origin: Version['origin'], focus: string | null, t = Date.now()): Promise<Version> {
+	const last = await db.prepare('SELECT n, text, origin, focus, t FROM versions WHERE ws = ? AND acc = ? ORDER BY n DESC LIMIT 1').bind(ws, acc).first<Version>();
 	if (last && last.text === text) return last;
 	const v: Version = { n: (last?.n ?? 0) + 1, text, origin, focus, t };
-	await db.prepare('INSERT INTO versions (acc, n, text, origin, focus, t) VALUES (?, ?, ?, ?, ?, ?)').bind(acc, v.n, text, origin, focus, t).run();
+	await db.prepare('INSERT INTO versions (ws, acc, n, text, origin, focus, t) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(ws, acc, v.n, text, origin, focus, t).run();
 	return v;
 }
 
@@ -176,18 +234,19 @@ export interface Delivery {
 	t: number;
 }
 
-export async function addDelivery(db: D1Database, acc: string, d: Omit<Delivery, 't'>, t = Date.now()): Promise<void> {
-	await db.prepare('INSERT INTO deliveries (acc, text, powerscribe, dragon, t) VALUES (?, ?, ?, ?, ?)').bind(acc, d.text, d.powerscribe, d.dragon, t).run();
+export async function addDelivery(db: D1Database, ws: string, acc: string, d: Omit<Delivery, 't'>, t = Date.now()): Promise<void> {
+	await db.prepare('INSERT INTO deliveries (ws, acc, text, powerscribe, dragon, t) VALUES (?, ?, ?, ?, ?, ?)').bind(ws, acc, d.text, d.powerscribe, d.dragon, t).run();
 }
 
-export async function latestDelivery(db: D1Database, acc: string): Promise<Delivery | null> {
-	return db.prepare('SELECT text, powerscribe, dragon, t FROM deliveries WHERE acc = ? ORDER BY id DESC LIMIT 1').bind(acc).first<Delivery>();
+export async function latestDelivery(db: D1Database, ws: string, acc: string): Promise<Delivery | null> {
+	return db.prepare('SELECT text, powerscribe, dragon, t FROM deliveries WHERE ws = ? AND acc = ? ORDER BY id DESC LIMIT 1').bind(ws, acc).first<Delivery>();
 }
 
 /** The text last delivered per study. */
-export async function deliveredTexts(db: D1Database): Promise<Map<string, string>> {
+export async function deliveredTexts(db: D1Database, ws: string): Promise<Map<string, string>> {
 	const { results } = await db
-		.prepare('SELECT d.acc, d.text FROM deliveries d JOIN (SELECT acc, MAX(id) AS id FROM deliveries GROUP BY acc) last ON last.id = d.id')
+		.prepare('SELECT d.acc, d.text FROM deliveries d JOIN (SELECT acc, MAX(id) AS id FROM deliveries WHERE ws = ? GROUP BY acc) last ON last.id = d.id')
+		.bind(ws)
 		.all<{ acc: string; text: string }>();
 	return new Map(results.map((r) => [r.acc, r.text]));
 }
