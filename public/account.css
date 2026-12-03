@@ -29,6 +29,9 @@ h1{font-size:24px;font-weight:600;margin:18px 0 4px}
 .demo button b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:21px;font-weight:700;color:var(--blue);white-space:nowrap}
 .demo button small{font-size:14px;color:var(--muted)}
 .foot{margin-top:16px;text-align:center;font-size:12.5px;color:var(--faint)}
+.disclaimer{max-width:46em;margin:10px auto 0;text-align:center;font-size:12px;line-height:1.5;color:var(--faint)}
+/* On the sign-in page it sits under the intro, in the space below the flow. */
+.intro .disclaimer{max-width:36em;margin:26px 0 0;padding-top:16px;border-top:1px solid var(--line);text-align:left;font-size:12.5px}
 .msg{margin:0 0 14px;padding:9px 12px;border-radius:10px;font-size:14px}
 .msg.err{background:var(--red-soft)}
 .msg.info{background:var(--blue-soft);color:var(--blue)}

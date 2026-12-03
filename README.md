@@ -69,6 +69,16 @@ methods and limits):
 HxSnap aims at all of these: the history is already in the report, with every fact cited, and
 the chart is one click away when the radiologist wants to check.
 
+## Disclaimer
+
+This demonstration is for illustrative purposes only and does not represent a finished or
+approved product. It is not representative of compliance to any regulations or standards for
+quality, safety or efficacy. Any real-world application would require additional development,
+training, and adaptation. The experience highlighted in this demo shows HxSnap's baseline
+capability for the displayed task and is intended to help developers and users explore possible
+applications and inspire further development. Performance may vary based on the AI model used.
+Hosting resources may not be available.
+
 ## Try it
 
 - **Video:** [HxSnap in 90 seconds](https://hxsnap.pages.dev/video) (no sign-in).
