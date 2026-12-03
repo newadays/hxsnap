@@ -10,39 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600;6..72,700&display=swap">
 <link rel="stylesheet" href="ui.css">
 <script src="theme.js"></script>
-<style>
-body{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
-main{width:100%;max-width:960px;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:56px;align-items:center}
-/* What HxSnap is, before signing in: short on purpose. */
-.intro h2{font-size:38px;line-height:1.15;font-weight:500;margin:20px 0 14px;letter-spacing:-.01em}
-.intro h2 em{color:var(--blue)}
-.intro p{color:var(--muted);font-size:16.5px;max-width:30em}
-.points{list-style:none;margin:22px 0 0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:15.5px}
-.points li{display:flex;gap:10px;align-items:baseline}
-.points li::before{content:"\2713";color:var(--ok);font-weight:700}
-.flow{margin-top:26px;font-size:13.5px;color:var(--muted);letter-spacing:.01em}
-.flow b{color:var(--text);font-weight:600}
-@media (min-width:861px){.card .logo{display:none}}
-@media (max-width:860px){main{grid-template-columns:minmax(0,1fr);max-width:420px;gap:28px}.intro{order:2}.intro .logo{display:none}.intro h2{font-size:28px;margin-top:0}}
-.card{padding:28px}
-h1{font-size:24px;font-weight:600;margin:18px 0 4px}
-.lead{color:var(--muted);margin-bottom:22px}
-.btn.wide{width:100%;padding:10px 14px;font-size:15px}
-.or{display:flex;align-items:center;gap:12px;color:var(--faint);font-size:13px;margin:18px 0}
-.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
-.sso i{width:16px;height:16px;border-radius:4px;background:#5b3fa0;display:inline-block}
-.demo{margin:0 0 20px;padding:16px 18px;border-radius:14px;background:var(--blue-soft);border:2px solid var(--blue)}
-.demo-h{margin:0 0 12px;font-size:17px;font-weight:700;color:var(--text)}
-.demo-b{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
-.demo button{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 12px;padding:10px 14px;border-radius:10px;border:1px solid var(--blue-mid);background:var(--surface);color:var(--text);font:inherit;cursor:pointer;text-align:left}
-.demo button:hover,.demo button:focus-visible{border-color:var(--blue)}
-.demo button b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:21px;font-weight:700;color:var(--blue);white-space:nowrap}
-.demo button small{font-size:14px;color:var(--muted)}
-.foot{margin-top:16px;text-align:center;font-size:12.5px;color:var(--faint)}
-.msg{margin:0 0 14px;padding:9px 12px;border-radius:10px;font-size:14px}
-.msg.err{background:var(--red-soft)}
-.msg.info{background:var(--blue-soft);color:var(--blue)}
-</style>
+<link rel="stylesheet" href="account.css">
 </head>
 <body>
 <main>
@@ -62,11 +30,9 @@ h1{font-size:24px;font-weight:600;margin:18px 0 4px}
     <a class="logo" href="#" aria-label="HxSnap"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#1F4E8C"/><path d="M9 9v14M23 9v14M9 16h14" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="23" cy="9" r="3" fill="#F6EDE5" stroke="#1F4E8C" stroke-width="1.5"/></svg>HxSnap</a>
     <h1 id="t">Sign in</h1>
     <p class="lead">Clinical history for the study you are reading.</p>
-    <!-- TEMPORARY for the RSNA 2026 hackathon judging (owner's decision, 2026-12-02): the demo
-         logins show on every deployment, also where Worker secrets set other passwords. Remove
-         after judging; until then, do not hide them or change these passwords. -->
-    <div class="demo" id="demo">
-      <p class="demo-h">Judges and visitors: pick an account, then Sign in</p>
+    <!-- Shown only where the API has no shared passwords set (local development). -->
+    <div class="demo" id="demo" hidden>
+      <p class="demo-h">Demo accounts (local development): pick one, then Sign in</p>
       <div class="demo-b">
         <button type="button" data-u="rad"><b>rad / demo</b><small>Radiologist</small></button>
         <button type="button" data-u="admin"><b>admin / demo</b><small>Administrator</small></button>
@@ -74,10 +40,11 @@ h1{font-size:24px;font-weight:600;margin:18px 0 4px}
     </div>
     <p class="msg" id="msg" role="alert" hidden></p>
     <form id="form" autocomplete="on">
-      <label class="field"><span>User name</span><input class="input" id="user" name="username" autocomplete="username" required autocapitalize="none" spellcheck="false"></label>
+      <label class="field"><span>User name or email</span><input class="input" id="user" name="username" autocomplete="username" required autocapitalize="none" spellcheck="false"></label>
       <label class="field"><span>Password</span><input class="input" id="pass" name="password" type="password" autocomplete="current-password" required></label>
       <button class="btn primary wide" type="submit" id="go">Sign in</button>
     </form>
+    <div class="links"><a href="signup.html">New here? Create an account</a><a href="reset.html">Forgot your password?</a></div>
     <div class="or">or</div>
     <button type="button" class="btn wide sso" id="sso"><i aria-hidden="true"></i><span id="ssoName">Sign in with your organization</span></button>
   </section>
@@ -112,13 +79,20 @@ h1{font-size:24px;font-weight:600;margin:18px 0 4px}
 
   fetch(API + '/api/auth/config').then(function (r) { return r.json(); }).then(function (c) {
     $('ssoName').textContent = 'Sign in with ' + c.sso.name + (c.sso.simulated ? ' (simulated SSO)' : '');
+    $('demo').hidden = !c.demoAccounts;
   }).catch(function () { show('HxSnap’s API is not reachable right now.'); });
 
   $('form').addEventListener('submit', function (ev) {
     ev.preventDefault(); show(''); busy(true);
     fetch(API + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user: $('user').value.trim(), password: $('pass').value }) })
-      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.message || 'Sign-in failed'); return j; }); })
-      .then(done, function (e) { busy(false); show(e.message === 'Failed to fetch' ? 'HxSnap’s API is not reachable right now.' : e.message); $('pass').select(); });
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) { var e = new Error(j.message || 'Sign-in failed'); e.code = j.error; throw e; } return j; }); })
+      .then(done, function (e) {
+        busy(false);
+        show(e.message === 'Failed to fetch' ? 'HxSnap’s API is not reachable right now.' : e.message);
+        // Not confirmed yet: a way to get a new link.
+        if (e.code === 'unverified') { var a = document.createElement('a'); a.href = 'signup.html#resend'; a.textContent = 'Send a new link'; $('msg').appendChild(document.createTextNode(' ')); $('msg').appendChild(a); }
+        $('pass').select();
+      });
   });
   $('sso').addEventListener('click', function () {
     var back = location.origin + location.pathname + '?next=' + encodeURIComponent(next);

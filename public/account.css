@@ -1,0 +1,39 @@
+/* The sign-in and account pages: login.html, signup.html, verify.html, reset.html. */
+body{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+main{width:100%;max-width:960px;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:56px;align-items:center}
+main.solo{grid-template-columns:minmax(0,1fr);max-width:440px;gap:0}
+/* What HxSnap is, before signing in: short on purpose. */
+.intro h2{font-size:38px;line-height:1.15;font-weight:500;margin:20px 0 14px;letter-spacing:-.01em}
+.intro h2 em{color:var(--blue)}
+.intro p{color:var(--muted);font-size:16.5px;max-width:30em}
+.points{list-style:none;margin:22px 0 0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:15.5px}
+.points li{display:flex;gap:10px;align-items:baseline}
+.points li::before{content:"\2713";color:var(--ok);font-weight:700}
+.flow{margin-top:26px;font-size:13.5px;color:var(--muted);letter-spacing:.01em}
+.flow b{color:var(--text);font-weight:600}
+@media (min-width:861px){main:not(.solo) .card .logo{display:none}}
+@media (max-width:860px){main{grid-template-columns:minmax(0,1fr);max-width:420px;gap:28px}.intro{order:2}.intro .logo{display:none}.intro h2{font-size:28px;margin-top:0}}
+.card{padding:28px}
+h1{font-size:24px;font-weight:600;margin:18px 0 4px}
+.card h2{font-size:18px;font-weight:600;margin:6px 0 6px}
+.lead{color:var(--muted);margin-bottom:22px}
+.btn.wide{width:100%;padding:10px 14px;font-size:15px}
+.or{display:flex;align-items:center;gap:12px;color:var(--faint);font-size:13px;margin:18px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.sso i{width:16px;height:16px;border-radius:4px;background:#5b3fa0;display:inline-block}
+.demo{margin:0 0 20px;padding:16px 18px;border-radius:14px;background:var(--blue-soft);border:2px solid var(--blue)}
+.demo-h{margin:0 0 12px;font-size:17px;font-weight:700;color:var(--text)}
+.demo-b{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.demo button{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 12px;padding:10px 14px;border-radius:10px;border:1px solid var(--blue-mid);background:var(--surface);color:var(--text);font:inherit;cursor:pointer;text-align:left}
+.demo button:hover,.demo button:focus-visible{border-color:var(--blue)}
+.demo button b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:21px;font-weight:700;color:var(--blue);white-space:nowrap}
+.demo button small{font-size:14px;color:var(--muted)}
+.foot{margin-top:16px;text-align:center;font-size:12.5px;color:var(--faint)}
+.msg{margin:0 0 14px;padding:9px 12px;border-radius:10px;font-size:14px}
+.msg.err{background:var(--red-soft)}
+.msg.info{background:var(--blue-soft);color:var(--blue)}
+.msg a{color:inherit;font-weight:600}
+.hint{margin:-6px 0 12px;font-size:12.5px;color:var(--faint)}
+.links{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;font-size:14px}
+.bot{margin:4px 0 12px;min-height:0}
+.field small{color:var(--faint);font-weight:400}

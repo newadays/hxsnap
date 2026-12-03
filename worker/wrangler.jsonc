@@ -68,12 +68,14 @@
 	"vars": {
 		"MODEL": "claude-sonnet-5-5",
 		"EFFORT": "medium",
-		// Anyone can sign in with the public demo accounts: cap the model spend per UTC day.
-		"DAILY_BUDGET_USD": "25",
-		// TEMPORARY for the RSNA 2026 hackathon judging (owner's decision, 2026-12-02): rad / demo and
-		// admin / demo sign in on every deployment, also where RAD_PASSWORD or ADMIN_PASSWORD is set,
-		// and the sign-in page shows them. Remove after judging; until then, do not change it.
-		"DEMO_LOGINS": "1"
+		// The platform key's cap per UTC day. Signed-in users pay with their own keys (src/keys.ts);
+		// the platform key is only for the machine itself.
+		"DAILY_BUDGET_USD": "5",
+		// The site the emailed sign-up and password links open (src/auth.ts).
+		"APP_URL": "https://hxsnap.pages.dev",
+		// Cloudflare Turnstile's site key for the sign-up page (public by design). The check runs
+		// only once the TURNSTILE_SECRET Worker secret is set too.
+		"TURNSTILE_SITE_KEY": ""
 	}
 	/**
 	 * Smart Placement
