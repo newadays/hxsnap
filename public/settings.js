@@ -36,6 +36,7 @@
   var SECTIONS = [
     { h: 'Your settings' },
     { id: 'key', label: 'Your Claude API key' },
+    { id: 'account', label: 'Your account' },
     { id: 'mine', label: 'Subspecialty and style' },
     { id: 'questions', label: 'Quick questions' },
     { id: 'specialties', label: 'Subspecialty standards' },
@@ -55,7 +56,7 @@
   }
   function render() {
     paintNav();
-    var v = { key: viewKey, mine: viewMine, questions: viewQuestions, try: viewTry, prompts: viewPrompts, specialties: viewSpecialties, institution: viewInstitution, model: viewModel, sso: viewSso }[current()];
+    var v = { key: viewKey, account: viewAccount, mine: viewMine, questions: viewQuestions, try: viewTry, prompts: viewPrompts, specialties: viewSpecialties, institution: viewInstitution, model: viewModel, sso: viewSso }[current()];
     v();
   }
   window.addEventListener('hashchange', function () { render(); window.scrollTo(0, 0); });
@@ -93,6 +94,32 @@
       '<section class="card"><h2>What it costs</h2><p class="sub">About $0.17 for a new history (measured on this demo with Claude Sonnet 5.5). A rewrite or a question costs less, and opening a history that is already written costs nothing. The figures here are estimates from the tokens each call used.</p></section>';
     HxKey.mount(document.getElementById('keyCard'), { api: api });
   }
+
+  /* ---------------------------------------------------------------- your account */
+  function viewAccount() {
+    main.innerHTML = head('Your account', 'Signed in as <b>' + esc(U.name) + '</b> (' + esc(U.user) + '). Patients here are synthetic; HxSnap is a research prototype, not for clinical use.') +
+      '<section class="card"><h2>What HxSnap keeps</h2><p class="sub">For an account you created here: your user name, name and email, a hash of your password (never the password itself), your Claude API key encrypted, what you spent on it, your settings, and your own versions of the histories you changed with their activity log.</p>' +
+        '<p><button type="button" class="btn" data-act="tour">Open the getting-started tour</button> <a class="btn" href="reset.html">Change your password</a></p></section>' +
+      '<section class="card"><h2>Delete your account</h2><p class="sub">Removes your account and everything above, at once. It cannot be undone. The shared demo accounts and single sign-on users have no account here to delete.</p>' +
+        '<form class="add" data-form="delete-account" style="flex-wrap:wrap"><label class="sr-only" for="delPass">Your password</label>' +
+        '<input class="input" id="delPass" type="password" autocomplete="current-password" placeholder="Your password" style="max-width:260px" required>' +
+        '<label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" id="delSure"> I understand this cannot be undone</label>' +
+        '<button class="btn" type="submit" style="color:var(--red)">Delete my account</button></form><p id="delMsg" class="err" role="alert" hidden></p></section>';
+  }
+  document.addEventListener('submit', function (ev) {
+    if (!ev.target.matches || !ev.target.matches('[data-form="delete-account"]')) return;
+    ev.preventDefault();
+    var msg = document.getElementById('delMsg');
+    if (!document.getElementById('delSure').checked) { msg.textContent = 'Tick the box to confirm first.'; msg.hidden = false; return; }
+    var pass = document.getElementById('delPass').value;
+    api('DELETE', '/api/auth/account', { password: pass }).then(function () {
+      try { localStorage.removeItem('hxsnap.session'); } catch (e) { /* storage blocked */ }
+      location.replace('login.html?why=deleted');
+    }, function (e) { msg.textContent = e.message; msg.hidden = false; });
+  });
+  document.addEventListener('click', function (ev) {
+    if (ev.target.closest && ev.target.closest('[data-act="tour"]')) location.href = 'index.html?tour=1#home';
+  });
 
   /* ---------------------------------------------------------------- your settings */
   var ME = null, DRAFT = null, WORK = null;

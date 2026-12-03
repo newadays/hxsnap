@@ -669,6 +669,17 @@ h2.label{font-family:var(--sans);font-weight:600;color:var(--steel);letter-spaci
 .hxtext{font-family:var(--serif);font-size:18px;line-height:1.55;color:var(--text)}
 .hxtext.none{font-family:var(--sans)}
 body{font-variant-numeric:lining-nums}
+/* Getting started (onboarding.js): the home page's checklist. */
+.gs{padding:16px 18px;margin-bottom:16px}
+.gs-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gs-h h2{font-size:17px;font-weight:600;margin:0}
+.gs-h .grow{flex:1}
+.gs-list{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.gs-list li{display:flex;gap:8px;align-items:center;font-size:14.5px}
+.gs-tick{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:inline-grid;place-items:center;flex:none;font-size:12px;font-weight:700}
+.gs-list li.done .gs-tick{background:var(--ok);border-color:var(--ok);color:#fff}
+.gs-list li.done span:last-child{color:var(--muted);text-decoration:line-through}
+.linkish{border:0;background:none;padding:0;color:var(--blue);font:inherit;text-decoration:underline;cursor:pointer}
 </style>
 </head>
 <body>
@@ -683,7 +694,7 @@ body{font-variant-numeric:lining-nums}
   // The day's worklist first: from the API when it serves one (the simulated EHR, or the public
   // demo's cohort in R2), else this site's recorded demo (data.js, Replay). Then the page, in order.
   function load(src, done) { var s = document.createElement('script'); s.src = src; s.async = false; s.onload = s.onerror = done || null; document.body.appendChild(s); }
-  function page() { ['cites.js', 'glance.js', 'dictation.js', 'export.js', 'app.js'].forEach(function (f) { load(f); }); }
+  function page() { ['cites.js', 'glance.js', 'dictation.js', 'export.js', 'keycard.js', 'onboarding.js', 'app.js'].forEach(function (f) { load(f); }); }
   function recorded() { load('data.js', page); }
   if (HxRoom.api) load(HxRoom.api + '/data.js', function () { if (window.HX_DATA) page(); else recorded(); });
   else recorded();

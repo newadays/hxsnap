@@ -110,6 +110,7 @@ function checkKey() {
   api('GET', '/api/me/key').then(function (k) {
     KEY.missing = !k.key;
     var box = $('#noticeBox'); if (box && KEY.missing) box.innerHTML = notice();
+    refreshGettingStarted();
   }).catch(function () {});
 }
 function takeWorklist(w) {
@@ -163,6 +164,7 @@ function viewHome() {
   var first = clinicianName().replace(/^Demo /, '');
   return bar(true) + '<main class="wrap home">' +
     '<div class="home-head"><h1>Hello, ' + esc(first) + '</h1><p class="muted" id="homeStat">' + homeStat(n, ready) + '</p></div>' +
+    '<div id="gsBox">' + gettingStarted() + '</div>' +
     // The reading room on one page (demo.html): the dictation system and HxSnap side by side.
     '<a class="card try" href="demo.html"><span class="try-h">Try the reading room</span>' +
       '<span class="try-steps"><span><i aria-hidden="true">1</i><span><b>Open a study in the dictation system.</b> Its Clinical History is already in the report.</span></span>' +
@@ -179,6 +181,26 @@ function viewHome() {
     '<p class="home-foot"><a href="video.html">HxSnap in 90 seconds (video)</a> \u00b7 <a href="help.html">How to use HxSnap</a> \u00b7 Research prototype \u00b7 synthetic patients only (Synthea) \u00b7 not for clinical use</p>' +
     '</main>';
 }
+/* Getting started (onboarding.js): what a new user has done, until all of it is, or they hide it. */
+var ONB = null;
+function gettingStarted() {
+  if (!ONB || ONB.hidden || !live()) return '';
+  var items = [
+    ['Watch HxSnap in 90 seconds', !!ONB.video, '<button type="button" class="linkish" data-act="tour">Watch it</button>'],
+    ['Add your Claude API key', KEY.checked && !KEY.missing, '<a href="settings.html#key">Add it</a>'],
+    ['Open a study', !!ONB.opened, '<a href="#reading">Open one</a>'],
+    ['Steer a history', !!ONB.steered, '<a href="#reading">Try it</a>']
+  ];
+  var done = items.filter(function (x) { return x[1]; }).length;
+  if (done === items.length) return '';
+  return '<section class="card gs" aria-labelledby="gsT"><div class="gs-h"><h2 id="gsT">Getting started</h2><span class="muted small">' + done + ' of ' + items.length + ' done</span><span class="grow"></span>' +
+    '<button type="button" class="btn small" data-act="tour">Open the tour</button><button type="button" class="ib" data-act="gs-hide" aria-label="Hide getting started" title="Hide">✕</button></div>' +
+    '<ul class="gs-list">' + items.map(function (x) {
+      return '<li' + (x[1] ? ' class="done"' : '') + '><span class="gs-tick" aria-hidden="true">' + (x[1] ? '✓' : '') + '</span><span class="sr-only">' + (x[1] ? 'Done: ' : 'To do: ') + '</span><span>' + esc(x[0]) + '</span>' + (x[1] ? '' : ' ' + x[2]) + '</li>';
+    }).join('') + '</ul></section>';
+}
+function refreshGettingStarted() { var box = $('#gsBox'); if (box) box.innerHTML = gettingStarted(); }
+function onboarded(step) { if (window.HxOnboard && live()) HxOnboard.note(step); }
 function homeStat(n, ready) { return n + (n === 1 ? ' study' : ' studies') + ' on today\u2019s worklist' + (live() && ready ? ' \u00b7 ' + ready + ' with a history ready' : ''); }
 
 function hl(json) {
@@ -266,7 +288,7 @@ function bar(home) {
   var u = S.user, admin = u.role === 'admin';
   var menu = '<details class="umenu"><summary aria-label="Your account"><span class="avatar" style="width:30px;height:30px;font-size:11px">' + esc(initials(u.name)) + '</span><span class="whoname">' + esc(u.name) + '</span></summary>' +
     '<div class="umenu-pop" role="menu"><div class="umenu-who"><b>' + esc(u.name) + '</b><span>' + (admin ? 'Administrator' : 'Radiologist') + (u.via === 'sso' ? ' · single sign-on' : '') + '</span></div>' +
-    '<a role="menuitem" href="#home">Home</a><a role="menuitem" href="help.html">How to use HxSnap</a><button type="button" role="menuitem" data-act="keys">Keyboard shortcuts <kbd>?</kbd></button><a role="menuitem" href="settings.html">My settings</a><a role="menuitem" href="settings.html#questions">Quick questions</a>' +
+    '<a role="menuitem" href="#home">Home</a><button type="button" role="menuitem" data-act="tour">Getting started</button><a role="menuitem" href="help.html">How to use HxSnap</a><button type="button" role="menuitem" data-act="keys">Keyboard shortcuts <kbd>?</kbd></button><a role="menuitem" href="settings.html">My settings</a><a role="menuitem" href="settings.html#questions">Quick questions</a>' +
     (admin ? '<a role="menuitem" href="settings.html#prompts">Admin console</a>' : '') +
     '<div class="umenu-theme" role="group" aria-label="Appearance"><span>Appearance</span><span class="modesw">' +
       [['light', 'Light'], ['dark', 'Dark'], ['system', 'System']].map(function (t) { return '<button type="button" data-act="theme" data-theme="' + t[0] + '" aria-pressed="' + (HxTheme.get() === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</span></div>' +
@@ -401,6 +423,7 @@ function startLive(acc, opened, focus, how) {
   fetch(API_BASE + '/api/studies/' + acc + path, req).then(function (res) {
     if (!res.ok && path !== '/run') return res.json().catch(function () { return {}; }).then(function (j) { r.done = true; r.error = { stage: 4, message: 'Not steered: ' + (j.message || 'HTTP ' + res.status), partial: false }; delete LR[acc]; ensureLive(acc); hxError(r.error.message); });
     if (!res.ok || !res.body) throw new Error('HTTP ' + res.status);
+    if (path !== '/run') onboarded('steered');
     var reader = res.body.getReader(), dec = new TextDecoder(), buf = '';
     function pump() {
       return reader.read().then(function (c) {
@@ -1144,7 +1167,7 @@ function render() {
   if (h !== 'login') S.back = h;
   if (h === 'login') { location.replace('login.html'); return; }
   if (h === 'reading') { app.innerHTML = viewReading(); if (live()) checkLive(); }
-  else if ((m = h.match(/^reading-(ACC-\d+)$/)) && exam(m[1])) { S.cur = m[1]; save('cur', S.cur); app.innerHTML = viewReading(); startRun(m[1]); refreshHx(m[1]); if (live()) checkLive(); }
+  else if ((m = h.match(/^reading-(ACC-\d+)$/)) && exam(m[1])) { S.cur = m[1]; save('cur', S.cur); app.innerHTML = viewReading(); startRun(m[1]); refreshHx(m[1]); if (live()) { checkLive(); onboarded('opened'); } }
   else if (h === 'home') { app.innerHTML = viewHome(); if (live()) checkLive(); }
   else { location.replace('#home'); return; }
   if (!/^reading-/.test(h)) window.scrollTo(0, 0);
@@ -1279,6 +1302,8 @@ document.addEventListener('click', function (ev) {
   if (a === 'theme') { HxTheme.set(t.getAttribute('data-theme')); $$('[data-act="theme"]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === t)); }); return; }
   if (a === 'closeDrawer') { closeDrawer(); return; }
   if (a === 'keys') { onKey({ key: '?', target: document.body }); return; }
+  if (a === 'tour') { if (window.HxOnboard) HxOnboard.open(); return; }
+  if (a === 'gs-hide') { if (window.HxOnboard) HxOnboard.note('hidden'); if (ONB) ONB.hidden = Date.now(); refreshGettingStarted(); return; }
   if (a === 'show-used') { showUsed(!S.hlUsed); return; }
   if (a === 'search-chart') { var sq = S.answers[acc]; if (sq && sq.question) steerWith('Search the whole chart for: ' + sq.question); return; }
   if (a === 'quotes') { S.quotes = !S.quotes; document.body.classList.toggle('showq', !!S.quotes); t.setAttribute('aria-pressed', String(S.quotes)); t.textContent = S.quotes ? 'Hide quotes' : 'Show quotes'; return; }
@@ -1418,4 +1443,9 @@ document.addEventListener('keydown', function (ev) {
 document.addEventListener('toggle', function (ev) { if (ev.target.classList && ev.target.classList.contains('vers')) S.versOpen = ev.target.open; }, true);
 document.addEventListener('focusout', function (ev) { if (fieldName(ev.target.id)) CARET[ev.target.id] = ev.target.selectionStart; });
 render();
+// Getting started: the welcome tour on a first sign-in, and the home page's checklist.
+if (window.HxOnboard && live()) {
+  HxOnboard.onChange = function (s) { ONB = s; refreshGettingStarted(); };
+  HxOnboard.auto().then(function (s) { if (s) { ONB = s; refreshGettingStarted(); } });
+}
 })();

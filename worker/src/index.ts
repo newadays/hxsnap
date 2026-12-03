@@ -41,6 +41,8 @@
  *   GET  /api/me/key                    their own Claude API key (last 4 only) and spend on it;
  *                                       PUT {key} to check and save it, DELETE to remove it;
  *                                       PUT /api/me/key/cap {usd} their daily cap (src/keys.ts)
+ *   GET  /api/me/onboarding             what they have done of getting started; PUT {step: true}
+ *                                       marks steps (src/onboarding.ts)
  *   GET  /api/specialties               subspecialty guidance and questions; PUT /:key (any radiologist)
  *   GET  /api/prompts                   the system prompts as rule cards; PUT /:key, POST
  *                                       /:key/reset, /:key/revert {id} (admin); GET /:key/versions
@@ -90,6 +92,7 @@ import { demoCohort, demoPageData, syncDemoOrders } from './demo';
 import { json, preflight, withCors } from './http';
 import { promptsRoute, resetPromptRoute, revertPromptRoute, savePromptRoute, versionsRoute } from './promptstore';
 import { capRoute, deleteKeyRoute, keyRoute, saveKeyRoute } from './keys';
+import { onboardingRoute, saveOnboardingRoute } from './onboarding';
 import { saveSettingsRoute, settingsRoute, testSettingsRoute } from './settings';
 import { getSpecialties, mineRoute, saveMineRoute, saveSpecialty } from './specialties';
 import { budget, BudgetError, checkBudget, NoKeyError } from './spend';
@@ -160,6 +163,8 @@ const ROUTES: [RegExp, Record<string, Handler>][] = [
 	// The signed-in user's own Claude API key (src/keys.ts): it pays for their model calls.
 	[/^\/api\/me\/key$/, { GET: (_r, env, _c, _m, _u, user) => keyRoute(env, user), PUT: (r, env, _c, _m, _u, user) => saveKeyRoute(env, r, user), DELETE: (_r, env, _c, _m, _u, user) => deleteKeyRoute(env, user) }],
 	[/^\/api\/me\/key\/cap$/, { PUT: (r, env, _c, _m, _u, user) => capRoute(env, r, user) }],
+	// Getting started: the welcome tour and the home page's checklist (src/onboarding.ts).
+	[/^\/api\/me\/onboarding$/, { GET: (_r, env, _c, _m, _u, user) => onboardingRoute(env, user), PUT: (r, env, _c, _m, _u, user) => saveOnboardingRoute(env, r, user) }],
 	[/^\/api\/specialties$/, { GET: async (_r, env) => json({ specialties: await getSpecialties(env) }) }],
 	[/^\/api\/specialties\/([a-z]+)$/, { PUT: (r, env, _c, [key], _u, user) => saveSpecialty(env, key, r, user) }],
 	[/^\/api\/prompts$/, { GET: (_r, env) => promptsRoute(env) }],
