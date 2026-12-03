@@ -26,7 +26,7 @@ import { isLocal } from './local';
 import { type CompactRecord, documentsOnFile, EhrError, getFhirResources, getPatientManifest, type Manifest, readNotes, scanSource } from './ehr';
 import type { SystemPrompts } from './promptstore';
 import { AGENT_SYSTEM, ASK_SCHEMA, ASK_SYSTEM, askPrompt, extractPrompt, FACTS_SCHEMA, HISTORY_SCHEMA, HISTORY_SYSTEM, historyPrompt, PROMPT_VERSION, repairPrompt, retrievePrompt, REVIEW_SCHEMA, REVIEW_SYSTEM, reviewPrompt, TOOLS } from './prompts';
-import { BudgetError } from './spend';
+import { BudgetError, NO_KEY_MESSAGE, NoKeyError } from './spend';
 import { ageOn, ageSex, type Chart, checks, type Checks, type Discrepancy, fmt, type Item, type LabItem, labNames, labSection, SECTION_TITLES, type SectionKey, sinceFor, technique } from './rules';
 import { type Evidence, evidenceFrom, evidenceIn, mentionsDate, mergeEvidence, nameUnsupported, sentences, unsupported } from './verify';
 
@@ -109,7 +109,7 @@ export type AgentEvent =
 	| { event: 'history_draft'; data: { text: string; fact_refs: string[] } }
 	/** The history is verified and ready to send to the dictation system. */
 	| { event: 'done'; data: Record<string, never> }
-	| { event: 'error'; data: { stage: number; message: string; partial: boolean } };
+	| { event: 'error'; data: { stage: number; message: string; partial: boolean; code?: 'no_api_key' } };
 
 export interface RunSummary {
 	acc: string;
@@ -137,8 +137,10 @@ export interface RunOptions {
 	guidance?: string[];
 	/** Do not cache the finished run (evaluation runs). */
 	noCache?: boolean;
-	/** Serve a cached run only: the day's model budget is spent (spend.ts). */
+	/** Serve a cached run only: the day's model budget is spent, or (noKey) the signed-in user has
+	 * no Claude API key of their own (spend.ts, keys.ts). */
 	cacheOnly?: boolean;
+	noKey?: boolean;
 	/** The system prompts, as an administrator edited them (promptstore.ts); built-in otherwise. */
 	prompts?: SystemPrompts;
 	/** A rewrite that changes only how the history reads (shorter, the radiologist's style): write
@@ -191,7 +193,7 @@ export async function runAgent(env: AgentEnv, acc: string, emit: (e: AgentEvent)
 			return { ...hit.summary, cached: true };
 		}
 	}
-	if (opts.cacheOnly) throw new BudgetError();
+	if (opts.cacheOnly) throw opts.noKey ? new NoKeyError() : new BudgetError();
 	const run = new Run(env, order, manifest, emit, opts);
 	const summary = await run.execute();
 	if (summary.ok && !opts.noCache && !opts.fromBriefing) await env.RUNS.put(key, JSON.stringify({ events: run.events, summary } satisfies CachedRun), { expirationTtl: CACHE_TTL });
@@ -328,7 +330,7 @@ class Run {
 		let stage = 1;
 		let ok = true;
 		try {
-			if (!this.env.ANTHROPIC_API_KEY && !isLocal(this.env.MODEL)) throw new AgentError(1, 'ANTHROPIC_API_KEY is not set');
+			if (!this.env.ANTHROPIC_API_KEY && !isLocal(this.env.MODEL)) throw new AgentError(1, NO_KEY_MESSAGE);
 			if (this.from) {
 				stage = 4;
 				await this.rewriteFrom(this.from);
@@ -1034,7 +1036,7 @@ export async function askChart(
 	const order = getOrder(acc);
 	if (!order) throw new EhrError('not_found', `unknown accession ${acc}`);
 	const local = isLocal(env.MODEL);
-	if (!env.ANTHROPIC_API_KEY && !local) throw new AgentError(4, 'ANTHROPIC_API_KEY is not set');
+	if (!env.ANTHROPIC_API_KEY && !local) throw new NoKeyError();
 	const manifest = await getPatientManifest(env.FHIR, order.patientId);
 	const facts = briefingFacts(briefing, manifest.patient);
 	const byId = new Map(facts.map((f) => [f.id, f]));
@@ -1100,7 +1102,7 @@ export async function tryHistory(
 	const order = getOrder(acc);
 	if (!order) throw new EhrError('not_found', `unknown accession ${acc}`);
 	const local = isLocal(env.MODEL);
-	if (!env.ANTHROPIC_API_KEY && !local) throw new AgentError(4, 'ANTHROPIC_API_KEY is not set');
+	if (!env.ANTHROPIC_API_KEY && !local) throw new NoKeyError();
 	const manifest = await getPatientManifest(env.FHIR, order.patientId);
 	const facts = briefingFacts(briefing, manifest.patient);
 	const q0 = /^evaluate\b/i.test(briefing.question ?? '') ? briefing.question : DEFAULT_QUESTION[order.profile];

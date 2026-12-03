@@ -10,7 +10,7 @@ import { getOrder, ORDERS, PROFILES } from '../src/config';
 import worker from '../src/index';
 import { compose, lockedRules, parse, PROMPTS } from '../src/promptstore';
 import { DEFAULT_STYLE, myGuidance, specialtiesFor, styleLines } from '../src/specialties';
-import { fakeClaude, readSse, replayExam, seedFhir, text, toolUse } from './helpers';
+import { fakeClaude, giveKey, readSse, replayExam, seedFhir, text, toolUse } from './helpers';
 
 const ON = { ...env, AUTH: undefined } as Env;
 const PUBLIC = 'https://hxsnap-api.test';
@@ -48,6 +48,8 @@ beforeAll(seedFhir);
 beforeEach(async () => {
 	await env.DB.batch(['sessions', 'sso_pending', 'user_settings', 'prompt_versions', 'settings', 'preferences'].map((t) => env.DB.prepare(`DELETE FROM ${t}`)));
 	await env.RUNS.delete(`latest:${ACC}`);
+	// Signed-in users pay for model calls with their own keys (src/keys.ts, keys.spec.ts).
+	await Promise.all(['rad', 'admin'].map((u) => giveKey(u)));
 });
 afterEach(() => vi.unstubAllGlobals());
 

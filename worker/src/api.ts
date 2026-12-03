@@ -12,10 +12,11 @@ import { r2ScanPage } from './demo';
 import { json } from './http';
 import { getPatientRecord } from './patients';
 import { getPrompts, checkSegments, keyOf, withDraft } from './promptstore';
+import { modelEnv, withUserKey } from './keys';
 import { usesLocal, withModel } from './settings';
 import { getMine, myGuidance, specialtyGuidance } from './specialties';
 import { ageOn } from './rules';
-import { addSpend, BudgetError, checkBudget } from './spend';
+import { addSpend, BudgetError, checkBudget, type KeyedEnv, NoKeyError } from './spend';
 import {
 	addAudit,
 	addDelivery,
@@ -306,7 +307,7 @@ export function runStream(
 	user: User | null = null,
 	rewrite: { from: Briefing; label: string } | null = null,
 ): Response {
-	let env = baseEnv;
+	let env: KeyedEnv = baseEnv;
 	const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
 	const writer = writable.getWriter();
 	const encoder = new TextEncoder();
@@ -320,14 +321,19 @@ export function runStream(
 		(async () => {
 			const events: AgentEvent[] = [];
 			let summary: RunSummary | null = null;
-			// The model chosen in Settings: Claude, or the hospital's own server.
-			env = await withModel(baseEnv);
+			// The model chosen in Settings (Claude, or the hospital's own server), and whose key pays:
+			// the signed-in user's own, or the platform's for the machine itself.
+			env = await withModel(await withUserKey(baseEnv, user));
 			const { guidance, preferences } = await guidanceFor(env, acc, focus, user);
 			const prompts = await getPrompts(env).catch(() => undefined);
-			// Past the day's budget a run can still be served from the cache, but calls no model.
-			const cacheOnly = !dry && !usesLocal(env) && (await checkBudget(env).then(() => false, (e) => e instanceof BudgetError));
+			// With no key of the user's, or past the day's cap, a run can still be served from the
+			// cache (it costs nothing), but calls no model.
+			const noKey = !dry && !usesLocal(env) && !env.ANTHROPIC_API_KEY;
+			const cacheOnly = !dry && !usesLocal(env) && (noKey || (await checkBudget(env).then(() => false, (e) => e instanceof BudgetError)));
+			// A run refused for want of a key records nothing: the study stays as it was for everyone.
+			let refused = false;
 			try {
-				if (!dry) await addAudit(env.DB, acc, { actor: 'agent', action: RUN_STARTED, stage: 1, detail: { fresh, focus, preferences, rewrite: rewrite?.label } });
+				if (!dry && !noKey) await addAudit(env.DB, acc, { actor: 'agent', action: RUN_STARTED, stage: 1, detail: { fresh, focus, preferences, rewrite: rewrite?.label } });
 				summary = await runAgent(
 					env,
 					acc,
@@ -341,20 +347,22 @@ export function runStream(
 							console.error('could not record a run event', err);
 						}
 					},
-					{ fresh, budgetMs, guidance, noCache: dry, cacheOnly, prompts, fromBriefing: rewrite?.from },
+					{ fresh, budgetMs, guidance, noCache: dry, cacheOnly, noKey, prompts, fromBriefing: rewrite?.from },
 				);
 				if (!summary.cached) await addSpend(env, summary.usage, summary.model).catch((err) => console.error('could not record spend', err));
 				// Evaluation runs get the run's summary (timings, token usage) as a last event.
 				if (dry) write('summary', summary);
 			} catch (err) {
-				const message = err instanceof EhrError || err instanceof BudgetError ? err.message : 'The run could not start';
-				if (!(err instanceof EhrError || err instanceof BudgetError)) console.error('run failed before it started', err);
-				const e: AgentEvent = { event: 'error', data: { stage: 1, message, partial: false } };
+				refused = err instanceof NoKeyError;
+				const known = err instanceof EhrError || err instanceof BudgetError || err instanceof NoKeyError;
+				const message = known ? err.message : 'The run could not start';
+				if (!known) console.error('run failed before it started', err);
+				const e: AgentEvent = { event: 'error', data: { stage: 1, message, partial: false, ...(refused ? { code: 'no_api_key' } : {}) } };
 				events.push(e);
 				write(e.event, e.data);
-				if (!dry) await record(env, acc, e, focus).catch(() => {});
+				if (!dry && !refused) await record(env, acc, e, focus).catch(() => {});
 			} finally {
-				if (!dry) await env.RUNS.put(latestKey(acc), JSON.stringify({ events, summary, finishedAt: Date.now(), steering: { focus, preferences } } satisfies LatestRun)).catch(() => {});
+				if (!dry && !refused) await env.RUNS.put(latestKey(acc), JSON.stringify({ events, summary, finishedAt: Date.now(), steering: { focus, preferences } } satisfies LatestRun)).catch(() => {});
 				await writer.close().catch(() => {});
 			}
 		})(),
@@ -372,7 +380,7 @@ const FOCUS_MAX = 300;
 export async function steer(env: Env, ctx: ExecutionContext, acc: string, request: Request, user: User | null = null): Promise<Response> {
 	const body = await readJson(request);
 	const focus = str(body, 'focus', { max: FOCUS_MAX, required: true })!.trim();
-	if (!usesLocal(await withModel(env))) await checkBudget(env);
+	await modelEnv(env, user); // the user's key, within their cap, before anything is recorded
 	await addAudit(env.DB, acc, { actor: 'clinician', action: `Steered the Clinical History: “${focus}”`, stage: 4, detail: { focus, by: user?.name } });
 	return runStream(env, ctx, acc, false, undefined, focus, false, user);
 }
@@ -387,7 +395,7 @@ export async function rewrite(env: Env, ctx: ExecutionContext, acc: string, requ
 	const latest = await env.RUNS.get<LatestRun>(latestKey(acc), 'json');
 	const from = latest?.events.findLast((e) => e.event === 'briefing')?.data as Briefing | undefined;
 	if (!from || !latest?.events.some((e) => e.event === 'history_draft')) throw new HttpError(409, 'not_ready', 'HxSnap has not read this chart yet');
-	if (!usesLocal(await withModel(env))) await checkBudget(env);
+	await modelEnv(env, user);
 	const label = focus ?? 'in my style';
 	await addAudit(env.DB, acc, { actor: 'clinician', action: focus ? `Rewrote the Clinical History: “${focus}”` : 'Rewrote the Clinical History in my style', stage: 4, detail: { focus, by: user?.name } });
 	return runStream(env, ctx, acc, true, undefined, focus, false, user, { from, label });
@@ -411,17 +419,16 @@ export async function restore(env: Env, acc: string, request: Request, user: Use
 }
 
 /** POST /api/studies/:acc/ask {question}: an answer from the latest run's verified facts. */
-export async function ask(env: Env, acc: string, request: Request, fetcher?: typeof fetch): Promise<Response> {
+export async function ask(env: Env, acc: string, request: Request, user: User | null = null, fetcher?: typeof fetch): Promise<Response> {
 	const body = await readJson(request);
 	const question = str(body, 'question', { max: FOCUS_MAX, required: true })!.trim();
 	const latest = await env.RUNS.get<LatestRun>(latestKey(acc), 'json');
 	const briefing = latest?.events.findLast((e) => e.event === 'briefing')?.data as Briefing | undefined;
 	if (!briefing) throw new HttpError(409, 'not_ready', 'HxSnap has not read this chart yet');
-	const menv = await withModel(env);
-	if (!usesLocal(menv)) await checkBudget(env);
+	const menv = await modelEnv(env, user);
 	try {
 		const prompts = await getPrompts(env).catch(() => undefined);
-		const answer = await askChart(menv, acc, question, briefing, { fetcher, prompts, onUsage: (u) => addSpend(env, u, menv.MODEL).catch(() => {}) });
+		const answer = await askChart(menv, acc, question, briefing, { fetcher, prompts, onUsage: (u) => addSpend(menv, u, menv.MODEL).catch(() => {}) });
 		await addAudit(env.DB, acc, { actor: 'clinician', action: `Asked the chart: “${question}”`, stage: 4, detail: answer });
 		return json(answer);
 	} catch (err) {
@@ -454,10 +461,9 @@ export async function tryPromptRoute(env: Env, request: Request, user: User, fet
 		prompts = withDraft(prompts, key, checkSegments(key, body.segments));
 	}
 	const { guidance } = await guidanceFor(env, acc, null, user);
-	const menv = await withModel(env);
-	if (!usesLocal(menv)) await checkBudget(env);
+	const menv = await modelEnv(env, user);
 	try {
-		const out = await tryHistory(menv, acc, briefing, prompts, guidance, { fetcher, onUsage: (u) => addSpend(env, u, menv.MODEL).catch(() => {}) });
+		const out = await tryHistory(menv, acc, briefing, prompts, guidance, { fetcher, onUsage: (u) => addSpend(menv, u, menv.MODEL).catch(() => {}) });
 		return json({ acc, current, draft: out, guidance });
 	} catch (err) {
 		if (err instanceof AgentError || err instanceof ClaudeError) throw new HttpError(502, 'no_answer', err.message);
