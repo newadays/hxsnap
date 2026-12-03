@@ -61,7 +61,8 @@
   var POINTS = '<ul class="hxon-points">' +
     '<li>When a study is ordered, HxSnap reads the patient’s chart.</li>' +
     '<li>It writes a short Clinical History for the report, about 30 words, each fact cited to the record it came from.</li>' +
-    '<li>Code checks every fact against its source before anything is sent.</li></ul>';
+    '<li>Code checks every fact against its source before anything is sent.</li></ul>' +
+    '<p class="hxon-small">A demonstration for illustration only, not a finished or approved product. <a href="help.html#disclaimer" target="_blank" rel="noopener">Read the disclaimer</a></p>';
   var KEY_TEXT = '<p class="hxon-lead">New histories are written with your own key, so what you run is billed to your own Anthropic account.</p>' +
     '<ol class="hxon-steps"><li>Sign in to the <a href="https://console.anthropic.com" target="_blank" rel="noopener">Anthropic Console</a>, then open Settings, then API keys.</li>' +
     '<li>Choose Create key and copy it. Your account needs billing set up or credits.</li>' +
