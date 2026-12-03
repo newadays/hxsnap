@@ -17,15 +17,22 @@ export async function seedFhir(): Promise<void> {
 export const replay = JSON.parse(replayJs.slice(replayJs.indexOf('{'), replayJs.lastIndexOf('}') + 1));
 export const replayExam = (acc: string) => replay.exams.find((e: { acc: string }) => e.acc === acc);
 
-/** Save a Claude API key for a signed-in test user, as PUT /api/me/key would (without asking
- * Anthropic): a signed-in user's model calls are paid with their own key. Returns the key. */
-export async function giveKey(user: string, key = `sk-ant-test-${user}-0000000000000000000000`): Promise<string> {
-	const { cipher, iv } = await sealKey(env, user, key);
-	await env.DB.prepare(
-		'INSERT INTO user_keys (user, cipher, iv, hint, cap_usd, created_at) VALUES (?, ?, ?, ?, NULL, ?) ON CONFLICT (user) DO UPDATE SET cipher = excluded.cipher, iv = excluded.iv, hint = excluded.hint',
-	)
-		.bind(user, cipher, iv, key.slice(-4), Date.now())
-		.run();
+/** Connect a model for a signed-in test user, as PUT /api/me/connections/:provider would (without
+ * asking the provider), and make it the one their runs use: a signed-in user's model calls are
+ * paid with their own key. Returns the key. */
+export async function giveKey(
+	user: string,
+	key = `sk-ant-test-${user}-0000000000000000000000`,
+	provider: 'anthropic' | 'openai' = 'anthropic',
+	model = provider === 'openai' ? 'gpt-6.2-sol' : 'claude-sonnet-5-5',
+): Promise<string> {
+	const { cipher, iv } = await sealKey(env, user, key, provider);
+	await env.DB.batch([
+		env.DB.prepare(
+			'INSERT INTO user_keys (user, provider, cipher, iv, hint, model, created_at) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (user, provider) DO UPDATE SET cipher = excluded.cipher, iv = excluded.iv, hint = excluded.hint, model = excluded.model',
+		).bind(user, provider, cipher, iv, key.slice(-4), model, Date.now()),
+		env.DB.prepare('INSERT INTO user_model (user, provider) VALUES (?, ?) ON CONFLICT (user) DO UPDATE SET provider = excluded.provider').bind(user, provider),
+	]);
 	return key;
 }
 

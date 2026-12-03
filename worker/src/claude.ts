@@ -10,6 +10,15 @@
  */
 
 import { callLocal, isLocal } from './local';
+import { callOpenAI, isOpenAI } from './openai';
+
+/** The key a model call takes: the local server's, the user's OpenAI key for an "openai:" model,
+ *  or the Anthropic key (a user's own, or the platform's for the machine itself). */
+export function apiKeyFor(env: { MODEL: string; ANTHROPIC_API_KEY?: string; OPENAI_API_KEY?: string; LOCAL_MODEL_KEY?: string }): string {
+	if (isLocal(env.MODEL)) return env.LOCAL_MODEL_KEY ?? '';
+	if (isOpenAI(env.MODEL)) return env.OPENAI_API_KEY ?? '';
+	return env.ANTHROPIC_API_KEY ?? '';
+}
 
 export const API_URL = 'https://api.anthropic.com/v1/messages';
 export const API_VERSION = '2026-10-21';
@@ -104,6 +113,7 @@ export function requestBody(cfg: ClaudeConfig, req: ClaudeRequest): Record<strin
 
 export async function callClaude(cfg: ClaudeConfig, req: ClaudeRequest): Promise<ClaudeResponse> {
 	if (isLocal(cfg.model)) return callLocal(cfg, req);
+	if (isOpenAI(cfg.model)) return callOpenAI(cfg, req);
 	const fetcher = cfg.fetcher ?? fetch;
 	const body = JSON.stringify(requestBody(cfg, req));
 	for (let attempt = 0; ; attempt++) {

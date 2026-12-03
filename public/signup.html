@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Create an account · HxSnap</title>
-<meta name="description" content="Create an HxSnap account: a user name and password, confirmed by email. You bring your own Claude API key.">
+<meta name="description" content="Create an HxSnap account: a user name and password, confirmed by email. You bring your own Anthropic or OpenAI API key.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600;6..72,700&display=swap">
@@ -18,7 +18,7 @@
     <a class="logo" href="login.html" aria-label="HxSnap"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#1F4E8C"/><path d="M9 9v14M23 9v14M9 16h14" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="23" cy="9" r="3" fill="#F6EDE5" stroke="#1F4E8C" stroke-width="1.5"/></svg>HxSnap</a>
     <div id="start">
       <h1 id="t">Create your account</h1>
-      <p class="lead">HxSnap writes a short, cited clinical history for each radiology study. You bring your own Claude API key, so what you run is billed to your own Anthropic account. <a href="video.html" data-video>What is HxSnap? Watch it in 90 seconds</a></p>
+      <p class="lead">HxSnap writes a short, cited clinical history for each radiology study. You bring your own API key, from Anthropic or OpenAI, so what you run is billed to your own account with that provider. <a href="video.html" data-video>What is HxSnap? Watch it in 90 seconds</a></p>
       <p class="msg" id="msg" role="alert" hidden></p>
       <form id="form" autocomplete="on" novalidate>
         <label class="field"><span>User name</span><input class="input" id="user" name="username" autocomplete="username" required autocapitalize="none" spellcheck="false" minlength="3" maxlength="30" aria-describedby="userHint"></label>
@@ -35,7 +35,7 @@
     <div id="sent" hidden>
       <h1 tabindex="-1" id="sentH">Check your email</h1>
       <p class="msg info" id="sentMsg" role="status"></p>
-      <p class="lead">Opening the link signs you in. Then add your Claude API key in Settings, and open a study.</p>
+      <p class="lead">Opening the link signs you in. Then connect a model (an Anthropic or OpenAI API key), and open a study.</p>
     </div>
     <form id="again" hidden>
       <h2>Didn’t get the email?</h2>

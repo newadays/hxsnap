@@ -38,9 +38,11 @@
  * /api/auth/sso/start, /callback, /redeem; the simulated identity provider /api/auth/idp/*.
  * Administrators only: PUT /api/settings, POST /api/settings/test, preferences and prompt edits.
  *   GET  /api/me/settings               the signed-in radiologist's settings; PUT to save
- *   GET  /api/me/key                    their own Claude API key (last 4 only) and spend on it;
- *                                       PUT {key} to check and save it, DELETE to remove it;
- *                                       PUT /api/me/key/cap {usd} their daily cap (src/keys.ts)
+ *   GET  /api/me/connections            their model connections (Anthropic, OpenAI; keys' last 4
+ *                                       only), the one runs use, spend; PUT /:provider {key, use?}
+ *                                       checks and saves one, DELETE removes it; GET /:provider/models,
+ *                                       PUT /:provider/model {model}; PUT /active {provider}
+ *   PUT  /api/me/cap                    {usd} their own daily cap (src/keys.ts)
  *   GET  /api/me/onboarding             what they have done of getting started; PUT {step: true}
  *                                       marks steps (src/onboarding.ts)
  *   GET  /api/specialties               subspecialty guidance and questions; PUT /:key (any radiologist)
@@ -91,7 +93,7 @@ import { fhirServer, pageData, syncOrders } from './fhirserver';
 import { demoCohort, demoPageData, syncDemoOrders } from './demo';
 import { json, preflight, withCors } from './http';
 import { promptsRoute, resetPromptRoute, revertPromptRoute, savePromptRoute, versionsRoute } from './promptstore';
-import { capRoute, deleteKeyRoute, keyRoute, saveKeyRoute } from './keys';
+import { capRoute, connectionsRoute, deleteConnectionRoute, modelsRoute, saveConnectionRoute, setModelRoute, useConnectionRoute } from './keys';
 import { onboardingRoute, saveOnboardingRoute } from './onboarding';
 import { saveSettingsRoute, settingsRoute, testSettingsRoute } from './settings';
 import { getSpecialties, mineRoute, saveMineRoute, saveSpecialty } from './specialties';
@@ -161,8 +163,15 @@ const ROUTES: [RegExp, Record<string, Handler>][] = [
 	[/^\/api\/settings\/test$/, { POST: (r, env, _c, _m, _u, user) => (requireAdmin(user), testSettingsRoute(env, r)) }],
 	[/^\/api\/me\/settings$/, { GET: (_r, env, _c, _m, _u, user) => mineRoute(env, user), PUT: (r, env, _c, _m, _u, user) => saveMineRoute(env, r, user) }],
 	// The signed-in user's own Claude API key (src/keys.ts): it pays for their model calls.
-	[/^\/api\/me\/key$/, { GET: (_r, env, _c, _m, _u, user) => keyRoute(env, user), PUT: (r, env, _c, _m, _u, user) => saveKeyRoute(env, r, user), DELETE: (_r, env, _c, _m, _u, user) => deleteKeyRoute(env, user) }],
-	[/^\/api\/me\/key\/cap$/, { PUT: (r, env, _c, _m, _u, user) => capRoute(env, r, user) }],
+	[/^\/api\/me\/connections$/, { GET: (_r, env, _c, _m, _u, user) => connectionsRoute(env, user) }],
+	[/^\/api\/me\/connections\/active$/, { PUT: (r, env, _c, _m, _u, user) => useConnectionRoute(env, r, user) }],
+	[
+		/^\/api\/me\/connections\/(anthropic|openai)$/,
+		{ PUT: (r, env, _c, [p], _u, user) => saveConnectionRoute(env, p, r, user), DELETE: (_r, env, _c, [p], _u, user) => deleteConnectionRoute(env, p, user) },
+	],
+	[/^\/api\/me\/connections\/(anthropic|openai)\/models$/, { GET: (_r, env, _c, [p], _u, user) => modelsRoute(env, p, user) }],
+	[/^\/api\/me\/connections\/(anthropic|openai)\/model$/, { PUT: (r, env, _c, [p], _u, user) => setModelRoute(env, p, r, user) }],
+	[/^\/api\/me\/cap$/, { PUT: (r, env, _c, _m, _u, user) => capRoute(env, r, user) }],
 	// Getting started: the welcome tour and the home page's checklist (src/onboarding.ts).
 	[/^\/api\/me\/onboarding$/, { GET: (_r, env, _c, _m, _u, user) => onboardingRoute(env, user), PUT: (r, env, _c, _m, _u, user) => saveOnboardingRoute(env, r, user) }],
 	[/^\/api\/specialties$/, { GET: async (_r, env) => json({ specialties: await getSpecialties(env) }) }],

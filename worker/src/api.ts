@@ -5,14 +5,14 @@
  */
 import { AgentError, type AgentEvent, askChart, type Briefing, runAgent, type RunSummary, tryHistory } from './agent';
 import type { User } from './auth';
-import { ClaudeError } from './claude';
+import { apiKeyFor, ClaudeError } from './claude';
 import { getOrder, ORDERS, type Order, PROFILES, TODAY } from './config';
 import { EhrError, getDocument, getFhirResources, getPatientManifest, parseRef, scannedDocs, scanSource, scanText } from './ehr';
 import { r2ScanPage } from './demo';
 import { json } from './http';
 import { getPatientRecord } from './patients';
 import { getPrompts, checkSegments, keyOf, withDraft } from './promptstore';
-import { modelEnv, withUserKey } from './keys';
+import { modelEnv, withUserModel } from './keys';
 import { usesLocal, withModel } from './settings';
 import { getMine, myGuidance, specialtyGuidance } from './specialties';
 import { ageOn } from './rules';
@@ -393,12 +393,12 @@ export function runStream(
 			let summary: RunSummary | null = null;
 			// The model chosen in Settings (Claude, or the hospital's own server), and whose key pays:
 			// the signed-in user's own, or the platform's for the machine itself.
-			env = await withModel(await withUserKey(baseEnv, user));
+			env = await withModel(await withUserModel(baseEnv, user));
 			const { guidance, preferences } = await guidanceFor(env, acc, focus, user);
 			const prompts = await getPrompts(env).catch(() => undefined);
 			// With no key of the user's, or past the day's cap, a run can still be served from the
 			// cache (it costs nothing), but calls no model.
-			const noKey = !dry && !usesLocal(env) && !env.ANTHROPIC_API_KEY;
+			const noKey = !dry && !usesLocal(env) && !apiKeyFor(env);
 			const cacheOnly = !dry && !usesLocal(env) && (noKey || (await checkBudget(env).then(() => false, (e) => e instanceof BudgetError)));
 			// A run refused for want of a key records nothing: the study stays as it was for everyone.
 			let refused = false;

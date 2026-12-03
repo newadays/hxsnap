@@ -121,10 +121,14 @@ are answered from the same verified facts.
   their email (Resend). Passwords are kept as PBKDF2 hashes and links as SHA-256 hashes, each
   used once. Verified emails on `ADMIN_EMAILS` are administrators. Single sign-on (OpenID
   Connect) stays for a hospital's own directory (`worker/src/auth.ts`).
-- **Bring your own key:** a user's own Claude API key pays for their runs, rewrites and
-  questions. It is checked with Anthropic, kept encrypted (AES-256-GCM under a Worker secret),
-  never shown again and never logged; spend on it is metered against the user's own optional
-  cap. The platform's key is only for the machine itself (`worker/src/keys.ts`).
+- **Model connections:** a user's own Anthropic or OpenAI API key pays for their runs,
+  rewrites and questions, on the model they pick (one connection per provider; they choose
+  which one runs). Each key is checked with its provider, kept encrypted (AES-256-GCM under a
+  Worker secret), never shown again and never logged; spend is priced from each provider's list
+  prices and metered against the user's own optional cap. OpenAI runs go through the same
+  translation as local models (`worker/src/openai.ts`, `local.ts`) and the same fact checks;
+  the prompts were tuned on Claude Sonnet 5.5. The platform's key is only for the machine
+  itself (`worker/src/keys.ts`).
 - **Own workspaces:** what a user changes (runs, steers, rewrites, restored versions) is theirs.
   Each user starts from the shared histories, and a study is copied into their workspace the
   first time they change it. The simulated EHR keeps one shared workspace

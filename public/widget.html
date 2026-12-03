@@ -126,7 +126,7 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
   var plugin = q.has('acc');             // acc= with no study yet is still plugin mode (no FHIRcast)
   var topic = HxRoom.topic;
   var cur = fixed, data = null, ws = null, retry = 0, poller = null, polls = 0;
-  // The last run was refused: the signed-in user has no Claude API key of their own yet. note: why
+  // The last run was refused: the signed-in user has no model connection of their own yet. note: why
   // the last rewrite was refused, kept until the next action (a poll replaces data).
   var noKey = false, note = null;
   // With no study open (no PACS or dictation system in this browser, as on the public demo), the
@@ -192,8 +192,8 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
         '<a class="btn" href="index.html#reading-' + encodeURIComponent(o.acc) + '" target="hxsnap" rel="noopener" title="Every fact with its source, the versions and the activity log">Chart detail ↗</a></div>' +
         (b ? sourcesHtml(b) : '') +
         (data.status === 'Agent running' ? '<p class="sub" style="margin:8px 0 0">Rewriting…</p>' : '<div class="steer" role="group" aria-label="Rewrite"><span class="lab">Rewrite</span>' + REWRITES.map(function (r) { return '<button type="button" data-steer="' + esc(r[1]) + '" data-how="' + (r[2] ? 'rewrite' : 'steer') + '">' + esc(r[0]) + '</button>'; }).join('') + '</div>') +
-        (note ? '<p class="sub" role="alert" style="margin:8px 0 0">' + esc(note) + (noKey ? ' <a href="settings.html#key" target="hxsnap" rel="noopener">Add your key ↗</a>' : '') + '</p>' : '')
-        : noKey ? '<p class="sub">Not written yet. HxSnap writes new histories with your own Claude API key: add it in Settings, then read the chart.</p><div class="row"><a class="btn primary" href="settings.html#key" target="hxsnap" rel="noopener">Add your key ↗</a><button type="button" id="run">Read the chart</button>' +
+        (note ? '<p class="sub" role="alert" style="margin:8px 0 0">' + esc(note) + (noKey ? ' <a href="settings.html#key" target="hxsnap" rel="noopener">Connect a model ↗</a>' : '') + '</p>' : '')
+        : noKey ? '<p class="sub">Not written yet. HxSnap writes new histories with your own model connection (Anthropic or OpenAI): connect one in Settings, then read the chart.</p><div class="row"><a class="btn primary" href="settings.html#key" target="hxsnap" rel="noopener">Connect a model ↗</a><button type="button" id="run">Read the chart</button>' +
         '<a class="btn" href="index.html#reading-' + encodeURIComponent(o.acc) + '" target="hxsnap" rel="noopener" title="Every fact with its source, the versions and the activity log">Chart detail ↗</a></div>'
         : '<p class="sub">Not written yet.' + (data.error ? ' ' + esc(data.error.message || '') : '') + '</p><div class="row"><button type="button" id="run">Read the chart</button>' +
           '<a class="btn" href="index.html#reading-' + encodeURIComponent(o.acc) + '" target="hxsnap" rel="noopener" title="Every fact with its source, the versions and the activity log">Chart detail ↗</a></div>') + '</section>';

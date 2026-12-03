@@ -22,17 +22,46 @@ declare global {
 /** The environment of a model call made with a signed-in user's own key (src/keys.ts). */
 export type KeyedEnv = Env & { keyOwner?: string };
 
-/** Dollars per million tokens: input, output, cache write, cache read. */
-const PRICES: Record<string, [number, number, number, number]> = {
+/**
+ * Dollars per million tokens: input, output, cache write, cache read. Standard list prices, from
+ * Anthropic's and OpenAI's pricing pages (December 2026); check them when adding a model.
+ * OpenAI has no cache-write charge, so its write price is the input price. Prices for prompts
+ * under each provider's long-context threshold, which HxSnap's calls stay well below.
+ */
+export const PRICES: Record<string, [number, number, number, number]> = {
 	'claude-sonnet-5-5': [2, 10, 2.5, 0.1],
 	'claude-opus-5-5': [4, 20, 5, 0.2],
+	'claude-haiku-5-5': [0.1, 0.5, 0.125, 0.01],
+	'gpt-6.2-astra': [8, 40, 8, 0.4],
+	'gpt-6.2-sol': [2, 10, 2, 0.1],
+	'gpt-6.1-terra': [1, 5, 1, 0.05],
+	'gpt-6-astra': [10, 50, 10, 1],
+	'gpt-6-sol': [2, 10, 2, 0.2],
+	'gpt-6-luna': [0.1, 0.5, 0.1, 0.01],
+	'gpt-5.6-sol': [5, 30, 5, 0.5],
+	'gpt-5.6-terra': [2, 12, 2, 0.2],
+	'gpt-5.6-luna': [0.2, 1.2, 0.2, 0.02],
+	'gpt-5.5': [5, 30, 5, 0.5],
+	'gpt-5.4': [2.5, 15, 2.5, 0.25],
+	'gpt-5.4-mini': [0.75, 4.5, 0.75, 0.075],
+	'gpt-5.4-nano': [0.2, 1.25, 0.2, 0.02],
 };
-const FALLBACK = PRICES['claude-opus-5-5']; // an unlisted model is priced high, so the cap errs safe
+// An unlisted model is priced as its provider's dearest listed one, so a cap errs safe.
+const FALLBACK = { anthropic: PRICES['claude-opus-5-5'], openai: PRICES['gpt-6-astra'] };
+
+/** The listed price for a model id, matching a dated or suffixed id (claude-sonnet-5-5-2026…) by its longest listed prefix. */
+export function priceOf(model: string): [number, number, number, number] | null {
+	const id = model.replace(/^openai:/, '');
+	const key = Object.keys(PRICES)
+		.filter((k) => id === k || id.startsWith(`${k}-`))
+		.sort((a, b) => b.length - a.length)[0];
+	return key ? PRICES[key] : null;
+}
 
 /** What a model call (or a run's summed usage) cost, in dollars. */
 export function costOf(usage: Usage, model: string): number {
 	if (model.startsWith('local:')) return 0; // the hospital's own hardware
-	const [inp, out, write, read] = PRICES[model] ?? FALLBACK;
+	const [inp, out, write, read] = priceOf(model) ?? (model.startsWith('openai:') ? FALLBACK.openai : FALLBACK.anthropic);
 	return (
 		(usage.input_tokens * inp + usage.output_tokens * out + (usage.cache_creation_input_tokens ?? 0) * write + (usage.cache_read_input_tokens ?? 0) * read) /
 		1_000_000
@@ -47,7 +76,7 @@ export class BudgetError extends Error {
 	}
 }
 
-export const NO_KEY_MESSAGE = 'Add your Claude API key in Settings to write new histories. Histories already written are still shown.';
+export const NO_KEY_MESSAGE = 'Connect a model (Anthropic or OpenAI) in Settings to write new histories. Histories already written are still shown.';
 
 /** The run, rewrite or question needs the model, and the signed-in user has not added a key. */
 export class NoKeyError extends Error {
@@ -78,7 +107,7 @@ export async function userBudget(env: Env, user: string): Promise<{ day: string;
 	const [spent, month, key] = await Promise.all([
 		env.DB.prepare('SELECT usd FROM user_spend WHERE user = ? AND day = ?').bind(user, day).first<{ usd: number }>(),
 		env.DB.prepare('SELECT SUM(usd) AS usd FROM user_spend WHERE user = ? AND day >= ?').bind(user, `${day.slice(0, 8)}01`).first<{ usd: number | null }>(),
-		env.DB.prepare('SELECT cap_usd FROM user_keys WHERE user = ?').bind(user).first<{ cap_usd: number | null }>(),
+		env.DB.prepare('SELECT cap_usd FROM user_model WHERE user = ?').bind(user).first<{ cap_usd: number | null }>(),
 	]);
 	const c = key?.cap_usd ?? 0;
 	return { day, spent: spent?.usd ?? 0, month: month?.usd ?? 0, cap: c > 0 ? c : 0 };

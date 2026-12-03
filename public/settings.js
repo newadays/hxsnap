@@ -35,7 +35,7 @@
   /* ---------------------------------------------------------------- navigation */
   var SECTIONS = [
     { h: 'Your settings' },
-    { id: 'key', label: 'Your Claude API key' },
+    { id: 'key', label: 'Model connections' },
     { id: 'account', label: 'Your account' },
     { id: 'mine', label: 'Subspecialty and style' },
     { id: 'questions', label: 'Quick questions' },
@@ -87,18 +87,19 @@
     el.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !el.classList.contains('prose')) { e.preventDefault(); el.blur(); } if (e.key === 'Escape') { el.textContent = el.getAttribute('data-was') || el.textContent; el.blur(); } });
   }
 
-  /* ---------------------------------------------------------------- your Claude API key (keycard.js) */
+  /* ---------------------------------------------------------------- model connections (connections.js) */
   function viewKey() {
-    main.innerHTML = head('Your Claude API key', 'HxSnap reads charts and writes histories with your own key, so what you run is billed to your Anthropic account.') +
-      '<section class="card"><h2>Your key</h2><p class="sub">Create one in the Anthropic Console: Settings, then API keys, then Create key. Your Anthropic account needs billing set up or credits. HxSnap checks the key with Anthropic, keeps it encrypted and never shows it again: only its last 4 characters.</p><div id="keyCard"></div></section>' +
-      '<section class="card"><h2>What it costs</h2><p class="sub">About $0.17 for a new history (measured on this demo with Claude Sonnet 5.5). A rewrite or a question costs less, and opening a history that is already written costs nothing. The figures here are estimates from the tokens each call used.</p></section>';
-    HxKey.mount(document.getElementById('keyCard'), { api: api });
+    main.innerHTML = head('Model connections', 'HxSnap reads charts and writes histories with your own API key, from Anthropic or OpenAI, so what you run is billed to your own account with that provider.') +
+      '<section class="card"><h2>Your connections</h2><p class="sub">One connection per provider; pick the one your runs use and the model it runs. HxSnap checks each key with its provider, keeps it encrypted and never shows it again: only its last 4 characters.</p><div id="keyCard"></div></section>' +
+      '<section class="card"><h2>What it costs</h2><p class="sub">About $0.17 for a new history with Claude Sonnet 5.5 (measured on this demo); other models cost more or less in proportion to their providers’ prices. A rewrite or a question costs less, and opening a history that is already written costs nothing. The figures here are estimates from the tokens each call used.</p></section>' +
+      '<section class="card"><h2>Which model</h2><p class="sub">HxSnap’s instructions were tuned and tested on Claude Sonnet 5.5. Whatever model you pick, code checks every fact it writes against the record and a second pass reviews the history, so a model cannot add an uncited fact; a less tested one may leave more out.</p></section>';
+    HxConnections.mount(document.getElementById('keyCard'), { api: api });
   }
 
   /* ---------------------------------------------------------------- your account */
   function viewAccount() {
     main.innerHTML = head('Your account', 'Signed in as <b>' + esc(U.name) + '</b> (' + esc(U.user) + '). Patients here are synthetic; HxSnap is a research prototype, not for clinical use.') +
-      '<section class="card"><h2>What HxSnap keeps</h2><p class="sub">For an account you created here: your user name, name and email, a hash of your password (never the password itself), your Claude API key encrypted, what you spent on it, your settings, and your own versions of the histories you changed with their activity log.</p>' +
+      '<section class="card"><h2>What HxSnap keeps</h2><p class="sub">For an account you created here: your user name, name and email, a hash of your password (never the password itself), your Anthropic and OpenAI API keys encrypted, what you spent on them, your settings, and your own versions of the histories you changed with their activity log.</p>' +
         '<p><button type="button" class="btn" data-act="tour">Open the getting-started tour</button> <a class="btn" href="reset.html">Change your password</a></p></section>' +
       '<section class="card"><h2>Delete your account</h2><p class="sub">Removes your account and everything above, at once. It cannot be undone. The shared demo accounts and single sign-on users have no account here to delete.</p>' +
         '<form class="add" data-form="delete-account" style="flex-wrap:wrap"><label class="sr-only" for="delPass">Your password</label>' +
