@@ -25,10 +25,15 @@ import {
 	addVersion,
 	allDrafts,
 	allMarks,
+	BASE,
+	forkedStudies,
+	forkStudy,
+	isForked,
 	hasMarks,
 	marksOf,
 	putMarks,
 	deletePreference,
+	deleteWorkspace,
 	deliveredTexts,
 	getDraft,
 	latestDelivery,
@@ -64,7 +69,53 @@ interface LatestRun {
 	/** The radiologist's focus for this run and the standing preferences it used. */
 	steering?: { focus: string | null; preferences: string[] };
 }
-const latestKey = (acc: string) => `latest:${acc}`;
+/** The latest run's KV key: the shared base's, or a user's own once they changed the study. */
+const latestKey = (ws: string, acc: string) => (ws === BASE ? `latest:${acc}` : `latest:${ws}:${acc}`);
+
+declare global {
+	interface Env {
+		/** "1": one workspace shared by everyone, as on the simulated EHR (one hospital, one worklist,
+		 * whose interface engine sends the shared histories). Unset: each signed-in user has their own. */
+		SHARED_WORKSPACE?: string;
+	}
+}
+
+/**
+ * The caller's own workspace (store.ts): the shared base for the machine itself, and for everyone
+ * where SHARED_WORKSPACE=1; otherwise a signed-in user's own, named by their user name.
+ */
+export function wsOf(env: Env, user: User | null): string {
+	if (!user || user.via === 'local' || env.SHARED_WORKSPACE === '1') return BASE;
+	return user.user;
+}
+
+/** Where a study is read from: the user's workspace once they changed it, the shared base until then. */
+async function readWs(env: Env, user: User | null, acc: string): Promise<string> {
+	const ws = wsOf(env, user);
+	return (await isForked(env.DB, ws, acc)) ? ws : BASE;
+}
+
+/** Where a change to a study is written: the user's workspace, copied from the base the first time. */
+async function writeWs(env: Env, user: User | null, acc: string): Promise<string> {
+	const ws = wsOf(env, user);
+	if (await forkStudy(env.DB, ws, acc)) {
+		const base = await env.RUNS.get(latestKey(BASE, acc));
+		if (base) await env.RUNS.put(latestKey(ws, acc), base);
+	}
+	return ws;
+}
+
+/** Deletes a user's own workspace (their account is going): rows and runs. */
+export async function deleteUserWorkspace(env: Env, user: string): Promise<void> {
+	if (!user) return;
+	await deleteWorkspace(env.DB, user);
+	let cursor: string | undefined;
+	do {
+		const page = await env.RUNS.list({ prefix: `latest:${user}:`, cursor });
+		await Promise.all(page.keys.map((k) => env.RUNS.delete(k.name)));
+		cursor = page.list_complete ? undefined : page.cursor;
+	} while (cursor);
+}
 
 const MAX_TEXT = 4000;
 
@@ -98,26 +149,42 @@ const patientSummary = async (bucket: R2Bucket, patientId: string) => {
 	return { id: patientId, name: p.name, age: ageOn(p.birthDate), birthDate: p.birthDate, sex: p.gender, mrn: p.mrn, city: p.city, state: p.state };
 };
 
-export async function worklist(env: Env): Promise<Response> {
+/** A workspace's run events, histories, deliveries and marks per study, for the worklist. */
+async function workspaceState(env: Env, ws: string) {
+	const [runs, drafts, delivered, marks, forked] = await Promise.all([
+		latestRunEvents(env.DB, ws),
+		allDrafts(env.DB, ws),
+		deliveredTexts(env.DB, ws),
+		allMarks(env.DB, ws),
+		forkedStudies(env.DB, ws),
+	]);
+	return { runs, drafts, delivered, marks, forked };
+}
+
+/** GET /api/worklist: the shared base, with the studies the user changed read from their own workspace. */
+export async function worklist(env: Env, user: User | null = null): Promise<Response> {
+	const ws = wsOf(env, user);
 	const ids = [...new Set(ORDERS.map((o) => o.patientId))];
-	const [patients, runs, drafts, delivered, marks] = await Promise.all([
+	const [patients, base, mine] = await Promise.all([
 		Promise.all(ids.map((id) => patientSummary(env.FHIR, id))),
-		latestRunEvents(env.DB),
-		allDrafts(env.DB),
-		deliveredTexts(env.DB),
-		allMarks(env.DB),
+		workspaceState(env, BASE),
+		ws === BASE ? null : workspaceState(env, ws),
 	]);
 	const byId = new Map(patients.map((p) => [p.id, p]));
 	return json({
 		date: TODAY,
-		orders: ORDERS.map((o) => ({
-			...orderFields(o),
-			patient: byId.get(o.patientId),
-			status: statusOf(runs.get(o.acc), drafts.get(o.acc), delivered.get(o.acc)),
-			// The last run stopped (its history, if any, is an earlier one), and the worklist's marks.
-			stopped: runs.get(o.acc)?.action === RUN_FAILED,
-			marks: marks.get(o.acc) ?? null,
-		})),
+		orders: ORDERS.map((o) => {
+			const s = mine?.forked.has(o.acc) ? mine : base;
+			const run = s.runs.get(o.acc);
+			return {
+				...orderFields(o),
+				patient: byId.get(o.patientId),
+				status: statusOf(run, s.drafts.get(o.acc), s.delivered.get(o.acc)),
+				// The last run stopped (its history, if any, is an earlier one), and the worklist's marks.
+				stopped: run?.action === RUN_FAILED,
+				marks: s.marks.get(o.acc) ?? null,
+			};
+		}),
 	});
 }
 
@@ -133,24 +200,25 @@ export async function patient(env: Env, id: string): Promise<Response> {
 
 // ------------------------------------------------------------------ one study
 
-export async function study(env: Env, acc: string): Promise<Response> {
+export async function study(env: Env, acc: string, user: User | null = null): Promise<Response> {
 	const order = getOrder(acc)!;
+	const ws = await readWs(env, user, acc);
 	// Only this study's rows: the reading room fetches every study, so whole-table reads here
 	// spent D1's daily row-read allowance on 2026-12-02.
 	const [latest, draft, delivery, runEvent, patientInfo, versions, marked] = await Promise.all([
-		env.RUNS.get<LatestRun>(latestKey(acc), 'json'),
-		getDraft(env.DB, acc),
-		latestDelivery(env.DB, acc),
-		latestRunEvent(env.DB, acc),
+		env.RUNS.get<LatestRun>(latestKey(ws, acc), 'json'),
+		getDraft(env.DB, ws, acc),
+		latestDelivery(env.DB, ws, acc),
+		latestRunEvent(env.DB, ws, acc),
 		patientSummary(env.FHIR, order.patientId),
-		listVersions(env.DB, acc),
-		hasMarks(env.DB, acc),
+		listVersions(env.DB, ws, acc),
+		hasMarks(env.DB, ws, acc),
 	]);
 	const events = latest?.events ?? [];
 	const last = <K extends AgentEvent['event']>(kind: K) => [...events].reverse().find((e) => e.event === kind) as Extract<AgentEvent, { event: K }> | undefined;
 	const briefing = last('briefing')?.data as Briefing | undefined;
 	// A run from before the worklist's marks: mark it now that it is opened.
-	if (briefing && !marked) await putMarks(env.DB, acc, marksOf(briefing));
+	if (briefing && !marked) await putMarks(env.DB, ws, acc, marksOf(briefing));
 	const stages = [1, 2, 3, 4, 5].map((n) => {
 		const e = [...events].reverse().find((x) => x.event === 'stage' && x.data.stage === n) as Extract<AgentEvent, { event: 'stage' }> | undefined;
 		return { stage: n, status: e?.data.status ?? 'pending', detail: e?.data.detail ?? '' };
@@ -186,19 +254,21 @@ export async function study(env: Env, acc: string): Promise<Response> {
 	});
 }
 
-export async function audit(env: Env, acc: string): Promise<Response> {
-	return json({ acc, events: await listAudit(env.DB, acc) });
+/** GET /api/studies/:acc/audit: the shared base's events and the user's own. */
+export async function audit(env: Env, acc: string, user: User | null = null): Promise<Response> {
+	return json({ acc, events: await listAudit(env.DB, wsOf(env, user), acc) });
 }
 
-/** POST /api/studies/:acc/events {action, detail?, stage?}: a clinician event from the UI. */
-export async function clinicianEvent(env: Env, acc: string, request: Request): Promise<Response> {
+/** POST /api/studies/:acc/events {action, detail?, stage?}: a clinician event from the UI, in the
+ * user's own activity log (it changes nothing about the study, so nothing is copied). */
+export async function clinicianEvent(env: Env, acc: string, request: Request, user: User | null = null): Promise<Response> {
 	const body = await readJson(request);
 	const action = str(body, 'action', { max: 300, required: true })!;
 	const stage = body.stage;
 	if (stage !== undefined && !(Number.isInteger(stage) && (stage as number) >= 1 && (stage as number) <= 5)) {
 		throw new HttpError(400, 'invalid_argument', 'stage must be a whole number from 1 to 5');
 	}
-	await addAudit(env.DB, acc, { actor: 'clinician', action, stage: (stage as number | undefined) ?? null, detail: body.detail ?? null });
+	await addAudit(env.DB, wsOf(env, user), acc, { actor: 'clinician', action, stage: (stage as number | undefined) ?? null, detail: body.detail ?? null });
 	return json({ ok: true }, 201);
 }
 
@@ -249,26 +319,26 @@ export async function scanPage(env: Env, id: string, n: string): Promise<Respons
 // ------------------------------------------------------------------ the run stream
 
 /** A finished history becomes the study's current one, and a version if its text is new. */
-async function useHistory(env: Env, acc: string, text: string, focus: string | null): Promise<void> {
-	const prev = await getDraft(env.DB, acc);
+async function useHistory(env: Env, ws: string, acc: string, text: string, focus: string | null): Promise<void> {
+	const prev = await getDraft(env.DB, ws, acc);
 	const origin: Version['origin'] = focus ? 'steered' : 'hxsnap';
-	const v = await addVersion(env.DB, acc, text, origin, focus);
+	const v = await addVersion(env.DB, ws, acc, text, origin, focus);
 	if (prev?.text === text) return;
-	await putDraft(env.DB, acc, text, origin);
-	await addAudit(env.DB, acc, { actor: 'agent', action: focus ? `Wrote version ${v.n} of the Clinical History, steered: “${focus}”` : `Wrote version ${v.n} of the Clinical History`, stage: 4, detail: { text } });
+	await putDraft(env.DB, ws, acc, text, origin);
+	await addAudit(env.DB, ws, acc, { actor: 'agent', action: focus ? `Wrote version ${v.n} of the Clinical History, steered: “${focus}”` : `Wrote version ${v.n} of the Clinical History`, stage: 4, detail: { text } });
 }
 
-async function record(env: Env, acc: string, e: AgentEvent, focus: string | null): Promise<void> {
+async function record(env: Env, ws: string, acc: string, e: AgentEvent, focus: string | null): Promise<void> {
 	if (e.event === 'step') {
-		await addAudit(env.DB, acc, { actor: e.data.frm, to: e.data.to, action: e.data.chip, stage: e.data.stage, detail: e.data.payload });
+		await addAudit(env.DB, ws, acc, { actor: e.data.frm, to: e.data.to, action: e.data.chip, stage: e.data.stage, detail: e.data.payload });
 	} else if (e.event === 'briefing') {
-		await putMarks(env.DB, acc, marksOf(e.data));
+		await putMarks(env.DB, ws, acc, marksOf(e.data));
 	} else if (e.event === 'history_draft') {
-		await useHistory(env, acc, e.data.text, focus);
+		await useHistory(env, ws, acc, e.data.text, focus);
 	} else if (e.event === 'done') {
-		await addAudit(env.DB, acc, { actor: 'agent', action: RUN_DONE, stage: 5 });
+		await addAudit(env.DB, ws, acc, { actor: 'agent', action: RUN_DONE, stage: 5 });
 	} else if (e.event === 'error') {
-		await addAudit(env.DB, acc, { actor: 'agent', action: RUN_FAILED, stage: e.data.stage, detail: e.data });
+		await addAudit(env.DB, ws, acc, { actor: 'agent', action: RUN_FAILED, stage: e.data.stage, detail: e.data });
 	}
 }
 
@@ -332,8 +402,12 @@ export function runStream(
 			const cacheOnly = !dry && !usesLocal(env) && (noKey || (await checkBudget(env).then(() => false, (e) => e instanceof BudgetError)));
 			// A run refused for want of a key records nothing: the study stays as it was for everyone.
 			let refused = false;
+			// What the run records goes to the user's own workspace, copied from the shared base
+			// before its first write (store.ts); the machine's runs, and a shared workspace's, to the base.
+			let ws: string | null = null;
+			const place = async () => (ws ??= await writeWs(baseEnv, user, acc));
 			try {
-				if (!dry && !noKey) await addAudit(env.DB, acc, { actor: 'agent', action: RUN_STARTED, stage: 1, detail: { fresh, focus, preferences, rewrite: rewrite?.label } });
+				if (!dry && !noKey) await addAudit(env.DB, await place(), acc, { actor: 'agent', action: RUN_STARTED, stage: 1, detail: { fresh, focus, preferences, rewrite: rewrite?.label } });
 				summary = await runAgent(
 					env,
 					acc,
@@ -342,7 +416,7 @@ export function runStream(
 						write(e.event, e.data);
 						if (dry) return;
 						try {
-							await record(env, acc, e, focus ?? rewrite?.label ?? null);
+							await record(env, await place(), acc, e, focus ?? rewrite?.label ?? null);
 						} catch (err) {
 							console.error('could not record a run event', err);
 						}
@@ -360,9 +434,13 @@ export function runStream(
 				const e: AgentEvent = { event: 'error', data: { stage: 1, message, partial: false, ...(refused ? { code: 'no_api_key' } : {}) } };
 				events.push(e);
 				write(e.event, e.data);
-				if (!dry && !refused) await record(env, acc, e, focus).catch(() => {});
+				if (!dry && !refused) await place().then((w) => record(env, w, acc, e, focus)).catch(() => {});
 			} finally {
-				if (!dry && !refused) await env.RUNS.put(latestKey(acc), JSON.stringify({ events, summary, finishedAt: Date.now(), steering: { focus, preferences } } satisfies LatestRun)).catch(() => {});
+				if (!dry && !refused) {
+					await place()
+						.then((w) => env.RUNS.put(latestKey(w, acc), JSON.stringify({ events, summary, finishedAt: Date.now(), steering: { focus, preferences } } satisfies LatestRun)))
+						.catch(() => {});
+				}
 				await writer.close().catch(() => {});
 			}
 		})(),
@@ -381,7 +459,7 @@ export async function steer(env: Env, ctx: ExecutionContext, acc: string, reques
 	const body = await readJson(request);
 	const focus = str(body, 'focus', { max: FOCUS_MAX, required: true })!.trim();
 	await modelEnv(env, user); // the user's key, within their cap, before anything is recorded
-	await addAudit(env.DB, acc, { actor: 'clinician', action: `Steered the Clinical History: “${focus}”`, stage: 4, detail: { focus, by: user?.name } });
+	await addAudit(env.DB, await writeWs(env, user, acc), acc, { actor: 'clinician', action: `Steered the Clinical History: “${focus}”`, stage: 4, detail: { focus, by: user?.name } });
 	return runStream(env, ctx, acc, false, undefined, focus, false, user);
 }
 
@@ -392,12 +470,12 @@ export async function steer(env: Env, ctx: ExecutionContext, acc: string, reques
 export async function rewrite(env: Env, ctx: ExecutionContext, acc: string, request: Request, user: User | null = null): Promise<Response> {
 	const body = await readJson(request);
 	const focus = str(body, 'focus', { max: FOCUS_MAX })?.trim() || null;
-	const latest = await env.RUNS.get<LatestRun>(latestKey(acc), 'json');
+	const latest = await env.RUNS.get<LatestRun>(latestKey(await readWs(env, user, acc), acc), 'json');
 	const from = latest?.events.findLast((e) => e.event === 'briefing')?.data as Briefing | undefined;
 	if (!from || !latest?.events.some((e) => e.event === 'history_draft')) throw new HttpError(409, 'not_ready', 'HxSnap has not read this chart yet');
 	await modelEnv(env, user);
 	const label = focus ?? 'in my style';
-	await addAudit(env.DB, acc, { actor: 'clinician', action: focus ? `Rewrote the Clinical History: “${focus}”` : 'Rewrote the Clinical History in my style', stage: 4, detail: { focus, by: user?.name } });
+	await addAudit(env.DB, await writeWs(env, user, acc), acc, { actor: 'clinician', action: focus ? `Rewrote the Clinical History: “${focus}”` : 'Rewrote the Clinical History in my style', stage: 4, detail: { focus, by: user?.name } });
 	return runStream(env, ctx, acc, true, undefined, focus, false, user, { from, label });
 }
 
@@ -408,13 +486,15 @@ export async function restore(env: Env, acc: string, request: Request, user: Use
 	const body = await readJson(request);
 	const n = Number(body.n);
 	if (!Number.isInteger(n) || n < 1) throw new HttpError(400, 'bad_request', 'n must be a version number');
-	const [versions, draft] = await Promise.all([listVersions(env.DB, acc), getDraft(env.DB, acc)]);
+	const rws = await readWs(env, user, acc);
+	const [versions, draft] = await Promise.all([listVersions(env.DB, rws, acc), getDraft(env.DB, rws, acc)]);
 	const v = versions.find((x) => x.n === n);
 	if (!v) throw new HttpError(404, 'not_found', `No version ${n}`);
 	if (draft?.text === v.text) throw new HttpError(409, 'current', `Version ${n} is already the current history`);
-	const made = await addVersion(env.DB, acc, v.text, 'restored', `v${n}`);
-	await putDraft(env.DB, acc, v.text, 'restored');
-	await addAudit(env.DB, acc, { actor: 'clinician', action: `Restored version ${n} of the Clinical History (now version ${made.n})`, stage: 4, detail: { text: v.text, by: user?.name } });
+	const ws = await writeWs(env, user, acc);
+	const made = await addVersion(env.DB, ws, acc, v.text, 'restored', `v${n}`);
+	await putDraft(env.DB, ws, acc, v.text, 'restored');
+	await addAudit(env.DB, ws, acc, { actor: 'clinician', action: `Restored version ${n} of the Clinical History (now version ${made.n})`, stage: 4, detail: { text: v.text, by: user?.name } });
 	return json({ draft: { text: v.text, origin: 'restored' }, version: made });
 }
 
@@ -422,19 +502,21 @@ export async function restore(env: Env, acc: string, request: Request, user: Use
 export async function ask(env: Env, acc: string, request: Request, user: User | null = null, fetcher?: typeof fetch): Promise<Response> {
 	const body = await readJson(request);
 	const question = str(body, 'question', { max: FOCUS_MAX, required: true })!.trim();
-	const latest = await env.RUNS.get<LatestRun>(latestKey(acc), 'json');
+	const latest = await env.RUNS.get<LatestRun>(latestKey(await readWs(env, user, acc), acc), 'json');
 	const briefing = latest?.events.findLast((e) => e.event === 'briefing')?.data as Briefing | undefined;
 	if (!briefing) throw new HttpError(409, 'not_ready', 'HxSnap has not read this chart yet');
 	const menv = await modelEnv(env, user);
+	// A question changes nothing about the study: it goes in the user's own activity log only.
+	const ws = wsOf(env, user);
 	try {
 		const prompts = await getPrompts(env).catch(() => undefined);
 		const answer = await askChart(menv, acc, question, briefing, { fetcher, prompts, onUsage: (u) => addSpend(menv, u, menv.MODEL).catch(() => {}) });
-		await addAudit(env.DB, acc, { actor: 'clinician', action: `Asked the chart: “${question}”`, stage: 4, detail: answer });
+		await addAudit(env.DB, ws, acc, { actor: 'clinician', action: `Asked the chart: “${question}”`, stage: 4, detail: answer });
 		return json(answer);
 	} catch (err) {
 		if (err instanceof AgentError || err instanceof ClaudeError) {
 			const rejected = (err as { rejected?: string[] }).rejected ?? [];
-			await addAudit(env.DB, acc, { actor: 'clinician', action: `Asked the chart: “${question}” (no verified answer)`, stage: 4, detail: { message: err.message, rejected } });
+			await addAudit(env.DB, ws, acc, { actor: 'clinician', action: `Asked the chart: “${question}” (no verified answer)`, stage: 4, detail: { message: err.message, rejected } });
 			throw new HttpError(502, 'no_answer', err.message);
 		}
 		throw err;
@@ -450,13 +532,13 @@ export async function tryPromptRoute(env: Env, request: Request, user: User, fet
 	const body = await readJson(request);
 	const acc = str(body, 'acc', { max: 20, required: true })!;
 	if (!getOrder(acc)) throw new HttpError(404, 'not_found', 'Unknown accession');
-	const latest = await env.RUNS.get<LatestRun>(latestKey(acc), 'json');
+	if (body.segments !== undefined && user.role !== 'admin') throw new HttpError(403, 'forbidden', 'Only an administrator can try a draft prompt');
+	const latest = await env.RUNS.get<LatestRun>(latestKey(await readWs(env, user, acc), acc), 'json');
 	const briefing = latest?.events.findLast((e) => e.event === 'briefing')?.data as Briefing | undefined;
 	if (!briefing) throw new HttpError(409, 'not_ready', 'HxSnap has not read this chart yet: open it in HxSnap first');
 	const current = (latest?.events.findLast((e) => e.event === 'history_draft')?.data as { text?: string } | undefined)?.text ?? null;
 	let prompts = await getPrompts(env);
 	if (body.segments !== undefined) {
-		if (user.role !== 'admin') throw new HttpError(403, 'forbidden', 'Only an administrator can try a draft prompt');
 		const key = keyOf(str(body, 'key', { max: 20, required: true })!);
 		prompts = withDraft(prompts, key, checkSegments(key, body.segments));
 	}
@@ -488,14 +570,15 @@ export async function delivery(env: Env, acc: string, request: Request): Promise
 	const text = str(body, 'text', { max: MAX_TEXT, required: true })!;
 	const powerscribe = str(body, 'powerscribe', { max: 200 }) ?? null;
 	const dragon = str(body, 'dragon', { max: 200 }) ?? null;
-	await addDelivery(env.DB, acc, { text, powerscribe, dragon });
-	await addAudit(env.DB, acc, {
+	// Only the interface engine on this machine reports deliveries: of the shared base's histories.
+	await addDelivery(env.DB, BASE, acc, { text, powerscribe, dragon });
+	await addAudit(env.DB, BASE, acc, {
 		actor: 'agent',
 		action: `Sent the Clinical History to the dictation system (PowerScribe: ${powerscribe ?? 'not sent'}; Dragon Copilot: ${dragon ?? 'not sent'})`,
 		stage: 5,
 		detail: { text },
 	});
-	return json({ delivery: await latestDelivery(env.DB, acc) }, 201);
+	return json({ delivery: await latestDelivery(env.DB, BASE, acc) }, 201);
 }
 
 // ------------------------------------------------------------------ preferences and feedback
@@ -523,16 +606,16 @@ export async function deletePreferenceRoute(env: Env, id: string): Promise<Respo
 const FEEDBACK_KINDS = ['wrong', 'missing', 'good'];
 
 /** POST /api/studies/:acc/feedback {kind, note, by?}: about the current history. */
-export async function feedback(env: Env, acc: string, request: Request): Promise<Response> {
+export async function feedback(env: Env, acc: string, request: Request, user: User | null = null): Promise<Response> {
 	const body = await readJson(request);
 	const kind = str(body, 'kind', { max: 20, required: true })!;
 	if (!FEEDBACK_KINDS.includes(kind)) throw new HttpError(400, 'invalid_argument', `kind must be one of: ${FEEDBACK_KINDS.join(', ')}`);
 	const note = str(body, 'note', { max: 1000, allowEmpty: true }) ?? '';
 	if (kind !== 'good' && !note.trim()) throw new HttpError(400, 'invalid_argument', 'say what was wrong or missing in note');
 	const by = str(body, 'by', { max: 100 })?.trim() || null;
-	const text = (await getDraft(env.DB, acc))?.text ?? '';
+	const text = (await getDraft(env.DB, await readWs(env, user, acc), acc))?.text ?? '';
 	const id = await addFeedback(env.DB, { acc, kind, note: note.trim(), text, by });
-	await addAudit(env.DB, acc, { actor: 'clinician', action: `Feedback on the Clinical History: ${kind}`, detail: { note, text } });
+	await addAudit(env.DB, wsOf(env, user), acc, { actor: 'clinician', action: `Feedback on the Clinical History: ${kind}`, detail: { note, text } });
 	return json({ id }, 201);
 }
 

@@ -122,7 +122,7 @@ const ACC = '[A-Z]{3}-\\d{6}';
 type Handler = (request: Request, env: Env, ctx: ExecutionContext, params: string[], url: URL, user: User) => Promise<Response> | Response;
 const ROUTES: [RegExp, Record<string, Handler>][] = [
 	[/^\/health$/, { GET: () => json({ ok: true, service: 'hxsnap-api' }) }],
-	[/^\/api\/worklist$/, { GET: (_r, env) => worklist(env) }],
+	[/^\/api\/worklist$/, { GET: (_r, env, _c, _m, _u, user) => worklist(env, user) }],
 	[new RegExp(`^/api/patients/(${UUID})$`), { GET: (_r, env, _c, [id]) => patient(env, id) }],
 	[
 		new RegExp(`^/api/studies/(${ACC})/run$`),
@@ -137,13 +137,13 @@ const ROUTES: [RegExp, Record<string, Handler>][] = [
 			},
 		},
 	],
-	[new RegExp(`^/api/studies/(${ACC})$`), { GET: (_r, env, _c, [acc]) => study(env, acc) }],
+	[new RegExp(`^/api/studies/(${ACC})$`), { GET: (_r, env, _c, [acc], _u, user) => study(env, acc, user) }],
 	[new RegExp(`^/api/studies/(${ACC})/steer$`), { POST: (r, env, ctx, [acc], _u, user) => steer(env, ctx, acc, r, user) }],
 	[new RegExp(`^/api/studies/(${ACC})/rewrite$`), { POST: (r, env, ctx, [acc], _u, user) => rewrite(env, ctx, acc, r, user) }],
 	[new RegExp(`^/api/studies/(${ACC})/restore$`), { POST: (r, env, _c, [acc], _u, user) => restore(env, acc, r, user) }],
 	[new RegExp(`^/api/studies/(${ACC})/ask$`), { POST: (r, env, _c, [acc], _u, user) => ask(env, acc, r, user) }],
 	[new RegExp(`^/api/studies/(${ACC})/delivery$`), { POST: (r, env, _c, [acc], url) => (localOnly(url), delivery(env, acc, r)) }],
-	[new RegExp(`^/api/studies/(${ACC})/feedback$`), { POST: (r, env, _c, [acc]) => feedback(env, acc, r) }],
+	[new RegExp(`^/api/studies/(${ACC})/feedback$`), { POST: (r, env, _c, [acc], _u, user) => feedback(env, acc, r, user) }],
 	[/^\/api\/feedback$/, { GET: (_r, env) => feedbackList(env) }],
 	[/^\/api\/budget$/, { GET: async (_r, env) => json(await budget(env)) }],
 	[/^\/api\/demo\/scenarios$/, { GET: (r, env) => demoOrders(env, r, false) }],
@@ -151,8 +151,8 @@ const ROUTES: [RegExp, Record<string, Handler>][] = [
 	// Standing preferences steer every run for everyone: the institution's, set by an administrator.
 	[/^\/api\/preferences$/, { GET: (_r, env) => preferences(env), POST: (r, env, _c, _m, _u, user) => (requireAdmin(user), addPreferenceRoute(env, r, Object.keys(PROFILES))) }],
 	[/^\/api\/preferences\/(\d+)$/, { DELETE: (_r, env, _c, [id], _u, user) => (requireAdmin(user), deletePreferenceRoute(env, id)) }],
-	[new RegExp(`^/api/studies/(${ACC})/audit$`), { GET: (_r, env, _c, [acc]) => audit(env, acc) }],
-	[new RegExp(`^/api/studies/(${ACC})/events$`), { POST: (r, env, _c, [acc]) => clinicianEvent(env, acc, r) }],
+	[new RegExp(`^/api/studies/(${ACC})/audit$`), { GET: (_r, env, _c, [acc], _u, user) => audit(env, acc, user) }],
+	[new RegExp(`^/api/studies/(${ACC})/events$`), { POST: (r, env, _c, [acc], _u, user) => clinicianEvent(env, acc, r, user) }],
 	[/^\/api\/sources\/([A-Za-z]+)\/([0-9a-f-]{36})$/, { GET: (_r, env, _c, [type, id], url) => source(env, type, id, url.searchParams.get('patient')) }],
 	[/^\/api\/settings$/, { GET: (_r, env) => settingsRoute(env), PUT: (r, env, _c, _m, _u, user) => (requireAdmin(user), saveSettingsRoute(env, r)) }],
 	[/^\/api\/settings\/test$/, { POST: (r, env, _c, _m, _u, user) => (requireAdmin(user), testSettingsRoute(env, r)) }],
