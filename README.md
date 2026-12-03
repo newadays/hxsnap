@@ -148,9 +148,8 @@ A working prototype on a simulated EHR, built for the RSNA 2026 hackathon. Not d
   simulated one) and FHIRcast authorization;
 - review of the prompts and the judge by a panel of radiologists.
 
-The demo passwords are public, so anyone can be the administrator. For the hackathon judging,
-`DEMO_LOGINS` in `worker/wrangler.jsonc` keeps `demo` working even where a password is set as a
-Worker secret. This is temporary: remove it after judging.
+Anyone can create an account (confirmed by email) and brings their own Claude API key; the
+shared `rad` and `admin` accounts take `demo` only in local development, where no password is set.
 
 **Security:** reviewed against OWASP ASVS 5.0, the OWASP Top 10 for web and LLM apps, and the
 HIPAA technical safeguards. It is a self-assessment, not a certification, and lists what real

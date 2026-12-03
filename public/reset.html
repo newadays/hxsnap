@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reset your password · HxSnap</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600;6..72,700&display=swap">
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="account.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<main class="solo">
+  <section class="card" aria-labelledby="t">
+    <a class="logo" href="login.html" aria-label="HxSnap"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#1F4E8C"/><path d="M9 9v14M23 9v14M9 16h14" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="23" cy="9" r="3" fill="#F6EDE5" stroke="#1F4E8C" stroke-width="1.5"/></svg>HxSnap</a>
+    <h1 id="t">Forgot your password?</h1>
+    <p class="msg" id="msg" role="alert" hidden></p>
+    <!-- Step 1: ask for a link. -->
+    <form id="ask" autocomplete="on" novalidate>
+      <p class="lead">Enter the email of your HxSnap account, and we will send a link to set a new password. It works for an hour.</p>
+      <label class="field"><span>Email</span><input class="input" id="email" type="email" autocomplete="email" required maxlength="254"></label>
+      <div class="bot" id="bot"></div>
+      <button class="btn primary wide" type="submit" id="go">Send the link</button>
+    </form>
+    <!-- Step 2: from the emailed link, a new password. -->
+    <form id="set" autocomplete="on" novalidate hidden>
+      <p class="lead">Choose a new password. Setting it signs you out everywhere else.</p>
+      <input type="text" name="username" autocomplete="username" hidden>
+      <label class="field"><span>New password</span><input class="input" id="pass" type="password" autocomplete="new-password" required minlength="10" maxlength="200" aria-describedby="passHint"></label>
+      <p class="hint" id="passHint">At least 10 characters. A few unrelated words make a good one.</p>
+      <label class="field"><span>New password again</span><input class="input" id="pass2" type="password" autocomplete="new-password" required maxlength="200"></label>
+      <button class="btn primary wide" type="submit" id="go2">Set the new password</button>
+    </form>
+    <div class="links"><a href="login.html">Back to sign in</a><a href="signup.html">Create an account</a></div>
+  </section>
+</main>
+<script src="room.js"></script>
+<script src="auth.js"></script>
+<script src="account.js"></script>
+<script>
+(function () {
+  'use strict';
+  var A = HxAccount, $ = A.$;
+  var token = A.linkToken();
+
+  if (token) {
+    $('t').textContent = 'Set a new password';
+    $('ask').hidden = true; $('set').hidden = false; $('pass').focus();
+    $('set').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var pass = $('pass').value;
+      if (pass.length < 10) { A.show($('msg'), 'Use a password of at least 10 characters.'); $('pass').focus(); return; }
+      if (pass !== $('pass2').value) { A.show($('msg'), 'The two passwords are not the same.'); $('pass2').focus(); return; }
+      $('go2').disabled = true; A.show($('msg'), '');
+      A.post('/api/auth/reset', { token: token, password: pass }).then(function (s) {
+        HxAuth.save(s);
+        A.show($('msg'), 'Your password is changed. Opening HxSnap…', 'info');
+        location.replace('index.html');
+      }, function (e) { $('go2').disabled = false; A.show($('msg'), e.message); });
+    });
+    return;
+  }
+
+  var bot = A.bot($('bot'));
+  $('email').focus();
+  // A link to this same page (the local development one) only changes the hash: start over with it.
+  window.addEventListener('hashchange', function () { location.reload(); });
+  $('ask').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    if (!$('email').value.trim() || !$('email').checkValidity()) { A.show($('msg'), 'Enter a valid email address.'); $('email').focus(); return; }
+    $('go').disabled = true;
+    A.post('/api/auth/forgot', { email: $('email').value.trim(), turnstile: bot.token() }).then(function (j) {
+      A.show($('msg'), j.message, 'info'); A.devLink($('msg'), j.devLink);
+    }, function (e) { A.show($('msg'), e.message); }).then(function () { $('go').disabled = false; bot.reset(); });
+  });
+})();
+</script>
+</body>
+</html>

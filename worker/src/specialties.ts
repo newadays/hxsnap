@@ -141,6 +141,8 @@ function cleanQuestions(v: unknown): string[] {
 
 /** PUT /api/specialties/:key {lines, questions} or {reset: true}: a radiologist's edit, shared by everyone in that subspecialty. */
 export async function saveSpecialty(env: Env, key: string, request: Request, by: User): Promise<Response> {
+	// The standards steer every radiologist's runs, and anyone can make an account: administrators only.
+	if (by.role !== 'admin') throw new HttpError(403, 'forbidden', 'Only an administrator can change the subspecialty standards');
 	if (!KEYS.includes(key)) throw new HttpError(404, 'not_found', 'Unknown subspecialty');
 	const body = await readJson(request);
 	const saved = (await getSetting<Record<string, Pick<Specialty, 'lines' | 'questions'>>>(env, 'specialties')) ?? {};

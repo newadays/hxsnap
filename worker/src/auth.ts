@@ -2,10 +2,15 @@
  * Sign-in. Every page asks for it first (public/auth.js), and every API route but a few needs a
  * signed-in session, so only people who signed in can make HxSnap call the model.
  *
- * Two ways in:
- * - A user name and password. Two demo accounts: rad (a radiologist) and admin (an administrator,
- *   who also edits prompts and settings). Their passwords are "demo" unless RAD_PASSWORD and
- *   ADMIN_PASSWORD are set (Worker secrets).
+ * Three ways in:
+ * - An account of one's own: a user name and password, created at /signup.html and confirmed
+ *   by a link sent to the email address (Resend, src/mail.ts). Passwords are kept as PBKDF2
+ *   hashes; a forgotten one is reset by an emailed link. Verified emails listed in ADMIN_EMAILS
+ *   (a secret) sign in as administrators. Each account brings its own Claude API key (keys.ts).
+ * - The two shared accounts: rad (a radiologist) and admin (an administrator, who also edits
+ *   prompts and settings), with the passwords set as RAD_PASSWORD and ADMIN_PASSWORD (Worker
+ *   secrets). Where neither is set (local development) both take "demo"; where one is set, an
+ *   account without its own password is off.
  * - Single sign-on with OpenID Connect (authorization code flow with PKCE), the protocol of
  *   Microsoft Entra ID, Okta and Google. Set OIDC_ISSUER, OIDC_CLIENT_ID and OIDC_CLIENT_SECRET;
  *   OIDC_ADMIN_GROUP (a "groups" claim value) or OIDC_ADMIN_EMAILS (comma-separated) make an
@@ -20,8 +25,9 @@
  * Requests to localhost (the interface engine and scripts on the same machine) need no session,
  * as before; AUTH=off (tests only) turns the check off.
  */
-import { HttpError, readJson, str } from './api';
+import { deleteUserWorkspace, HttpError, readJson, str } from './api';
 import { isAllowedOrigin, json } from './http';
+import { MailError, sendMail } from './mail';
 
 declare global {
 	interface Env {
@@ -29,9 +35,14 @@ declare global {
 		AUTH?: string;
 		RAD_PASSWORD?: string;
 		ADMIN_PASSWORD?: string;
-		/** TEMPORARY, for the RSNA 2026 hackathon judging: "1" (wrangler.jsonc) lets "demo" sign in
-		 *  to both demo accounts even where RAD_PASSWORD or ADMIN_PASSWORD is set. Remove after judging. */
-		DEMO_LOGINS?: string;
+		/** Verified emails, comma-separated, whose own accounts are administrators (a secret). */
+		ADMIN_EMAILS?: string;
+		/** The site the emailed links open, e.g. https://hxsnap.pages.dev. Unset: the page's own. */
+		APP_URL?: string;
+		/** Cloudflare Turnstile on sign-up and the emailed links: the site key (public, for the page)
+		 * and the secret (a Worker secret). Without the secret there is no check (local, tests). */
+		TURNSTILE_SITE_KEY?: string;
+		TURNSTILE_SECRET?: string;
 		OIDC_ISSUER?: string;
 		OIDC_CLIENT_ID?: string;
 		OIDC_CLIENT_SECRET?: string;
@@ -54,9 +65,21 @@ export interface User {
 
 const SESSION_MS = 12 * 3600_000;
 const PENDING_MS = 10 * 60_000;
-const ACCOUNTS: Record<string, { name: string; role: Role; password: (env: Env) => string; email: string }> = {
-	rad: { name: 'Demo Radiologist', role: 'radiologist', password: (env) => env.RAD_PASSWORD || 'demo', email: 'rad@demo-health.example' },
-	admin: { name: 'Demo Administrator', role: 'admin', password: (env) => env.ADMIN_PASSWORD || 'demo', email: 'admin@demo-health.example' },
+const VERIFY_MS = 24 * 3600_000;
+const RESET_MS = 3600_000;
+const RESEND_MS = 60_000;
+/** An account whose email was never confirmed is removed after a week. */
+const UNVERIFIED_MS = 7 * 24 * 3600_000;
+const PBKDF2_ITERATIONS = 100_000; // the most Workers' WebCrypto allows
+const USER_NAME = /^[a-z][a-z0-9._-]{2,29}$/;
+const RESERVED = new Set(['rad', 'admin', 'service', 'demo', 'hxsnap', 'root', 'system']);
+const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@.]{2,}$/;
+
+/** Where neither shared password is set (local development), both shared accounts take "demo". */
+const demoMode = (env: Env) => !env.RAD_PASSWORD && !env.ADMIN_PASSWORD;
+const ACCOUNTS: Record<string, { name: string; role: Role; secret: (env: Env) => string | undefined; email: string }> = {
+	rad: { name: 'Demo Radiologist', role: 'radiologist', secret: (env) => env.RAD_PASSWORD, email: 'rad@demo-health.example' },
+	admin: { name: 'Demo Administrator', role: 'admin', secret: (env) => env.ADMIN_PASSWORD, email: 'admin@demo-health.example' },
 };
 /** The machine itself (interface engine, scripts) and the tests. */
 const SERVICE: User = { user: 'service', name: 'HxSnap service', role: 'admin', via: 'local' };
@@ -73,6 +96,9 @@ function b64urlJson(v: unknown): string {
 }
 function random(n = 32): string {
 	return b64url(crypto.getRandomValues(new Uint8Array(n)));
+}
+function unb64url(s: string): Uint8Array {
+	return Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 }
 async function sha256(s: string): Promise<string> {
 	return [...new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -169,6 +195,12 @@ export async function authRoute(request: Request, env: Env, url: URL): Promise<R
 	const m = request.method;
 	if (p === '/api/auth/config' && m === 'GET') return json(config(env));
 	if (p === '/api/auth/login' && m === 'POST') return login(request, env);
+	if (p === '/api/auth/signup' && m === 'POST') return signup(request, env, url);
+	if (p === '/api/auth/verify' && m === 'POST') return verify(request, env);
+	if (p === '/api/auth/resend' && m === 'POST') return resend(request, env, url);
+	if (p === '/api/auth/forgot' && m === 'POST') return forgot(request, env, url);
+	if (p === '/api/auth/reset' && m === 'POST') return reset(request, env);
+	if (p === '/api/auth/account' && m === 'DELETE') return deleteAccount(request, env, url);
 	if (p === '/api/auth/logout' && m === 'POST') {
 		const t = tokenOf(request, url);
 		if (t) await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(await sha256(t)).run();
@@ -196,25 +228,284 @@ function config(env: Env) {
 	const real = !!env.OIDC_ISSUER;
 	return {
 		sso: { enabled: true, simulated: !real, name: real ? env.OIDC_NAME || 'your organization' : 'Demo Health System' },
-		demoAccounts: env.DEMO_LOGINS === '1' || (!env.RAD_PASSWORD && !env.ADMIN_PASSWORD),
+		demoAccounts: demoMode(env),
+		signup: true,
+		turnstileSiteKey: env.TURNSTILE_SECRET && env.TURNSTILE_SITE_KEY ? env.TURNSTILE_SITE_KEY : null,
 	};
 }
 
-/** A demo account's password, or "demo" while DEMO_LOGINS is "1" (temporary, for the hackathon
- *  judging). Compares even for an unknown user, so the answer takes as long either way. */
+/** A shared account's password: its own secret, or "demo" in local development; an account
+ *  without one where the other is set is off. Compares even for an unknown or switched-off
+ *  account, so the answer takes as long either way. */
 async function passwordOk(env: Env, a: (typeof ACCOUNTS)[string] | undefined, password: string): Promise<boolean> {
-	const own = await same(password, a ? a.password(env) : random());
-	const demo = await same(password, env.DEMO_LOGINS === '1' ? 'demo' : random());
-	return !!a && (own || demo);
+	const secret = a ? (a.secret(env) ?? (demoMode(env) ? 'demo' : undefined)) : undefined;
+	const ok = await same(password, secret ?? random());
+	return !!secret && ok;
 }
+
+const BAD_CREDENTIALS = 'That user name and password do not match';
 
 async function login(request: Request, env: Env): Promise<Response> {
 	const body = await readJson(request);
-	const name = str(body, 'user', { max: 80, required: true })!.trim().toLowerCase();
+	const name = str(body, 'user', { max: 254, required: true })!.trim().toLowerCase();
 	const password = str(body, 'password', { max: 200, required: true, allowEmpty: true })!;
 	const a = ACCOUNTS[name];
-	if (!(await passwordOk(env, a, password))) throw new HttpError(401, 'bad_credentials', 'That user name and password do not match');
-	return json(await newSession(env, { user: name, name: a.name, role: a.role }, 'password'));
+	if (a) {
+		if (!(await passwordOk(env, a, password))) throw new HttpError(401, 'bad_credentials', BAD_CREDENTIALS);
+		return json(await newSession(env, { user: name, name: a.name, role: a.role }, 'password'));
+	}
+	// An account of one's own, by user name or email.
+	const u = await env.DB.prepare('SELECT user, email, name, pass, verified_at FROM users WHERE user = ? OR email = ?').bind(name, name).first<UserRow>();
+	const ok = await checkPassword(password, u?.pass ?? null);
+	if (!u || !ok) throw new HttpError(401, 'bad_credentials', BAD_CREDENTIALS);
+	if (!u.verified_at) throw new HttpError(403, 'unverified', 'Confirm your email first: open the link we sent you, or ask for a new one.');
+	await env.DB.prepare('UPDATE users SET last_login_at = ? WHERE user = ?').bind(Date.now(), u.user).run();
+	return json(await newSession(env, { user: u.user, name: u.name, role: roleOf(env, u) }, 'password'));
+}
+
+// ------------------------------------------------------------------ accounts of one's own
+
+interface UserRow {
+	user: string;
+	email: string;
+	name: string;
+	pass: string;
+	verified_at: number | null;
+}
+
+/** PBKDF2-SHA256 with a random salt, kept as pbkdf2-sha256$<iterations>$<salt>$<hash>. */
+async function hashPassword(password: string, salt: Uint8Array = crypto.getRandomValues(new Uint8Array(16)), iterations = PBKDF2_ITERATIONS): Promise<string> {
+	const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+	const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, key, 256);
+	return `pbkdf2-sha256$${iterations}$${b64url(salt)}$${b64url(bits)}`;
+}
+
+/** Whether the password matches the stored hash. With no stored hash it still hashes once, so an
+ *  unknown user takes as long to refuse as a wrong password. */
+async function checkPassword(password: string, stored: string | null): Promise<boolean> {
+	const [alg, iterations, salt, hash] = (stored ?? '').split('$');
+	if (alg !== 'pbkdf2-sha256' || !salt || !hash || !Number(iterations)) {
+		await hashPassword(password);
+		return false;
+	}
+	return same(await hashPassword(password, unb64url(salt), Number(iterations)), stored!);
+}
+
+/** An administrator: a verified email on ADMIN_EMAILS. */
+function roleOf(env: Env, u: Pick<UserRow, 'email' | 'verified_at'>): Role {
+	const admins = (env.ADMIN_EMAILS ?? '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+	return u.verified_at && admins.includes(u.email) ? 'admin' : 'radiologist';
+}
+
+function emailOf(body: Record<string, unknown>): string {
+	const email = str(body, 'email', { max: 254, required: true })!.trim().toLowerCase();
+	if (!EMAIL.test(email)) throw new HttpError(400, 'invalid_argument', 'Enter a valid email address');
+	return email;
+}
+
+function newPassword(body: Record<string, unknown>, user: string, email: string): string {
+	const password = str(body, 'password', { max: 200, required: true, allowEmpty: true })!;
+	if (password.length < 10) throw new HttpError(400, 'weak_password', 'Use a password of at least 10 characters');
+	const p = password.toLowerCase();
+	if (p === user || p === email || p.includes(user)) throw new HttpError(400, 'weak_password', 'Use a password that is not your user name or email');
+	return password;
+}
+
+/** Cloudflare Turnstile: that the form came from a person. Off without TURNSTILE_SECRET. */
+async function checkTurnstile(env: Env, request: Request, body: Record<string, unknown>): Promise<void> {
+	if (!env.TURNSTILE_SECRET) return;
+	const form = new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: typeof body.turnstile === 'string' ? body.turnstile.slice(0, 2048) : '' });
+	const ip = request.headers.get('CF-Connecting-IP');
+	if (ip) form.set('remoteip', ip);
+	const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: form })
+		.then((res) => res.json() as Promise<{ success?: boolean }>)
+		.catch(() => null);
+	if (!r?.success) throw new HttpError(400, 'bot_check', 'The check that you are a person did not pass. Try again.');
+}
+
+/** The site the emailed links open: the HxSnap page that asked (the Pages site or a preview of
+ *  it; a localhost page only from this machine), the simulated EHR's own address behind its
+ *  proxy, or APP_URL. */
+function appUrl(env: Env, request: Request, url: URL): string {
+	const origin = request.headers.get('Origin');
+	if (origin && isAllowedOrigin(origin) && (origin.startsWith('https:') || isLocalHost(request, url))) return origin;
+	if (env.TRUST_PROXY === '1' || !env.APP_URL) return publicOrigin(request, url, env);
+	return env.APP_URL.replace(/\/$/, '');
+}
+
+/**
+ * Sends an email. On this machine without RESEND_API_KEY (local development) nothing is sent:
+ * the answer carries the link instead (devLink), so sign-up can be tried without email.
+ */
+async function deliver(env: Env, request: Request, url: URL, to: string, subject: string, text: string, link: string): Promise<{ devLink?: string }> {
+	if (!env.RESEND_API_KEY && isLocalHost(request, url)) return { devLink: link };
+	try {
+		await sendMail(env, { to, subject, text });
+	} catch (err) {
+		if (err instanceof MailError) throw new HttpError(503, 'mail_unavailable', 'HxSnap could not send email just now. Try again later.');
+		throw err;
+	}
+	return {};
+}
+
+const FOOTER = '\n\nHxSnap is a research prototype: its patients are synthetic, and it is not for clinical use.';
+
+function verifyText(app: string, user: string, link: string): string {
+	return (
+		`Confirm your email to finish creating your HxSnap account, ${user}:\n\n${link}\n\n` +
+		'The link works once, for 24 hours. If you did not sign up, ignore this email.\n\n' +
+		`Getting started:\n1. Watch HxSnap in 90 seconds: ${app}/video\n` +
+		'2. Add your Claude API key in Settings: HxSnap writes new histories with it.\n' +
+		'3. Open a study from today’s worklist.' +
+		FOOTER
+	);
+}
+
+/** A once-only link: only the token's SHA-256 is stored. */
+async function linkToken(env: Env, kind: 'verify' | 'reset', user: string, ttl: number): Promise<string> {
+	const token = random(32);
+	await putPending(env, `${kind}:${await sha256(token)}`, { user }, ttl);
+	return token;
+}
+
+/** At most one email of a kind per address a minute: true when one may go now. */
+async function cooldown(env: Env, kind: string, email: string): Promise<boolean> {
+	const key = `cooldown:${kind}:${await sha256(email)}`;
+	const row = await env.DB.prepare('SELECT expires_at FROM sso_pending WHERE key = ?').bind(key).first<{ expires_at: number }>();
+	if (row && row.expires_at > Date.now()) return false;
+	await env.DB.prepare('DELETE FROM sso_pending WHERE key = ?').bind(key).run();
+	await putPending(env, key, 1, RESEND_MS);
+	return true;
+}
+
+const CHECK_EMAIL = 'Check your email: we sent a link to confirm the address. It works for 24 hours.';
+
+/** POST /api/auth/signup {user, email, name?, password, turnstile?}: an account of one's own, to
+ *  be confirmed by email. A taken email gets the same answer (and its owner an email saying so),
+ *  so the form does not tell who has an account. */
+async function signup(request: Request, env: Env, url: URL): Promise<Response> {
+	const body = await readJson(request);
+	await checkTurnstile(env, request, body);
+	const user = str(body, 'user', { max: 30, required: true })!.trim().toLowerCase();
+	if (!USER_NAME.test(user) || RESERVED.has(user)) {
+		throw new HttpError(400, 'invalid_argument', 'A user name is 3 to 30 characters: lowercase letters, digits, dots, dashes or underscores, starting with a letter');
+	}
+	const email = emailOf(body);
+	const name = (str(body, 'name', { max: 80, allowEmpty: true }) ?? '').trim() || user;
+	const password = newPassword(body, user, email);
+	await env.DB.prepare('DELETE FROM users WHERE verified_at IS NULL AND created_at < ?').bind(Date.now() - UNVERIFIED_MS).run();
+	const { results } = await env.DB.prepare('SELECT user, email FROM users WHERE user = ? OR email = ?').bind(user, email).all<{ user: string; email: string }>();
+	if (results.some((r) => r.user === user)) throw new HttpError(409, 'user_taken', 'That user name is taken: choose another');
+	const app = appUrl(env, request, url);
+	if (results.length) {
+		await hashPassword(password); // as long as a new account takes, so the answer gives nothing away
+		const sent = (await cooldown(env, 'signup', email))
+			? await deliver(
+					env,
+					request,
+					url,
+					email,
+					'Your HxSnap account',
+					`Someone, maybe you, tried to create an HxSnap account with this email, which already has one.\n\nForgot your password? Reset it here: ${app}/reset.html\n\nIf it was not you, ignore this email.${FOOTER}`,
+					`${app}/reset.html`,
+				)
+			: {};
+		return json({ ok: true, message: CHECK_EMAIL, ...sent });
+	}
+	await env.DB.prepare('INSERT INTO users (user, email, name, pass, role, verified_at, created_at) VALUES (?, ?, ?, ?, ?, NULL, ?)')
+		.bind(user, email, name, await hashPassword(password), 'radiologist', Date.now())
+		.run();
+	const link = `${app}/verify.html#t=${await linkToken(env, 'verify', user, VERIFY_MS)}`;
+	await cooldown(env, 'verify', email);
+	return json({ ok: true, message: CHECK_EMAIL, ...(await deliver(env, request, url, email, 'Confirm your email for HxSnap', verifyText(app, user, link), link)) });
+}
+
+/** POST /api/auth/verify {token}: confirms the email and signs in. */
+async function verify(request: Request, env: Env): Promise<Response> {
+	const token = str(await readJson(request), 'token', { max: 100, required: true })!;
+	const p = await takePending<{ user: string }>(env, `verify:${await sha256(token)}`);
+	if (!p) throw new HttpError(400, 'link_expired', 'This link expired or was already used. Sign in, or ask for a new one.');
+	await env.DB.prepare('UPDATE users SET verified_at = ? WHERE user = ? AND verified_at IS NULL').bind(Date.now(), p.user).run();
+	const u = await env.DB.prepare('SELECT user, email, name, pass, verified_at FROM users WHERE user = ?').bind(p.user).first<UserRow>();
+	if (!u) throw new HttpError(400, 'link_expired', 'This account no longer exists. Sign up again.');
+	return json({ ...(await newSession(env, { user: u.user, name: u.name, role: roleOf(env, u) }, 'password')), firstSignIn: true });
+}
+
+/** POST /api/auth/resend {email, turnstile?}: a new confirmation link. The same answer for any email. */
+async function resend(request: Request, env: Env, url: URL): Promise<Response> {
+	const body = await readJson(request);
+	await checkTurnstile(env, request, body);
+	const email = emailOf(body);
+	const u = await env.DB.prepare('SELECT user FROM users WHERE email = ? AND verified_at IS NULL').bind(email).first<{ user: string }>();
+	let sent = {};
+	if (u && (await cooldown(env, 'verify', email))) {
+		const app = appUrl(env, request, url);
+		const link = `${app}/verify.html#t=${await linkToken(env, 'verify', u.user, VERIFY_MS)}`;
+		sent = await deliver(env, request, url, email, 'Confirm your email for HxSnap', verifyText(app, u.user, link), link);
+	}
+	return json({ ok: true, message: 'If that email is waiting to be confirmed, a new link is on its way.', ...sent });
+}
+
+/** POST /api/auth/forgot {email, turnstile?}: a link to set a new password. The same answer for any email. */
+async function forgot(request: Request, env: Env, url: URL): Promise<Response> {
+	const body = await readJson(request);
+	await checkTurnstile(env, request, body);
+	const email = emailOf(body);
+	const u = await env.DB.prepare('SELECT user FROM users WHERE email = ? AND verified_at IS NOT NULL').bind(email).first<{ user: string }>();
+	let sent = {};
+	if (u && (await cooldown(env, 'reset', email))) {
+		const link = `${appUrl(env, request, url)}/reset.html#t=${await linkToken(env, 'reset', u.user, RESET_MS)}`;
+		sent = await deliver(
+			env,
+			request,
+			url,
+			email,
+			'Reset your HxSnap password',
+			`Set a new password for your HxSnap account, ${u.user}, here:\n\n${link}\n\nThe link works once, for an hour. Setting a new password signs you out everywhere else. If you did not ask, ignore this email.${FOOTER}`,
+			link,
+		);
+	}
+	return json({ ok: true, message: 'If that email has an account, a link to reset the password is on its way.', ...sent });
+}
+
+/** POST /api/auth/reset {token, password}: sets the new password, signs out every other session and signs in. */
+async function reset(request: Request, env: Env): Promise<Response> {
+	const body = await readJson(request);
+	const token = str(body, 'token', { max: 100, required: true })!;
+	const key = `reset:${await sha256(token)}`;
+	const expired = new HttpError(400, 'link_expired', 'This link expired or was already used. Ask for a new one.');
+	// Read the link first and use it up only once the new password is acceptable, so a weak one
+	// can be corrected without asking for another email.
+	const row = await env.DB.prepare('SELECT value, expires_at FROM sso_pending WHERE key = ?').bind(key).first<{ value: string; expires_at: number }>();
+	if (!row || row.expires_at < Date.now()) throw expired;
+	const u = await env.DB.prepare('SELECT user, email, name, pass, verified_at FROM users WHERE user = ?')
+		.bind((JSON.parse(row.value) as { user: string }).user)
+		.first<UserRow>();
+	if (!u) throw expired;
+	const password = newPassword(body, u.user, u.email);
+	if (!(await takePending<{ user: string }>(env, key))) throw expired;
+	await env.DB.batch([
+		env.DB.prepare('UPDATE users SET pass = ? WHERE user = ?').bind(await hashPassword(password), u.user),
+		env.DB.prepare('DELETE FROM sessions WHERE user = ?').bind(u.user),
+	]);
+	return json(await newSession(env, { user: u.user, name: u.name, role: roleOf(env, u) }, 'password'));
+}
+
+/** DELETE /api/auth/account {password}: removes the signed-in user's own account and everything of
+ *  theirs: their key and spend, settings, sessions and workspace. The shared accounts and single
+ *  sign-on users have no account here to delete. */
+async function deleteAccount(request: Request, env: Env, url: URL): Promise<Response> {
+	const me = await sessionUser(env, tokenOf(request, url));
+	if (!me) throw new HttpError(401, 'unauthenticated', 'Not signed in');
+	const password = str(await readJson(request), 'password', { max: 200, required: true, allowEmpty: true })!;
+	const u = await env.DB.prepare('SELECT user, email, name, pass, verified_at FROM users WHERE user = ?').bind(me.user).first<UserRow>();
+	if (!u || me.via !== 'password') throw new HttpError(400, 'invalid_argument', 'Only an account created here can be deleted here');
+	if (!(await checkPassword(password, u.pass))) throw new HttpError(401, 'bad_credentials', 'That password is not right');
+	await deleteUserWorkspace(env, u.user);
+	await env.DB.batch(
+		['users', 'user_keys', 'user_spend', 'user_settings', 'sessions'].map((table) => env.DB.prepare(`DELETE FROM ${table} WHERE user = ?`).bind(u.user)),
+	);
+	return json({ ok: true });
 }
 
 // ------------------------------------------------------------------ single sign-on (OIDC)
@@ -249,9 +540,9 @@ function checkNext(next: string | null, origin: string): string {
 	return u.toString();
 }
 
-async function putPending(env: Env, key: string, value: unknown): Promise<void> {
+async function putPending(env: Env, key: string, value: unknown, ttl = PENDING_MS): Promise<void> {
 	await env.DB.prepare('DELETE FROM sso_pending WHERE expires_at < ?').bind(Date.now()).run();
-	await env.DB.prepare('INSERT INTO sso_pending (key, value, expires_at) VALUES (?, ?, ?)').bind(key, JSON.stringify(value), Date.now() + PENDING_MS).run();
+	await env.DB.prepare('INSERT INTO sso_pending (key, value, expires_at) VALUES (?, ?, ?)').bind(key, JSON.stringify(value), Date.now() + ttl).run();
 }
 /** Reads and deletes: each state and code works once. */
 async function takePending<T>(env: Env, key: string): Promise<T | null> {

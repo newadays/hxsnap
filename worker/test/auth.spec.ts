@@ -84,19 +84,20 @@ describe('sign-in', () => {
 
 	it('lets a password set as a secret replace the demo one', async () => {
 		const ctx = createExecutionContext();
-		const r = await worker.fetch(new Request(`${PUBLIC}/api/auth/login`, { method: 'POST', body: JSON.stringify({ user: 'rad', password: 'demo' }) }) as Request<unknown, IncomingRequestCfProperties>, { ...ON, RAD_PASSWORD: 's3cret', DEMO_LOGINS: undefined } as Env, ctx);
+		const r = await worker.fetch(new Request(`${PUBLIC}/api/auth/login`, { method: 'POST', body: JSON.stringify({ user: 'rad', password: 'demo' }) }) as Request<unknown, IncomingRequestCfProperties>, { ...ON, RAD_PASSWORD: 's3cret' } as Env, ctx);
 		expect(r.status).toBe(401);
 	});
 
-	it('takes "demo" as well as a secret password while DEMO_LOGINS is on (temporary, for judging)', async () => {
-		const both = { ...ON, ADMIN_PASSWORD: 's3cret', DEMO_LOGINS: '1' } as Env;
-		const login = async (password: string) =>
-			(await worker.fetch(new Request(`${PUBLIC}/api/auth/login`, { method: 'POST', body: JSON.stringify({ user: 'admin', password }) }) as Request<unknown, IncomingRequestCfProperties>, both, createExecutionContext())).status;
-		expect(await login('demo')).toBe(200);
-		expect(await login('s3cret')).toBe(200);
-		expect(await login('wrong')).toBe(401);
-		const c = await worker.fetch(new Request(`${PUBLIC}/api/auth/config`) as Request<unknown, IncomingRequestCfProperties>, both, createExecutionContext());
-		expect(((await c.json()) as { demoAccounts: boolean }).demoAccounts).toBe(true);
+	it('takes "demo" only where no shared password is set, and turns off an account without its own', async () => {
+		const one = { ...ON, ADMIN_PASSWORD: 's3cret' } as Env;
+		const login = async (user: string, password: string) =>
+			(await worker.fetch(new Request(`${PUBLIC}/api/auth/login`, { method: 'POST', body: JSON.stringify({ user, password }) }) as Request<unknown, IncomingRequestCfProperties>, one, createExecutionContext())).status;
+		expect(await login('admin', 'demo')).toBe(401);
+		expect(await login('admin', 's3cret')).toBe(200);
+		// rad has no password of its own here: it is off, not "demo".
+		expect(await login('rad', 'demo')).toBe(401);
+		const c = await worker.fetch(new Request(`${PUBLIC}/api/auth/config`) as Request<unknown, IncomingRequestCfProperties>, one, createExecutionContext());
+		expect(((await c.json()) as { demoAccounts: boolean }).demoAccounts).toBe(false);
 	});
 
 	it('leaves institution settings, preferences and prompts to administrators', async () => {
@@ -110,8 +111,8 @@ describe('sign-in', () => {
 		expect((await put('/api/prompts/history', { segments: history.segments }, rad)).status).toBe(403);
 		expect((await put('/api/preferences', { scope: 'all', text: 'Give the side of every operation' }, admin, 'POST')).status).toBe(201);
 		expect((await put('/api/specialties/neuro', { lines: [{ text: 'Lead with prior craniotomy.', on: true }], questions: ['Shunt?'] }, admin)).status).toBe(200);
-		// Subspecialty standards are the radiologists' own: any of them can edit them.
-		expect((await put('/api/specialties/neuro', { lines: [{ text: 'Give shunt valve settings.', on: true }], questions: ['Shunt?'] }, rad)).status).toBe(200);
+		// Subspecialty standards steer everyone's runs, and anyone can make an account: administrators only.
+		expect((await put('/api/specialties/neuro', { lines: [{ text: 'Give shunt valve settings.', on: true }], questions: ['Shunt?'] }, rad)).status).toBe(403);
 	});
 });
 
