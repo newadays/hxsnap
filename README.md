@@ -180,9 +180,9 @@ More: [integration research](docs/integration/README.md),
     EHR's interface engine and scripts); signed-in users bring their own;
   - `KEY_ENCRYPTION_KEY` (`openssl rand -base64 32`), which encrypts the users' keys;
   - `RESEND_API_KEY` and `EMAIL_FROM` (a sender on a domain verified with Resend) for the
-    sign-up and password emails; `TURNSTILE_SECRET` (with the `TURNSTILE_SITE_KEY` var) for the
-    check that a person is signing up; `ADMIN_EMAILS`, the verified emails that are
-    administrators;
+    sign-up and password emails; `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET` for the check
+    that a person is signing up (it runs only once both are set); `ADMIN_EMAILS`, the verified
+    emails that are administrators;
   - `RAD_PASSWORD` and `ADMIN_PASSWORD` for the shared accounts, which take `demo` only where
     neither is set (local development);
   - for real single sign-on: `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, plus

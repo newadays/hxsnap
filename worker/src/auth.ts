@@ -39,8 +39,9 @@ declare global {
 		ADMIN_EMAILS?: string;
 		/** The site the emailed links open, e.g. https://hxsnap.pages.dev. Unset: the page's own. */
 		APP_URL?: string;
-		/** Cloudflare Turnstile on sign-up and the emailed links: the site key (public, for the page)
-		 * and the secret (a Worker secret). Without the secret there is no check (local, tests). */
+		/** Cloudflare Turnstile on sign-up and the emailed links: the site key (public, handed to the
+		 * page) and the secret, both set as Worker secrets. The check runs only when both are set, so
+		 * a half-set pair never locks people out (and there is none locally or in tests). */
 		TURNSTILE_SITE_KEY?: string;
 		TURNSTILE_SECRET?: string;
 		OIDC_ISSUER?: string;
@@ -311,9 +312,10 @@ function newPassword(body: Record<string, unknown>, user: string, email: string)
 	return password;
 }
 
-/** Cloudflare Turnstile: that the form came from a person. Off without TURNSTILE_SECRET. */
+/** Cloudflare Turnstile: that the form came from a person. Only with both the site key and the
+ *  secret: without the site key the page cannot show the check, and every form would fail it. */
 async function checkTurnstile(env: Env, request: Request, body: Record<string, unknown>): Promise<void> {
-	if (!env.TURNSTILE_SECRET) return;
+	if (!env.TURNSTILE_SECRET || !env.TURNSTILE_SITE_KEY) return;
 	const form = new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: typeof body.turnstile === 'string' ? body.turnstile.slice(0, 2048) : '' });
 	const ip = request.headers.get('CF-Connecting-IP');
 	if (ip) form.set('remoteip', ip);
