@@ -115,6 +115,23 @@ are answered from the same verified facts.
   [integration/pacs-integration.md](integration/pacs-integration.md).
 - **Audit:** every run, fact, rejection, version and delivery is logged per study.
 
+## Accounts, keys and workspaces
+
+- **Accounts:** anyone can create one: a user name and password, confirmed by a link sent to
+  their email (Resend). Passwords are kept as PBKDF2 hashes and links as SHA-256 hashes, each
+  used once. Verified emails on `ADMIN_EMAILS` are administrators. Single sign-on (OpenID
+  Connect) stays for a hospital's own directory (`worker/src/auth.ts`).
+- **Bring your own key:** a user's own Claude API key pays for their runs, rewrites and
+  questions. It is checked with Anthropic, kept encrypted (AES-256-GCM under a Worker secret),
+  never shown again and never logged; spend on it is metered against the user's own optional
+  cap. The platform's key is only for the machine itself (`worker/src/keys.ts`).
+- **Own workspaces:** what a user changes (runs, steers, rewrites, restored versions) is theirs.
+  Each user starts from the shared histories, and a study is copied into their workspace the
+  first time they change it. The simulated EHR keeps one shared workspace
+  (`SHARED_WORKSPACE=1`), as a hospital would (`worker/src/store.ts`).
+- **Getting started:** a first sign-in opens a short tour: the 90-second video, adding a key,
+  and trying a study (`public/onboarding.js`).
+
 ## How it is tested
 
 - `worker/test/`: unit and API tests with a fake model (no key, no cost), run in CI.

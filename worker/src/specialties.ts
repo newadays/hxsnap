@@ -244,7 +244,13 @@ export async function saveMineRoute(env: Env, request: Request, u: User): Promis
 		lines: cleanLines(b.lines ?? [], 10),
 		questions: b.questions == null ? null : cleanQuestions(b.questions),
 	};
-	await env.DB.prepare("INSERT INTO user_settings (user, value, updated_at) VALUES (?, ?, datetime('now')) ON CONFLICT(user) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at")
+	// Keeps the getting-started progress stored beside these settings (src/onboarding.ts).
+	await env.DB.prepare(
+		`INSERT INTO user_settings (user, value, updated_at) VALUES (?, ?, datetime('now'))
+		 ON CONFLICT(user) DO UPDATE SET updated_at = excluded.updated_at, value = CASE
+			WHEN json_extract(user_settings.value, '$.onboarding') IS NULL THEN excluded.value
+			ELSE json_set(excluded.value, '$.onboarding', json(json_extract(user_settings.value, '$.onboarding'))) END`,
+	)
 		.bind(u.user, JSON.stringify(m))
 		.run();
 	return mineRoute(env, u);

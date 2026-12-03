@@ -49,6 +49,10 @@ A laptop, a cloud Claude project and a Proxmox VM all work on it. To keep them f
 - `worker/`: the API and live agent (Cloudflare Worker, TypeScript, tab indent). `src/agent.ts`
   five-stage agent, `src/ehr.ts` FHIR record and note tools, `src/rules.ts` calculations and
   coded safety checks, `src/verify.ts` provenance checks, `src/index.ts` the routes.
+  `src/auth.ts` sign-in and accounts (emailed links through `src/mail.ts`), `src/keys.ts` each
+  user's own Claude key (the platform key is only for the machine itself), `src/store.ts`
+  storage per workspace (each user's own; `SHARED_WORKSPACE=1` on the simulated EHR). Never
+  log, print or return a user's key, an emailed link or an email address.
 - `worker/src/prompts/index.ts`: the clinical judgement (what matters for an exam, conflicts,
   gaps, what belongs in the history) and the review pass. Bump `PROMPT_VERSION` whenever the
   prompts or the search profiles change, or cached runs keep serving the old output.
@@ -98,4 +102,5 @@ and "Status" sections true when behaviour changes.
 ## Current work (keep this short and current)
 
 - Tuning the history against the battery (eval/battery-*/report.md); branch `nick/ehr-hapi`.
-- Hackathon project page due Dec 2, 12:00 PM CT.
+- Accounts, bring-your-own-key, own workspaces and onboarding: stacked PRs #36 to #39. The owner
+  sets the new secrets, then approves one Deploy API run after all four merge.

@@ -39,9 +39,10 @@ anticoagulants", and HxSnap flags the conflict.
   studies only mentioned in notes. HxSnap never writes the report's COMPARISON.
 - **Ask or steer.** "When was the last PSA?" is answered from the verified facts. "Lead with
   the surgical history" rewrites it. Steering changes emphasis, never the checks.
-- **Set up per radiologist.** Everyone signs in (password or single sign-on), and picks a
-  subspecialty, a writing style and quick questions. Administrators edit the prompts (each
-  save is a version) and the model.
+- **Set up per radiologist.** Anyone can create an account (confirmed by email), or sign in
+  with single sign-on, and picks a subspecialty, a writing style and quick questions. Each
+  brings their own Claude API key, and what they change is theirs. Administrators edit the
+  prompts (each save is a version) and the model.
 
 The model decides what is relevant; code checks every fact. Details: [docs/design.md](docs/design.md).
 
@@ -72,10 +73,13 @@ the chart is one click away when the radiologist wants to check.
 
 - **Video:** [HxSnap in 90 seconds](https://hxsnap.pages.dev/video) (no sign-in).
 - **Public prototype:** https://hxsnap.pages.dev, a day in a simulated reading room with 111
-  studies. Sign in as `rad` / `demo` (radiologist) or `admin` / `demo` (administrator), or with
-  the simulated single sign-on, then **Try the reading room**: the dictation system and HxSnap
-  side by side on one page. Open a study in the dictation system and HxSnap follows it. With no
-  interface engine there, the dictation system takes its orders from HxSnap's worklist.
+  studies. **Create an account** (a user name and password, confirmed by a link sent to your
+  email); your first sign-in opens a short tour: the video, adding your **Claude API key**
+  (from the Anthropic Console; new histories are written with it, about $0.17 each, and the
+  histories already written cost nothing), and trying a study. Then **Try the reading room**:
+  the dictation system and HxSnap side by side on one page. Open a study in the dictation
+  system and HxSnap follows it. With no interface engine there, the dictation system takes its
+  orders from HxSnap's worklist. What you change (steers, rewrites) stays in your own workspace.
 - **Full simulated reading room:** a FHIR server with a Synthea cohort, HxSnap live on Claude,
   an HL7 interface engine, a simulated PowerScribe and a FHIRcast hub, on one machine. One
   command rebuilds it: [ehr/README.md](ehr/README.md). Place a **New test order** for one of the
@@ -117,6 +121,9 @@ npm run typecheck
 - **API only**: `npx wrangler d1 migrations apply hxsnap --local`, then once
   `(cd .. && sh data-pipeline/upload_r2.sh fhir --local)`, then `npx wrangler dev < /dev/null`.
 - **Everything**: `ehr/rebuild.sh` ([ehr/README.md](ehr/README.md)).
+- **Accounts locally:** with no Resend key, sign-up and password reset on `localhost` answer
+  with the link instead of emailing it ("Local development: open the link"). The shared `rad` /
+  `demo` and `admin` / `demo` accounts work while no shared password is set.
 
 ## How it is tested
 
@@ -150,6 +157,8 @@ A working prototype on a simulated EHR, built for the RSNA 2026 hackathon. Not d
 
 Anyone can create an account (confirmed by email) and brings their own Claude API key; the
 shared `rad` and `admin` accounts take `demo` only in local development, where no password is set.
+An account keeps its email, a hash of its password, its key (encrypted) and its own workspace;
+Settings, Your account deletes all of it. Patients stay synthetic.
 
 **Security:** reviewed against OWASP ASVS 5.0, the OWASP Top 10 for web and LLM apps, and the
 HIPAA technical safeguards. It is a self-assessment, not a certification, and lists what real
@@ -167,8 +176,15 @@ More: [integration research](docs/integration/README.md),
   approval in the `production` environment. By hand:
   `cd worker && npx wrangler d1 migrations apply hxsnap --remote && npm run deploy`.
 - **Secrets** are Worker secrets, never in the repository:
-  - `ANTHROPIC_API_KEY`;
-  - `RAD_PASSWORD` and `ADMIN_PASSWORD`, which replace `demo`;
+  - `ANTHROPIC_API_KEY`, the platform's key, used only by the machine itself (the simulated
+    EHR's interface engine and scripts); signed-in users bring their own;
+  - `KEY_ENCRYPTION_KEY` (`openssl rand -base64 32`), which encrypts the users' keys;
+  - `RESEND_API_KEY` and `EMAIL_FROM` (a sender on a domain verified with Resend) for the
+    sign-up and password emails; `TURNSTILE_SECRET` (with the `TURNSTILE_SITE_KEY` var) for the
+    check that a person is signing up; `ADMIN_EMAILS`, the verified emails that are
+    administrators;
+  - `RAD_PASSWORD` and `ADMIN_PASSWORD` for the shared accounts, which take `demo` only where
+    neither is set (local development);
   - for real single sign-on: `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, plus
     `OIDC_ADMIN_GROUP` or `OIDC_ADMIN_EMAILS` and `OIDC_NAME`. Register the redirect URI
     `<API origin>/api/auth/sso/callback`.
