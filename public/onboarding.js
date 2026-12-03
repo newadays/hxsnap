@@ -132,14 +132,17 @@
     var h = box.querySelector('h2'); if (h) h.focus();
   }
 
-  /* On a page with a session: open the tour by itself on a first sign-in (welcome=1, from the
-     emailed link), when asked (tour=1), or for a user who has not seen it yet. */
+  /* On a page with a session: open the tour when asked (tour=1, or welcome=1 from the emailed
+     link), and by itself only once, for a user who has never seen it. Opening it by itself is
+     recorded at once (shown), so leaving the page with the tour still open (a reload, the back
+     button, a link) does not bring it back on every visit; "Getting started" reopens it. */
   function auto() {
     var q = new URLSearchParams(location.search);
     var asked = q.get('welcome') === '1' || q.get('tour') === '1';
     if (asked) { q.delete('welcome'); q.delete('tour'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); }
     return load().then(function (s) {
-      if (asked || (s && !s.done && !s.dismissed)) open();
+      var unseen = s && !s.shown && !s.done && !s.dismissed;
+      if (asked || unseen) { open(); if (s && !s.shown) note('shown'); }
       return s;
     });
   }

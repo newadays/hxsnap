@@ -3,7 +3,7 @@
  * page's checklist, kept with their own settings (user_settings, under "onboarding") so it
  * follows them across devices. Each step is a timestamp, set once.
  *
- *   GET /api/me/onboarding   {onboarding: {video?, opened?, steered?, done?, dismissed?, hidden?}}
+ *   GET /api/me/onboarding   {onboarding: {shown?, video?, opened?, steered?, done?, dismissed?, hidden?}}
  *   PUT /api/me/onboarding   {video?: true, opened?: true, ...} marks those steps (merged, never cleared)
  *
  * The write is one statement (json_set), so it cannot undo a settings save made at the same time,
@@ -13,8 +13,9 @@ import { HttpError, readJson } from './api';
 import type { User } from './auth';
 import { json } from './http';
 
-/** video: watched the video; opened, steered: a study; done, dismissed: the tour; hidden: the checklist. */
-export const STEPS = ['video', 'opened', 'steered', 'done', 'dismissed', 'hidden'] as const;
+/** shown: the tour opened by itself (it does so once); video: watched the video; opened, steered:
+ *  a study; done, dismissed: the tour; hidden: the checklist. */
+export const STEPS = ['shown', 'video', 'opened', 'steered', 'done', 'dismissed', 'hidden'] as const;
 export type Onboarding = Partial<Record<(typeof STEPS)[number], number>>;
 
 function own(u: User | null): User {
