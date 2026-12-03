@@ -47,6 +47,13 @@ describe('getting started', () => {
 		expect(((await (await call('/api/me/onboarding', {}, t)).json()) as O).onboarding).toMatchObject({ video: first, opened: expect.any(Number) });
 	});
 
+	it('records that the tour opened by itself, so it does so once', async () => {
+		const t = await signIn('rad');
+		const first = (await mark({ shown: true }, t)).onboarding.shown;
+		expect(first).toBeGreaterThan(0);
+		expect((await mark({ shown: true }, t)).onboarding.shown).toBe(first);
+	});
+
 	it('takes only known steps, and only for a signed-in user', async () => {
 		const t = await signIn('rad');
 		expect((await call('/api/me/onboarding', { method: 'PUT', body: JSON.stringify({ nope: true }) }, t)).status).toBe(400);
