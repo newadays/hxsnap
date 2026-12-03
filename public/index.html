@@ -694,7 +694,7 @@ body{font-variant-numeric:lining-nums}
   // The day's worklist first: from the API when it serves one (the simulated EHR, or the public
   // demo's cohort in R2), else this site's recorded demo (data.js, Replay). Then the page, in order.
   function load(src, done) { var s = document.createElement('script'); s.src = src; s.async = false; s.onload = s.onerror = done || null; document.body.appendChild(s); }
-  function page() { ['cites.js', 'glance.js', 'dictation.js', 'export.js', 'keycard.js', 'onboarding.js', 'app.js'].forEach(function (f) { load(f); }); }
+  function page() { ['cites.js', 'glance.js', 'dictation.js', 'export.js', 'connections.js', 'onboarding.js', 'app.js'].forEach(function (f) { load(f); }); }
   function recorded() { load('data.js', page); }
   if (HxRoom.api) load(HxRoom.api + '/data.js', function () { if (window.HX_DATA) page(); else recorded(); });
   else recorded();

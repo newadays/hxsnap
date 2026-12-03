@@ -87,7 +87,7 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
     <h2 id="gs" style="margin-top:0">Getting started</h2>
     <ol>
       <li><b>Watch HxSnap in 90 seconds:</b> <a href="video.html">the video</a>.</li>
-      <li><b>Add your Claude API key</b> in <a href="settings.html#key">Settings</a>: HxSnap writes new histories with your own key (see <a href="#key">Your Claude API key</a> below).</li>
+      <li><b>Connect a model</b> in <a href="settings.html#key">Settings</a>: an Anthropic or OpenAI API key; HxSnap writes new histories with it (see <a href="#key">Model connections</a> below).</li>
       <li><b>Open a study</b> from today’s worklist, then <b>steer it</b>: Shorter, Lead with oncologic, or your own words.</li>
       <li><b>Try the reading room</b>: the dictation system and HxSnap side by side.</li>
     </ol>
@@ -183,18 +183,22 @@ footer{margin-top:40px;color:var(--muted);font-size:13px}
     <kbd>?</kbd><span>All shortcuts</span>
   </div>
 
-  <h2 id="key"><span class="n">5</span>Your Claude API key</h2>
+  <h2 id="key"><span class="n">5</span>Model connections</h2>
   <dl>
     <dt>Why does HxSnap need my key?</dt>
-    <dd>Reading a chart and writing a history are calls to Claude, billed to whoever’s key makes them. With your own key, what you run is billed to your Anthropic account. Histories already written can be read without a key.</dd>
-    <dt>Where do I get one?</dt>
-    <dd>In the <a href="https://console.anthropic.com" target="_blank" rel="noopener">Anthropic Console</a>: Settings, then API keys, then Create key. Your Anthropic account needs billing set up or credits.</dd>
+    <dd>Reading a chart and writing a history are calls to a language model, billed to whoever’s key makes them. With your own key, what you run is billed to your own account with that provider. Histories already written can be read without one.</dd>
+    <dt>Which providers?</dt>
+    <dd>Anthropic and OpenAI. Connect one or both (one key each), pick the one your runs use, and the model it runs. HxSnap offers the models your account has that it can price.</dd>
+    <dt>Where do I get a key?</dt>
+    <dd>In the <a href="https://console.anthropic.com" target="_blank" rel="noopener">Anthropic Console</a> (Settings, then API keys, then Create key), or on <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">OpenAI’s API keys page</a>. The account needs billing set up or credits.</dd>
+    <dt>Which model should I pick?</dt>
+    <dd>HxSnap’s instructions were tuned and tested on Claude Sonnet 5.5. With any model, code checks every fact against the record and a second pass reviews the history, so no model can add an uncited fact; a less tested one may leave more out.</dd>
     <dt>What does it cost?</dt>
-    <dd>About $0.17 for a new history (measured on this demo with Claude Sonnet 5.5). A rewrite or a question costs less, and a history that is already written costs nothing. Settings shows an estimate of what you spent; your Anthropic Console is the record.</dd>
+    <dd>About $0.17 for a new history with Claude Sonnet 5.5 (measured on this demo); other models cost more or less in proportion to their prices. A rewrite or a question costs less, and a history that is already written costs nothing. Settings shows an estimate of what you spent; your provider’s console is the record.</dd>
     <dt>How is my key kept?</dt>
-    <dd>HxSnap checks it with Anthropic, then keeps it encrypted. It is never shown again (only its last 4 characters), never logged, and used only for the calls you make.</dd>
+    <dd>HxSnap checks it with its provider, then keeps it encrypted. It is never shown again (only its last 4 characters), never logged, and used only for the calls you make.</dd>
     <dt>Can I limit or stop it?</dt>
-    <dd>Yes: set a daily cap in <a href="settings.html#key">Settings</a>, or remove the key. Deleting your account (Settings, Your account) removes the key and everything else of yours.</dd>
+    <dd>Yes: set a daily cap in <a href="settings.html#key">Settings</a> (it covers both providers), or remove a connection. Deleting your account (Settings, Your account) removes your keys and everything else of yours.</dd>
     <dt>Can I use real patients?</dt>
     <dd>No. HxSnap is a research prototype with synthetic patients only, and not for clinical use.</dd>
   </dl>

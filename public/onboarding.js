@@ -2,7 +2,7 @@
    by itself on a user's first sign-in, and again from "Getting started" in the workspace menu and
    the help page.
      1. What HxSnap is: the 90-second video (media/hxsnap-pitch.mp4, as video.html plays it).
-     2. Add your Claude API key: the same card as My settings (keycard.js).
+     2. Connect a model (Anthropic or OpenAI): the same piece as My settings (connections.js).
      3. Try it: a study, a steer, the sources, the reading room.
    HxOnboard.open({ step, videoOnly }) opens it; videoOnly (the sign-in pages) shows the video alone
    and calls no API. HxOnboard.note(step) records a step done once (video, opened, steered, done,
@@ -63,11 +63,11 @@
     '<li>It writes a short Clinical History for the report, about 30 words, each fact cited to the record it came from.</li>' +
     '<li>Code checks every fact against its source before anything is sent.</li></ul>' +
     '<p class="hxon-small">A demonstration for illustration only, not a finished or approved product. <a href="help.html#disclaimer" target="_blank" rel="noopener">Read the disclaimer</a></p>';
-  var KEY_TEXT = '<p class="hxon-lead">New histories are written with your own key, so what you run is billed to your own Anthropic account.</p>' +
-    '<ol class="hxon-steps"><li>Sign in to the <a href="https://console.anthropic.com" target="_blank" rel="noopener">Anthropic Console</a>, then open Settings, then API keys.</li>' +
-    '<li>Choose Create key and copy it. Your account needs billing set up or credits.</li>' +
-    '<li>Paste it here. HxSnap checks it with Anthropic and keeps it encrypted; only its last 4 characters are ever shown.</li></ol>';
-  var COST = '<p class="hxon-small">About $0.17 for a new history (measured on this demo with Claude Sonnet 5.5). A rewrite or a question costs less, and a history that is already written costs nothing. You can set a daily cap, or remove the key, at any time. Without a key you can still read the histories already written.</p>';
+  var KEY_TEXT = '<p class="hxon-lead">New histories are written with your own API key, from Anthropic or OpenAI, so what you run is billed to your own account with that provider.</p>' +
+    '<ol class="hxon-steps"><li>Create a key: in the <a href="https://console.anthropic.com" target="_blank" rel="noopener">Anthropic Console</a> (Settings, then API keys) or <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">OpenAI’s API keys page</a>. The account needs billing set up or credits.</li>' +
+    '<li>Choose the provider below and paste the key. HxSnap checks it with that provider and keeps it encrypted; only its last 4 characters are ever shown.</li>' +
+    '<li>Pick the model. HxSnap was tuned and tested on Claude Sonnet 5.5; any model’s history goes through the same fact checks.</li></ol>';
+  var COST = '<p class="hxon-small">About $0.17 for a new history with Claude Sonnet 5.5 (measured on this demo); other models cost more or less in proportion to their prices. A rewrite or a question costs less, and a history that is already written costs nothing. You can set a daily cap, or remove a connection, at any time. Without one you can still read the histories already written.</p>';
   var TRY = '<ol class="hxon-steps">' +
     '<li><b>Open a study</b> from today’s worklist, a STAT one first. Its Clinical History is at the top; if HxSnap has not read that chart yet, it does now, with your key.</li>' +
     '<li><b>Steer it:</b> Shorter, Lead with oncologic, or your own words. A line ending in “?” asks the chart instead.</li>' +
@@ -110,11 +110,11 @@
         '<div class="hxon-nav"><a href="video.html" target="_blank" rel="noopener">Open in a new tab</a><span class="grow"></span><button type="button" class="btn primary" data-on="close">Close</button></div>';
     } else if (step === 0) {
       box.innerHTML = dots() + '<h2 id="hxonT">Welcome to HxSnap</h2><p class="hxon-lead">What it does, in 90 seconds.</p>' + VIDEO + POINTS +
-        '<p class="hxon-small"><a href="video.html" target="_blank" rel="noopener">Open the video in a new tab</a></p>' + nav(false, 'Next: your API key');
+        '<p class="hxon-small"><a href="video.html" target="_blank" rel="noopener">Open the video in a new tab</a></p>' + nav(false, 'Next: connect a model');
     } else if (step === 1) {
-      box.innerHTML = dots() + '<h2 id="hxonT">Add your Claude API key</h2>' + KEY_TEXT + '<div class="hxon-key" id="hxonKey"></div>' + COST + nav(true, 'Next: try it');
-      if (root.HxKey) root.HxKey.mount(box.querySelector('#hxonKey'), { api: api });
-      else box.querySelector('#hxonKey').innerHTML = '<a class="btn" href="settings.html#key">Add your key in Settings</a>';
+      box.innerHTML = dots() + '<h2 id="hxonT">Connect a model</h2>' + KEY_TEXT + '<div class="hxon-key" id="hxonKey"></div>' + COST + nav(true, 'Next: try it');
+      if (root.HxConnections) root.HxConnections.mount(box.querySelector('#hxonKey'), { api: api });
+      else box.querySelector('#hxonKey').innerHTML = '<a class="btn" href="settings.html#key">Connect a model in Settings</a>';
     } else {
       box.innerHTML = dots() + '<h2 id="hxonT">Try it</h2>' + TRY + nav(true, 'Done', 'done');
     }

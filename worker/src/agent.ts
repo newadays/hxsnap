@@ -20,7 +20,7 @@
  * Events, sent as server-sent events: step, stage, briefing, history_draft, done, error.
  * Finished runs are cached in KV.
  */
-import { addUsage, callClaude, type ClaudeConfig, ClaudeError, type ClaudeResponse, type ContentBlock, type Message, textOf, toolUses, type Usage } from './claude';
+import { addUsage, apiKeyFor, callClaude, type ClaudeConfig, ClaudeError, type ClaudeResponse, type ContentBlock, type Message, textOf, toolUses, type Usage } from './claude';
 import { getOrder, type Order, type Profile, PROFILES, TODAY } from './config';
 import { isLocal } from './local';
 import { type CompactRecord, documentsOnFile, EhrError, getFhirResources, getPatientManifest, type Manifest, readNotes, scanSource } from './ehr';
@@ -270,7 +270,7 @@ class Run {
 		// is still in the run's usage and the day's spend.
 		const local = isLocal(env.MODEL);
 		this.claudeCfg = {
-			apiKey: local ? (env.LOCAL_MODEL_KEY ?? '') : env.ANTHROPIC_API_KEY,
+			apiKey: apiKeyFor(env),
 			model: env.MODEL,
 			baseUrl: env.LOCAL_BASE_URL,
 			effort,
@@ -330,7 +330,7 @@ class Run {
 		let stage = 1;
 		let ok = true;
 		try {
-			if (!this.env.ANTHROPIC_API_KEY && !isLocal(this.env.MODEL)) throw new AgentError(1, NO_KEY_MESSAGE);
+			if (!apiKeyFor(this.env) && !isLocal(this.env.MODEL)) throw new AgentError(1, NO_KEY_MESSAGE);
 			if (this.from) {
 				stage = 4;
 				await this.rewriteFrom(this.from);
@@ -1036,13 +1036,13 @@ export async function askChart(
 	const order = getOrder(acc);
 	if (!order) throw new EhrError('not_found', `unknown accession ${acc}`);
 	const local = isLocal(env.MODEL);
-	if (!env.ANTHROPIC_API_KEY && !local) throw new NoKeyError();
+	if (!apiKeyFor(env) && !local) throw new NoKeyError();
 	const manifest = await getPatientManifest(env.FHIR, order.patientId);
 	const facts = briefingFacts(briefing, manifest.patient);
 	const byId = new Map(facts.map((f) => [f.id, f]));
 	const effort = ['low', 'medium', 'high'].includes(env.EFFORT) ? (env.EFFORT as ClaudeConfig['effort']) : 'medium';
 	const cfg: ClaudeConfig = {
-		apiKey: local ? (env.LOCAL_MODEL_KEY ?? '') : env.ANTHROPIC_API_KEY,
+		apiKey: apiKeyFor(env),
 		model: env.MODEL,
 		baseUrl: env.LOCAL_BASE_URL,
 		effort,
@@ -1102,14 +1102,14 @@ export async function tryHistory(
 	const order = getOrder(acc);
 	if (!order) throw new EhrError('not_found', `unknown accession ${acc}`);
 	const local = isLocal(env.MODEL);
-	if (!env.ANTHROPIC_API_KEY && !local) throw new NoKeyError();
+	if (!apiKeyFor(env) && !local) throw new NoKeyError();
 	const manifest = await getPatientManifest(env.FHIR, order.patientId);
 	const facts = briefingFacts(briefing, manifest.patient);
 	const q0 = /^evaluate\b/i.test(briefing.question ?? '') ? briefing.question : DEFAULT_QUESTION[order.profile];
 	const question = /[.?!]$/.test(q0) ? q0 : `${q0}.`;
 	const effort = ['low', 'medium', 'high'].includes(env.EFFORT) ? (env.EFFORT as ClaudeConfig['effort']) : 'medium';
 	const cfg: ClaudeConfig = {
-		apiKey: local ? (env.LOCAL_MODEL_KEY ?? '') : env.ANTHROPIC_API_KEY,
+		apiKey: apiKeyFor(env),
 		model: env.MODEL,
 		baseUrl: env.LOCAL_BASE_URL,
 		effort,

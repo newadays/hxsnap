@@ -41,7 +41,8 @@ anticoagulants", and HxSnap flags the conflict.
   the surgical history" rewrites it. Steering changes emphasis, never the checks.
 - **Set up per radiologist.** Anyone can create an account (confirmed by email), or sign in
   with single sign-on, and picks a subspecialty, a writing style and quick questions. Each
-  brings their own Claude API key, and what they change is theirs. Administrators edit the
+  brings their own Anthropic or OpenAI API key and picks the model, and what they change is
+  theirs. Administrators edit the
   prompts (each save is a version) and the model.
 
 The model decides what is relevant; code checks every fact. Details: [docs/design.md](docs/design.md).
@@ -84,9 +85,10 @@ Hosting resources may not be available.
 - **Video:** [HxSnap in 90 seconds](https://hxsnap.pages.dev/video) (no sign-in).
 - **Public prototype:** https://hxsnap.pages.dev, a day in a simulated reading room with 111
   studies. **Create an account** (a user name and password, confirmed by a link sent to your
-  email); your first sign-in opens a short tour: the video, adding your **Claude API key**
-  (from the Anthropic Console; new histories are written with it, about $0.17 each, and the
-  histories already written cost nothing), and trying a study. Then **Try the reading room**:
+  email); your first sign-in opens a short tour: the video, **connecting a model** (your own
+  Anthropic or OpenAI API key and the model it runs; new histories are written with it, about
+  $0.17 each with Claude Sonnet 5.5, and the histories already written cost nothing), and
+  trying a study. Then **Try the reading room**:
   the dictation system and HxSnap side by side on one page. Open a study in the dictation
   system and HxSnap follows it. With no interface engine there, the dictation system takes its
   orders from HxSnap's worklist. What you change (steers, rewrites) stays in your own workspace.
@@ -165,7 +167,9 @@ A working prototype on a simulated EHR, built for the RSNA 2026 hackathon. Not d
   simulated one) and FHIRcast authorization;
 - review of the prompts and the judge by a panel of radiologists.
 
-Anyone can create an account (confirmed by email) and brings their own Claude API key; the
+Anyone can create an account (confirmed by email) and brings their own Anthropic or OpenAI API
+key. The prompts were tuned and tested on Claude Sonnet 5.5; other models go through the same
+fact checks but are less tested. The
 shared `rad` and `admin` accounts take `demo` only in local development, where no password is set.
 An account keeps its email, a hash of its password, its key (encrypted) and its own workspace;
 Settings, Your account deletes all of it. Patients stay synthetic.

@@ -357,7 +357,7 @@ function verifyText(app: string, user: string, link: string): string {
 		`Confirm your email to finish creating your HxSnap account, ${user}:\n\n${link}\n\n` +
 		'The link works once, for 24 hours. If you did not sign up, ignore this email.\n\n' +
 		`Getting started:\n1. Watch HxSnap in 90 seconds: ${app}/video\n` +
-		'2. Add your Claude API key in Settings: HxSnap writes new histories with it.\n' +
+		'2. Connect a model in Settings (an Anthropic or OpenAI API key): HxSnap writes new histories with it.\n' +
 		'3. Open a study from today’s worklist.' +
 		FOOTER
 	);
@@ -505,7 +505,7 @@ async function deleteAccount(request: Request, env: Env, url: URL): Promise<Resp
 	if (!(await checkPassword(password, u.pass))) throw new HttpError(401, 'bad_credentials', 'That password is not right');
 	await deleteUserWorkspace(env, u.user);
 	await env.DB.batch(
-		['users', 'user_keys', 'user_spend', 'user_settings', 'sessions'].map((table) => env.DB.prepare(`DELETE FROM ${table} WHERE user = ?`).bind(u.user)),
+		['users', 'user_keys', 'user_model', 'user_spend', 'user_settings', 'sessions'].map((table) => env.DB.prepare(`DELETE FROM ${table} WHERE user = ?`).bind(u.user)),
 	);
 	return json({ ok: true });
 }

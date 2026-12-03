@@ -49,7 +49,8 @@ export function chatMessages(system: string, messages: Message[]): ChatMessage[]
 
 export function chatBody(cfg: ClaudeConfig, req: ClaudeRequest): Record<string, unknown> {
 	const body: Record<string, unknown> = {
-		model: cfg.model.slice(LOCAL_PREFIX.length),
+		// "local:<name>" here, "openai:<name>" for OpenAI (src/openai.ts): the server takes the name.
+		model: cfg.model.replace(/^(local|openai):/, ''),
 		messages: chatMessages(req.system, req.messages),
 		max_tokens: req.maxTokens,
 	};
@@ -64,10 +65,10 @@ export function chatBody(cfg: ClaudeConfig, req: ClaudeRequest): Record<string, 
 /** The chat answer as Claude's: text and tool_use blocks, stop reason and usage. Reasoning models' <think> text is dropped. */
 export function fromChat(j: {
 	choices?: { message?: { content?: string | null; tool_calls?: { id?: string; function?: { name?: string; arguments?: string } }[] }; finish_reason?: string }[];
-	usage?: { prompt_tokens?: number; completion_tokens?: number };
+	usage?: { prompt_tokens?: number; completion_tokens?: number; prompt_tokens_details?: { cached_tokens?: number } };
 }): ClaudeResponse {
 	const choice = j.choices?.[0];
-	if (!choice?.message) throw new ClaudeError('http', 'The local model returned no answer');
+	if (!choice?.message) throw new ClaudeError('http', 'The model returned no answer');
 	const content: ContentBlock[] = [];
 	const text = (choice.message.content ?? '').replace(/<think>[\s\S]*?<\/think>/g, '').trim();
 	if (text) content.push({ type: 'text', text });
@@ -84,7 +85,12 @@ export function fromChat(j: {
 	return {
 		content,
 		stop_reason: finish === 'length' ? 'max_tokens' : content.some((b) => b.type === 'tool_use') ? 'tool_use' : 'end_turn',
-		usage: { input_tokens: j.usage?.prompt_tokens ?? 0, output_tokens: j.usage?.completion_tokens ?? 0 },
+		// Input read from the provider's prompt cache (OpenAI reports it) is priced as a cache read.
+		usage: {
+			input_tokens: (j.usage?.prompt_tokens ?? 0) - (j.usage?.prompt_tokens_details?.cached_tokens ?? 0),
+			output_tokens: j.usage?.completion_tokens ?? 0,
+			...(j.usage?.prompt_tokens_details?.cached_tokens ? { cache_read_input_tokens: j.usage.prompt_tokens_details.cached_tokens } : {}),
+		},
 	};
 }
 

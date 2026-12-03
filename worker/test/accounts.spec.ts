@@ -217,7 +217,7 @@ describe('deleting an account', () => {
 		const del = (password: string) => call('/api/auth/account', { method: 'DELETE', body: JSON.stringify({ password }) }, { token: t });
 		expect((await del('wrong password')).status).toBe(401);
 		expect((await del(PASSWORD)).status).toBe(200);
-		for (const [table, col] of [['users', 'user'], ['user_keys', 'user'], ['sessions', 'user'], ['ws_studies', 'ws'], ['drafts', 'ws']]) {
+		for (const [table, col] of [['users', 'user'], ['user_keys', 'user'], ['user_model', 'user'], ['sessions', 'user'], ['ws_studies', 'ws'], ['drafts', 'ws']]) {
 			expect(await env.DB.prepare(`SELECT 1 FROM ${table} WHERE ${col} = 'drlee'`).first()).toBeNull();
 		}
 		expect((await call('/api/auth/me', {}, { token: t })).status).toBe(401);
